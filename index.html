@@ -84,6 +84,17 @@
   .campLinha:last-child { border-bottom:none; }
   .campConf { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; margin-top:8px; }
   .campConfNomes { font-size:16px; font-weight:700; }
+  /* Card da LISTA de campeonatos (layout FINAL do Loy, ditado em voz):
+     nome numa pílula VERMELHA pequena CENTRALIZADA no topo; data e hora
+     em pílulas VERDES separadas na linha de baixo (data na esquerda,
+     hora na direita); e a aposta numa faixa fininha estilo botão, só
+     "R$ X por pessoa". Só a lista usa isto — o detalhe do campeonato
+     segue com o .apostaAviso grande. */
+  .campNomeLinha { text-align:center; }
+  .campNomePil { display:inline-block; max-width:100%; background: linear-gradient(180deg,#f0524f,#d92d20); color:#fff; font-weight:800; font-size:14px; padding:5px 12px; border-radius:999px; box-shadow: 0 2px 0 #8f1d14, inset 0 1px 0 rgba(255,255,255,.35); }
+  .campDataHoraLinha { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; }
+  .campDataPil { display:inline-block; background: rgba(20,83,45,.85); color:#eafff1; border:1px solid rgba(255,255,255,.25); font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; }
+  .campApostaFaixa { display:block; text-align:center; font-weight:800; font-size:13.5px; color:#4a2f00; background: linear-gradient(180deg,#ffd94d,#f5b921); border-radius:10px; padding:5px 10px; box-shadow: 0 2px 0 #b57f0e; }
   .campCampeao { text-align:center; font-size:20px; font-weight:800; color:#ffd94d; margin-top:14px; line-height:1.4; }
   .campCampeao span { font-size:26px; }
   #campConteudo .apostaAviso { font-size:17px; }
@@ -2723,6 +2734,19 @@ function textoDataHoraCamp(camp){
   return '🗓️ ' + dd + '/' + mm + ' às ' + hh + ':' + mi;
 }
 
+/* Data e hora SEPARADAS, pras pílulas verdes do card da lista (data na
+   esquerda, hora na direita). Sem data marcada, retorna null. */
+function dataHoraPartesCamp(camp){
+  if (!camp || !camp.dataHora) return null;
+  const d = new Date(camp.dataHora);
+  if (isNaN(d.getTime())) return null;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return { data: '🗓️ ' + dd + '/' + mm, hora: '🕐 ' + hh + ':' + mi };
+}
+
 function renderCampeonato(){
   const box = $('campConteudo');
   if (!box) return;
@@ -2754,15 +2778,13 @@ function renderListaCamps(box){
 
 function itemListaCamp(id, camp){
   const inscritos = campListaInscritos(camp);
+  const dhp = dataHoraPartesCamp(camp);
   let h = '<div class="campConf">' +
-    '<div class="campConfNomes">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
-    '<div class="pequeno" style="margin-top:2px">organizado por ' + escHtml(camp.anfitriaoNome || '') + ' · ' +
-      (camp.variante === 'paulista' ? 'Paulista' : 'Mineira') + ' · mata-mata</div>';
-  const dh = textoDataHoraCamp(camp);
-  if (dh) h += '<div class="pequeno" style="margin-top:4px">' + dh + '</div>';
-  if (camp.aposta > 0) h += '<div class="apostaAviso" style="margin-top:8px">💰 Vale R$ ' + camp.aposta + ' por pessoa — o campeão leva tudo</div>';
-  h += '<div class="pequeno" style="margin-top:6px">' + rotuloEstadoCamp(camp.estado) + ' · ' +
-    inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
+    '<div class="campNomeLinha"><span class="campNomePil">' + escHtml(camp.nome || 'Campeonato') + '</span></div>' +
+    (dhp ? '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
+      '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
+  if (camp.aposta > 0) h += '<div class="campApostaFaixa" style="margin-top:8px">R$ ' + camp.aposta + ' por pessoa</div>';
+  h += '<div class="pequeno" style="margin-top:6px">' + inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
   h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
   return h + '</div>';
 }
