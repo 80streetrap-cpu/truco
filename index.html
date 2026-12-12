@@ -2805,9 +2805,6 @@ function renderDetalheCamp(box, id, camp){
   const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
   let h = '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
     '<div class="campCab mt"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
-    '<div class="pequeno">' + (camp.variante === 'paulista' ? 'Paulista (com vira)' : 'Mineira (manilhas fixas)') +
-    ' · mata-mata · organizado por ' + escHtml(camp.anfitriaoNome || '') + '</div>' +
-    (textoDataHoraCamp(camp) ? '<div class="pequeno">' + textoDataHoraCamp(camp) + '</div>' : '') +
     '</div>';
 
   /* ---- Inscrições abertas ---- */
