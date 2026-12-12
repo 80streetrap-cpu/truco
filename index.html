@@ -28,6 +28,25 @@
     background:
       radial-gradient(ellipse at 50% 36%, #7d7d75 0%, #63625b 52%, #42413a 100%);
   }
+  /* Na INICIAL (lobby), o fundo é a FOTO que o Loy mandou (cartas
+     vintage sobre o feltro verde oval, mesa de madeira escura), com um
+     VÉU ESCURO translúcido por cima pra UI continuar perfeitamente
+     legível — a classe é ligada pelo mostrarTela e já vem no <body>
+     pra primeira pintura já ser a foto. As outras telas NÃO usam:
+     espera/fim seguem no verde padrão e o jogo no cinza (.naMesa). */
+  body.noLobby {
+    background: #0b3d24;
+    background:
+      linear-gradient(rgba(3,26,14,.68), rgba(3,26,14,.68)),
+      url('fundo-inicial.jpg') center / cover no-repeat;
+  }
+  /* Sobre a foto, os painéis do lobby ganham um fundo escuro mais
+     fechado e o bloco do perfil ganha sombra — leitura garantida. */
+  body.noLobby #lobbyLado { background: rgba(0,0,0,.50); }
+  body.noLobby .cardbox { background: rgba(0,0,0,.50); }
+  body.noLobby .btn-comp { background: rgba(0,0,0,.52); }
+  body.noLobby #lobbyNome { text-shadow: 0 2px 8px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9); }
+  body.noLobby #lobbyPerfilTopo .avatar { box-shadow: 0 4px 18px rgba(0,0,0,.6), 0 0 0 3px rgba(255,217,77,.35); }
   button {
     font-family: inherit; border: none; border-radius: 12px; cursor: pointer;
     font-weight: 700; padding: 14px 18px; font-size: 17px;
@@ -188,20 +207,24 @@
      borda dourada imitando o app de fora. */
   #telaLobby { max-width: 720px; }
   #lobbyGrid { display:flex; gap:10px; align-items:stretch; margin-top:16px; }
-  /* Coluna lateral esquerda: avatar + saudação no topo e o menu
-     empilhado (Perfil · Ranking · Ajuda). Refino do Loy (2026-12-12):
-     a barra ficou MAIS LARGA (98px → 130px), com avatar maior dentro —
-     mas os botões do menu ficaram um degrau MENORES (ver .btn-lado). */
+  /* Coluna lateral esquerda: SÓ o menu empilhado (Perfil · Ranking ·
+     Ajuda), começando do topo — foto e nome foram pro bloco central
+     embaixo do título (#lobbyPerfilTopo). Refino do Loy (2026-12-12):
+     a barra ficou MAIS LARGA (98px → 130px) — mas os botões do menu
+     ficaram um degrau MENORES (ver .btn-lado). */
   #lobbyLado {
     flex:0 0 130px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
     background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:12px 8px;
   }
+  /* Bloco central do perfil, logo embaixo do título COPO SUJO (pedido
+     do Loy, 2026-12-12): a foto saiu da barra lateral e mora AQUI, um
+     pouco MAIOR (~108px), com o nome do jogador embaixo dela. A barra
+     lateral ficou só com os botões do menu. */
+  #lobbyPerfilTopo { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:14px; }
   #lobbyAvatar { display:flex; justify-content:center; }
-  /* Na barra larga, o avatar do lobby cresce junto (o do painel do
-     Perfil continua no .grande de 66px) */
-  #lobbyAvatar .avatar.grande { width:84px; height:84px; font-size:34px; }
-  #lobbyAvatar .avatar-emoji.grande { font-size:48px; }
-  #lobbyOla { text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8; line-height:1.25; word-break:break-word; margin-bottom:2px; }
+  #lobbyPerfilTopo .avatar.grande { width:108px; height:108px; font-size:44px; }
+  #lobbyPerfilTopo .avatar-emoji.grande { font-size:62px; }
+  #lobbyNome { text-align:center; font-weight:800; font-size:19px; color:#ffe9a8; line-height:1.25; word-break:break-word; }
   .btn-lado {
     background: rgba(255,255,255,.10); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
     border-radius:12px; padding:8px 2px; font-size:18px; line-height:1.1;
@@ -289,6 +312,13 @@
   .criarCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
   .rapidaCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
   .perfilCard .modalTitulo, .criarCard .modalTitulo, .rapidaCard .modalTitulo { text-align:center; }
+  /* Aviso do CADASTRO OBRIGATÓRIO (portão): aparece dentro do painel de
+     Perfil quando ele abre em modo bloqueante — nome e foto faltando.
+     O display é controlado pelo JS (block/none); aqui só o visual. */
+  #perfilAviso {
+    background: rgba(224,52,44,.16); border:1px solid rgba(255,120,110,.65);
+    color:#ffd9d4; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45;
+  }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
      com o VERDE da rápida. */
@@ -884,27 +914,36 @@
   }
 </style>
 </head>
-<body>
+<body class="noLobby">
 <div id="fbAviso">⚠️ Firebase ainda não configurado — o jogo abre, mas as mesas online precisam da configuração.</div>
 <div id="barraOnline"></div>
 
 <!-- ================= LOBBY =================
-     Redesign do Loy (2026-12-12): inicial LIMPA — lateral estreita com
-     avatar + "Olá, {nome}" e o menu (Perfil · Ranking · Ajuda),
-     centro com dois botões largos empilhados — Criar Mesa (abre o
-     painel #modalCriar) e ⚡ Jogo Rápido (abre o painel #modalRapida,
-     onde moram os 1x1/2x2 do Mineiro/Paulista em tamanho moderado) —
-     e o entrar por código discreto embaixo; à direita (ou embaixo, no
-     retrato), o botão grande das Competições. Perfil, Criar Mesa e
-     Jogo Rápido são PAINÉIS (modais, junto dos outros modais). -->
+     Redesign do Loy (2026-12-12): inicial LIMPA — foto do perfil em
+     destaque no CENTRO, embaixo do título COPO SUJO, com o nome do
+     jogador embaixo dela; lateral só com o menu (Perfil · Ranking ·
+     Ajuda), centro com dois botões largos empilhados — Criar Mesa
+     (abre o painel #modalCriar) e ⚡ Jogo Rápido (abre o painel
+     #modalRapida, onde moram os 1x1/2x2 do Mineiro/Paulista em
+     tamanho moderado) — e o entrar por código discreto embaixo; à
+     direita (ou embaixo, no retrato), o botão grande das Competições.
+     Perfil, Criar Mesa e Jogo Rápido são PAINÉIS (modais, junto dos
+     outros modais). E o CADASTRO (nome + foto) é OBRIGATÓRIO: sem
+     ele, o painel de Perfil abre em modo bloqueante (portão). -->
 <div id="telaLobby" class="wrap">
   <h1 class="logo">COPO SUJO</h1>
 
+  <!-- Perfil em DESTAQUE no centro, logo embaixo do título (pedido do
+       Loy, 2026-12-12): a foto um pouco MAIOR e o nome do jogador
+       embaixo dela. A barra lateral ficou só com os botões do menu. -->
+  <div id="lobbyPerfilTopo">
+    <div id="lobbyAvatar"></div>
+    <div id="lobbyNome">Sem nome</div>
+  </div>
+
   <div id="lobbyGrid">
-    <!-- Coluna lateral esquerda: avatar + saudação + menu -->
+    <!-- Coluna lateral esquerda: só o menu, começando do topo -->
     <div id="lobbyLado">
-      <div id="lobbyAvatar"></div>
-      <div id="lobbyOla">Olá!</div>
       <button id="btnAbrirPerfil" type="button" class="btn-lado">👤<span>Perfil</span></button>
       <button id="btnRanking" type="button" class="btn-lado">🏆<span>Ranking</span></button>
       <button id="btnAjuda" type="button" class="btn-lado">❓<span>Ajuda</span></button>
@@ -1131,6 +1170,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
+      <p class="ajudaItem"><b>👤 Cadastro</b> — Pra jogar, todo mundo faz um cadastro rapidinho no 👤 Perfil: <b>nome e foto</b> são obrigatórios (a foto pode ser um emoji 😀). A chave Pix é <b>opcional</b> — só facilita o acerto das apostas.</p>
       <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca em <b>⚡ Jogo Rápido</b> e escolhe Mineiro ou Paulista, <b>1x1</b> ou <b>2x2</b>: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
       <p class="ajudaItem"><b><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
@@ -1150,6 +1190,9 @@
 <div id="modalPerfil" style="display:none">
   <div class="modalCard perfilCard">
     <div class="modalTitulo">👤 Meu perfil</div>
+    <!-- Aviso do portão: só aparece no modo bloqueante (cadastro
+         incompleto) — nome e foto obrigatórios, Pix opcional -->
+    <div id="perfilAviso" class="mt" style="display:none">🔒 <b>Pra jogar, complete seu cadastro:</b> nome e foto são obrigatórios (a foto pode ser um emoji 😀). A chave Pix é <b>opcional</b>.</div>
     <div id="perfilBox" class="mt">
       <div id="perfilAvatar"></div>
       <div class="ladoPerfil">
@@ -1424,9 +1467,14 @@ function salvarPix(){
   sincronizarMeuAssento();
 }
 
+/* Exigir nome, na prática, é exigir o CADASTRO COMPLETO (pedido do
+   Loy, 2026-12-12): nome + foto (ou emoji) são obrigatórios pra usar
+   o app — o Pix segue opcional. Faltando qualquer um dos dois, quem
+   chama recebe false e o painel de Perfil abre em MODO BLOQUEANTE
+   (o portão, logo abaixo dos painéis do lobby). */
 function exigirNome(){
   meuNome = $('inpNome').value.trim();
-  if (!meuNome){ alert('Escreve seu apelido primeiro 🙂'); $('inpNome').focus(); return false; }
+  if (!cadastroCompleto()){ abrirCadastroBloqueante(); return false; }
   salvarSessao();
   salvarPix();
   return true;
@@ -1508,7 +1556,10 @@ $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().
    partida rápida saíram da página e viraram painéis (modais) —
    mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
 function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
-function fecharPainelPerfil(){ $('modalPerfil').style.display = 'none'; }
+/* No modo bloqueante (portão do cadastro), o painel de Perfil NÃO
+   fecha: nem pelo botão Fechar (que some), nem tocando fora — a
+   guarda aqui é o ponto único por onde os dois caminhos passam. */
+function fecharPainelPerfil(){ if (cadastroBloqueado) return; $('modalPerfil').style.display = 'none'; }
 function abrirPainelCriar(){ $('modalCriar').style.display = 'flex'; }
 function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
 function abrirPainelRapida(){ $('modalRapida').style.display = 'flex'; }
@@ -1516,12 +1567,77 @@ function fecharPainelRapida(){ $('modalRapida').style.display = 'none'; }
 $('btnAbrirPerfil').onclick = abrirPainelPerfil;
 $('btnFecharPerfil').onclick = fecharPainelPerfil;
 $('modalPerfil').addEventListener('click', e => { if (e.target === $('modalPerfil')) fecharPainelPerfil(); });
-$('btnAbrirCriar').onclick = abrirPainelCriar;
+/* Criar Mesa e Jogo Rápido também passam pelo portão: sem cadastro
+   completo, o toque abre o cadastro bloqueante em vez do painel. */
+$('btnAbrirCriar').onclick = () => { if (!exigirNome()) return; abrirPainelCriar(); };
 $('btnFecharCriar').onclick = fecharPainelCriar;
 $('modalCriar').addEventListener('click', e => { if (e.target === $('modalCriar')) fecharPainelCriar(); });
-$('btnAbrirRapida').onclick = abrirPainelRapida;
+$('btnAbrirRapida').onclick = () => { if (!exigirNome()) return; abrirPainelRapida(); };
 $('btnFecharRapida').onclick = fecharPainelRapida;
 $('modalRapida').addEventListener('click', e => { if (e.target === $('modalRapida')) fecharPainelRapida(); });
+
+/* ================= CADASTRO OBRIGATÓRIO (o portão) =================
+   Nome + imagem de perfil (foto OU emoji) são obrigatórios pra usar o
+   app; a chave Pix é opcional. Sem os dois, o painel de Perfil abre
+   em MODO BLOQUEANTE: sem botão Fechar, sem fechar tocando fora, com
+   o aviso #perfilAviso — e qualquer tentativa (Jogo Rápido, Criar
+   Mesa, entrar com código, Competições, link ?mesa=) cai nele, via
+   exigirNome(). Completou nome + imagem, o painel libera na hora
+   (verificarPortaoCadastro roda a cada mudança do perfil, dentro de
+   renderPerfilPreview) e, se havia uma mesa esperando (link ou sessão
+   salva), o app segue pra ela. Se ele apagar nome/imagem depois, o
+   portão volta a bloquear. */
+let cadastroBloqueado = false;
+let mesaPendenteAposCadastro = null; // código da mesa que espera o cadastro (link ?mesa= ou sessão salva)
+
+function cadastroCompleto(){
+  const nome = (($('inpNome').value || '').trim()) || meuNome;
+  return !!(nome && (minhaFoto || meuEmoji)); // foto ou emoji: os dois valem como imagem de perfil
+}
+
+function abrirCadastroBloqueante(){
+  cadastroBloqueado = true;
+  $('perfilAviso').style.display = 'block';
+  $('btnFecharPerfil').style.display = 'none';
+  abrirPainelPerfil();
+}
+
+function liberarCadastro(){
+  if (!cadastroBloqueado) return;
+  cadastroBloqueado = false; // ANTES de fechar: a guarda do fechar respeita a flag
+  meuNome = ($('inpNome').value || '').trim() || meuNome;
+  salvarSessao(); salvarPix(); salvarPerfilNuvem();
+  $('perfilAviso').style.display = 'none';
+  $('btnFecharPerfil').style.display = '';
+  fecharPainelPerfil();
+  retomarMesaPendente();
+}
+
+/* Reavalia o portão a cada mudança do perfil (chamada de
+   renderPerfilPreview: digitou o nome, escolheu foto/emoji, removeu):
+   completou → libera; apagou nome/imagem → volta a bloquear. */
+function verificarPortaoCadastro(){
+  if (cadastroCompleto()){
+    if (cadastroBloqueado) liberarCadastro();
+  } else {
+    abrirCadastroBloqueante();
+  }
+}
+
+/* Depois do cadastro, segue pra mesa que estava esperando: se eu já
+   tenho assento nela (sessão salva/reconexão), assina direto; se é
+   link novo, entra nela como se tivesse tocado em Entrar. */
+function retomarMesaPendente(){
+  const cod = mesaPendenteAposCadastro;
+  mesaPendenteAposCadastro = null;
+  if (!cod || !db) return;
+  if (meuCodigo === cod && meuAssento !== null && meuAssento !== undefined){
+    refMesa = db.ref('mesas/' + meuCodigo);
+    assinarMesa();
+  } else {
+    entrarNaMesa(cod);
+  }
+}
 
 /* ================= APOSTA: AVISO ANTES DE ENTRAR NA MESA =================
    Entrar na mesa é aceitar a aposta SABENDO o valor: ao abrir o link
@@ -1582,13 +1698,25 @@ function assinarMesa(){
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
 }
 
-/* Link de convite ?mesa=CODIGO cai direto na mesa */
+/* Link de convite ?mesa=CODIGO cai direto na mesa — MAS o cadastro
+   vem primeiro: sem nome + imagem de perfil, o app abre no portão
+   (painel de Perfil bloqueante), guarda o código e segue pra mesa
+   assim que o cadastro completar (retomarMesaPendente). O mesmo vale
+   pra sessão salva: sem cadastro, não reconecta — espera o portão. */
 (function(){
   const cod = new URLSearchParams(location.search).get('mesa');
-  if (cod){
-    $('inpCodigo').value = cod.toUpperCase();
-    consultarApostaEntrada(cod.toUpperCase()); // link de convite já mostra o valor da aposta antes de entrar
-    if (meuCodigo === cod.toUpperCase() && meuAssento !== null && meuNome && db){
+  const codMesa = cod ? cod.toUpperCase() : null;
+  if (codMesa){
+    $('inpCodigo').value = codMesa;
+    consultarApostaEntrada(codMesa); // link de convite já mostra o valor da aposta antes de entrar
+  }
+  if (!cadastroCompleto()){
+    mesaPendenteAposCadastro = codMesa || ((meuCodigo && meuAssento !== null && meuAssento !== undefined) ? meuCodigo : null);
+    abrirCadastroBloqueante();
+    return;
+  }
+  if (codMesa){
+    if (meuCodigo === codMesa && meuAssento !== null && meuNome && db){
       refMesa = db.ref('mesas/' + meuCodigo);
       assinarMesa();
     }
@@ -2418,6 +2546,9 @@ function mostrarTela(id){
   for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador']) $(t).style.display = (t === id ? 'block' : 'none');
   // Na mesa (jogando ou assistindo), o fundo da página vira o cinza concreto
   document.body.classList.toggle('naMesa', id === 'telaJogo' || id === 'telaEspectador');
+  // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
+  // nas outras telas a foto some (espera/fim no verde, jogo no cinza)
+  document.body.classList.toggle('noLobby', id === 'telaLobby');
   // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
   // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
   // com a tela já visível e o tampo mensurável.
@@ -3796,7 +3927,7 @@ function ligarBotoesCamp(box){
   });
 }
 
-$('btnCampeonato').onclick = () => { campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); };
+$('btnCampeonato').onclick = () => { if (!exigirNome()) return; campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); };
 $('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; sincronizarVivas(); };
 $('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')){ $('modalCampeonato').style.display = 'none'; sincronizarVivas(); } });
 
@@ -4822,11 +4953,16 @@ function renderPerfilPreview(){
   const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
   const htmlAvatar = avatarHtml({ name: nomeAtual, photo: minhaFoto, emoji: meuEmoji }, 'grande');
   box.innerHTML = htmlAvatar;
-  // A lateral do lobby mostra o MESMO avatar + a saudação "Olá, {nome}"
+  // O bloco central do lobby (embaixo do título COPO SUJO) mostra o
+  // MESMO avatar, maior, com o NOME do jogador embaixo da foto
   const lado = $('lobbyAvatar'); if (lado) lado.innerHTML = htmlAvatar;
-  const ola = $('lobbyOla'); if (ola) ola.textContent = 'Olá, ' + nomeAtual;
+  const nomeEl = $('lobbyNome'); if (nomeEl) nomeEl.textContent = (($('inpNome').value || '').trim() || meuNome) || 'Sem nome';
   $('btnSemFoto').style.display = (minhaFoto || meuEmoji) ? 'block' : 'none';
   $('btnSemFoto').textContent = meuEmoji ? 'Remover emoji' : 'Remover foto';
+  // Cadastro obrigatório: TODA mudança do perfil (nome digitado, foto
+  // ou emoji escolhido/removido) reavalia o portão — completou, libera
+  // na hora; apagou nome/imagem, volta a bloquear.
+  if (typeof verificarPortaoCadastro === 'function') verificarPortaoCadastro();
 }
 /* Avatar por EMOJI (pedido do Loy): conjunto enxuto na pegada
    agressiva/personagens — caveira, zumbi, mago, coringa, ursinho…
