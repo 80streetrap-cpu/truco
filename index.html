@@ -755,7 +755,7 @@ function sairDaMesa(){
   }
   if (refMesa) refMesa.off();
   if (typeof pararChat === 'function') pararChat();
-  refMesa = null; st = null; meuCodigo = ''; meuAssento = null; salvarSessao();
+  refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
   history.replaceState(null, '', location.pathname);
   render();
 }
@@ -1320,10 +1320,11 @@ function mostrarTela(id){
   for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo']) $(t).style.display = (t === id ? 'block' : 'none');
 }
 
-let faseAnteriorRender = null; // pra tentar travar a paisagem a cada entrada na fase "playing"
+let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
 function render(){
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
-  // Mudou pra "playing" e a tela tá em pé? Tenta travar em paisagem de novo (barato, sem loop).
+  // Mudou pra "playing" e a tela tá em pé? Só rede de segurança: a função só
+  // age se ainda não tentou nesta mesa (a tentativa normal é na entrada).
   if (st && st.phase === 'playing' && faseAnteriorRender !== 'playing'){
     if (window.matchMedia && window.matchMedia('(orientation: portrait)').matches && typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem();
   }
@@ -1743,12 +1744,19 @@ renderPerfilPreview();
 
 /* ============================ PAISAGEM: o jogo é com o celular deitado ============================
    1) o manifest já pede landscape (app instalado abre deitado);
-   2) ao entrar na mesa, tenta travar a orientação (só funciona com
-      fullscreen/gesto — onde o navegador não deixa, não quebra nada);
+   2) UMA tentativa de travar a orientação por entrada na mesa (o toque no
+      botão de entrar/criar já é o gesto que o Android pede), protegida
+      pela flag paisagemTentada — que reseta ao sair da mesa. Toque nenhum
+      durante o jogo chama fullscreen/orientação: repetir a chamada a cada
+      toque fazia o Chrome Android pular o layout, mostrar avisos do
+      sistema e derrubar a trava (era o bug dos botões de zoação);
    3) em retrato durante a partida, o aviso "vire o celular" cobre a mesa. */
+let paisagemTentada = false; // já tentou travar a paisagem nesta sessão de mesa?
 function tentarTravarPaisagem(){
+  if (paisagemTentada) return; // uma vez por mesa — nunca por toque ou render
   try {
     if (!('ontouchstart' in window)) return; // foco em celular/tablet
+    paisagemTentada = true;
     const el = document.documentElement;
     if (el.requestFullscreen && !document.fullscreenElement){
       const p = el.requestFullscreen();
@@ -1760,13 +1768,6 @@ function tentarTravarPaisagem(){
     }
   } catch(e) { /* navegador não permitiu: vale o aviso de virar o celular */ }
 }
-/* A PRIMEIRA interação em qualquer ponto do jogo já é o gesto que o Android
-   pede pra liberar fullscreen + trava de orientação: a partir dela, tenta
-   virar pra paisagem sozinho, sem o jogador precisar fazer nada a mais.
-   A função se autoprotege (só tenta se ainda não estiver em fullscreen). */
-document.addEventListener('pointerdown', function(){
-  if (meuAssento !== null && meuAssento !== undefined) tentarTravarPaisagem();
-}, { passive: true });
 function atualizarAvisoVirar(){
   const el = $('avisoVirar'); if (!el) return;
   const emMesa = !!(st && meuAssento !== null && meuAssento !== undefined);
