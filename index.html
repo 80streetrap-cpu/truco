@@ -24,9 +24,9 @@
   /* Na mesa (jogo ou espectador), o fundo vira o CINZA CONCRETO do print:
      a classe é ligada pelo mostrarTela. */
   body.naMesa {
-    background: #83837d;
+    background: #63625b;
     background:
-      radial-gradient(ellipse at 50% 36%, #9d9d97 0%, #87877f 52%, #5d5d58 100%);
+      radial-gradient(ellipse at 50% 36%, #7d7d75 0%, #63625b 52%, #42413a 100%);
   }
   button {
     font-family: inherit; border: none; border-radius: 12px; cursor: pointer;
@@ -389,30 +389,22 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.75);
   }
   #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
-  /* Mesa de PLÁSTICO AMARELA QUADRADA (o clássico do app, aprovado pelo
-     Loy — o losango em perspectiva foi testado e REJEITADO por ele:
-     "pode colocar um quadrado normal porém grande"). Tampo quadrado de
-     cantos arredondados desenhado em CSS puro (degradê amarelo, borda
-     externa e a borda INTERNA do tampo no ::after), GRANDE — a caixa da
-     mesa domina a área de jogo (proporção 4/3). No centro do tampo, a
-     NOSSA logo Street Rap. */
+  /* Mesa = A FOTO que o Loy mandou (mesa de plástico em perspectiva
+     sobre o chão cinza): a foto É o tampo — o contêiner tem a proporção
+     real dela (1079×858) e a foto preenche 100%×100%. A COR da foto
+     (amarela/azul/branca) vem do estado da partida (corMesa) e é
+     aplicada pelo JS (aplicarCorMesa); o default do CSS é a amarela.
+     GRANDE: a caixa domina a área de jogo. No centro do tampo da foto
+     (~50%,38%), a NOSSA logo Street Rap. */
   #mesa, #espMesa {
-    position: relative; aspect-ratio: 4 / 3; width: calc(100% - 8px);
+    position: relative; aspect-ratio: 1079 / 858; width: calc(100% - 8px);
     margin: 54px auto 8px;
-    background: linear-gradient(180deg, #ffe93d 0%, #ffd400 48%, #f0b400 100%);
-    border: 3px solid #b8860b; border-radius: 26px;
-    box-shadow: 0 18px 34px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -14px 26px rgba(146,104,0,.28);
-  }
-  /* Borda interna do tampo (a moldura clássica da mesa de plástico) */
-  #mesa::after, #espMesa::after {
-    content:''; position:absolute; inset:12px; z-index:0; pointer-events:none;
-    border: 2.5px solid rgba(146,104,0,.45); border-radius: 16px;
-    background: rgba(255,255,255,.05);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+    background-image: url('mesa-foto-amarela.jpg');
+    background-size: 100% 100%; background-position: center; background-repeat: no-repeat;
   }
   #mesaLogo, #espMesaLogo {
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width: 46%; max-width: 300px; opacity:.55; pointer-events:none; z-index:0;
+    position:absolute; left:50%; top:38%; transform:translate(-50%,-50%);
+    width: 22%; max-width: 180px; opacity:.55; pointer-events:none; z-index:0;
     /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
     filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
   }
@@ -451,24 +443,26 @@
      logo do centro, como numa mesa de truco de verdade. O #centro vira a
      área central da mesa (também é o alvo do arrastar) e cada .slot tem
      sua posição pelo assento: baixo/topo/esq/dir. */
-  /* No QUADRADO, a área da vaza é o miolo do tampo (44% × 62%, centrada
-     no centro da mesa): os slots ficam na frente de cada jogador, em
-     volta da logo do centro, sem encostar nas bordas do tampo. */
+  /* Na FOTO, a área da vaza é o LOSANGO INTERNO do tampo: vértices em
+     ~(50%,14%) / (82%,38%) / (50%,62%) / (18%,38%) do contêiner. O
+     #centro cobre exatamente essa caixa (left:18%, top:14%, 64%×48%)
+     e os slots são posicionados DENTRO dele de modo que o CENTRO de
+     cada carta caia na frente do seu jogador, já sobre o tampo:
+     minha (50%,54%), adversário (50%,22%), esq (31%,38%), dir (69%,38%). */
   #centro, #espCentro {
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1;
-    width: 44%; height: 62%;
-    background: radial-gradient(ellipse at center, rgba(122,82,0,.12) 0%, rgba(122,82,0,0) 70%);
+    position:absolute; left:18%; top:14%; z-index:1;
+    width: 64%; height: 48%;
     border-radius: 18px;
   }
   /* A VIRA mora colada no monte (como na mesa de verdade: vira do lado do
      baralho), sobre o tampo, no canto inferior esquerdo, junto do monte. */
   #viraBox, #espViraBox {
-    position:absolute; left: calc(3.5% + var(--tampoW) * .112); bottom: 4%;
+    position:absolute; left: calc(26% + var(--tampoW) * .078); top: 50%; transform: translateY(-50%);
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
   #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: calc(var(--tampoW) * .016); }
-  #espViraBox { left: calc(3.5% + var(--tampoWEsp) * .112); }
+  #espViraBox { left: calc(26% + var(--tampoWEsp) * .078); }
   #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: calc(var(--tampoWEsp) * .016); }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .046); }
@@ -484,10 +478,13 @@
   #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .052); top: calc(var(--tampoWEsp) * .01); left: calc(var(--tampoWEsp) * .014); }
   #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .04); top: calc(var(--tampoWEsp) * .06); left: calc(var(--tampoWEsp) * .014); }
   #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .086); right: calc(var(--tampoWEsp) * .012); }
-  .slot-baixo { left:50%; bottom:0; transform:translateX(-50%); }
-  .slot-topo  { left:50%; top:0; transform:translateX(-50%); }
-  .slot-esq   { left:0; top:50%; transform:translateY(-50%); }
-  .slot-dir   { right:0; top:50%; transform:translateY(-50%); }
+  /* Posições DENTRO do #centro (a caixa do losango interno): os % são
+     calculados pra o centro da carta cair nas coordenadas do tampo da
+     foto — baixo (50%,54%), topo (50%,22%), esq (31%,38%), dir (69%,38%). */
+  .slot-baixo { left:50%; top:83.3%; transform:translate(-50%,-50%); }
+  .slot-topo  { left:50%; top:16.7%; transform:translate(-50%,-50%); }
+  .slot-esq   { left:20.3%; top:50%; transform:translate(-50%,-50%); }
+  .slot-dir   { left:79.7%; top:50%; transform:translate(-50%,-50%); }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
   /* Destaque da carta que está GANHANDO a vaza: anel dourado no slot dela */
   .slot.ganhando { border: 2px solid rgba(255,217,77,.95); }
@@ -533,7 +530,14 @@
      a margem negativa é fração da mesa — encolhe junto com ela. Só as
      CARTAS encostam no tampo; avatar/nome e o ENCOBERTA alinham na base
      da fileira e ficam inteiros abaixo da borda. */
-  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top: calc(var(--tampoW) * -.13); position:relative; z-index:6; }
+  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top: calc(var(--tampoW) * -.13); position:relative; z-index:6; pointer-events:none; }
+  /* A caixa da #maoLinha tem a largura TODA da tela e monta sobre a base
+     da grade do jogo — em paisagem ela ficava POR CIMA do fim do dock de
+     ações (z 6 > z do dock) e ENGOLIA o toque bem no 🏁 Encerrar partida,
+     que é o último botão do dock: foi o bug do Loy ("o Encerrar não
+     funciona" com o celular deitado). Por isso a fileira é transparente
+     pros toques e só os filhos interativos (cartas e ENCOBERTA) os recebem. */
+  #maoLinha #minhaMao, #maoLinha #btnCoberta { pointer-events:auto; }
   #jogBaixo {
     position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none;
     flex:0 0 auto; z-index:1;
@@ -563,16 +567,13 @@
   @keyframes balanca { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
   #minhaMao .carta.balanca { animation: balanca .35s ease; }
 
-  /* ===== MONTE (BARALHO) na quina inferior esquerda da mesa =====
-     Pilha decorativa de versos com a marca Street Rap; é o ALVO do arrasto
-     pra jogar COBERTA. pointer-events:none — o alvo é testado por coordenada
-     no código do arrasto, então o monte nunca intercepta clique de ninguém. */
-  /* ===== MONTE (BARALHO) sobre o tampo, no canto inferior esquerdo =====
-     Pilha de versos com a marca Street Rap, no canto inferior esquerdo
-     do tampo, com a vira colada ao lado; é o ALVO do arrasto pra jogar
-     COBERTA. pointer-events:none — o alvo é testado por coordenada no
-     código do arrasto. O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
-  #monte, #espMonte { position:absolute; left:3.5%; bottom:4%; z-index:1; text-align:center; pointer-events:none; }
+  /* ===== MONTE (BARALHO) sobre o tampo da FOTO, na área esquerda-baixa
+     do losango (centro em ~(26%,50%) do contêiner), com a vira colada ao
+     lado direito; é o ALVO do arrasto pra jogar COBERTA.
+     pointer-events:none — o alvo é testado por coordenada no código do
+     arrasto, então o monte nunca intercepta clique de ninguém.
+     O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
+  #monte, #espMonte { position:absolute; left:26%; top:50%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
   .montePilha { position:relative; width: calc(var(--tampoW) * .092); height: calc(var(--tampoW) * .131); margin:0 auto; transition: transform .12s, filter .12s; }
   #espMonte .montePilha { width: calc(var(--tampoWEsp) * .092); height: calc(var(--tampoWEsp) * .131); }
   .monteCarta { position:absolute; width: calc(var(--tampoW) * .08); height: calc(var(--tampoW) * .116); border-radius: calc(var(--tampoW) * .014); }
@@ -657,7 +658,7 @@
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:1%; bottom:24%; width:220px; height:128px; z-index:6;
+    position:absolute; left:calc(26% - 100px); top:calc(50% - 122px); width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
   #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
@@ -699,7 +700,7 @@
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
   #zoaSplash, #espZoaSplash {
-    position:absolute; left:2%; bottom:7%; width:120px; z-index:5;
+    position:absolute; left:calc(26% - 60px); top:calc(50% - 62px); width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -828,25 +829,24 @@
     #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; padding-right: 160px; }
     #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; padding-right: 160px; }
     #jogoGrid { display:flex; gap:10px; align-items:stretch; }
-    /* QUADRADO dominante: a caixa da mesa (proporção 4/3, da regra base)
-       usa praticamente toda a altura útil e o que couber da largura —
-       a caixa É o tampo (sem pernas/arte em volta), então tudo que era
-       altura vira mesa de verdade. A folga do topo (36px) é o lugar do
-       adversário, que pendura acima da borda superior.
+    /* FOTO dominante: a caixa da mesa (proporção real da foto,
+       1079/858 ≈ 1.2576, da regra base) usa praticamente toda a altura
+       útil e o que couber da largura. A folga do topo (36px) é o lugar
+       do adversário, que pendura acima da borda superior.
        Desconto de largura = MÍNIMO REAL das colunas: 58px do trilho de
        zoação (padding esquerdo) + 10px de gap + 168px do dock de ações
        + 8px de padding direito = 244px. Teto solto pra 760px: quem
        segura a mesa em celular paisagem é o termo da altura, não o teto. */
-    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.3333), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
+    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.2576), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
     /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
        quase toda; a altura desconta o respiro de baixo (jogador
        pendurado sob a mesa) pra caber sem rolagem. */
-    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.3333), calc(100dvw - 70px), 640px); min-width: 176px; margin: 40px auto 108px; }
+    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.2576), calc(100dvw - 70px), 640px); min-width: 176px; margin: 40px auto 108px; }
     /* Coluna da direita vira o DOCK das ações: botões ancorados no CANTO
        INFERIOR DIREITO (justify-content:flex-end), tamanho médio.
        position+z-index: os botões pintam SEMPRE acima das plaquinhas
        laterais (jogEsq/jogDir) que penduram pra fora da mesa. */
-    #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; padding-top:6px; position:relative; z-index:3; }
+    #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; padding-top:6px; position:relative; z-index:8; }
     #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
     #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:42px; padding: 8px 6px; font-size: 14.5px; }
     #acoes .btn-truco { font-size: 16.5px; letter-spacing: .5px; }
@@ -979,9 +979,9 @@
   <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
     <div id="mesa">
-      <!-- Mesa QUADRADA clássica: o tampo é o próprio #mesa (CSS: degradê
-           amarelo, cantos arredondados e borda interna) — a logo Street
-           Rap vai por cima, no centro -->
+      <!-- Mesa = A FOTO do Loy (fundo do #mesa, cor sorteada por
+           partida: mesa-foto-amarela/azul/branca.jpg) — a logo Street
+           Rap vai por cima, no centro do tampo da foto -->
       <img id="mesaLogo" src="mesa-logo.png" alt="">
       <div id="viraBox"></div>
       <div id="monte">
@@ -1057,7 +1057,7 @@
   <div id="espEvento"></div>
   <div id="espTimer"><span id="espTimerTxt"></span></div>
   <div id="espMesa">
-    <!-- Mesa QUADRADA clássica (mesmo CSS do jogo) com a logo no centro -->
+    <!-- Mesa = A FOTO do Loy (mesmo fundo do jogo, cor do estado) com a logo no centro do tampo -->
     <img id="espMesaLogo" src="mesa-logo.png" alt="">
     <div id="espViraBox"></div>
     <div id="espMonte">
@@ -1488,7 +1488,7 @@ $('btnCriar').onclick = () => {
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf, match: { A: 0, B: 0 }, matchOver: false,
-    apostaValor, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
+    apostaValor, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
     trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
@@ -1619,7 +1619,7 @@ function sairDaMesa(){
 
 $('btnIniciar').onclick = () => {
   if (!st || meuAssento !== st.hostSeat) return;
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null };
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, corMesa: sortearCorMesa() };
   escrever(patch);
   setTimeout(() => novaMao(Object.assign({}, st, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
 };
@@ -1634,7 +1634,7 @@ $('btnRevanche').onclick = () => {
   // Partida encerrada (ou partida única): revanche zera TUDO — menos o saldo
   // da aposta, que ACUMULA entre partidas da mesma mesa (partidaSeq avança
   // pra próxima partida poder ser contabilizada; apostaUltimo é limpo).
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (st.partidaSeq || 1) + 1, apostaUltimo: null, lastEvent: 'Revanche! Placar zerado.' };
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (st.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
   escrever(patch);
   setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
 };
@@ -2428,6 +2428,25 @@ function mostrarTela(id){
    --tampoW/--tampoWEsp, das quais TODOS os tamanhos de carta derivam
    (jogadas 14%, mão 17%, monte/vira/minis idem). É a correção da causa
    do bug das cartas gigantes: tamanho de carta não é mais px solto. */
+/* ============ COR DA MESA (a foto tem 3 cores) ============
+   A cor é da PARTIDA e igual pra todos: sorteada quando uma partida
+   começa — na criação da mesa, no Iniciar do anfitrião e na revanche
+   completa (quem executa o início grava `corMesa` no estado) — e FIXA
+   até o matchOver. Nas mãos seguintes e no próximo jogo do melhor de 3
+   a cor NÃO muda. Todos os clientes e o espectador leem do estado;
+   mesa antiga sem o campo = 'amarela'. */
+const CORES_MESA = ['amarela', 'azul', 'branca'];
+CORES_MESA.forEach(c => { const i = new Image(); i.src = 'mesa-foto-' + c + '.jpg'; }); // pré-carrega as 3 fotos
+function sortearCorMesa(){ return CORES_MESA[Math.floor(Math.random() * CORES_MESA.length)]; }
+function aplicarCorMesa(el, cor){
+  if (!el) return;
+  const c = CORES_MESA.indexOf(cor) >= 0 ? cor : 'amarela';
+  if (el.dataset.corMesa !== c){
+    el.dataset.corMesa = c;
+    el.style.backgroundImage = "url('mesa-foto-" + c + ".jpg')";
+  }
+}
+
 let escalaRetry = 0; // tentativas seguidas de medir o tampo ainda oculto
 function atualizarEscalaMesa(){
   const m = $('mesa');
@@ -2568,6 +2587,7 @@ function cabecaJogador(assento){
 
 function renderJogo(){
   mostrarTela('telaJogo');
+  aplicarCorMesa($('mesa'), st && st.corMesa); // foto da mesa na cor da partida (estado)
   atualizarEscalaMesa();
   requestAnimationFrame(atualizarEscalaMesa);
   const n = st.mode;
@@ -3904,7 +3924,7 @@ function jogarConfrontoCamp(id, confId){
       phase: 'lobby',
       scores: { A: 0, B: 0 },
       bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
-      apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
+      apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
       campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
       hands: {}, vira: null,
@@ -4219,6 +4239,7 @@ function cabecaJogadorEsp(assento){
 
 function renderEspectador(){
   mostrarTela('telaEspectador');
+  aplicarCorMesa($('espMesa'), stEsp && stEsp.corMesa); // público vê a mesma cor da partida
   atualizarEscalaMesa();
   requestAnimationFrame(atualizarEscalaMesa);
   const base = stEsp;
@@ -4572,7 +4593,7 @@ function mesaRapidaBase(variante, evento, tamanho){
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
-    apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
+    apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
     rapida: true,
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
@@ -4913,7 +4934,11 @@ function tentarTravarPaisagem(){
 function atualizarAvisoVirar(){
   const el = $('avisoVirar'); if (!el) return;
   const emMesa = !!((st && meuAssento !== null && meuAssento !== undefined) || modoEsp);
-  const retrato = !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+  // Retrato de VERDADE, pela geometria da janela: em paisagem (largura >
+  // altura) o aviso NUNCA cobre a tela. O matchMedia de orientação pode
+  // demorar a virar em alguns Androids e deixava o véu (z 999) por cima
+  // dos botões mesmo com o celular deitado — geometria não mente.
+  const retrato = window.innerHeight > window.innerWidth;
   el.style.display = (emMesa && retrato) ? 'flex' : 'none';
 }
 window.addEventListener('resize', atualizarAvisoVirar);
