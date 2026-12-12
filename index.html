@@ -91,11 +91,18 @@
      Tela de espera própria: status, variante e o contador regressivo de
      1 minuto bem grande — zerou sem parear, entra o 🤖 Bot. */
   #filaContagem { font-size:52px; font-weight:800; color:#ffd94d; text-align:center; margin:8px 0 2px; letter-spacing:2px; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
-  /* Chips da partida rápida: 4 opções combinadas (Mineira 2 · Mineira 4 ·
-     Paulista 2 · Paulista 4) — um toque escolhe variante E jogadores. */
+  /* Botões da partida rápida: duas escolhas separadas em dois grupos —
+     variante (Mineira · Paulista) e jogadores (2 pessoas · 4 pessoas). */
   .chipsRapida { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .chipRapida { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:12px 6px; font-size:16px; }
   .chipRapida.sel { background: linear-gradient(180deg,#39d353,#1f9d43); box-shadow: 0 3px 0 #14662c; }
+  /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
+     selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
+     com o VERDE da rápida. */
+  .chipsCriar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chipCriar { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:12px 6px; font-size:16px; }
+  .chipCriar.sel { background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
+  .chipCriar.largo { grid-column: 1 / -1; }
   .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
   .assento { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:16px; }
   .assento:last-child { border-bottom:none; }
@@ -555,41 +562,37 @@
 
   <div class="cardbox">
     <h3>⚡ Partida rápida</h3>
-    <div class="chipsRapida" id="chipsRapida">
-      <button type="button" class="chipRapida sel" data-op="mineira_2">Mineira 2</button>
-      <button type="button" class="chipRapida" data-op="mineira_4">Mineira 4</button>
-      <button type="button" class="chipRapida" data-op="paulista_2">Paulista 2</button>
-      <button type="button" class="chipRapida" data-op="paulista_4">Paulista 4</button>
+    <div class="chipsRapida" id="chipsRapidaVar">
+      <button type="button" class="chipRapida sel" data-var="mineira">Mineira</button>
+      <button type="button" class="chipRapida" data-var="paulista">Paulista</button>
+    </div>
+    <div class="chipsRapida mt" id="chipsRapidaQtd">
+      <button type="button" class="chipRapida sel" data-qtd="2">2 pessoas</button>
+      <button type="button" class="chipRapida" data-qtd="4">4 pessoas</button>
     </div>
     <button id="btnJogarRapido" class="btn-green mt" style="width:100%; font-size:20px">▶️ Jogar agora</button>
   </div>
 
   <div class="cardbox">
     <h3>Criar uma mesa</h3>
-    <div class="row">
-      <select id="selVariante">
-        <option value="mineira" selected>Mineira (manilhas fixas)</option>
-        <option value="paulista">Paulista (com vira)</option>
-      </select>
-      <select id="selModo">
-        <option value="4">4 jogadores (duplas)</option>
-        <option value="2">2 jogadores</option>
-      </select>
+    <div class="chipsCriar" id="chipsCriarVar">
+      <button type="button" class="chipCriar sel" data-var="mineira">Mineira</button>
+      <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
     </div>
-    <div class="row mt">
-      <select id="selPartida">
-        <option value="1">Partida: 1 jogo só</option>
-        <option value="3">Partida: Melhor de 3</option>
-      </select>
+    <div class="chipsCriar mt" id="chipsCriarQtd">
+      <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
+      <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
     </div>
-    <div class="row mt">
-      <select id="selAposta">
-        <option value="0">💰 Aposta por partida: sem aposta</option>
-        <option value="2">💰 Aposta por partida: R$ 2</option>
-        <option value="5">💰 Aposta por partida: R$ 5</option>
-        <option value="10">💰 Aposta por partida: R$ 10</option>
-        <option value="20">💰 Aposta por partida: R$ 20</option>
-      </select>
+    <div class="chipsCriar mt" id="chipsCriarPartida">
+      <button type="button" class="chipCriar sel" data-partida="1">Partida única</button>
+      <button type="button" class="chipCriar" data-partida="3">Melhor de 3</button>
+    </div>
+    <div class="chipsCriar mt" id="chipsCriarAposta">
+      <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
+      <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
+      <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
+      <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
+      <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
     </div>
     <button id="btnCriar" class="btn-gold mt" style="width:100%">Criar mesa</button>
   </div>
@@ -747,7 +750,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Toca numa opção (Mineira 2, Mineira 4, Paulista 2 ou Paulista 4) e em ▶️ Jogar agora: você entra na fila e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
+      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Escolhe Mineira ou Paulista e 2 ou 4 pessoas, e toca em ▶️ Jogar agora: você entra na fila e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
       <p class="ajudaItem"><b>🪑 Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
       <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
@@ -953,12 +956,49 @@ function exigirDb(){
   return true;
 }
 
+/* Botões do CRIAR MESA: quatro grupos independentes, mesmo padrão dos
+   da partida rápida — um toque troca só a escolha daquele grupo.
+   O selecionado é o AMARELO (.chipCriar.sel), diferente do verde da rápida. */
+let criarVariante = 'mineira'; // Mineira pré-selecionada
+let criarModo = 2;             // 2 pessoas pré-selecionado
+let criarPartida = 1;          // Partida única pré-selecionada
+let criarAposta = 0;           // Sem aposta pré-selecionada (0 = sem aposta)
+
+document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    criarVariante = ch.getAttribute('data-var') || 'mineira';
+  };
+});
+document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    criarModo = parseInt(ch.getAttribute('data-modo'), 10) || 2;
+  };
+});
+document.querySelectorAll('#chipsCriarPartida .chipCriar').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('#chipsCriarPartida .chipCriar').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    criarPartida = parseInt(ch.getAttribute('data-partida'), 10) || 1;
+  };
+});
+document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    criarAposta = parseInt(ch.getAttribute('data-aposta'), 10) || 0;
+  };
+});
+
 $('btnCriar').onclick = () => {
   if (!exigirNome() || !exigirDb()) return;
-  const variant = $('selVariante').value;
-  const mode = parseInt($('selModo').value, 10);
-  const bestOf = parseInt($('selPartida').value, 10) || 1;
-  const apostaValor = parseInt($('selAposta').value, 10) || 0; // 0 = sem aposta
+  const variant = criarVariante;
+  const mode = criarModo;
+  const bestOf = criarPartida || 1;
+  const apostaValor = criarAposta || 0; // 0 = sem aposta
   meuCodigo = codigoMesa();
   meuAssento = 0;
   const mesa = {
@@ -2970,16 +3010,30 @@ const FILA_BATIDA_MS = 5000;   // heartbeat de quem está na fila
 const FILA_JANELA_MS = 90000;  // heartbeat mais velho que 90s = entrada morta
 const FILA_ESPERA_MS = 60000;  // 1 minuto procurando gente de verdade — zerou, o mais antigo monta a mesa e os bots completam
 let fila = null;               // { opcao, variante, tamanho, desde, expirou, refEu, refVar, ouvinte, batidaId, relogioId, pareando }
-let rapidaOpcao = 'mineira_2'; // opção combinada dos chips (Mineira 2 pré-selecionada)
+let rapidaVariante = 'mineira'; // botão de variante (Mineira pré-selecionada)
+let rapidaTamanho = 2;          // botão de jogadores (2 pessoas pré-selecionado)
+
+/* A fila continua endereçada pela combinação variante_tamanho
+   (/mesas/_fila/{variante}_{2|4}) — só a UI de seleção mudou. */
+function rapidaOpcaoAtual(){ return rapidaVariante + '_' + rapidaTamanho; }
 
 function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
 
-/* Chips da partida rápida: um toque escolhe variante E jogadores */
-document.querySelectorAll('.chipRapida').forEach(ch => {
+/* Botões da partida rápida: dois grupos independentes — um toque no
+   grupo da variante troca só a variante; um toque no grupo de
+   jogadores troca só o tamanho. */
+document.querySelectorAll('#chipsRapidaVar .chipRapida').forEach(ch => {
   ch.onclick = () => {
-    document.querySelectorAll('.chipRapida').forEach(c => c.classList.remove('sel'));
+    document.querySelectorAll('#chipsRapidaVar .chipRapida').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
-    rapidaOpcao = ch.getAttribute('data-op') || 'mineira_2';
+    rapidaVariante = ch.getAttribute('data-var') || 'mineira';
+  };
+});
+document.querySelectorAll('#chipsRapidaQtd .chipRapida').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('#chipsRapidaQtd .chipRapida').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    rapidaTamanho = parseInt(ch.getAttribute('data-qtd'), 10) || 2;
   };
 });
 
@@ -2987,10 +3041,10 @@ document.querySelectorAll('.chipRapida').forEach(ch => {
 $('btnJogarRapido').onclick = () => {
   if (!exigirNome() || !exigirDb()) return;
   if (fila) return;
-  const partes = rapidaOpcao.split('_');
-  const variante = partes[0];
-  const tamanho = parseInt(partes[1], 10) || 2;
-  fila = { opcao: rapidaOpcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
+  const variante = rapidaVariante;
+  const tamanho = rapidaTamanho;
+  const opcao = rapidaOpcaoAtual();
+  fila = { opcao: opcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
   window.filaTelaAtiva = true;
   $('filaStatus').textContent = '🔍 Procurando jogadores…';
   $('filaVariante').textContent = (variante === 'paulista' ? 'Paulista' : 'Mineira') + ' · ' + tamanho + ' jogadores';
@@ -2998,9 +3052,9 @@ $('btnJogarRapido').onclick = () => {
   $('filaQtd').textContent = '1 de 4 jogadores';
   $('filaContagem').textContent = '1:00';
   mostrarTela('telaFila');
-  const refEu = refFilaOpcao(rapidaOpcao).child(meuDeviceId);
+  const refEu = refFilaOpcao(opcao).child(meuDeviceId);
   fila.refEu = refEu;
-  fila.refVar = refFilaOpcao(rapidaOpcao);
+  fila.refVar = refFilaOpcao(opcao);
   refEu.onDisconnect().remove(); // fechou o app na fila: a entrada some sozinha
   refEu.set({ nome: meuNome, ts: Date.now(), desde: fila.desde }).catch(function(){});
   fila.batidaId = setInterval(() => { if (fila && fila.refEu) fila.refEu.update({ ts: Date.now() }).catch(function(){}); }, FILA_BATIDA_MS);
