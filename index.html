@@ -40,6 +40,25 @@
   .row { display: flex; gap: 10px; } .row > * { flex: 1; }
   .mt { margin-top: 12px; } .center { text-align: center; }
   #fbAviso { display:none; background:#7a5200; color:#ffe9a8; text-align:center; font-size:13px; padding:8px 10px; }
+  /* Barrinha de presença: faixa fina no TOPO de tudo (lobby, espera, jogo
+     e fim) — fica no fluxo da página, acima das telas, sem cobrir nada. */
+  #barraOnline {
+    display:none; text-align:center; font-size:13px; font-weight:700; color:#c8f7d4;
+    background: rgba(0,0,0,.38); border-bottom: 1px solid rgba(255,255,255,.14);
+    padding: 5px 10px; letter-spacing:.2px;
+  }
+  /* Ranking global (atrás do botão 🏆 Ranking do lobby, abre num modal):
+     linhas curtas medalha/nome à esquerda, pontos em destaque + vitórias */
+  #modalRanking {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #rankingLista { max-height: 46vh; overflow-y:auto; text-align:left; }
+  .rankLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:15px; }
+  .rankLinha:last-child { border-bottom:none; }
+  .rankLinha .rankNome { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rankLinha .rankNums { white-space:nowrap; opacity:.92; font-size:14px; }
+  .rankLinha .rankPts { font-weight:800; color:#ffd94d; font-size:16px; }
   .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
   .assento { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:16px; }
   .assento:last-child { border-bottom:none; }
@@ -472,6 +491,7 @@
 </head>
 <body>
 <div id="fbAviso">⚠️ Firebase ainda não configurado — o jogo abre, mas as mesas online precisam da configuração.</div>
+<div id="barraOnline"></div>
 
 <!-- ================= LOBBY ================= -->
 <div id="telaLobby" class="wrap">
@@ -540,6 +560,8 @@
     </div>
     <p class="pequeno mt">Quem te convidou manda um link — abrindo o link você cai direto na mesa.</p>
   </div>
+
+  <button id="btnRanking" class="btn-ghost mt" style="width:100%">🏆 Ranking</button>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -639,6 +661,16 @@
       <button id="modalBtnNao" class="btn-ghost">Continuar jogando</button>
       <button id="modalBtnSim" class="btn-red">Encerrar</button>
     </div>
+  </div>
+</div>
+
+<!-- ================= RANKING (abre pelo botão 🏆 Ranking do lobby) ================= -->
+<div id="modalRanking" style="display:none">
+  <div class="modalCard">
+    <div class="modalTitulo">🏆 Ranking</div>
+    <p class="modalTexto">Quem mais ganhou na turma — cada partida vencida vale <b>3 pontos</b>.</p>
+    <div id="rankingLista" class="mt"></div>
+    <button id="btnFecharRanking" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -917,7 +949,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); render(); });
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -2113,6 +2145,154 @@ $('btnZerarAposta').onclick = () => {
     escrever({ apostaSaldo: zerado, apostaUltimo: null });
   });
 };
+
+/* ============================ PRESENÇA (quantas pessoas online) ============================
+   Barrinha fina no topo de TODAS as telas: "🟢 X pessoas online agora".
+   Cada aparelho se registra num nó reservado dentro de /mesas —
+   /mesas/_online/{deviceId} — porque as regras publicadas do banco só
+   liberam leitura/escrita em /mesas/{codigo} (e "_online" entra como um
+   "código" qualquer pras regras). NENHUMA tela lista as mesas (toda
+   leitura é por código direto, de 4 letras), então esse nó nunca aparece
+   como mesa jogável — e nem digitando dá pra "entrar" nele.
+   Presença = heartbeat: grava { ts } ao abrir e a cada 25s; conta como
+   online quem tem heartbeat dos últimos 60s. Ao desconectar, o
+   onDisconnect apaga o registro na hora; registro preso de aba que
+   morreu sem limpar é ignorado pela janela de 60s e apagado pela faxina
+   (qualquer cliente apaga registros com mais de 10 minutos). */
+const PRESENCA_MS = 25000;       // de quanto em quanto tempo o coração bate
+const ONLINE_JANELA_MS = 60000;  // heartbeat dentro de 60s = online
+const PRESENCA_LIXO_MS = 600000; // faxina: registro com +10min é apagado
+function iniciarPresenca(){
+  if (!db || !meuDeviceId) return; // sem nuvem, a barrinha simplesmente não aparece
+  const refEu = db.ref('mesas/_online/' + meuDeviceId);
+  const bater = () => {
+    refEu.onDisconnect().remove(); // (re)arma a limpeza ao desconectar — inclusive após reconexão
+    refEu.set({ ts: Date.now() }).catch(() => {});
+  };
+  bater();
+  setInterval(bater, PRESENCA_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bater(); }); // voltou pra aba: bate na hora
+  db.ref('mesas/_online').on('value', snap => {
+    const dados = snap.val() || {};
+    const agora = Date.now();
+    let online = 0;
+    Object.keys(dados).forEach(k => {
+      const ts = (dados[k] && dados[k].ts) || 0;
+      if (agora - ts <= ONLINE_JANELA_MS) online++;
+      else if (agora - ts > PRESENCA_LIXO_MS) db.ref('mesas/_online/' + k).remove().catch(() => {}); // faxina do registro preso
+    });
+    const barra = $('barraOnline');
+    barra.style.display = 'block';
+    barra.textContent = online === 1 ? '🟢 1 pessoa online agora' : '🟢 ' + online + ' pessoas online agora';
+  });
+}
+
+/* ============================ RANKING GLOBAL DA TURMA ============================
+   Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
+   botão "🏆 Ranking" do lobby (abre num modal, fechado por padrão).
+   Conta a PARTIDA inteira (nunca mãos nem jogos soltos do melhor de 3):
+   - cada jogador sentado ganha +1 partida jogada;
+   - quem venceu a partida ganha +1 vitória e +3 PONTOS;
+   - partida encerrada na mão com um time na frente conta igual;
+   - empate (ninguém na frente): conta a partida jogada, sem pontos.
+   Ordenação: pontos → vitórias → menos partidas. Pódio do Loy:
+   1º 🥇 ouro, 2º 🥉 bronze, 3º 🥈 prata (ordem dele, fora do padrão).
+
+   Os dados moram num nó reservado dentro de /mesas — /mesas/_ranking/
+   {nome} = { pontos, vitorias, partidas } — pelo mesmo motivo do
+   _online: as regras só liberam /mesas/{codigo}. A chave é o NOME do
+   jogador, mesmo critério do saldo da aposta. É GLOBAL: toda mesa
+   alimenta o mesmo ranking.
+
+   GUARDA ANTI-DUPLA-CONTAGEM (mesmo espírito da aposta): o marcador
+   rankingContabilizado = partidaSeq fica no estado da mesa. Quem vê o
+   fim da partida tenta contar, mas relê a mesa antes de gravar (se o
+   marcador já está lá, aborta) e grava os valores ABSOLUTOS calculados
+   da mesma base fresca do _ranking — dois clientes gravando "ao mesmo
+   tempo" gravam exatamente os mesmos números, nunca dobrado. */
+const PONTOS_POR_VITORIA = 3;
+const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
+let rankingGlobal = {};
+let rankingTentando = false; // trava local: minha contagem desta partida já está em andamento
+
+function assinarRanking(){
+  if (!db) return;
+  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); });
+}
+
+function renderRanking(){
+  const box = $('rankingLista');
+  if (!box) return;
+  const lista = Object.keys(rankingGlobal).map(nome => {
+    const r = rankingGlobal[nome] || {};
+    return { nome: nome, pontos: r.pontos || 0, vitorias: r.vitorias || 0, partidas: r.partidas || 0 };
+  }).filter(j => j.partidas > 0);
+  lista.sort((a, b) => (b.pontos - a.pontos) || (b.vitorias - a.vitorias) || (a.partidas - b.partidas));
+  if (!lista.length){
+    box.innerHTML = '<p class="pequeno center" style="padding:6px 0">Ninguém venceu ainda — joguem a primeira! 🏆</p>';
+    return;
+  }
+  box.innerHTML = lista.slice(0, 10).map((j, i) => {
+    const pos = i < 3 ? MEDALHAS_RANKING[i] : (i + 1) + '.';
+    const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
+    return '<div class="rankLinha"><span class="rankNome">' + pos + ' ' + escHtml(j.nome) + '</span>' +
+      '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span></div>';
+  }).join('');
+}
+
+$('btnRanking').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
+$('btnFecharRanking').onclick = () => { $('modalRanking').style.display = 'none'; };
+$('modalRanking').addEventListener('click', e => { if (e.target === $('modalRanking')) $('modalRanking').style.display = 'none'; });
+
+function verificarRanking(){
+  if (!st || !db || !refMesa) return;
+  if (st.phase !== 'gameEnd') return;                    // só no fim
+  const seq = st.partidaSeq || 1;
+  if ((st.rankingContabilizado || 0) === seq) return;    // esta partida já entrou no ranking
+  let vencedor = null;
+  if (st.encerradaManual){
+    vencedor = timeNaFrente(st);                         // encerrada na mão: quem estava na frente (ou null = empate)
+  } else {
+    if (!st.matchOver) return;                           // melhor de 3 em andamento: fim de JOGO não conta
+    vencedor = st.winner;                                // vencedor do último jogo = vencedor da partida
+  }
+  if (rankingTentando) return;
+  const base = st;
+  const jogadores = [];
+  for (let s = 0; s < base.mode; s++){
+    if (base.seats && base.seats[s]) jogadores.push({ nome: nomeJogador(base, s), venceu: !!vencedor && timeDoAssento(s) === vencedor });
+  }
+  if (!jogadores.length) return;
+  rankingTentando = true;
+  // Relê a mesa antes de gravar: se outro cliente já contou esta partida, aborta.
+  refMesa.once('value').then(snap => {
+    const atual = snap.val();
+    if (!atual || atual.phase !== 'gameEnd' || (atual.partidaSeq || 1) !== seq || (atual.rankingContabilizado || 0) === seq){
+      rankingTentando = false; return;
+    }
+    return db.ref('mesas/_ranking').once('value').then(rsnap => {
+      const rk = rsnap.val() || {};
+      const patch = {};
+      jogadores.forEach(j => {
+        const r = rk[j.nome] || {};
+        patch[j.nome] = {
+          pontos: (r.pontos || 0) + (j.venceu ? PONTOS_POR_VITORIA : 0),
+          vitorias: (r.vitorias || 0) + (j.venceu ? 1 : 0),
+          partidas: (r.partidas || 0) + 1
+        };
+      });
+      return db.ref('mesas/_ranking').update(patch).then(() => {
+        escrever({ rankingContabilizado: seq }); // o marcador vai por último: contou, marca
+        rankingTentando = false;
+      });
+    });
+  }).catch(() => { rankingTentando = false; });
+}
+
+/* Presença e ranking começam com a página (valem pro lobby e pro jogo) */
+iniciarPresenca();
+assinarRanking();
+renderRanking();
 </script>
 <script>
 /* ============================ UTILIDADE DE TEXTO ============================ */
