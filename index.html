@@ -94,13 +94,13 @@
   /* Botões da partida rápida: duas escolhas separadas em dois grupos —
      variante (Mineira · Paulista) e jogadores (2 pessoas · 4 pessoas). */
   .chipsRapida { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .chipRapida { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:12px 6px; font-size:16px; }
+  .chipRapida { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:8px 4px; font-size:14px; }
   .chipRapida.sel { background: linear-gradient(180deg,#39d353,#1f9d43); box-shadow: 0 3px 0 #14662c; }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
      com o VERDE da rápida. */
   .chipsCriar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .chipCriar { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:12px 6px; font-size:16px; }
+  .chipCriar { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:8px 4px; font-size:14px; }
   .chipCriar.sel { background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
   .chipCriar.largo { grid-column: 1 / -1; }
   .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
@@ -109,21 +109,21 @@
   .vazio { opacity:.5; }
 
   /* ===== MESA DE JOGO ===== */
-  #telaJogo { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; }
-  #placar {
+  #telaJogo, #telaEspectador { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; }
+  #placar, #espPlacar {
     display:flex; justify-content:space-between; align-items:center; gap:8px;
     background: linear-gradient(180deg,#4a2c14,#2e1a05);
     border: 2px solid #c9a227; border-radius: 12px; padding: 8px 12px; font-weight:700;
     box-shadow: inset 0 1px 0 rgba(255,217,77,.35), inset 0 -8px 14px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.4);
   }
-  #placar .pts {
+  #placar .pts, #espPlacar .pts {
     font-size: 22px; color:#4a2f00; display:inline-block; min-width:46px; text-align:center;
     background: radial-gradient(circle at 35% 30%, #ffe9a8, #f5b921 60%, #b57f0e);
     border-radius: 999px; padding: 2px 10px; margin-top: 2px;
     box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -2px 4px rgba(0,0,0,.25);
   }
-  #placar .info { font-size: 13px; opacity:.9; text-align:center; line-height:1.35; }
-  #partidaBar {
+  #placar .info, #espPlacar .info { font-size: 13px; opacity:.9; text-align:center; line-height:1.35; }
+  #partidaBar, #espPartidaBar {
     display:none; text-align:center; font-weight:700; font-size:14px; color:#ffe9a8;
     background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
     padding: 6px 10px; margin-top: 6px;
@@ -157,20 +157,20 @@
   /* Botão "Nome — Copiar Pix": usa a MESMA classe dos botões da tela final
      (btn-gold, largura total) — mesmo tamanho/estilo de "Revanche"/"Encerrar".
      Só nasce na caixinha do acerto, só pra quem tem saldo positivo. */
-  #evento {
+  #evento, #espEvento {
     min-height: 24px; text-align:center; font-weight:700; color:#ffe9a8;
     margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
   }
   /* Cronômetro da vez (15s): o ANEL no avatar é a estrela; aqui fica só o texto com os segundos */
-  #turnTimer {
+  #turnTimer, #espTimer {
     display:none; text-align:center; margin: 6px 0 0;
     font-size: 13.5px; font-weight: 800; color:#ffe9a8; letter-spacing:.3px;
     text-shadow: 0 1px 3px rgba(0,0,0,.65);
   }
-  #turnTimer.urgente { color:#ff9a8a; }
+  #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
   /* Mesa de PLÁSTICO AMARELA (monobloco): tampo quadrado, brilho de plástico,
      ranhuras em X do centro pros cantos (SVG esticado) e borda com espessura */
-  #mesa {
+  #mesa, #espMesa {
     position: relative; height: 320px; margin: 64px 16px 14px;
     border-radius: 20px;
     background:
@@ -185,7 +185,7 @@
       0 7px 0 #c79a00,
       0 18px 30px rgba(0,0,0,.45);
   }
-  #mesaLogo {
+  #mesaLogo, #espMesaLogo {
     position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
     width: 60%; max-width: 320px; opacity:.55; pointer-events:none; z-index:0;
     /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
@@ -213,15 +213,28 @@
   .jogador.pos-topo, .jogador.pos-baixo { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; }
   .jogador.pos-topo .cabeca, .jogador.pos-baixo .cabeca { flex-direction:row; align-items:center; gap:6px; }
   .jogador.pos-topo .mini, .jogador.pos-baixo .mini { margin-top:0; }
-  #centro {
-    position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:1;
-    display:flex; gap:8px; align-items:center; justify-content:center; min-width:120px; min-height:96px;
+  /* Área da vaza: NÃO é mais uma fileira no meio — cada carta jogada fica
+     NA FRENTE de quem jogou (pedido do Loy: "a carta ficar na frente do
+     nome de cada pessoa que jogou — não na mesma linha"), em volta do
+     logo do centro, como numa mesa de truco de verdade. O #centro vira a
+     área central da mesa (também é o alvo do arrastar) e cada .slot tem
+     sua posição pelo assento: baixo/topo/esq/dir. */
+  #centro, #espCentro {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1;
+    width: min(360px, 82%); height: 224px;
     background: radial-gradient(ellipse at center, rgba(122,82,0,.12) 0%, rgba(122,82,0,0) 70%);
-    border-radius: 18px; padding: 6px;
+    border-radius: 18px;
   }
-  #viraBox { position:absolute; left:50%; top:24px; transform:translateX(70px); text-align:center; font-size:11px; font-weight:800; color:#6b4a00; opacity:.95; z-index:1; }
-  .slot { width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
+  #viraBox, #espViraBox { position:absolute; left:50%; top:24px; transform:translateX(70px); text-align:center; font-size:11px; font-weight:800; color:#6b4a00; opacity:.95; z-index:1; }
+  .slot { position:absolute; width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
+  .slot-baixo { left:50%; bottom:0; transform:translateX(-50%); }
+  .slot-topo  { left:50%; top:0; transform:translateX(-50%); }
+  .slot-esq   { left:0; top:50%; transform:translateY(-50%); }
+  .slot-dir   { right:0; top:50%; transform:translateY(-50%); }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+  /* Destaque da carta que está GANHANDO a vaza: anel dourado no slot dela */
+  .slot.ganhando { border: 2px solid rgba(255,217,77,.95); }
+  .slot.ganhando .carta { box-shadow: 0 0 0 3px #ffd94d, 0 0 16px rgba(255,217,77,.8), 0 4px 10px rgba(0,0,0,.45); }
   /* Carta que ACABOU de cair na mesa (jogada manual ou automática do timeout): queda curta e bem visível */
   @keyframes cartaCai { 0% { transform: translateY(-30px) scale(1.14) rotate(-3deg); opacity:.35; } 55% { transform: translateY(2px) scale(.985) rotate(.5deg); opacity:1; } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity:1; } }
   .slot .carta.caiu { animation: cartaCai .3s ease-out; }
@@ -284,13 +297,13 @@
      Pilha decorativa de versos com a marca Street Rap; é o ALVO do arrasto
      pra jogar COBERTA. pointer-events:none — o alvo é testado por coordenada
      no código do arrasto, então o monte nunca intercepta clique de ninguém. */
-  #monte { position:absolute; left:12px; bottom:12px; z-index:1; text-align:center; pointer-events:none; }
+  #monte, #espMonte { position:absolute; left:12px; bottom:12px; z-index:1; text-align:center; pointer-events:none; }
   .montePilha { position:relative; width:46px; height:62px; margin:0 auto; transition: transform .12s, filter .12s; }
   .monteCarta { position:absolute; width:40px; height:56px; border-radius:6px; }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
-  #monteRotulo { margin-top:3px; font-size:10px; font-weight:800; letter-spacing:1.5px; color:#6b4a00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+  #monteRotulo, #espMonteRotulo { margin-top:3px; font-size:10px; font-weight:800; letter-spacing:1.5px; color:#6b4a00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
   /* Durante o arrasto, os alvos válidos BRILHAM; o que está sob o dedo brilha mais */
   #monte.alvo .montePilha { filter: drop-shadow(0 0 6px rgba(255,217,77,.9)); }
   #monte.sobre .montePilha { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,217,77,1)) drop-shadow(0 0 3px rgba(255,255,255,.9)); }
@@ -301,7 +314,7 @@
   #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
   #acoes { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
   #acoes button { flex: 1 1 30%; min-width: 104px; }
-  #vazas { text-align:center; font-size: 15px; margin-top: 10px; letter-spacing: 2px; }
+  #vazas, #espVazas { text-align:center; font-size: 15px; margin-top: 10px; letter-spacing: 2px; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
@@ -361,32 +374,32 @@
      bonequinho 🏃 atravessa correndo por cima da pilha do monte,
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
-  #correSplash {
+  #correSplash, #espCorreSplash {
     position:absolute; left:-26px; bottom:80px; width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
-  #correSplash.mostrando { animation: correSome 1.35s ease forwards; }
+  #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
   @keyframes correSome {
     0% { opacity:0; visibility:visible; }
     10% { opacity:1; }
     84% { opacity:1; }
     100% { opacity:0; visibility:hidden; }
   }
-  #correTexto { position:absolute; top:0; left:0; width:100%; text-align:center; line-height:1.15; }
-  #correNome {
+  #correTexto, #espCorreTexto { position:absolute; top:0; left:0; width:100%; text-align:center; line-height:1.15; }
+  #correNome, #espCorreNome {
     display:block; font-size:15px; font-weight:900; color:#fff; text-transform:uppercase;
     letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.7);
   }
-  #correAcao {
+  #correAcao, #espCorreAcao {
     display:block; font-size:20px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
     text-shadow: 0 2px 0 #7a5200, 0 4px 10px rgba(0,0,0,.7);
   }
-  #correBonequinho {
+  #correBonequinho, #espCorreBonequinho {
     position:absolute; bottom:0; left:0; font-size:78px; line-height:1;
     filter: drop-shadow(0 5px 8px rgba(0,0,0,.45));
   }
-  #correSplash.mostrando #correBonequinho { animation: correAtravessa 1.35s ease-in-out forwards; }
+  #correSplash.mostrando #correBonequinho, #espCorreSplash.mostrando #espCorreBonequinho { animation: correAtravessa 1.35s ease-in-out forwards; }
   @keyframes correAtravessa {
     0% { opacity:0; transform: translate(-36px, 0) scaleX(-1); }
     10% { opacity:1; }
@@ -403,11 +416,11 @@
      do baralho (canto inferior esquerdo da mesa), com o rótulo curto
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
-  #zoaSplash {
+  #zoaSplash, #espZoaSplash {
     position:absolute; left:-10px; bottom:0; width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
-  #zoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
+  #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
   @keyframes zoaPop {
     0% { opacity:0; visibility:visible; transform: scale(.4) rotate(-8deg); }
     16% { opacity:1; transform: scale(1.12) rotate(2deg); }
@@ -415,15 +428,31 @@
     76% { opacity:1; transform: scale(1); }
     100% { opacity:0; visibility:hidden; transform: scale(1.04); }
   }
-  #zoaEmoji {
+  #zoaEmoji, #espZoaEmoji {
     font-size: clamp(60px, 20dvh, 76px); line-height: 1;
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.5));
   }
-  #zoaTexto {
+  #zoaTexto, #espZoaTexto {
     margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: .5px;
     color: #fff; text-transform: uppercase; white-space: nowrap;
     text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
   }
+  /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
+     Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
+     IDs esp*), mas SÓ LEITURA. Diferenças: o assento 0 fica embaixo,
+     pendurado sob a mesa (pos-baixo absoluta — no jogo ela mora no fluxo
+     da #maoLinha), então a mesa do espectador ganha respiro embaixo; e o
+     topo tem o botão de voltar + o selo "👀 Assistindo". */
+  #espMesa { margin-bottom: 108px; }
+  #espTopo { display:flex; align-items:center; gap:10px; margin: 2px 0 10px; }
+  #btnSairEsp { flex:0 0 auto; }
+  #espSelo {
+    font-weight:900; font-size:14px; color:#ffe9a8; letter-spacing:.3px;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55);
+    border-radius: 999px; padding: 7px 12px;
+  }
+  #telaEspectador .jogador.pos-baixo { position:absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+
   /* ===== PERFIL (nome + foto) ===== */
   #perfilBox { display:flex; gap:12px; align-items:flex-start; }
   #perfilAvatar { flex:0 0 auto; padding-top:2px; }
@@ -443,7 +472,7 @@
   .anel { position:absolute; left:50%; top:50%; width:62px; height:62px; transform:translate(-50%,-50%) rotate(-90deg); pointer-events:none; }
   .anel circle { fill:none; stroke-width:4; }
   .anelFundo { stroke: rgba(0,0,0,.28); }
-  .anelProg { stroke:#39d353; stroke-linecap:round; stroke-dasharray:132; stroke-dashoffset:0; transition: stroke-dashoffset .2s linear, stroke .3s; }
+  .anelProg, .anelProgEsp { stroke:#39d353; stroke-linecap:round; stroke-dasharray:132; stroke-dashoffset:0; transition: stroke-dashoffset .2s linear, stroke .3s; }
   .jogador.da-vez .avatarWrap { width:58px; height:58px; }
   .jogador.da-vez .avatar { width:58px; height:58px; font-size:24px; }
   .jogador.da-vez .anel { width:74px; height:74px; }
@@ -480,33 +509,39 @@
   /* Paisagem: mesa no centro, mão embaixo, tudo em ~360-430px de altura, sem rolagem */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
-    #placar { padding: 4px 10px; font-size: 14px; }
-    #placar .pts { font-size: 18px; min-width: 38px; }
-    #partidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; }
-    #evento { min-height: 19px; font-size: 14px; margin: 3px 0 0; }
-    #turnTimer { margin: 2px 0 0; font-size: 12.5px; }
+    #telaEspectador { max-width:none; padding: 4px 8px 6px; }
+    #placar, #espPlacar { padding: 4px 10px; font-size: 14px; }
+    #placar .pts, #espPlacar .pts { font-size: 18px; min-width: 38px; }
+    #partidaBar, #espPartidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; }
+    #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; }
+    #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; }
     #jogoGrid { display:flex; gap:10px; align-items:stretch; }
     /* Tampo quase quadrado (4:3), dimensionado pela altura útil da tela e
        centralizado — cara da mesa de plástico da foto, sem esticar de ponta a ponta. */
     #mesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 218px) * 1.34), calc(100dvw - 302px)); min-width: 176px; margin: 52px auto 6px; }
-    #mesaLogo { width: 44%; }
+    /* Espectador: sem coluna lateral nem trilho de zoação — a mesa usa a
+       largura quase toda; a altura desconta também o respiro de baixo
+       (jogador pendurado sob a mesa) pra caber sem rolagem. */
+    #espMesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 300px) * 1.34), calc(100dvw - 190px)); min-width: 176px; margin: 44px auto 108px; }
+    #mesaLogo, #espMesaLogo { width: 44%; }
     /* Coluna lateral ENXUTA: teto de largura e botões compactos — quem manda na tela é a mesa.
        position+z-index: os botões da coluna pintam SEMPRE acima das plaquinhas
        laterais (jogEsq/jogDir) que penduram pra fora da mesa — plaquinha nenhuma cobre botão. */
     #jogoLado { flex:0 0 220px; max-width:250px; display:flex; flex-direction:column; gap:6px; padding-top:10px; position:relative; z-index:3; }
-    #vazas { margin-top: 0; font-size: 13px; }
+    #vazas, #espVazas { margin-top: 0; font-size: 13px; }
     #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
     #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:38px; padding: 8px 6px; font-size: 14px; }
     #acoes .btn-truco { font-size: 16px; letter-spacing: .5px; }
     #acoes .btnDiscreto { min-height: 32px; padding: 6px; font-size: 12.5px; }
-    #centro { top: 52%; }
-    #centro .carta, #centro .slot { width: 50px; height: 72px; }
-    #centro .carta .v { font-size: 15px; } #centro .carta .n { font-size: 12px; top: 18px; } #centro .carta .big { font-size: 24px; }
-    #viraBox { top: 6px; transform: translateX(52px) scale(.78); }
-    #monte { left: 8px; bottom: 8px; }
+    #centro, #espCentro { top: 50%; width: 86%; height: 90%; }
+    #centro .carta, #centro .slot, #espCentro .carta, #espCentro .slot { width: 44px; height: 64px; }
+    #espCentro .carta, #espCentro .slot { width: 40px; height: 58px; }
+    #centro .carta .v, #espCentro .carta .v { font-size: 14px; } #centro .carta .n, #espCentro .carta .n { font-size: 11px; top: 17px; } #centro .carta .big, #espCentro .carta .big { font-size: 22px; }
+    #viraBox, #espViraBox { top: 6px; transform: translateX(52px) scale(.78); }
+    #monte, #espMonte { left: 8px; bottom: 8px; }
     .montePilha { width: 40px; height: 54px; }
     .monteCarta { width: 34px; height: 48px; }
-    #monteRotulo { font-size: 9px; }
+    #monteRotulo, #espMonteRotulo { font-size: 9px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
     .avatarWrap { width: 40px; height: 40px; }
@@ -570,7 +605,7 @@
       <button type="button" class="chipRapida sel" data-qtd="2">2 pessoas</button>
       <button type="button" class="chipRapida" data-qtd="4">4 pessoas</button>
     </div>
-    <button id="btnJogarRapido" class="btn-green mt" style="width:100%; font-size:20px">▶️ Jogar agora</button>
+    <button id="btnJogarRapido" class="btn-green mt" style="width:100%; font-size:22px; padding:17px 12px">▶️ Jogar agora</button>
   </div>
 
   <div class="cardbox">
@@ -594,7 +629,7 @@
       <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
       <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
     </div>
-    <button id="btnCriar" class="btn-gold mt" style="width:100%">Criar mesa</button>
+    <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
   </div>
 
   <div class="cardbox">
@@ -697,6 +732,45 @@
 
 </div>
 
+<!-- ================= ESPECTADOR (▶ Assistir ao vivo — só leitura) =================
+     Mesma mesa do jogo, mas de público: sem assento, sem mão própria e sem
+     nenhum botão de ação — só o placar, as cartas jogadas, os versos das
+     mãos dos jogadores e o botão de voltar pro campeonato. -->
+<div id="telaEspectador">
+  <div id="espTopo">
+    <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
+    <div id="espSelo">👀 Assistindo</div>
+  </div>
+  <div id="espPlacar">
+    <div><span id="espNomeA"></span><br><span class="pts" id="espPtsA">0</span></div>
+    <div class="info" id="espInfo"></div>
+    <div style="text-align:right"><span id="espNomeB"></span><br><span class="pts" id="espPtsB">0</span></div>
+  </div>
+  <div id="espPartidaBar"></div>
+  <div id="espEvento"></div>
+  <div id="espTimer"><span id="espTimerTxt"></span></div>
+  <div id="espMesa">
+    <img id="espMesaLogo" src="mesa-logo.png" alt="">
+    <div id="espViraBox"></div>
+    <div id="espMonte">
+      <div class="montePilha">
+        <div class="carta verso monteCarta mcA"></div>
+        <div class="carta verso monteCarta mcB"></div>
+        <div class="carta verso monteCarta mcC"></div>
+      </div>
+      <div id="espMonteRotulo">BARALHO</div>
+    </div>
+    <div id="espZoaSplash"><div id="espZoaEmoji"></div><div id="espZoaTexto"></div></div>
+    <div id="espCorreSplash"><div id="espCorreTexto"><span id="espCorreNome"></span><span id="espCorreAcao">CORREU!</span></div><div id="espCorreBonequinho">🏃</div></div>
+    <div class="jogador pos-topo" id="espJogTopo"></div>
+    <div class="jogador pos-esq" id="espJogEsq"></div>
+    <div class="jogador pos-dir" id="espJogDir"></div>
+    <div class="jogador pos-baixo" id="espJogBaixo"></div>
+    <div id="espCentro"></div>
+  </div>
+  <div id="espVazas"></div>
+</div>
+
 <!-- ================= FIM DE JOGO ================= -->
 <div id="fimJogo" class="wrap">
   <div class="trofeu">🏆</div>
@@ -755,7 +829,7 @@
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
       <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — Cada partida vencida vale 3 pontos. Toca em 🏆 Ranking pra ver quem está na frente (partida contra o bot não conta).</p>
-      <p class="ajudaItem"><b>🏆 Campeonato</b> — É mata-mata: você se inscreve, joga o seu confronto e quem perde está fora. Se o campeonato tiver aposta, o campeão leva o bolão.</p>
+      <p class="ajudaItem"><b>🏆 Campeonato</b> — Pode ter vários campeonatos ao mesmo tempo: você escolhe em qual entrar (dá pra entrar em mais de um). É mata-mata, perdeu tá fora — e se tiver aposta, o campeão leva o bolão. E dá pra assistir aos jogos ao vivo sem jogar, pelo botão ▶ Assistir ao vivo.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — Só vale da 2ª vaza em diante: toca em ↩ ENCOBERTA e depois na carta, ou arrasta a carta até o monte BARALHO.</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
@@ -888,6 +962,13 @@ if (!meuDeviceId){
 }
 let refMesa = null;      // referência da mesa no Firebase
 let st = null;           // estado atual da mesa (snapshot)
+/* ESPECTADOR (▶ Assistir ao vivo): estado 100% separado do jogador —
+   o espectador tem ref/snapshot próprios e NUNCA toca em refMesa, st,
+   meuCodigo ou meuAssento (não ocupa assento nem entra nos watchdogs). */
+let modoEsp = false;     // estou assistindo a uma mesa de campeonato?
+let refEsp = null;       // ref SOMENTE LEITURA da mesa assistida
+let stEsp = null;        // snapshot da mesa assistida
+let espCodigo = null;    // código da mesa assistida
 let cobertaSel = false;  // próxima carta sai coberta?
 let cobertaArmada = false; // botão ENCOBERTA armado: a próxima carta tocada sai coberta
 let selCard = null;      // carta selecionada (a partir da 2ª vaza: 1º toque seleciona)
@@ -1304,6 +1385,22 @@ function soltarArrasto(ev){
 }
 
 function rotuloCarta(id){ const { v, s } = partesCarta(id); return v + ' de ' + s; }
+
+/* Quem está GANHANDO a vaza até agora (pro anel dourado na carta dele):
+   mesma conta do resolverVaza — maior força vence, coberta vale -1;
+   empate no topo entre times diferentes = ninguém na frente (null). */
+function assentoGanhandoVaza(base){
+  const jogadas = (base && base.trick) || [];
+  if (!jogadas.length) return null;
+  let melhor = -Infinity, candidatos = [];
+  for (const p of jogadas){
+    const f = p.covered ? -1 : forcaCarta(p.id, base);
+    if (f > melhor){ melhor = f; candidatos = [p]; }
+    else if (f === melhor){ candidatos.push(p); }
+  }
+  const times = [...new Set(candidatos.map(p => timeDoAssento(p.seat)))];
+  return times.length === 1 ? candidatos[0].seat : null;
+}
 
 /* ============================ RESOLVER VAZA / MÃO ============================ */
 function resolverVaza(trickId){
@@ -1896,7 +1993,7 @@ function elCarta(id, extra){
 function elVerso(mini){ const d = document.createElement('div'); d.className = 'carta verso' + (mini ? ' mini' : ''); return d; }
 
 function mostrarTela(id){
-  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila']) $(t).style.display = (t === id ? 'block' : 'none');
+  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador']) $(t).style.display = (t === id ? 'block' : 'none');
 }
 
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
@@ -1905,6 +2002,9 @@ function render(){
   // Na fila da partida rápida, quem manda na tela é a fila (a flag é uma
   // propriedade de window porque o bloco da fila carrega depois deste script)
   if (window.filaTelaAtiva){ mostrarTela('telaFila'); return; }
+  // Modo espectador: a tela é a do público — o render do jogador (que
+  // depende de meuAssento) nunca roda pra mesa assistida.
+  if (modoEsp){ mostrarTela('telaEspectador'); return; }
   // Mudou pra "playing" e a tela tá em pé? Só rede de segurança: a função só
   // age se ainda não tentou nesta mesa (a tentativa normal é na entrada).
   if (st && st.phase === 'playing' && faseAnteriorRender !== 'playing'){
@@ -2051,14 +2151,19 @@ function renderJogo(){
   jb.innerHTML = cabecaJogador(meuAssento);
   jb.classList.toggle('da-vez', daVez.indexOf(meuAssento) >= 0);
 
-  // Centro: cartas da vaza atual
+  // Cartas da vaza: cada uma NA FRENTE de quem jogou (pedido do Loy) —
+  // a minha embaixo, a do parceiro em cima, as dos lados nas laterais,
+  // em volta do logo do centro, como numa mesa de truco de verdade.
   const centro = $('centro'); centro.innerHTML = '';
   const jogadas = st.trick || [];
+  const posSlot = n === 2 ? ['slot-baixo', 'slot-topo'] : ['slot-baixo', 'slot-dir', 'slot-topo', 'slot-esq'];
+  const ganhando = assentoGanhandoVaza(st);
   const chaveVaza = (st.handNum || 0) + ':' + (st.trickId || 0);
   if (chaveVaza !== ultVazaRenderKey){ ultVazaRenderKey = chaveVaza; for (const k in ultVazaRenderMap) delete ultVazaRenderMap[k]; }
   for (let rel = 0; rel < n; rel++){
     const assento = (meuAssento + rel) % n;
-    const slot = document.createElement('div'); slot.className = 'slot';
+    const slot = document.createElement('div'); slot.className = 'slot ' + posSlot[rel];
+    if (assento === ganhando) slot.classList.add('ganhando');
     const jogada = jogadas.find(x => x.seat === assento);
     if (jogada){
       const el = jogada.covered ? elVerso(false) : elCarta(jogada.id);
@@ -2456,13 +2561,17 @@ document.querySelectorAll('#zoacao button').forEach(b => {
    ACESSO: botão discreto "🏆 Campeonato" no lobby, ao lado do Ranking —
    abre o painel #modalCampeonato, fechado por padrão. Nada sobre a mesa.
 
-   DADOS — um campeonato por vez, em nó reservado dentro de /mesas (as
-   regras do RTDB só liberam /mesas/{codigo}): /mesas/_campeonato =
+   DADOS — VÁRIOS campeonatos ao mesmo tempo (pedido do Loy: "eu crio o
+   Campeonato do Loy, o Jefinho cria o do Jefinho, e a pessoa escolhe em
+   qual entrar"), em nó reservado dentro de /mesas (as regras do RTDB só
+   liberam /mesas/{codigo}): /mesas/_campeonatos/{campId} =
    {
      nome, variante ('mineira'|'paulista'), aposta (R$ por pessoa, 0 = sem),
      anfitriaoDev, anfitriaoNome,
      estado: 'inscricoes' | 'em_andamento' | 'encerrado',
-     criadoEm, rodadaAtual, numInscritosInicio (base do prêmio),
+     criadoEm, dataHora (timestamp OPCIONAL — dia/hora marcados, só
+     agenda: o início continua manual, pelo criador),
+     rodadaAtual, numInscritosInicio (base do prêmio),
      inscritos: { deviceId: { nome, pix } },   // pix NUNCA é exibido
      byes: [ { dev, nome } ],                  // quem passou direto na 1ª rodada
      confrontos: { 'c<rodada>_<ordem>': {
@@ -2470,14 +2579,24 @@ document.querySelectorAll('#zoacao button').forEach(b => {
         mesa (código ou null), vencedorDev, vencedorNome, wo, bye } },
      campeaoDev, campeaoNome
    }
+   Cada campeonato é independente: criador (anfitriaoDev) próprio, e a
+   inscrição de um não mexe na dos outros — dá pra estar em vários.
+   COMPATIBILIDADE: o formato antigo guardava UM campeonato em
+   /mesas/_campeonato; se existir um lá, ele é importado pra lista nova
+   com o id fixo 'legado' (sem perder inscritos nem chave) e o nó velho
+   é apagado — ver migrarCampLegado.
 
-   FLUXO: anfitrião cria → jogadores se inscrevem pelo nome do perfil
+   FLUXO: o painel mostra a LISTA de campeonatos (nome, criador,
+   variante, aposta, nº de inscritos e estado) → tocar em "Abrir" mostra
+   aquele campeonato → anfitrião cria pelo formulário (criar NÃO apaga
+   os outros) → jogadores se inscrevem pelo nome do perfil
    (com a faixa dourada do valor, quando há aposta: inscrever = concordar)
    → anfitrião encerra inscrições e sorteia a chave (mín. 2 inscritos;
    quem não fecha potência de 2 gera byes pros primeiros sorteados) →
    cada confronto tem botão "🎮 Jogar esta partida": quem toca primeiro
-   cria uma mesa comum de 2 jogadores (variante do campeonato) com o
-   vínculo campConfronto gravado nela e o código anotado no confronto;
+   cria uma mesa comum de 2 jogadores (variante do campeonato) com os
+   vínculos campId + campConfronto gravados nela e o código anotado no
+   confronto;
    o adversário entra pelo código na chave → o fim da partida alimenta a
    chave sozinho (ver verificarCampeonato) → rodada completa gera a
    próxima emparelhando os vencedores na ordem → a final grava o campeão
@@ -2494,11 +2613,39 @@ document.querySelectorAll('#zoacao button').forEach(b => {
    dobrado. Empate total (encerramento manual sem time na frente) NÃO
    elimina ninguém: o código da mesa é limpo do confronto e eles jogam
    outra. Desistência no confronto = adversário avança (wo). */
-let campAtual = null;         // snapshot de /mesas/_campeonato (null = nenhum campeonato)
-let campProcessando = false;  // trava local: avanço da chave em andamento neste aparelho
+let campsMap = {};            // snapshot de /mesas/_campeonatos: { campId: camp }
+let campSel = null;           // campId aberto no painel (null = mostra a lista)
+let campCriando = false;      // formulário de criação aberto no painel
+let campProcessando = {};     // trava local por campeonato: avanço da chave
 let campTentando = false;     // trava local: resultado de mesa em andamento neste aparelho
+let campLegadoMigrado = false;
 
-function refCamp(){ return db.ref('mesas/_campeonato'); }
+function refCamps(){ return db.ref('mesas/_campeonatos'); }
+function refCamp(id){ return db.ref('mesas/_campeonatos/' + id); }
+function refCampLegado(){ return db.ref('mesas/_campeonato'); }
+function campPorId(id){ return (id && campsMap[id]) || null; }
+function campSelObj(){ return campSel ? campPorId(campSel) : null; }
+function acharCampDoConfronto(confId){
+  const ids = Object.keys(campsMap);
+  for (let i = 0; i < ids.length; i++){
+    const c = campsMap[ids[i]];
+    if (c && c.confrontos && c.confrontos[confId]) return ids[i];
+  }
+  return null;
+}
+/* Qual campeonato uma mesa de confronto alimenta: o campId gravado nela
+   (mesas novas); mesas antigas, sem campId, são localizadas pelo
+   confronto — inclusive no nó legado, se ele ainda não foi importado. */
+function localizarCampDaMesa(confId, campId){
+  if (campId) return Promise.resolve(campId);
+  const achado = acharCampDoConfronto(confId);
+  if (achado) return Promise.resolve(achado);
+  return refCampLegado().once('value').then(snap => {
+    const leg = snap.val();
+    if (leg && leg.confrontos && leg.confrontos[confId]){ migrarCampLegado(leg); return 'legado'; }
+    return null;
+  }).catch(() => null);
+}
 function campInscritosObj(camp){ return (camp && camp.inscritos) || {}; }
 function campListaInscritos(camp){
   const ins = campInscritosObj(camp);
@@ -2529,46 +2676,139 @@ function nomeRodadaCamp(camp, r){
 
 function assinarCampeonato(){
   if (!db) return;
-  refCamp().on('value', snap => { campAtual = snap.val(); renderCampeonato(); processarChaveCamp(); });
+  refCamps().on('value', snap => {
+    campsMap = snap.val() || {};
+    renderCampeonato();
+    Object.keys(campsMap).forEach(id => processarChaveCamp(id));
+  });
+  // Compatibilidade: se existir um campeonato no nó antigo, importa ele.
+  refCampLegado().once('value').then(snap => {
+    const leg = snap.val();
+    if (leg) migrarCampLegado(leg);
+  }).catch(() => {});
+}
+
+/* Importa o campeonato do nó antigo (/mesas/_campeonato) pra lista nova
+   com o id fixo 'legado' — determinístico, então vários aparelhos
+   importando ao mesmo tempo gravam a mesma coisa — e apaga o nó velho.
+   Se um campeonato idêntico já estiver na lista, só apaga o nó velho. */
+function migrarCampLegado(leg){
+  if (campLegadoMigrado) return;
+  campLegadoMigrado = true;
+  const jaTem = Object.keys(campsMap).some(id => {
+    const c = campsMap[id];
+    return c && c.criadoEm === leg.criadoEm && c.anfitriaoDev === leg.anfitriaoDev;
+  });
+  const importar = jaTem ? Promise.resolve() : refCamps().child('legado').set(leg);
+  importar.then(() => refCampLegado().remove()).catch(() => {});
 }
 
 /* ============================ RENDER DO PAINEL ============================ */
+function rotuloEstadoCamp(estado){
+  if (estado === 'inscricoes') return '✍️ Inscrições abertas';
+  if (estado === 'em_andamento') return '▶️ Em andamento';
+  return '🏁 Encerrado';
+}
+
+/* Data/hora marcada do campeonato (dataHora = timestamp), formatada em
+   português no horário LOCAL de quem está vendo. Sem data, não mostra. */
+function textoDataHoraCamp(camp){
+  if (!camp || !camp.dataHora) return '';
+  const d = new Date(camp.dataHora);
+  if (isNaN(d.getTime())) return '';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return '🗓️ ' + dd + '/' + mm + ' às ' + hh + ':' + mi;
+}
+
 function renderCampeonato(){
   const box = $('campConteudo');
   if (!box) return;
-  const camp = campAtual;
+  sincronizarVivas(); // listeners de fase (só leitura) pros botões ▶ Assistir ao vivo
+  if (campCriando){ renderFormCriarCamp(box); return; }
+  const camp = campSelObj();
+  if (campSel && camp){ renderDetalheCamp(box, campSel, camp); return; }
+  campSel = null;
+  renderListaCamps(box);
+}
 
-  /* ---- Nenhum campeonato: formulário de criação ---- */
-  if (!camp){
-    box.innerHTML =
-      '<p class="modalTexto">Nenhum campeonato no momento.</p>' +
-      '<div class="mt">' +
-        '<label class="pequeno">Nome do campeonato</label>' +
-        '<input id="inpCampNome" maxlength="30" placeholder="Campeonato do Loy">' +
-        '<div class="row mt"><select id="selCampVariante">' +
-          '<option value="mineira" selected>Mineira (manilhas fixas)</option>' +
-          '<option value="paulista">Paulista (com vira)</option>' +
-        '</select></div>' +
-        '<div class="row mt"><select id="selCampAposta">' +
-          '<option value="0">💰 Sem aposta</option>' +
-          '<option value="2">💰 Vale R$ 2 por pessoa</option>' +
-          '<option value="5" selected>💰 Vale R$ 5 por pessoa</option>' +
-          '<option value="10">💰 Vale R$ 10 por pessoa</option>' +
-          '<option value="20">💰 Vale R$ 20 por pessoa</option>' +
-        '</select></div>' +
-        '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem se inscrever já entra sabendo o valor — e o dinheiro NÃO passa pelo jogo: no fim, cada um paga o campeão direto por Pix.</p>' +
-        '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
-      '</div>';
-    ligarBotoesCamp(box);
-    return;
-  }
+/* ---- Lista de campeonatos: um item por campeonato + criar ---- */
+function renderListaCamps(box){
+  const peso = { inscricoes: 0, em_andamento: 1, encerrado: 2 };
+  const ids = Object.keys(campsMap).sort((a, b) => {
+    const ca = campsMap[a] || {}, cb = campsMap[b] || {};
+    const pa = peso[ca.estado] != null ? peso[ca.estado] : 3;
+    const pb = peso[cb.estado] != null ? peso[cb.estado] : 3;
+    if (pa !== pb) return pa - pb;
+    return (cb.criadoEm || 0) - (ca.criadoEm || 0);
+  });
+  let h = '';
+  if (!ids.length) h += '<p class="modalTexto">Nenhum campeonato no momento. Crie o primeiro! 👇</p>';
+  ids.forEach(id => { h += itemListaCamp(id, campsMap[id]); });
+  h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="novo">➕ Criar campeonato</button>';
+  box.innerHTML = h;
+  ligarBotoesCamp(box);
+}
+
+function itemListaCamp(id, camp){
+  const inscritos = campListaInscritos(camp);
+  let h = '<div class="campConf">' +
+    '<div class="campConfNomes">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
+    '<div class="pequeno" style="margin-top:2px">organizado por ' + escHtml(camp.anfitriaoNome || '') + ' · ' +
+      (camp.variante === 'paulista' ? 'Paulista' : 'Mineira') + ' · mata-mata</div>';
+  const dh = textoDataHoraCamp(camp);
+  if (dh) h += '<div class="pequeno" style="margin-top:4px">' + dh + '</div>';
+  if (camp.aposta > 0) h += '<div class="apostaAviso" style="margin-top:8px">💰 Vale R$ ' + camp.aposta + ' por pessoa — o campeão leva tudo</div>';
+  h += '<div class="pequeno" style="margin-top:6px">' + rotuloEstadoCamp(camp.estado) + ' · ' +
+    inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
+  h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
+  return h + '</div>';
+}
+
+/* ---- Formulário de criação (criar NÃO apaga nem substitui os outros) ---- */
+function renderFormCriarCamp(box){
+  box.innerHTML =
+    '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
+    '<div class="mt">' +
+      '<label class="pequeno">Nome do campeonato</label>' +
+      '<input id="inpCampNome" maxlength="30" placeholder="Campeonato do Loy">' +
+      '<div class="row mt"><select id="selCampVariante">' +
+        '<option value="mineira" selected>Mineira (manilhas fixas)</option>' +
+        '<option value="paulista">Paulista (com vira)</option>' +
+      '</select></div>' +
+      '<div class="row mt"><select id="selCampAposta">' +
+        '<option value="0">💰 Sem aposta</option>' +
+        '<option value="2">💰 Vale R$ 2 por pessoa</option>' +
+        '<option value="5" selected>💰 Vale R$ 5 por pessoa</option>' +
+        '<option value="10">💰 Vale R$ 10 por pessoa</option>' +
+        '<option value="20">💰 Vale R$ 20 por pessoa</option>' +
+      '</select></div>' +
+      '<div class="row mt">' +
+        '<div style="flex:1"><label class="pequeno">Data (se quiser marcar)</label>' +
+        '<input id="inpCampData" type="date"></div>' +
+        '<div style="flex:1"><label class="pequeno">Hora</label>' +
+        '<input id="inpCampHora" type="time"></div>' +
+      '</div>' +
+      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem se inscrever já entra sabendo o valor — e o dinheiro NÃO passa pelo jogo: no fim, cada um paga o campeão direto por Pix.</p>' +
+      '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
+    '</div>';
+  ligarBotoesCamp(box);
+}
+
+/* ---- Detalhe de UM campeonato (inscritos, chave e campeão) ---- */
+function renderDetalheCamp(box, id, camp){
 
   const inscritos = campListaInscritos(camp);
   const souAnfitriao = camp.anfitriaoDev === meuDeviceId;
   const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
-  let h = '<div class="campCab"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
+  let h = '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
+    '<div class="campCab mt"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
     '<div class="pequeno">' + (camp.variante === 'paulista' ? 'Paulista (com vira)' : 'Mineira (manilhas fixas)') +
-    ' · mata-mata · organizado por ' + escHtml(camp.anfitriaoNome || '') + '</div></div>';
+    ' · mata-mata · organizado por ' + escHtml(camp.anfitriaoNome || '') + '</div>' +
+    (textoDataHoraCamp(camp) ? '<div class="pequeno">' + textoDataHoraCamp(camp) + '</div>' : '') +
+    '</div>';
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
@@ -2580,13 +2820,13 @@ function renderCampeonato(){
     h += inscritos.length
       ? inscritos.map(j =>
           '<div class="campLinha"><span>' + escHtml(j.nome) + (j.dev === camp.anfitriaoDev ? ' 👑' : '') + '</span>' +
-          (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
+          (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-id="' + escHtml(id) + '" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
           '</div>').join('')
       : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
-    if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever">✍️ Quero participar</button>';
-    else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar">Cancelar minha inscrição</button>';
+    if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">✍️ Quero participar</button>';
+    else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar" data-id="' + escHtml(id) + '">Cancelar minha inscrição</button>';
     if (souAnfitriao){
-      h += '<button type="button" class="btn-green mt" style="width:100%" data-camp="comecar"' + (inscritos.length < 2 ? ' disabled' : '') + '>▶️ Começar campeonato (sortear a chave)</button>';
+      h += '<button type="button" class="btn-green mt" style="width:100%" data-camp="comecar" data-id="' + escHtml(id) + '"' + (inscritos.length < 2 ? ' disabled' : '') + '>▶️ Começar campeonato (sortear a chave)</button>';
       if (inscritos.length < 2) h += '<p class="pequeno mt">Precisa de pelo menos 2 inscritos pra começar.</p>';
     }
   }
@@ -2602,7 +2842,7 @@ function renderCampeonato(){
           h += '<div class="campConf"><span>⭐ ' + escHtml(b.nome) + ' — passou direto (bye)</span></div>';
         });
       }
-      confs.filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem).forEach(c => { h += linhaConfrontoCamp(camp, c); });
+      confs.filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem).forEach(c => { h += linhaConfrontoCamp(id, camp, c); });
     });
   }
 
@@ -2617,7 +2857,7 @@ function renderCampeonato(){
       h += '<p class="center mt"><b>Prêmio total: R$ ' + premio + '</b> (' + n + ' inscritos × R$ ' + camp.aposta + ' por pessoa)</p>';
       inscritos.filter(j => j.dev !== camp.campeaoDev).forEach(j => {
         h += '<div class="campLinha"><span>' + escHtml(j.nome) + '</span><span class="apostaSaldo neg">deve R$ ' + camp.aposta + '</span></div>';
-        if (pixCamp) h += '<button type="button" class="btn-gold" style="width:100%; margin:4px 0 8px" data-camp="pixcampeao">' + escHtml(camp.campeaoNome || 'Campeão') + ' — Copiar Pix</button>';
+        if (pixCamp) h += '<button type="button" class="btn-gold" style="width:100%; margin:4px 0 8px" data-camp="pixcampeao" data-id="' + escHtml(id) + '">' + escHtml(camp.campeaoNome || 'Campeão') + ' — Copiar Pix</button>';
       });
       if (!pixCamp) h += '<p class="pequeno mt">Pix do campeão não cadastrado</p>';
       h += '<p class="pequeno mt">Acerto por fora, direto pro campeão — o jogo só registra quem deve.</p>';
@@ -2625,26 +2865,33 @@ function renderCampeonato(){
   }
 
   if (souAnfitriao){
-    h += '<button type="button" class="btn-red mt" style="width:100%" data-camp="apagar">🗑️ Apagar campeonato</button>';
+    h += '<button type="button" class="btn-red mt" style="width:100%" data-camp="apagar" data-id="' + escHtml(id) + '">🗑️ Apagar campeonato</button>';
   }
   box.innerHTML = h;
   ligarBotoesCamp(box);
 }
 
-function linhaConfrontoCamp(camp, c){
+function linhaConfrontoCamp(id, camp, c){
   const meu = meuDeviceId === c.p1dev || meuDeviceId === c.p2dev;
   let h = '<div class="campConf"><div class="campConfNomes">' + escHtml(c.p1nome) + ' <b>×</b> ' + escHtml(c.p2nome || '—') + '</div>';
   if (c.vencedorDev){
     h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
       (c.wo ? ' (desistência do adversário)' : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
   } else if (camp.estado === 'em_andamento' && meu){
-    if (c.mesa) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-conf="' + c.id + '">🎮 Entrar na mesa ' + escHtml(c.mesa) + '</button>';
-    else h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-conf="' + c.id + '">🎮 Jogar esta partida</button>';
-    h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-conf="' + c.id + '">🏃 Desistir</button>';
+    if (c.mesa) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Entrar na mesa ' + escHtml(c.mesa) + '</button>';
+    else h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Jogar esta partida</button>';
+    h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🏃 Desistir</button>';
   } else if (c.mesa){
     h += '<div class="pequeno" style="margin-top:4px">Mesa ' + escHtml(c.mesa) + ' — aguardando o resultado…</div>';
   } else {
     h += '<div class="pequeno" style="margin-top:4px">Aguardando os dois jogarem…</div>';
+  }
+  // ▶ Assistir ao vivo: confronto com partida EM ANDAMENTO ganha o botão
+  // verde de público — visível pra TODO mundo (inscritos ou não), porque
+  // quem está de fora também vê quem está jogando. A fase da mesa é
+  // vigiada por listeners somente-leitura (sincronizarVivas).
+  if (camp.estado === 'em_andamento' && c.mesa && !c.vencedorDev && espVivas[c.mesa]){
+    h += '<button type="button" class="btn-green mt" style="width:100%" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">▶ Assistir ao vivo</button>';
   }
   return h + '</div>';
 }
@@ -2653,22 +2900,27 @@ function ligarBotoesCamp(box){
   box.querySelectorAll('[data-camp]').forEach(b => {
     b.onclick = () => {
       const acao = b.getAttribute('data-camp');
-      if (acao === 'criar') criarCamp();
-      else if (acao === 'inscrever') inscreverCamp();
-      else if (acao === 'cancelar') cancelarInscricaoCamp();
-      else if (acao === 'remover') removerInscritoCamp(b.getAttribute('data-dev'));
-      else if (acao === 'comecar') sortearChaveCamp();
-      else if (acao === 'jogar') jogarConfrontoCamp(b.getAttribute('data-conf'));
-      else if (acao === 'desistir') desistirConfrontoCamp(b.getAttribute('data-conf'));
-      else if (acao === 'apagar') apagarCamp();
-      else if (acao === 'pixcampeao') copiarPixCampeao(b);
+      const id = b.getAttribute('data-id');
+      if (acao === 'novo'){ campCriando = true; renderCampeonato(); }
+      else if (acao === 'voltar'){ campCriando = false; campSel = null; renderCampeonato(); }
+      else if (acao === 'abrir'){ campSel = id; campCriando = false; renderCampeonato(); }
+      else if (acao === 'criar') criarCamp();
+      else if (acao === 'inscrever') inscreverCamp(id);
+      else if (acao === 'cancelar') cancelarInscricaoCamp(id);
+      else if (acao === 'remover') removerInscritoCamp(id, b.getAttribute('data-dev'));
+      else if (acao === 'comecar') sortearChaveCamp(id);
+      else if (acao === 'jogar') jogarConfrontoCamp(id, b.getAttribute('data-conf'));
+      else if (acao === 'assistir') assistirConfrontoCamp(b.getAttribute('data-mesa'));
+      else if (acao === 'desistir') desistirConfrontoCamp(id, b.getAttribute('data-conf'));
+      else if (acao === 'apagar') apagarCamp(id);
+      else if (acao === 'pixcampeao') copiarPixCampeao(id, b);
     };
   });
 }
 
-$('btnCampeonato').onclick = () => { renderCampeonato(); $('modalCampeonato').style.display = 'flex'; };
-$('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; };
-$('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')) $('modalCampeonato').style.display = 'none'; });
+$('btnCampeonato').onclick = () => { campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); };
+$('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; sincronizarVivas(); };
+$('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')){ $('modalCampeonato').style.display = 'none'; sincronizarVivas(); } });
 
 /* ============================ AÇÕES DO CAMPEONATO ============================ */
 function criarCamp(){
@@ -2677,52 +2929,67 @@ function criarCamp(){
   const nome = ((box.querySelector('#inpCampNome').value || '').trim()) || ('Campeonato do ' + meuNome);
   const variante = box.querySelector('#selCampVariante').value;
   const aposta = parseInt(box.querySelector('#selCampAposta').value, 10) || 0;
-  refCamp().once('value').then(snap => {
-    if (snap.val()){ alert('Já tem um campeonato rolando — apaga ele primeiro pra criar outro.'); return; }
-    const inscritos = {};
-    // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
-    inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null };
-    refCamp().set({
-      nome: nome, variante: variante, aposta: aposta,
-      anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
-      estado: 'inscricoes', criadoEm: Date.now(),
-      rodadaAtual: 0, numInscritosInicio: 0,
-      inscritos: inscritos
-    });
-  });
+  // Data/hora marcada (opcional): só agenda — o início continua manual.
+  const dataV = (box.querySelector('#inpCampData').value || '').trim();
+  const horaV = (box.querySelector('#inpCampHora').value || '').trim();
+  let dataHora = null;
+  if (dataV){
+    const t = new Date(dataV + 'T' + (horaV || '00:00'));
+    if (!isNaN(t.getTime())) dataHora = t.getTime();
+  }
+  const inscritos = {};
+  // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
+  inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null };
+  // Push na LISTA: criar não apaga nem substitui os outros campeonatos.
+  const novaRef = refCamps().push();
+  novaRef.set({
+    nome: nome, variante: variante, aposta: aposta,
+    anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
+    estado: 'inscricoes', criadoEm: Date.now(), dataHora: dataHora,
+    rodadaAtual: 0, numInscritosInicio: 0,
+    inscritos: inscritos
+  }).then(() => { campCriando = false; campSel = novaRef.key; renderCampeonato(); });
 }
 
-function inscreverCamp(){
+function inscreverCamp(id){
   if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
-  if (!campAtual || campAtual.estado !== 'inscricoes') return;
-  refCamp().child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null });
+  const camp = campPorId(id);
+  if (!camp || camp.estado !== 'inscricoes') return;
+  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null });
 }
 
-function cancelarInscricaoCamp(){
-  if (!db || !campAtual || campAtual.estado !== 'inscricoes') return;
-  refCamp().child('inscritos/' + meuDeviceId).remove();
+function cancelarInscricaoCamp(id){
+  const camp = campPorId(id);
+  if (!db || !camp || camp.estado !== 'inscricoes') return;
+  refCamp(id).child('inscritos/' + meuDeviceId).remove();
 }
 
-function removerInscritoCamp(dev){
-  if (!db || !campAtual || campAtual.estado !== 'inscricoes') return;
-  if (campAtual.anfitriaoDev !== meuDeviceId) return;
-  refCamp().child('inscritos/' + dev).remove();
+function removerInscritoCamp(id, dev){
+  const camp = campPorId(id);
+  if (!db || !camp || camp.estado !== 'inscricoes') return;
+  if (camp.anfitriaoDev !== meuDeviceId) return; // só o dono remove do SEU campeonato
+  refCamp(id).child('inscritos/' + dev).remove();
 }
 
-function apagarCamp(){
-  if (!campAtual || campAtual.anfitriaoDev !== meuDeviceId) return;
-  const aviso = campAtual.aposta > 0
-    ? 'Isso apaga o campeonato inteiro. ATENÇÃO: havendo aposta, apagar CANCELA o bolão do campeonato aqui no app — qualquer acerto já combinado é entre vocês, por fora.'
-    : 'Isso apaga o campeonato inteiro e libera a criação de outro.';
-  abrirConfirmacao('Apagar o campeonato?', aviso, 'Apagar', 'Cancelar', () => { refCamp().remove(); });
+function apagarCamp(id){
+  const camp = campPorId(id);
+  if (!camp || camp.anfitriaoDev !== meuDeviceId) return; // só o dono apaga o SEU
+  const aviso = camp.aposta > 0
+    ? 'Isso apaga esse campeonato inteiro. ATENÇÃO: havendo aposta, apagar CANCELA o bolão desse campeonato aqui no app — qualquer acerto já combinado é entre vocês, por fora.'
+    : 'Isso apaga esse campeonato inteiro. Os outros campeonatos não são afetados.';
+  abrirConfirmacao('Apagar o campeonato?', aviso, 'Apagar', 'Cancelar', () => {
+    refCamp(id).remove();
+    if (campSel === id) campSel = null;
+  });
 }
 
 /* Sorteio da chave: embaralha os inscritos; se a quantidade não fecha
    potência de 2, os primeiros sorteados ganham bye (avançam direto) e os
    demais jogam a rodada 0 — daí em diante a chave é sempre potência de 2. */
-function sortearChaveCamp(){
-  if (!db || !campAtual || campAtual.anfitriaoDev !== meuDeviceId) return;
-  refCamp().once('value').then(snap => {
+function sortearChaveCamp(id){
+  const camp0 = campPorId(id);
+  if (!db || !camp0 || camp0.anfitriaoDev !== meuDeviceId) return; // só o dono começa o SEU
+  refCamp(id).once('value').then(snap => {
     const camp = snap.val();
     if (!camp || camp.estado !== 'inscricoes') return;
     const lista = campListaInscritos(camp);
@@ -2741,7 +3008,7 @@ function sortearChaveCamp(){
         mesa: null, vencedorDev: null, vencedorNome: null, wo: false
       };
     }
-    refCamp().update({
+    refCamp(id).update({
       estado: 'em_andamento', rodadaAtual: 0,
       confrontos: confrontos, byes: byes,
       numInscritosInicio: lista.length, campeaoDev: null, campeaoNome: null
@@ -2751,12 +3018,12 @@ function sortearChaveCamp(){
 
 /* Jogar o confronto: se a mesa já existe, entra nela; se não, cria uma
    mesa comum de 2 jogadores (variante do campeonato, sem aposta de mesa)
-   com o vínculo campConfronto e anota o código no confronto. Se os dois
-   tocarem ao mesmo tempo, quem gravou o código por último fica valendo:
-   o outro desfaz a própria mesa e entra na que ficou. */
-function jogarConfrontoCamp(confId){
+   com os vínculos campId + campConfronto e anota o código no confronto.
+   Se os dois tocarem ao mesmo tempo, quem gravou o código por último
+   fica valendo: o outro desfaz a própria mesa e entra na que ficou. */
+function jogarConfrontoCamp(id, confId){
   if (!exigirNome() || !exigirDb()) return;
-  refCamp().once('value').then(snap => {
+  refCamp(id).once('value').then(snap => {
     const camp = snap.val();
     const conf = camp && camp.confrontos && camp.confrontos[confId];
     if (!camp || camp.estado !== 'em_andamento' || !conf){ alert('Esse confronto não está mais valendo.'); return; }
@@ -2774,7 +3041,7 @@ function jogarConfrontoCamp(confId){
       scores: { A: 0, B: 0 },
       bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
       apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
-      campConfronto: confId, campContabilizado: false,
+      campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
       hands: {}, vira: null,
       trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
@@ -2786,8 +3053,8 @@ function jogarConfrontoCamp(confId){
     refMesa = db.ref('mesas/' + meuCod);
     refMesa.set(mesa).then(() => {
       salvarSessao(); assinarMesa();
-      return refCamp().child('confrontos/' + confId).update({ mesa: meuCod });
-    }).then(() => refCamp().child('confrontos/' + confId).once('value')).then(cs => {
+      return refCamp(id).child('confrontos/' + confId).update({ mesa: meuCod });
+    }).then(() => refCamp(id).child('confrontos/' + confId).once('value')).then(cs => {
       const atual = cs && cs.val();
       if (atual && atual.mesa && atual.mesa !== meuCod){
         const minhaRef = refMesa;
@@ -2799,9 +3066,9 @@ function jogarConfrontoCamp(confId){
   });
 }
 
-function desistirConfrontoCamp(confId){
+function desistirConfrontoCamp(id, confId){
   abrirConfirmacao('Desistir do confronto?', 'Você perde este confronto e está FORA do campeonato. Seu adversário avança pra próxima rodada.', 'Desistir', 'Continuar no campeonato', () => {
-    refCamp().once('value').then(snap => {
+    refCamp(id).once('value').then(snap => {
       const camp = snap.val();
       const conf = camp && camp.confrontos && camp.confrontos[confId];
       if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev) return;
@@ -2809,7 +3076,7 @@ function desistirConfrontoCamp(confId){
       const adv = conf.p1dev === meuDeviceId
         ? { dev: conf.p2dev, nome: conf.p2nome }
         : { dev: conf.p1dev, nome: conf.p1nome };
-      refCamp().child('confrontos/' + confId).update({ vencedorDev: adv.dev, vencedorNome: adv.nome, wo: true, mesa: null });
+      refCamp(id).child('confrontos/' + confId).update({ vencedorDev: adv.dev, vencedorNome: adv.nome, wo: true, mesa: null });
     });
   });
 }
@@ -2851,28 +3118,33 @@ function verificarCampeonato(){
   refMesa.once('value').then(snap => {
     const atual = snap.val();
     if (!atual || atual.phase !== 'gameEnd' || atual.campContabilizado){ campTentando = false; return; }
-    return refCamp().once('value').then(csnap => {
-      const camp = csnap.val();
-      const conf = camp && camp.confrontos && camp.confrontos[confId];
-      if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev){
-        // Campeonato sumiu/mudou ou o confronto já tem vencedor (ex.: desistência): só marca a mesa
-        escrever({ campContabilizado: true });
-        campTentando = false;
-        return;
-      }
-      if (!vencedorTime){
-        // Empate total: ninguém é eliminado — limpa o código da mesa do
-        // confronto pra eles jogarem outra, e marca esta como contada.
-        return refCamp().child('confrontos/' + confId).update({ mesa: null }).then(() => {
+    // Com vários campeonatos, a mesa aponta o DELA (campId); mesas
+    // antigas, sem campId, são localizadas pelo confronto.
+    return localizarCampDaMesa(confId, atual.campId).then(campId => {
+      if (!campId){ escrever({ campContabilizado: true }); campTentando = false; return; }
+      return refCamp(campId).once('value').then(csnap => {
+        const camp = csnap.val();
+        const conf = camp && camp.confrontos && camp.confrontos[confId];
+        if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev){
+          // Campeonato sumiu/mudou ou o confronto já tem vencedor (ex.: desistência): só marca a mesa
           escrever({ campContabilizado: true });
           campTentando = false;
+          return;
+        }
+        if (!vencedorTime){
+          // Empate total: ninguém é eliminado — limpa o código da mesa do
+          // confronto pra eles jogarem outra, e marca esta como contada.
+          return refCamp(campId).child('confrontos/' + confId).update({ mesa: null }).then(() => {
+            escrever({ campContabilizado: true });
+            campTentando = false;
+          });
+        }
+        const devV = devDoVencedorCamp(conf, base, vencedorTime);
+        const nomeV = devV === conf.p1dev ? conf.p1nome : conf.p2nome;
+        return refCamp(campId).child('confrontos/' + confId).update({ vencedorDev: devV, vencedorNome: nomeV, wo: false }).then(() => {
+          escrever({ campContabilizado: true }); // o marcador vai por último: contou, marca
+          campTentando = false;
         });
-      }
-      const devV = devDoVencedorCamp(conf, base, vencedorTime);
-      const nomeV = devV === conf.p1dev ? conf.p1nome : conf.p2nome;
-      return refCamp().child('confrontos/' + confId).update({ vencedorDev: devV, vencedorNome: nomeV, wo: false }).then(() => {
-        escrever({ campContabilizado: true }); // o marcador vai por último: contou, marca
-        campTentando = false;
       });
     });
   }).catch(() => { campTentando = false; });
@@ -2883,26 +3155,26 @@ function verificarCampeonato(){
    atual terminou, gera a próxima (vencedores na ordem da chave; na 1ª
    rodada, intercala quem teve bye) ou, restando um vencedor só, coroa o
    campeão. IDs determinísticos + releitura antes de gravar = idempotente. */
-function processarChaveCamp(){
-  if (!db || !campAtual || campAtual.estado !== 'em_andamento' || campProcessando) return;
-  const camp = campAtual;
+function processarChaveCamp(id){
+  const camp = campPorId(id);
+  if (!db || !camp || camp.estado !== 'em_andamento' || campProcessando[id]) return;
   const r = camp.rodadaAtual || 0;
   const daRodada = campConfrontos(camp).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
   if (!daRodada.length || !daRodada.every(c => c.vencedorDev)) return;
-  campProcessando = true;
-  refCamp().once('value').then(snap => {
-    campProcessando = false;
+  campProcessando[id] = true;
+  refCamp(id).once('value').then(snap => {
+    campProcessando[id] = false;
     const atual = snap.val();
     if (!atual || atual.estado !== 'em_andamento' || (atual.rodadaAtual || 0) !== r) return;
     const confsA = campConfrontos(atual).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
     if (!confsA.length || !confsA.every(c => c.vencedorDev)) return;
     const vencedores = confsA.map(c => ({ dev: c.vencedorDev, nome: c.vencedorNome }));
     if (vencedores.length === 1){
-      refCamp().update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nome });
+      refCamp(id).update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nome });
       return;
     }
     if (campConfrontos(atual).some(c => c.rodada === r + 1)){
-      refCamp().update({ rodadaAtual: r + 1 }); // outro aparelho já gerou a rodada: só acompanha
+      refCamp(id).update({ rodadaAtual: r + 1 }); // outro aparelho já gerou a rodada: só acompanha
       return;
     }
     let participantes = vencedores.slice();
@@ -2934,16 +3206,17 @@ function processarChaveCamp(){
         };
       }
     }
-    refCamp().update(patch);
-  }).catch(() => { campProcessando = false; });
+    refCamp(id).update(patch);
+  }).catch(() => { campProcessando[id] = false; });
 }
 
 /* Copiar o Pix do CAMPEÃO na tela do acerto: a chave sai do registro de
    inscrição direto pro clipboard — nunca é escrita na tela (mesmo padrão
    do acerto da aposta das mesas). */
-function copiarPixCampeao(btn){
-  if (!campAtual || !campAtual.campeaoDev) return;
-  const reg = campInscritosObj(campAtual)[campAtual.campeaoDev] || {};
+function copiarPixCampeao(id, btn){
+  const camp = campPorId(id);
+  if (!camp || !camp.campeaoDev) return;
+  const reg = campInscritosObj(camp)[camp.campeaoDev] || {};
   if (!reg.pix) return;
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(reg.pix).then(
@@ -2953,6 +3226,276 @@ function copiarPixCampeao(btn){
   } else {
     feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo');
   }
+}
+
+/* ==================== ESPECTADOR — ▶ ASSISTIR AO VIVO ====================
+   Pedido do Loy: quem está de fora vê quem está jogando — "eu não quero
+   jogar, não estou jogando nenhum, mas eu quero só assistir".
+
+   INÉRCIA ESTRUTURAL (o espectador NÃO pode virar jogador por acidente):
+   - estado próprio e separado: refEsp/stEsp/espCodigo — os globais do
+     jogador (refMesa, st, meuCodigo, meuAssento) nunca são tocados:
+     nenhum assento é ocupado, nada vai pro localStorage nem pra URL;
+   - a assinatura da mesa assistida é SÓ LEITURA (.on 'value') e o
+     callback chama apenas os renderizadores do espectador — nunca
+     verificarAposta/Ranking/Campeonato (os que contabilizam);
+   - TODOS os watchdogs do jogo (verificarTimeout, verificarResolucao-
+     Travada, verificarAvancoAutomatico, verificarBot, verificarInicio-
+     Rapido) leem st/refMesa/fila — nenhum enxerga stEsp, então o
+     espectador nunca executa timeout, resolve vaza, avança mão, dirige
+     bot nem contabiliza nada;
+   - o relógio do espectador é um interval próprio que só escreve no DOM
+     (texto e anel .anelProgEsp, escopado à #telaEspectador);
+   - nas mãos dos jogadores o espectador vê só VERSOS (a quantidade) —
+     a face das cartas da mão de ninguém nunca é renderizada. */
+let espVivas = {};      // codigo da mesa -> true se a partida está em andamento
+let espVivasRefs = {};  // codigo da mesa -> ref do listener de phase (só leitura)
+let espRelogioId = null;
+let ultAnuncioEspTs = 0, ultZoaEspTs = 0;
+let ultVazaEspKey = null; const ultVazaEspMap = {}; // animação "caiu" só da carta nova (igual ao jogo)
+
+/* Mantém listeners de phase SOMENTE LEITURA pras mesas dos confrontos
+   visíveis no detalhe do campeonato aberto: é assim que a linha do
+   confronto sabe se a partida está ao vivo e mostra o ▶ Assistir ao vivo.
+   Chamado a cada renderCampeonato: o conjunto necessário é recalculado
+   (painel fechado ou fora do detalhe = nenhum listener). */
+function sincronizarVivas(){
+  const necessarios = {};
+  if (db && $('modalCampeonato').style.display !== 'none' && !campCriando){
+    const camp = campSelObj();
+    if (camp && camp.estado === 'em_andamento'){
+      campConfrontos(camp).forEach(c => { if (c.mesa && !c.vencedorDev) necessarios[c.mesa] = true; });
+    }
+  }
+  for (const cod in espVivasRefs){
+    if (!necessarios[cod]){ espVivasRefs[cod].off(); delete espVivasRefs[cod]; delete espVivas[cod]; }
+  }
+  if (!db) return;
+  for (const cod in necessarios){
+    if (espVivasRefs[cod]) continue;
+    const ref = db.ref('mesas/' + cod + '/phase');
+    espVivasRefs[cod] = ref;
+    ref.on('value', snap => {
+      const ph = snap.val();
+      const viva = ph === 'playing' || ph === 'handEnd' || ph === 'gameEnd';
+      if (espVivas[cod] !== viva){ espVivas[cod] = viva; renderCampeonato(); }
+    });
+  }
+}
+
+/* Entrar como público: NÃO pede nome (quem está só de passagem também
+   assiste), NÃO usa entrarNaMesa/assinarMesa — é outra assinatura, de
+   outro ref, com outro callback. */
+function assistirConfrontoCamp(codigo){
+  if (!exigirDb()) return;
+  if (!codigo) return;
+  $('modalCampeonato').style.display = 'none';
+  modoEsp = true;
+  espCodigo = codigo;
+  ultAnuncioEspTs = 0; ultZoaEspTs = 0; ultVazaEspKey = null;
+  for (const k in ultVazaEspMap) delete ultVazaEspMap[k];
+  refEsp = db.ref('mesas/' + codigo);
+  refEsp.on('value', snap => {
+    stEsp = snap.val();
+    if (!stEsp){ sairDoEspectador(); return; } // a mesa sumiu: volta pro painel
+    verificarAnuncioEsp();
+    verificarZoacaoEsp();
+    renderEspectador();
+  });
+  espRelogioId = setInterval(atualizarTimerEsp, 200);
+  if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // assistir também é deitado
+  render(); // a guarda do modoEsp mostra a tela do espectador enquanto o 1º snapshot não chega
+}
+
+/* Sair do público: desliga a assinatura, limpa o relógio e volta pro
+   painel do campeonato (o lobby continua atrás dele, intocado). */
+function sairDoEspectador(){
+  if (!modoEsp) return;
+  if (refEsp){ refEsp.off(); refEsp = null; }
+  if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
+  stEsp = null; espCodigo = null; modoEsp = false;
+  render();
+  renderCampeonato();
+  $('modalCampeonato').style.display = 'flex';
+}
+$('btnSairEsp').onclick = sairDoEspectador;
+
+/* Quem deve agir agora — versão pura do espectador (espelho de
+   assentosDaVez, mas sobre o snapshot assistido e sem meuAssento). */
+function assentosDaVezEsp(base){
+  if (!base || base.phase !== 'playing' || !base.turnDeadline) return [];
+  const pend = base.bet && base.bet.pending;
+  if (pend){
+    const timeResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
+    const r = [];
+    for (let s = 0; s < base.mode; s++) if (timeDoAssento(s) === timeResponde) r.push(s);
+    return r;
+  }
+  if ((base.trick || []).length >= base.mode) return []; // vaza completa: aguardando a resolução
+  if ((base.trick || []).some(p => p.seat === base.turn)) return []; // quem tem a vez já jogou
+  return [base.turn];
+}
+
+/* Cabeça do jogador na mesa do espectador: avatar (com o ANEL de tempo
+   quando ele deve agir) + plaquinha de nome — igual à do jogo, mas o
+   anel usa a classe .anelProgEsp, que o relógio do jogador não pinta. */
+function cabecaJogadorEsp(assento){
+  const base = stEsp;
+  const j = base.seats && base.seats[assento];
+  const ativo = assentosDaVezEsp(base).indexOf(assento) >= 0;
+  const vez = base.turn === assento && base.phase === 'playing';
+  return '<div class="cabeca">' +
+    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
+      (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProgEsp" cx="24" cy="24" r="21"></circle></svg>' : '') +
+      avatarHtml(j) +
+    '</div>' +
+    '<div class="nome">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(base, assento)) + '</div>' +
+  '</div>';
+}
+
+function renderEspectador(){
+  mostrarTela('telaEspectador');
+  const base = stEsp;
+  if (!base){ $('espEvento').textContent = 'Carregando a mesa…'; return; }
+  const n = base.mode;
+
+  // Placar por TIMES (o público não tem lado): dupla A à esquerda, B à direita
+  $('espNomeA').textContent = nomeTime(base, 'A');
+  $('espNomeB').textContent = nomeTime(base, 'B');
+  $('espPtsA').textContent = base.scores.A;
+  $('espPtsB').textContent = base.scores.B;
+  $('espInfo').innerHTML =
+    'Mão ' + base.handNum + ' • vale <b>' + base.bet.value + '</b> ponto' + (base.bet.value > 1 ? 's' : '') + '<br>' +
+    (base.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • Mesa ' + espCodigo;
+  const pb = $('espPartidaBar');
+  if ((base.bestOf || 1) === 3){
+    const mt = base.match || { A: 0, B: 0 };
+    pb.style.display = 'block';
+    pb.textContent = '🏆 Partida — melhor de 3 • Jogos: ' + nomeTime(base, 'A') + ' ' + (mt.A || 0) + ' × ' + (mt.B || 0) + ' ' + nomeTime(base, 'B');
+  } else {
+    pb.style.display = 'none';
+  }
+
+  // Linha de evento: fim de partida e encerramento manual têm texto próprio
+  if (base.encerradaManual) $('espEvento').textContent = '🏁 Partida encerrada por ' + (base.encerradaPor || 'um jogador');
+  else if (base.phase === 'gameEnd' && base.matchOver && base.winner) $('espEvento').textContent = '🏆 ' + nomeTime(base, base.winner) + ' venceu a partida!';
+  else if (base.phase === 'handEnd' || base.phase === 'gameEnd') $('espEvento').textContent = base.handResult || base.lastEvent || '';
+  else $('espEvento').textContent = base.lastEvent || '';
+
+  // Vira (só paulista)
+  const vb = $('espViraBox');
+  vb.innerHTML = '';
+  if (base.variant === 'paulista' && base.vira){
+    vb.appendChild(elCarta(base.vira));
+    const l = document.createElement('div'); l.textContent = 'VIRA'; vb.appendChild(l);
+  }
+
+  // Jogadores ao redor da mesa (posições fixas: assento 0 embaixo)
+  const posicoes = n === 2 ? { 0: 'espJogBaixo', 1: 'espJogTopo' } : { 0: 'espJogBaixo', 1: 'espJogDir', 2: 'espJogTopo', 3: 'espJogEsq' };
+  for (const id of ['espJogTopo','espJogEsq','espJogDir','espJogBaixo']) $(id).innerHTML = '';
+  const daVez = assentosDaVezEsp(base);
+  for (let s = 0; s < n; s++){
+    const box = $(posicoes[s]); if (!box) continue;
+    box.innerHTML = cabecaJogadorEsp(s);
+    box.classList.toggle('da-vez', daVez.indexOf(s) >= 0);
+    // A mão do jogador, pro público, é só um leque de VERSOS (a quantidade)
+    const qtd = ((base.hands && base.hands[s]) || []).length;
+    const m = document.createElement('div'); m.className = 'mini';
+    for (let i = 0; i < qtd; i++) m.appendChild(elVerso(true));
+    box.appendChild(m);
+  }
+
+  // As cartas JOGADAS na vaza (públicas — já caíram na mesa), cada uma na
+  // FRENTE de quem jogou: assento 0 embaixo, parceiro em cima, lados nas
+  // laterais — igual à mesa do jogo.
+  const centro = $('espCentro'); centro.innerHTML = '';
+  const jogadas = base.trick || [];
+  const posSlotEsp = n === 2 ? { 0: 'slot-baixo', 1: 'slot-topo' } : { 0: 'slot-baixo', 1: 'slot-dir', 2: 'slot-topo', 3: 'slot-esq' };
+  const ganhando = assentoGanhandoVaza(base);
+  const chaveVaza = (base.handNum || 0) + ':' + (base.trickId || 0);
+  if (chaveVaza !== ultVazaEspKey){ ultVazaEspKey = chaveVaza; for (const k in ultVazaEspMap) delete ultVazaEspMap[k]; }
+  for (let s = 0; s < n; s++){
+    const slot = document.createElement('div'); slot.className = 'slot ' + posSlotEsp[s];
+    if (s === ganhando) slot.classList.add('ganhando');
+    const jogada = jogadas.find(x => x.seat === s);
+    if (jogada){
+      const el = jogada.covered ? elVerso(false) : elCarta(jogada.id);
+      const assinatura = jogada.id + '|' + (jogada.covered ? 'c' : 'd');
+      if (ultVazaEspMap[s] !== assinatura) el.classList.add('caiu'); // carta nova na mesa: animação de queda
+      ultVazaEspMap[s] = assinatura;
+      slot.appendChild(el);
+    }
+    centro.appendChild(slot);
+  }
+
+  // Histórico das vazas (verde = dupla A, vermelho = dupla B)
+  $('espVazas').innerHTML = 'Vazas: ' + (base.trickWinners || []).map(w =>
+    '<span class="dot ' + (w === 'T' ? 'emp' : (w === 'A' ? 'nos' : 'eles')) + '"></span>').join('') +
+    ' <span class="pequeno">(vaza ' + base.trickNum + ' de 3)</span>';
+
+  atualizarTimerEsp();
+}
+
+/* Relógio da vez do espectador: SÓ escreve no DOM (texto + anel
+   .anelProgEsp dentro da #telaEspectador) — nenhuma escrita no Firebase. */
+function atualizarTimerEsp(){
+  const box = $('espTimer'); if (!box) return;
+  const base = stEsp;
+  if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ box.style.display = 'none'; return; }
+  const pend = base.bet && base.bet.pending;
+  if (!pend && (base.trick || []).length >= (base.mode || 0)){ box.style.display = 'none'; return; } // vaza completa: aguardando a resolução
+  const restante = Math.max(0, base.turnDeadline - Date.now());
+  const seg = Math.ceil(restante / 1000);
+  box.style.display = 'block';
+  box.classList.toggle('urgente', restante <= 5000);
+  if (pend){
+    const quemResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
+    $('espTimerTxt').textContent = '⏱️ ' + seg + 's pra ' + nomeTime(base, quemResponde) + ' responder ao ' + NOME_APOSTA[pend.level] + '!';
+  } else {
+    $('espTimerTxt').textContent = '⏱️ Vez de ' + nomeJogador(base, base.turn) + ' — ' + seg + 's';
+  }
+  const C = 132;
+  const off = (C * (1 - restante / TEMPO_JOGADA)).toFixed(1);
+  const frac = restante / TEMPO_JOGADA;
+  const cor = frac > 0.5 ? '#39d353' : (frac > 0.27 ? '#f5b921' : '#ff5252');
+  document.querySelectorAll('#telaEspectador .anelProgEsp').forEach(c => { c.style.strokeDashoffset = off; c.style.stroke = cor; });
+}
+
+/* Anúncios na tela do público (balão do TRUCO — o elemento é global — e o
+   CORREU! sobre o monte da mesa do espectador): espelhos somente-leitura
+   de verificarAnuncio, com dedupe próprio por ts. */
+function verificarAnuncioEsp(){
+  const a = stEsp && stEsp.anuncio;
+  if (!a || !a.ts || a.ts === ultAnuncioEspTs) return;
+  ultAnuncioEspTs = a.ts;
+  if (Date.now() - a.ts > 5000) return; // evento velho (ex.: entrou agora): não reexibe
+  const nome = nomeJogador(stEsp, a.assento);
+  if (a.tipo === 'correr'){
+    $('espCorreNome').textContent = nome;
+    const box = $('espCorreSplash');
+    box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+    box.classList.add('mostrando');
+  } else {
+    $('balaoTexto').textContent = (NOME_APOSTA[a.nivel] || 'TRUCO') + '!';
+    $('balaoNome').textContent = nome;
+    const box = $('balaoTruco');
+    box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+    box.classList.add('mostrando');
+  }
+}
+
+/* Zoação na tela do público: o emoji aparece na frente do monte da mesa
+   assistida, igual ao jogo — espelho somente-leitura de verificarZoacao. */
+function verificarZoacaoEsp(){
+  const z = stEsp && stEsp.zoacao;
+  if (!z || !z.ts || z.ts === ultZoaEspTs) return;
+  ultZoaEspTs = z.ts;
+  if (Date.now() - z.ts > 5000) return; // evento velho: não reexibe
+  $('espZoaEmoji').textContent = z.emoji || '';
+  $('espZoaTexto').textContent = z.texto || '';
+  const box = $('espZoaSplash');
+  box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+  box.classList.add('mostrando');
 }
 
 /* O campeonato vale pro lobby e pra mesa: assina ao abrir a página */
@@ -3448,7 +3991,7 @@ function tentarTravarPaisagem(){
 }
 function atualizarAvisoVirar(){
   const el = $('avisoVirar'); if (!el) return;
-  const emMesa = !!(st && meuAssento !== null && meuAssento !== undefined);
+  const emMesa = !!((st && meuAssento !== null && meuAssento !== undefined) || modoEsp);
   const retrato = !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
   el.style.display = (emMesa && retrato) ? 'flex' : 'none';
 }
