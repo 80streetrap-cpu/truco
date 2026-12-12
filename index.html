@@ -153,17 +153,20 @@
   #filaContagem { font-size:52px; font-weight:800; color:#ffd94d; text-align:center; margin:8px 0 2px; letter-spacing:2px; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
   /* ===== LOBBY NOVO (redesign do Loy, 2026-12-12) =====
      Página inicial LIMPA, layout inspirado na referência que ele
-     mandou (coluna lateral + blocos centrais + Competições), mas com
-     a identidade verde/dourada do Copo Sujo: o perfil e o criar mesa
-     saíram da inicial e moram em PAINÉIS (modais) abertos pelos
-     botões da lateral. Os botões 1x1/2x2 do centro usam o VERDE VIVO
-     do próprio app (o mesmo gradiente do antigo "▶️ Jogar agora" e
-     dos chips verdes selecionados da partida rápida) — nada de
-     cartão verde-escuro com borda dourada imitando o app de fora. */
+     mandou (coluna lateral + centro + Competições), mas com a
+     identidade verde/dourada do Copo Sujo: o perfil e o criar mesa
+     saíram da inicial e moram em PAINÉIS (modais). Refino seguinte
+     dele (mesmo dia): os blocos de partida rápida também saíram da
+     inicial ("muito exagerados") — o centro tem só dois botões
+     largos, 🪑 Criar Mesa e ⚡ Jogo Rápido, e os 1x1/2x2 moram
+     dentro do painel #modalRapida, em tamanho moderado. Os botões
+     1x1/2x2 usam o VERDE VIVO do próprio app (o mesmo gradiente do
+     antigo "▶️ Jogar agora") — nada de cartão verde-escuro com
+     borda dourada imitando o app de fora. */
   #telaLobby { max-width: 720px; }
   #lobbyGrid { display:flex; gap:10px; align-items:stretch; margin-top:16px; }
   /* Coluna lateral esquerda estreita: avatar + saudação no topo e o
-     menu empilhado (Perfil · Criar Mesa · Ranking · Ajuda) */
+     menu empilhado (Perfil · Ranking · Ajuda) */
   #lobbyLado {
     flex:0 0 98px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
     background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:12px 8px;
@@ -177,24 +180,28 @@
   }
   .btn-lado span { font-size:12px; font-weight:700; }
   .btn-lado:active { background: rgba(255,255,255,.22); }
-  /* Centro: blocos de jogo rápido (Mineiro / Paulista) + entrar por código */
+  /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
   #lobbyMain .cardbox { margin-top:0; }
-  .jogoBloco { background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:14px; }
-  /* Título do bloco dentro de uma BARRINHA VERMELHA (pedido do Loy,
-     com print da nova inicial): faixa vermelha na largura dos botões,
-     cantos arredondados, texto branco em negrito centralizado */
-  .jogoBloco h3 {
+  /* Botões largos empilhados da coluna central: um abre o painel do
+     criar mesa (#modalCriar), o outro o painel do jogo rápido
+     (#modalRapida) — a cor vem do .btn-gold / .btn-green */
+  .btn-largo { width:100%; padding:16px 12px; font-size:19px; font-weight:800; letter-spacing:.3px; border-radius:14px; }
+  /* Título de cada grupo do painel do Jogo Rápido dentro de uma
+     BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
+     botões, cantos arredondados, texto branco em negrito centralizado */
+  .rapidaFaixa {
     margin-bottom:10px; font-size:16px; color:#fff; text-align:center; font-weight:800;
     background: linear-gradient(180deg,#e0342c,#b31b12); border-radius:999px; padding:7px 10px;
     box-shadow: 0 2px 0 #7d130c, inset 0 1px 0 rgba(255,255,255,.35); letter-spacing:.3px;
   }
   .jogoBtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   /* Botão 1x1/2x2: VERDE VIVO do app (gradiente do btn-green), branco
-     em negrito, bem grande — um toque já entra na fila daquela opção */
+     em negrito, tamanho MODERADO (~64px de altura) — mora dentro do
+     painel ⚡ Jogo Rápido; um toque já entra na fila daquela opção */
   .btn-jogo {
     background: linear-gradient(180deg,#39d353,#1f9d43); color:#fff; box-shadow: 0 4px 0 #14662c;
-    border-radius:14px; font-size:31px; font-weight:800; padding:22px 6px; letter-spacing:.5px;
+    border-radius:12px; font-size:24px; font-weight:800; padding:17px 6px; letter-spacing:.5px;
   }
   .btn-jogo:active { transform: translateY(2px); box-shadow: 0 2px 0 #b57f0e; background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; }
   /* Toque CONFIRMADO na hora (pedido do Loy): tocou, o botão vira
@@ -227,13 +234,14 @@
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
      moram aqui dentro, com os MESMOS campos/IDs de antes */
-  #modalPerfil, #modalCriar {
+  #modalPerfil, #modalCriar, #modalRapida {
     position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
     align-items:center; justify-content:center; padding:20px;
   }
   .perfilCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
   .criarCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
-  .perfilCard .modalTitulo, .criarCard .modalTitulo { text-align:center; }
+  .rapidaCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
+  .perfilCard .modalTitulo, .criarCard .modalTitulo, .rapidaCard .modalTitulo { text-align:center; }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
      com o VERDE da rápida. */
@@ -783,12 +791,13 @@
 
 <!-- ================= LOBBY =================
      Redesign do Loy (2026-12-12): inicial LIMPA — lateral estreita com
-     avatar + "Olá, {nome}" e o menu (Perfil · Criar Mesa · Ranking ·
-     Ajuda), centro com os blocos de jogo rápido (Mineiro/Paulista,
-     botões 1x1 e 2x2 no VERDE VIVO do app — um toque já entra na
-     fila) e o entrar por código discreto embaixo; à direita, o botão
-     grande das Competições. Perfil e Criar Mesa viraram PAINÉIS
-     (modais #modalPerfil / #modalCriar, junto dos outros modais). -->
+     avatar + "Olá, {nome}" e o menu (Perfil · Ranking · Ajuda),
+     centro com dois botões largos empilhados — 🪑 Criar Mesa (abre o
+     painel #modalCriar) e ⚡ Jogo Rápido (abre o painel #modalRapida,
+     onde moram os 1x1/2x2 do Mineiro/Paulista em tamanho moderado) —
+     e o entrar por código discreto embaixo; à direita (ou embaixo, no
+     retrato), o botão grande das Competições. Perfil, Criar Mesa e
+     Jogo Rápido são PAINÉIS (modais, junto dos outros modais). -->
 <div id="telaLobby" class="wrap">
   <h1 class="logo">COPO SUJO</h1>
 
@@ -798,27 +807,14 @@
       <div id="lobbyAvatar"></div>
       <div id="lobbyOla">Olá!</div>
       <button id="btnAbrirPerfil" type="button" class="btn-lado">👤<span>Perfil</span></button>
-      <button id="btnAbrirCriar" type="button" class="btn-lado">🪑<span>Criar Mesa</span></button>
       <button id="btnRanking" type="button" class="btn-lado">🏆<span>Ranking</span></button>
       <button id="btnAjuda" type="button" class="btn-lado">❓<span>Ajuda</span></button>
     </div>
 
-    <!-- Centro: jogo rápido por blocos + entrar com código -->
+    <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
     <div id="lobbyMain">
-      <div class="jogoBloco">
-        <h3>Jogar Truco Mineiro</h3>
-        <div class="jogoBtns">
-          <button id="btnRapidaMin2" type="button" class="btn-jogo">1x1</button>
-          <button id="btnRapidaMin4" type="button" class="btn-jogo">2x2</button>
-        </div>
-      </div>
-      <div class="jogoBloco">
-        <h3>Jogar Truco Paulista</h3>
-        <div class="jogoBtns">
-          <button id="btnRapidaPau2" type="button" class="btn-jogo">1x1</button>
-          <button id="btnRapidaPau4" type="button" class="btn-jogo">2x2</button>
-        </div>
-      </div>
+      <button id="btnAbrirCriar" type="button" class="btn-gold btn-largo">🪑 Criar Mesa</button>
+      <button id="btnAbrirRapida" type="button" class="btn-green btn-largo">⚡ Jogo Rápido</button>
       <div class="cardbox">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
@@ -1023,7 +1019,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca num botão <b>1x1</b> ou <b>2x2</b> do Truco Mineiro ou do Paulista: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
+      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca em <b>⚡ Jogo Rápido</b> e escolhe Mineiro ou Paulista, <b>1x1</b> ou <b>2x2</b>: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
       <p class="ajudaItem"><b>🪑 Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
       <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
@@ -1094,6 +1090,34 @@
     </div>
     <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
     <button id="btnFecharCriar" class="btn-ghost mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= JOGO RÁPIDO (painel do botão ⚡ Jogo Rápido do lobby) =================
+     As opções rápidas de sempre, compactas (pedido do Loy: os blocos
+     grandes na inicial estavam "muito exagerados"): faixa vermelha
+     Mineiro com [1x1] [2x2] embaixo, faixa vermelha Paulista com
+     [1x1] [2x2] embaixo. São os MESMOS botões/IDs/handlers de antes —
+     só mudaram de lugar (da inicial pra cá) e de tamanho (moderado).
+     Um toque entra na fila daquela opção e o painel fecha. -->
+<div id="modalRapida" style="display:none">
+  <div class="modalCard rapidaCard">
+    <div class="modalTitulo">⚡ Jogo Rápido</div>
+    <div class="mt">
+      <h3 class="rapidaFaixa">Mineiro</h3>
+      <div class="jogoBtns">
+        <button id="btnRapidaMin2" type="button" class="btn-jogo">1x1</button>
+        <button id="btnRapidaMin4" type="button" class="btn-jogo">2x2</button>
+      </div>
+    </div>
+    <div class="mt">
+      <h3 class="rapidaFaixa">Paulista</h3>
+      <div class="jogoBtns">
+        <button id="btnRapidaPau2" type="button" class="btn-jogo">1x1</button>
+        <button id="btnRapidaPau4" type="button" class="btn-jogo">2x2</button>
+      </div>
+    </div>
+    <button id="btnFecharRapida" class="btn-ghost mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -1367,20 +1391,25 @@ $('btnCriar').onclick = () => {
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
 
-/* ============ PAINÉIS DO LOBBY (Perfil e Criar Mesa) ============
-   No redesign da inicial, o perfil e o criar mesa saíram da página e
-   viraram painéis (modais) abertos pelos botões da coluna lateral —
+/* ============ PAINÉIS DO LOBBY (Perfil, Criar Mesa e Jogo Rápido) ============
+   No redesign da inicial, o perfil, o criar mesa e as opções da
+   partida rápida saíram da página e viraram painéis (modais) —
    mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
 function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
 function fecharPainelPerfil(){ $('modalPerfil').style.display = 'none'; }
 function abrirPainelCriar(){ $('modalCriar').style.display = 'flex'; }
 function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
+function abrirPainelRapida(){ $('modalRapida').style.display = 'flex'; }
+function fecharPainelRapida(){ $('modalRapida').style.display = 'none'; }
 $('btnAbrirPerfil').onclick = abrirPainelPerfil;
 $('btnFecharPerfil').onclick = fecharPainelPerfil;
 $('modalPerfil').addEventListener('click', e => { if (e.target === $('modalPerfil')) fecharPainelPerfil(); });
 $('btnAbrirCriar').onclick = abrirPainelCriar;
 $('btnFecharCriar').onclick = fecharPainelCriar;
 $('modalCriar').addEventListener('click', e => { if (e.target === $('modalCriar')) fecharPainelCriar(); });
+$('btnAbrirRapida').onclick = abrirPainelRapida;
+$('btnFecharRapida').onclick = fecharPainelRapida;
+$('modalRapida').addEventListener('click', e => { if (e.target === $('modalRapida')) fecharPainelRapida(); });
 
 /* ================= APOSTA: AVISO ANTES DE ENTRAR NA MESA =================
    Entrar na mesa é aceitar a aposta SABENDO o valor: ao abrir o link
@@ -4184,11 +4213,12 @@ renderCampeonato();
    Correção dele (teste de 2026-12-12): NADA de dois seletores — são
    QUATRO opções combinadas e diretas: Mineira 2 · Mineira 4 ·
    Paulista 2 · Paulista 4.
-   Redesign da inicial (2026-12-12): as quatro opções viraram os
-   blocos centrais do lobby — "Jogar Truco Mineiro" e "Jogar Truco
-   Paulista", cada um com os botões grandes 1x1 (= 2 pessoas) e 2x2
-   (= 4 pessoas) no VERDE VIVO do app. UM toque no botão já entra na
-   fila daquela opção (sem chip nem botão de confirmar).
+   Redesign da inicial (2026-12-12): as quatro opções moram no
+   painel ⚡ Jogo Rápido (#modalRapida) — faixa "Mineiro" e faixa
+   "Paulista", cada uma com os botões 1x1 (= 2 pessoas) e 2x2
+   (= 4 pessoas) no VERDE VIVO do app, em tamanho moderado. UM
+   toque no botão já entra na fila daquela opção (sem chip nem
+   botão de confirmar) e o painel fecha.
 
    FLUXO: botão 1x1/2x2 do bloco → FILA daquela opção →
    fechou o número de jogadores (2 ou 4), o mais antigo da fila monta
@@ -4248,14 +4278,15 @@ function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
 function limparCliquesRapida(){ document.querySelectorAll('.btn-jogo.clicado').forEach(b => b.classList.remove('clicado')); }
 function marcarBotaoRapida(btn){ limparCliquesRapida(); if (btn) btn.classList.add('clicado'); }
 
-/* UM toque num botão 1x1/2x2 dos blocos do lobby já entra na fila
-   daquela combinação (é o antigo "escolher os chips + ▶️ Jogar
-   agora" num toque só). Sem nome, abre o painel do Perfil — é lá
+/* UM toque num botão 1x1/2x2 do painel ⚡ Jogo Rápido já entra na
+   fila daquela combinação (é o antigo "escolher os chips + ▶️ Jogar
+   agora" num toque só). Entrando na fila, o painel fecha e a tela da
+   fila assume. Sem nome, fecha o painel e abre o do Perfil — é lá
    que o nome mora agora. */
 function entrarNaFilaRapida(variante, tamanho){
   rapidaVariante = variante;
   rapidaTamanho = tamanho;
-  if (!exigirNome()){ limparCliquesRapida(); abrirPainelPerfil(); return; }
+  if (!exigirNome()){ limparCliquesRapida(); fecharPainelRapida(); abrirPainelPerfil(); return; }
   if (!exigirDb()){ limparCliquesRapida(); return; }
   if (fila){ limparCliquesRapida(); return; }
   const opcao = rapidaOpcaoAtual();
@@ -4266,6 +4297,7 @@ function entrarNaFilaRapida(variante, tamanho){
   $('filaQtd').style.display = tamanho === 4 ? 'block' : 'none';
   $('filaQtd').textContent = '1 de 4 jogadores';
   $('filaContagem').textContent = '1:00';
+  fecharPainelRapida(); // entrou na fila: o painel do Jogo Rápido fecha, a tela da fila assume
   mostrarTela('telaFila');
   const refEu = refFilaOpcao(opcao).child(meuDeviceId);
   fila.refEu = refEu;
@@ -4278,7 +4310,7 @@ function entrarNaFilaRapida(variante, tamanho){
   fila.refVar.on('value', fila.ouvinte);
 }
 
-/* Os quatro botões dos blocos centrais do lobby: Mineiro/Paulista ×
+/* Os quatro botões do painel ⚡ Jogo Rápido: Mineiro/Paulista ×
    1x1 (2 pessoas) / 2x2 (4 pessoas) — cada um entra direto na sua fila.
    No toque, o botão tocado fica DOURADO (.clicado) até a fila abrir. */
 $('btnRapidaMin2').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('mineira', 2); };
