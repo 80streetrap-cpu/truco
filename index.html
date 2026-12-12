@@ -65,6 +65,35 @@
     background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
     padding: 6px 10px; margin-top: 6px;
   }
+  /* Aposta simbólica: selo discreto durante o jogo (vale + acumulado curto) */
+  #apostaBar {
+    display:none; text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
+    padding: 6px 10px; margin-top: 6px;
+  }
+  /* Aviso da aposta "💰 Essa partida vale R$ X": banner dourado destacado,
+     texto escuro e grande — aparece em DOIS momentos: ao ENTRAR na mesa
+     (junto do botão Entrar, antes de confirmar) e na SALA DE ESPERA. */
+  .apostaAviso {
+    text-align:center; font-weight:800; font-size:20px; color:#4a2f00; letter-spacing:.3px;
+    background: linear-gradient(180deg,#ffe9a8,#f5b921 60%,#e0a50c);
+    border: 2px solid #b57f0e; border-radius: 12px; padding: 14px 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  #apostaAvisoEspera { margin-top: 16px; }
+  #apostaAvisoEntrada { margin-bottom: 12px; }
+  /* Caixinha do acerto na tela de fim de partida */
+  .apostaJogador { border-bottom:1px solid rgba(255,255,255,.12); padding:5px 0 9px; }
+  .apostaJogador:last-child { border-bottom:none; }
+  .apostaLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:4px 2px; font-size:16px; }
+  .apostaSaldo { font-weight:800; white-space:nowrap; }
+  .apostaSaldo.pos { color:#8be89a; }
+  .apostaSaldo.neg { color:#ff9a8a; }
+  .apostaNesta { font-size:13px; opacity:.85; white-space:nowrap; }
+  .apostaPixLinha { padding:4px 2px 0; }
+  /* Botão "Nome — Copiar Pix": usa a MESMA classe dos botões da tela final
+     (btn-gold, largura total) — mesmo tamanho/estilo de "Revanche"/"Encerrar".
+     Só nasce na caixinha do acerto, só pra quem tem saldo positivo. */
   #evento {
     min-height: 24px; text-align:center; font-weight:700; color:#ffe9a8;
     margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
@@ -460,6 +489,11 @@
           <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
         </div>
         <input type="file" id="inpFoto" accept="image/*" style="display:none">
+        <div class="row mt">
+          <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
+        </div>
+        <p class="pequeno mt">Sua chave Pix fica escondida (tipo senha) e nunca aparece escrita no jogo — na hora do acerto, a mesa só vê um botão "Copiar Pix" pra te pagar por fora. O jogo não faz pagamento nenhum.</p>
       </div>
     </div>
     <p class="pequeno mt">Seu nome e sua foto aparecem pros amigos na mesa. Sem senha — é só o seu perfil de jogador.</p>
@@ -483,11 +517,23 @@
         <option value="3">Partida: Melhor de 3</option>
       </select>
     </div>
+    <div class="row mt">
+      <select id="selAposta">
+        <option value="0">💰 Aposta por partida: sem aposta</option>
+        <option value="2">💰 Aposta por partida: R$ 2</option>
+        <option value="5">💰 Aposta por partida: R$ 5</option>
+        <option value="10">💰 Aposta por partida: R$ 10</option>
+        <option value="20">💰 Aposta por partida: R$ 20</option>
+      </select>
+    </div>
+    <p class="pequeno mt">A aposta é só um registro entre amigos: o jogo não mexe com dinheiro — o Pix é feito por fora, entre vocês.</p>
     <button id="btnCriar" class="btn-gold mt" style="width:100%">Criar mesa</button>
   </div>
 
   <div class="cardbox">
     <h3>Entrar numa mesa</h3>
+    <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
+    <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
     <div class="row">
       <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
       <button id="btnEntrar" class="btn-green">Entrar</button>
@@ -505,6 +551,8 @@
     <div id="espAssentos"></div>
   </div>
   <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
+  <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
+  <div id="apostaAvisoEspera" class="apostaAviso" style="display:none"></div>
   <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
   <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
@@ -517,6 +565,7 @@
     <div style="text-align:right">ELES<br><span class="pts" id="ptsEles">0</span></div>
   </div>
   <div id="partidaBar"></div>
+  <div id="apostaBar"></div>
   <div id="evento"></div>
   <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
@@ -570,6 +619,13 @@
   <div class="trofeu">🏆</div>
   <h1 class="logo" style="font-size:32px" id="fimTitulo">FIM DE JOGO</h1>
   <p class="sub" id="fimTexto"></p>
+  <!-- Acerto da aposta simbólica: acumulado da mesa + Copiar Pix de quem recebe -->
+  <div id="apostaBox" class="cardbox" style="display:none; text-align:left">
+    <h3>💰 Aposta da mesa (acumulado)</h3>
+    <div id="apostaLista"></div>
+    <button id="btnZerarAposta" class="btn-ghost mt" style="width:100%; display:none">🧾 Zerar aposta</button>
+    <p class="pequeno mt">Aposta simbólica entre amigos: o jogo só registra o saldo — o Pix é feito por fora, entre vocês.</p>
+  </div>
   <button id="btnRevanche" class="btn-gold mt" style="width:100%">Revanche</button>
   <button id="btnSairFim" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
@@ -701,6 +757,7 @@ let meuCodigo = localStorage.getItem('truco_mesa')   || '';
 let meuAssento = localStorage.getItem('truco_assento');
 meuAssento = meuAssento === null ? null : parseInt(meuAssento, 10);
 let minhaFoto = localStorage.getItem('truco_foto') || '';
+let minhaPix  = localStorage.getItem('truco_pix')  || ''; // chave Pix do jogador (nunca exibida no jogo)
 let meuDeviceId = localStorage.getItem('truco_device') || '';
 if (!meuDeviceId){
   meuDeviceId = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -729,12 +786,13 @@ function escrever(patch){ if (refMesa) refMesa.update(patch); }
 function salvarPerfilNuvem(){
   if (!db) return;
   try {
-    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: minhaFoto || null, ts: Date.now() }).catch(function(){});
+    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: minhaFoto || null, pix: minhaPix || null, ts: Date.now() }).catch(function(){});
   } catch(e) { /* sem nuvem, o perfil continua valendo no aparelho */ }
 }
 function meuObjetoAssento(){
   const o = { name: meuNome };
   if (minhaFoto) o.photo = minhaFoto;
+  if (minhaPix) o.pix = minhaPix; // viaja no assento pra mesa poder COPIAR no acerto (nunca é exibida)
   return o;
 }
 /* Garante nome/foto atuais no meu assento (ex.: troquei a foto e voltei pra mesa).
@@ -745,19 +803,29 @@ function sincronizarMeuAssento(){
   ref.once('value').then(snap => {
     const atual = snap.val();
     if (atual && atual.name === meuNome){
-      ref.update({ name: meuNome, photo: minhaFoto || null }).catch(function(){});
+      ref.update({ name: meuNome, photo: minhaFoto || null, pix: minhaPix || null }).catch(function(){});
     }
   }).catch(function(){});
 }
 
 /* ============================ LOBBY ============================ */
 $('inpNome').value = meuNome;
+$('inpPix').value = minhaPix;
+
+/* Guarda a chave Pix digitada no perfil: localStorage + nuvem + meu assento.
+   A chave NUNCA é renderizada como texto em tela nenhuma do jogo. */
+function salvarPix(){
+  minhaPix = $('inpPix').value.trim();
+  if (minhaPix) localStorage.setItem('truco_pix', minhaPix); else localStorage.removeItem('truco_pix');
+  salvarPerfilNuvem();
+  sincronizarMeuAssento();
+}
 
 function exigirNome(){
   meuNome = $('inpNome').value.trim();
   if (!meuNome){ alert('Escreve seu apelido primeiro 🙂'); $('inpNome').focus(); return false; }
   salvarSessao();
-  salvarPerfilNuvem();
+  salvarPix();
   return true;
 }
 function exigirDb(){
@@ -770,6 +838,7 @@ $('btnCriar').onclick = () => {
   const variant = $('selVariante').value;
   const mode = parseInt($('selModo').value, 10);
   const bestOf = parseInt($('selPartida').value, 10) || 1;
+  const apostaValor = parseInt($('selAposta').value, 10) || 0; // 0 = sem aposta
   meuCodigo = codigoMesa();
   meuAssento = 0;
   const mesa = {
@@ -778,6 +847,7 @@ $('btnCriar').onclick = () => {
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf, match: { A: 0, B: 0 }, matchOver: false,
+    apostaValor, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
     trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
@@ -791,6 +861,34 @@ $('btnCriar').onclick = () => {
 };
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
+
+/* ================= APOSTA: AVISO ANTES DE ENTRAR NA MESA =================
+   Entrar na mesa é aceitar a aposta SABENDO o valor: ao abrir o link
+   (?mesa=CODIGO) ou ao completar o código digitado, consultamos a mesa e,
+   se ela tem aposta, o banner "💰 Essa partida vale R$ X" aparece junto do
+   botão Entrar, ANTES de confirmar. Sem aposta (ou mesa inexistente), o
+   banner some. A consulta só lê o apostaValor — nada de chave Pix aqui. */
+let consultaEntradaSeq = 0;
+function consultarApostaEntrada(codigo){
+  const banner = $('apostaAvisoEntrada');
+  const seq = ++consultaEntradaSeq;
+  if (!db || !codigo || codigo.length !== 4){ banner.style.display = 'none'; return; }
+  db.ref('mesas/' + codigo).once('value').then(snap => {
+    if (seq !== consultaEntradaSeq) return; // o código mudou durante a consulta
+    const mesa = snap.val();
+    if (mesa && mesa.apostaValor){
+      banner.textContent = '💰 Essa partida vale R$ ' + mesa.apostaValor;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }).catch(() => { if (seq === consultaEntradaSeq) banner.style.display = 'none'; });
+}
+$('inpCodigo').addEventListener('input', () => {
+  const cod = ($('inpCodigo').value || '').trim().toUpperCase();
+  if (cod.length === 4) consultarApostaEntrada(cod);
+  else $('apostaAvisoEntrada').style.display = 'none';
+});
 
 function entrarNaMesa(codigo){
   if (!exigirNome() || !exigirDb()) return;
@@ -816,7 +914,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); render(); });
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -827,6 +925,7 @@ function assinarMesa(){
   const cod = new URLSearchParams(location.search).get('mesa');
   if (cod){
     $('inpCodigo').value = cod.toUpperCase();
+    consultarApostaEntrada(cod.toUpperCase()); // link de convite já mostra o valor da aposta antes de entrar
     if (meuCodigo === cod.toUpperCase() && meuAssento !== null && meuNome && db){
       refMesa = db.ref('mesas/' + meuCodigo);
       assinarMesa();
@@ -872,8 +971,10 @@ $('btnRevanche').onclick = () => {
     setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
     return;
   }
-  // Partida encerrada (ou partida única): revanche zera TUDO
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, lastEvent: 'Revanche! Placar zerado.' };
+  // Partida encerrada (ou partida única): revanche zera TUDO — menos o saldo
+  // da aposta, que ACUMULA entre partidas da mesma mesa (partidaSeq avança
+  // pra próxima partida poder ser contabilizada; apostaUltimo é limpo).
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (st.partidaSeq || 1) + 1, apostaUltimo: null, lastEvent: 'Revanche! Placar zerado.' };
   escrever(patch);
   setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
 };
@@ -1330,6 +1431,92 @@ function zoar(emoji, texto){
   escrever({ zoacao: { emoji: emoji, texto: texto, assento: meuAssento, ts: Date.now() } });
 }
 
+/* ============================ APOSTA SIMBÓLICA ACUMULATIVA ============================
+   Ideia do DJ Dalton, decisão do Loy: a turma joga apostando um valor
+   pequeno, mas o jogo NÃO movimenta dinheiro — só registra o valor
+   combinado (apostaValor, escolhido ao criar a mesa) e o saldo acumulado
+   de cada jogador (apostaSaldo, chave = nome). O Pix é feito por fora.
+
+   REGRAS:
+   - Conta no fim da PARTIDA inteira (no melhor de 3, só quando a partida
+     fecha — matchOver —, nunca a cada jogo).
+   - Cada jogador do time vencedor +valor; cada um do perdedor −valor
+     (soma zero: 1x1 → +X/−X; duplas → +X,+X/−X,−X).
+   - Partida encerrada na mão (Encerrar partida) com um time na frente
+     também conta; empate/sem vencedor não movimenta nada.
+   - O saldo PERSISTE entre revanches da mesma mesa (a revanche só avança
+     o partidaSeq); mesa nova começa zerada. Zerar é manual, pelo anfitrião.
+
+   GUARDA ANTI-DUPLA-CONTAGEM: cada partida tem um número de sequência
+   (partidaSeq). A contabilidade grava apostaContabilizada = partidaSeq
+   junto do NOVO mapa de saldos, num único update. Todo cliente que recebe
+   o snapshot de fim de partida tenta contabilizar, mas:
+   - quem lê um snapshot já com apostaContabilizada === partidaSeq nem tenta;
+   - quem calcula, calcula o MAPA INTEIRO a partir do mesmo saldo-base e
+     escreve valores absolutos (não incrementos) — dois clientes gravando
+     "ao mesmo tempo" gravam exatamente o mesmo mapa, então o resultado
+     final é um só, nunca dobrado. */
+function fmtReais(v){
+  v = v || 0;
+  if (v > 0) return '+R$ ' + v;
+  if (v < 0) return '−R$ ' + Math.abs(v);
+  return 'R$ 0';
+}
+function fmtSaldoCurto(v){
+  v = v || 0;
+  if (v > 0) return '+' + v;
+  if (v < 0) return '−' + Math.abs(v);
+  return '0';
+}
+/* Resumo curto pro selo durante o jogo: "Loy +10 · Dalton −10" (na ordem
+   dos assentos). Vazio quando ninguém tem saldo ainda. */
+function resumoApostaCurto(){
+  if (!st) return '';
+  const saldo = st.apostaSaldo || {};
+  const partes = [];
+  let algum = false;
+  for (let s = 0; s < st.mode; s++){
+    const nome = nomeJogador(st, s);
+    const v = saldo[nome] || 0;
+    if (v !== 0) algum = true;
+    partes.push(escHtml(nome) + ' ' + fmtSaldoCurto(v));
+  }
+  return algum ? partes.join(' · ') : '';
+}
+/* Quem está na frente numa partida encerrada na mão: primeiro os jogos da
+   partida (melhor de 3), depois os pontos do jogo atual. Empate → null. */
+function timeNaFrente(base){
+  const m = base.match || { A: 0, B: 0 };
+  if ((m.A || 0) !== (m.B || 0)) return (m.A || 0) > (m.B || 0) ? 'A' : 'B';
+  if (base.scores.A !== base.scores.B) return base.scores.A > base.scores.B ? 'A' : 'B';
+  return null;
+}
+function verificarAposta(){
+  if (!st || !st.apostaValor) return;              // sem aposta: nada muda
+  if (st.phase !== 'gameEnd') return;              // só no fim
+  const seq = st.partidaSeq || 1;
+  if ((st.apostaContabilizada || 0) === seq) return; // esta partida já foi contada
+  let vencedor = null;
+  if (st.encerradaManual){
+    vencedor = timeNaFrente(st);                   // encerrada na mão: quem estava na frente
+  } else {
+    if (!st.matchOver) return;                     // melhor de 3 em andamento: fim de JOGO não conta
+    vencedor = st.winner;                          // vencedor do último jogo = vencedor da partida
+  }
+  if (!vencedor){
+    // Empate ou sem vencedor: não movimenta — só marca como verificada.
+    escrever({ apostaContabilizada: seq, apostaUltimo: null });
+    return;
+  }
+  const valor = st.apostaValor;
+  const saldo = Object.assign({}, st.apostaSaldo || {});
+  for (let s = 0; s < st.mode; s++){
+    const nome = nomeJogador(st, s);
+    saldo[nome] = (saldo[nome] || 0) + (timeDoAssento(s) === vencedor ? valor : -valor);
+  }
+  escrever({ apostaSaldo: saldo, apostaContabilizada: seq, apostaUltimo: { vencedor: vencedor, valor: valor, seq: seq } });
+}
+
 /* ============================ TEMPO POR JOGADA (15s) ============================
    O prazo vive no estado da mesa (turnDeadline, em ms) e é renovado a cada
    passagem de vez: nova mão, carta jogada, nova vaza, truco pedido/aumentado
@@ -1519,6 +1706,7 @@ function renderEspera(){
   $('espInfo').textContent = (st.variant === 'paulista' ? 'Truco Paulista' : 'Truco Mineiro') +
     ' • ' + (st.mode === 4 ? '4 jogadores (duplas)' : '2 jogadores') +
     ' • ' + ((st.bestOf || 1) === 3 ? 'Melhor de 3' : 'Partida única') +
+    (st.apostaValor ? ' • 💰 Aposta: R$ ' + st.apostaValor + ' por partida' : '') +
     (st.mode === 4 ? ' • Duplas: assentos 1 & 3 contra 2 & 4' : '');
   const box = $('espAssentos'); box.innerHTML = '';
   let ocupados = 0;
@@ -1529,6 +1717,14 @@ function renderEspera(){
     div.className = 'assento' + (j ? '' : ' vazio');
     div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;">' + avatarHtml(j, 'pq') + '<span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
     box.appendChild(div);
+  }
+  // Banner da aposta na sala de espera: bem visível pra quem entra (sem aposta = some)
+  const aviso = $('apostaAvisoEspera');
+  if (st.apostaValor){
+    aviso.style.display = 'block';
+    aviso.textContent = '💰 Essa partida vale R$ ' + st.apostaValor;
+  } else {
+    aviso.style.display = 'none';
   }
   const souAnfitriao = meuAssento === st.hostSeat;
   const btn = $('btnIniciar');
@@ -1596,6 +1792,15 @@ function renderJogo(){
       ' × ' + (meuT === 'A' ? (mt.B || 0) : (mt.A || 0)) + ' ELES';
   } else {
     pb.style.display = 'none';
+  }
+  // Selo da aposta (só quando a mesa tem aposta): valor da partida + acumulado curto
+  const ab = $('apostaBar');
+  if (st.apostaValor){
+    const resumo = resumoApostaCurto();
+    ab.style.display = 'block';
+    ab.innerHTML = '💰 Vale R$ ' + st.apostaValor + ' por partida' + (resumo ? '<br>Aposta: ' + resumo : '');
+  } else {
+    ab.style.display = 'none';
   }
   $('evento').textContent = st.phase === 'handEnd' ? (st.handResult || '') : (st.lastEvent || '');
 
@@ -1745,6 +1950,7 @@ function renderAcoes(){
 
 function renderFim(){
   mostrarTela('fimJogo');
+  renderApostaFim();
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
   const p = placarRelativo();
@@ -1779,6 +1985,77 @@ function renderFim(){
       : '');
   btn.textContent = 'Revanche';
 }
+
+/* ============================ ACERTO DA APOSTA (tela de fim) ============================
+   A caixinha só existe na tela de fim de partida — durante o jogo não há
+   botão de Pix em lugar nenhum. Lista o ACUMULADO de cada jogador e, pra
+   quem está POSITIVO (tem a receber), um botão "Nome — Copiar Pix" no
+   mesmo estilo dos botões da tela final (btn-gold, largura total): quem
+   perdeu toca, a chave vai pra área de transferência e ele cola no app do
+   banco. A CHAVE EM SI NUNCA É ESCRITA NA TELA: ela só é lida do estado
+   no instante do toque, direto pro clipboard. Se o clipboard falhar, o
+   aviso é discreto e a chave continua sem aparecer. Quem está negativo ou
+   zerado não ganha botão; quem está positivo sem chave cadastrada mostra
+   "Pix não cadastrado". */
+function renderApostaFim(){
+  const box = $('apostaBox');
+  if (!st || !st.apostaValor){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const saldo = st.apostaSaldo || {};
+  const ultimo = st.apostaUltimo;
+  const nesta = (ultimo && (ultimo.seq || 0) === (st.partidaSeq || 1)) ? ultimo : null;
+  let html = '';
+  for (let s = 0; s < st.mode; s++){
+    const nome = nomeJogador(st, s);
+    const v = saldo[nome] || 0;
+    html += '<div class="apostaJogador"><div class="apostaLinha"><span>' + escHtml(nome) +
+      (nesta ? ' <span class="apostaNesta">(' + (timeDoAssento(s) === nesta.vencedor ? '+' : '−') + 'R$ ' + nesta.valor + ' nesta)</span>' : '') +
+      '</span><span class="apostaSaldo ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + fmtReais(v) + '</span></div>';
+    if (v > 0){
+      const pix = st.seats && st.seats[s] && st.seats[s].pix;
+      if (pix){
+        html += '<div class="apostaPixLinha"><button type="button" class="btn-gold" style="width:100%" data-pix-assento="' + s + '">' + escHtml(nome) + ' — Copiar Pix</button></div>';
+      } else {
+        html += '<div class="apostaPixLinha pequeno">Pix não cadastrado</div>';
+      }
+    }
+    html += '</div>';
+  }
+  $('apostaLista').innerHTML = html;
+  $('apostaLista').querySelectorAll('[data-pix-assento]').forEach(b => { b.onclick = () => copiarPix(b); });
+  const algumSaldo = Object.keys(saldo).some(k => saldo[k]);
+  $('btnZerarAposta').style.display = (meuAssento === st.hostSeat && algumSaldo) ? 'block' : 'none';
+}
+
+/* Feedback rápido no próprio botão (volta ao texto original em ~1,5s) */
+function feedbackBotaoPix(btn, texto){
+  if (!btn.dataset.rotulo) btn.dataset.rotulo = btn.textContent;
+  btn.textContent = texto;
+  setTimeout(() => { btn.textContent = btn.dataset.rotulo; }, 1500);
+}
+function copiarPix(btn){
+  const assento = parseInt(btn.getAttribute('data-pix-assento'), 10);
+  const chave = st && st.seats && st.seats[assento] && st.seats[assento].pix;
+  if (!chave) return;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(chave).then(
+      () => feedbackBotaoPix(btn, 'Copiado! ✅'),
+      () => feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo')
+    );
+  } else {
+    feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo');
+  }
+}
+
+/* Zerar o acumulado: só o anfitrião, com confirmação no modal do jogo */
+$('btnZerarAposta').onclick = () => {
+  if (!st || meuAssento !== st.hostSeat) return;
+  abrirConfirmacao('Zerar o saldo da aposta?', 'Isso zera o acumulado de todo mundo nesta mesa. Use depois que acertarem o Pix entre vocês.', 'Zerar', 'Cancelar', () => {
+    const zerado = {};
+    Object.keys(st.apostaSaldo || {}).forEach(k => { zerado[k] = 0; });
+    escrever({ apostaSaldo: zerado, apostaUltimo: null });
+  });
+};
 </script>
 <script>
 /* ============================ UTILIDADE DE TEXTO ============================ */
@@ -1814,6 +2091,10 @@ $('btnSemFoto').onclick = () => {
   renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
 };
 $('inpNome').addEventListener('input', renderPerfilPreview);
+/* Chave Pix do perfil: salva ao sair do campo (sem escrever a cada tecla) e
+   o olhinho só destrava a conferência da PRÓPRIA chave, no aparelho dele */
+$('inpPix').addEventListener('change', salvarPix);
+$('btnOlhoPix').onclick = () => { const inp = $('inpPix'); inp.type = inp.type === 'password' ? 'text' : 'password'; };
 $('inpFoto').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
