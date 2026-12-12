@@ -181,27 +181,33 @@
      saíram da inicial e moram em PAINÉIS (modais). Refino seguinte
      dele (mesmo dia): os blocos de partida rápida também saíram da
      inicial ("muito exagerados") — o centro tem só dois botões
-     largos, 🪑 Criar Mesa e ⚡ Jogo Rápido, e os 1x1/2x2 moram
+     largos, Criar Mesa e ⚡ Jogo Rápido, e os 1x1/2x2 moram
      dentro do painel #modalRapida, em tamanho moderado. Os botões
      1x1/2x2 usam o VERDE VIVO do próprio app (o mesmo gradiente do
      antigo "▶️ Jogar agora") — nada de cartão verde-escuro com
      borda dourada imitando o app de fora. */
   #telaLobby { max-width: 720px; }
   #lobbyGrid { display:flex; gap:10px; align-items:stretch; margin-top:16px; }
-  /* Coluna lateral esquerda estreita: avatar + saudação no topo e o
-     menu empilhado (Perfil · Ranking · Ajuda) */
+  /* Coluna lateral esquerda: avatar + saudação no topo e o menu
+     empilhado (Perfil · Ranking · Ajuda). Refino do Loy (2026-12-12):
+     a barra ficou MAIS LARGA (98px → 130px), com avatar maior dentro —
+     mas os botões do menu ficaram um degrau MENORES (ver .btn-lado). */
   #lobbyLado {
-    flex:0 0 98px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
+    flex:0 0 130px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
     background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:12px 8px;
   }
   #lobbyAvatar { display:flex; justify-content:center; }
+  /* Na barra larga, o avatar do lobby cresce junto (o do painel do
+     Perfil continua no .grande de 66px) */
+  #lobbyAvatar .avatar.grande { width:84px; height:84px; font-size:34px; }
+  #lobbyAvatar .avatar-emoji.grande { font-size:48px; }
   #lobbyOla { text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8; line-height:1.25; word-break:break-word; margin-bottom:2px; }
   .btn-lado {
     background: rgba(255,255,255,.10); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
-    border-radius:12px; padding:10px 2px; font-size:21px; line-height:1.1;
+    border-radius:12px; padding:8px 2px; font-size:18px; line-height:1.1;
     display:flex; flex-direction:column; align-items:center; gap:3px;
   }
-  .btn-lado span { font-size:12px; font-weight:700; }
+  .btn-lado span { font-size:11.5px; font-weight:700; }
   .btn-lado:active { background: rgba(255,255,255,.22); }
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
@@ -209,7 +215,23 @@
   /* Botões largos empilhados da coluna central: um abre o painel do
      criar mesa (#modalCriar), o outro o painel do jogo rápido
      (#modalRapida) — a cor vem do .btn-gold / .btn-green */
-  .btn-largo { width:100%; padding:16px 12px; font-size:19px; font-weight:800; letter-spacing:.3px; border-radius:14px; }
+  .btn-largo { width:100%; padding:13px 12px; font-size:17px; font-weight:800; letter-spacing:.3px; border-radius:14px; }
+  /* Ícone do Criar Mesa: DESENHO DE MESA em SVG (tampo + pernas), no
+     lugar do emoji de cadeira — pedido do Loy. Herda a cor do texto
+     (currentColor): marrom no botão dourado, dourado no título do
+     painel, branco no texto da Ajuda. */
+  .icoMesa { width:20px; height:20px; fill:currentColor; vertical-align:-4px; margin-right:3px; }
+  .modalTitulo .icoMesa { width:19px; height:19px; }
+  .ajudaItem .icoMesa { width:15px; height:15px; vertical-align:-2px; }
+  /* Botão do GRUPO DO WHATSAPP na inicial (link externo, abre em nova
+     aba): verde WhatsApp, mesma largura dos outros .btn-largo. É um <a>
+     estilizado — precisa de display:block e fonte herdada na mão. */
+  .btn-whats {
+    display:block; text-align:center; text-decoration:none; box-sizing:border-box;
+    font-family:inherit; cursor:pointer; color:#fff;
+    background: linear-gradient(180deg,#2fe07a,#1eb85a); box-shadow: 0 3px 0 #128c4a;
+  }
+  .btn-whats:active { transform: translateY(2px); box-shadow: 0 1px 0 #128c4a; }
   /* Título de cada grupo do painel do Jogo Rápido dentro de uma
      BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
      botões, cantos arredondados, texto branco em negrito centralizado */
@@ -250,7 +272,9 @@
      telas mais largas/paisagem) */
   @media (max-width: 600px) {
     #lobbyGrid { flex-wrap:wrap; }
-    #lobbyLado { order:1; } #lobbyMain { order:2; } #lobbyDir { order:3; flex:1 1 100%; }
+    /* Em retrato a barra lateral afrouxa pra 112px (mais larga que os
+       98px antigos, sem apertar a coluna central) */
+    #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; } #lobbyDir { order:3; flex:1 1 100%; }
     .btn-comp { flex-direction:row; padding:13px 8px; font-size:22px; }
     .btn-comp span { font-size:15px; }
   }
@@ -798,8 +822,12 @@
     /* LOSANGO dominante: a caixa da mesa (proporção 1.35, da regra base)
        usa ~85–90% da altura útil e o que couber da largura; o desenho
        (tampo + pernas + sombra) é a .mesaArte em SVG. A folga do topo
-       (44px) é o lugar do adversário, que pendura acima do vértice. */
-    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.35), calc(100dvw - 252px), 560px); min-width: 176px; margin: 36px auto 0; }
+       (44px) é o lugar do adversário, que pendura acima do vértice.
+       Desconto de largura = MÍNIMO REAL das colunas: 58px do trilho de
+       zoação (padding esquerdo) + 10px de gap + 168px do dock de ações
+       + 8px de padding direito = 244px. Teto solto pra 760px: quem
+       segura a mesa em celular paisagem é o termo da altura, não o teto. */
+    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.35), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
     /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
        quase toda; a altura desconta o respiro de baixo (jogador
        pendurado sob a mesa) pra caber sem rolagem. */
@@ -853,7 +881,7 @@
 <!-- ================= LOBBY =================
      Redesign do Loy (2026-12-12): inicial LIMPA — lateral estreita com
      avatar + "Olá, {nome}" e o menu (Perfil · Ranking · Ajuda),
-     centro com dois botões largos empilhados — 🪑 Criar Mesa (abre o
+     centro com dois botões largos empilhados — Criar Mesa (abre o
      painel #modalCriar) e ⚡ Jogo Rápido (abre o painel #modalRapida,
      onde moram os 1x1/2x2 do Mineiro/Paulista em tamanho moderado) —
      e o entrar por código discreto embaixo; à direita (ou embaixo, no
@@ -874,8 +902,9 @@
 
     <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
     <div id="lobbyMain">
-      <button id="btnAbrirCriar" type="button" class="btn-gold btn-largo">🪑 Criar Mesa</button>
+      <button id="btnAbrirCriar" type="button" class="btn-gold btn-largo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar Mesa</button>
       <button id="btnAbrirRapida" type="button" class="btn-green btn-largo">⚡ Jogo Rápido</button>
+      <a id="btnGrupoWhats" class="btn-largo btn-whats" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener">💬 Grupo do WhatsApp</a>
       <div class="cardbox">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
@@ -1130,7 +1159,7 @@
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
       <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca em <b>⚡ Jogo Rápido</b> e escolhe Mineiro ou Paulista, <b>1x1</b> ou <b>2x2</b>: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
-      <p class="ajudaItem"><b>🪑 Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
+      <p class="ajudaItem"><b><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
       <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — Cada partida vencida vale 3 pontos. Toca em 🏆 Ranking pra ver quem está na frente (partida contra o bot não conta).</p>
@@ -1171,14 +1200,14 @@
   </div>
 </div>
 
-<!-- ================= CRIAR MESA (painel do botão 🪑 Criar Mesa do lobby) =================
+<!-- ================= CRIAR MESA (painel do botão Criar Mesa do lobby) =================
      É o NOSSO criar mesa de sempre, sem fluxo novo: os mesmos grupos
      amarelos (variante, pessoas, partida única/melhor de 3, aposta) e
      o mesmo botão Criar mesa, com os mesmos IDs e a mesma lógica —
      só mudou de lugar (da inicial pra dentro deste painel). -->
 <div id="modalCriar" style="display:none">
   <div class="modalCard criarCard">
-    <div class="modalTitulo">🪑 Criar mesa</div>
+    <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
     <div class="chipsCriar mt" id="chipsCriarVar">
       <button type="button" class="chipCriar sel" data-var="mineira">Mineira</button>
       <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
@@ -2416,20 +2445,38 @@ function mostrarTela(id){
   for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador']) $(t).style.display = (t === id ? 'block' : 'none');
   // Na mesa (jogando ou assistindo), o fundo da página vira o cinza concreto
   document.body.classList.toggle('naMesa', id === 'telaJogo' || id === 'telaEspectador');
+  // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
+  // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
+  // com a tela já visível e o tampo mensurável.
+  if (id === 'telaJogo' || id === 'telaEspectador') requestAnimationFrame(atualizarEscalaMesa);
 }
 
 /* ESCALA DA MESA: mede a largura REAL do tampo e publica nas variáveis
    --tampoW/--tampoWEsp, das quais TODOS os tamanhos de carta derivam
    (jogadas 14%, mão 17%, monte/vira/minis idem). É a correção da causa
    do bug das cartas gigantes: tamanho de carta não é mais px solto. */
+let escalaRetry = 0; // tentativas seguidas de medir o tampo ainda oculto
 function atualizarEscalaMesa(){
   const m = $('mesa');
-  if (m && m.clientWidth) document.documentElement.style.setProperty('--tampoW', m.clientWidth + 'px');
   const e = $('espMesa');
+  let faltou = false;
+  if (m && m.clientWidth) document.documentElement.style.setProperty('--tampoW', m.clientWidth + 'px');
+  else if ($('telaJogo').style.display !== 'none') faltou = true; // tela aberta mas tampo sem largura ainda
   if (e && e.clientWidth) document.documentElement.style.setProperty('--tampoWEsp', e.clientWidth + 'px');
+  else if ($('telaEspectador').style.display !== 'none') faltou = true;
+  // Mediu 0 com a tela aberta (elemento recém-exibido, layout pendente):
+  // NÃO grava escala errada — tenta de novo no próximo frame (até ~15x).
+  if (faltou && escalaRetry < 15){
+    escalaRetry++;
+    requestAnimationFrame(atualizarEscalaMesa);
+  } else {
+    escalaRetry = 0;
+  }
 }
 window.addEventListener('resize', atualizarEscalaMesa);
 window.addEventListener('orientationchange', () => setTimeout(atualizarEscalaMesa, 80));
+// Voltou pra aba do jogo (trocou de app e voltou): remede a mesa na hora.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(atualizarEscalaMesa); });
 
 /* Bolinhas das vazas da caixinha TENTO: 3 posições por lado — verde pra
    quem ganhou a vaza, vermelha pra quem perdeu, cinza no empate e
