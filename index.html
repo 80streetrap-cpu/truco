@@ -503,8 +503,8 @@
     <h3>Criar uma mesa</h3>
     <div class="row">
       <select id="selVariante">
+        <option value="mineira" selected>Mineira (manilhas fixas)</option>
         <option value="paulista">Paulista (com vira)</option>
-        <option value="mineira">Mineira (manilhas fixas)</option>
       </select>
       <select id="selModo">
         <option value="4">4 jogadores (duplas)</option>
@@ -681,6 +681,9 @@ const MANILHAS_MINEIRA = { '4|paus':13, '7|copas':12, 'A|espadas':11, '7|ouros':
 const ESCADA = [1,3,6,9,12];
 const TEMPO_JOGADA = 15000; // 15s por vez — estourou, perde a vez (jogada automática)
 const CARENCIA_REDUNDANTE = 1500; // carência curta pra OUTRO cliente executar o timeout de quem sumiu (app fechado/antigo)
+const AVANCO_MAO_MS = 4000;  // mão terminou: o resultado fica ~4s na tela e a próxima mão começa SOZINHA
+const AVANCO_JOGO_MS = 6000; // jogo do melhor de 3 terminou (partida continua): ~6s de resultado e o próximo jogo começa sozinho
+const AVANCO_GRACA_MS = 2000; // avanço automático: o anfitrião avança no prazo; qualquer outro cliente, só depois desta carência
 const NOME_APOSTA = { 3:'TRUCO', 6:'SEIS', 9:'NOVE', 12:'DOZE' };
 
 function novaCarta(v, s){ return v + '|' + s; }
@@ -965,10 +968,7 @@ $('btnRevanche').onclick = () => {
   if (!st) return;
   if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){
     // Melhor de 3 em andamento: próximo jogo — zera os pontos, MANTÉM o placar da partida
-    const jogos = (st.match ? (st.match.A || 0) + (st.match.B || 0) : 0) + 1;
-    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
-    escrever(patch);
-    setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
+    iniciarProximoJogo(st);
     return;
   }
   // Partida encerrada (ou partida única): revanche zera TUDO — menos o saldo
@@ -997,6 +997,7 @@ function novaMao(base){
     trick: [], trickNum: 1, trickLeader: leader, turn: leader,
     trickId: (base.trickId || 0) + 1,
     trickDoneAt: null, // instante em que a vaza atual completou (vigia da resolução)
+    handEndAt: null, // mão nova começando: limpa o carimbo de fim da mão anterior
     encerradaManual: null, encerradaPor: null, // mão nova limpa qualquer encerramento anterior
     turnDeadline: Date.now() + TEMPO_JOGADA, // 15s pra quem sai jogando
     trickWinners: [],
@@ -1180,7 +1181,8 @@ function resolverVaza(trickId){
       trickWinners: vazas, scores,
       trickDoneAt: null,
       phase: fimDeJogo ? 'gameEnd' : 'handEnd',
-      turnDeadline: null, // fim da mão: sem cronômetro (o botão "Próxima mão" não tem prazo)
+      handEndAt: (fim && fim.matchOver) ? null : Date.now(), // carimbo do fim: próxima mão/jogo começa sozinha — o fim da PARTIDA (matchOver) nunca é automático
+      turnDeadline: null, // fim da mão: sem cronômetro de jogada (quem avança é o vigia automático ou o botão "Próxima mão")
       winner: fim ? fim.winner : null,
       match: fim ? fim.match : (st.match || { A: 0, B: 0 }),
       matchOver: fim ? fim.matchOver : !!st.matchOver,
@@ -1222,6 +1224,16 @@ function nomeTime(st, t){
 
 /* Botão "Próxima mão" (aparece no fim da mão — qualquer um pode chamar, evita mesa travada) */
 function proximaMao(){ if (st && st.phase === 'handEnd') novaMao(st); }
+
+/* Próximo JOGO do melhor de 3 (a partida continua): zera os pontos do jogo,
+   MANTÉM o placar da partida e já distribui a 1ª mão. Caminho único do
+   botão "Próximo jogo" e do avanço automático. */
+function iniciarProximoJogo(base){
+  const jogos = (base.match ? (base.match.A || 0) + (base.match.B || 0) : 0) + 1;
+  const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
+  escrever(patch);
+  setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
+}
 
 /* ============================ MODAL DE CONFIRMAÇÃO ============================
    Um modal só, reaproveitado pelo "Encerrar partida" e pelo "Correr da mão":
@@ -1270,6 +1282,7 @@ function encerrarPartida(){
     encerradaPor: quem,
     'bet/pending': null,
     turnDeadline: null, trickDoneAt: null,
+    handEndAt: null, // partida encerrada na mão: o avanço automático nunca dispara sobre mesa encerrada
     lastEvent: '🏁 Partida encerrada por ' + quem + '.'
   });
 }
@@ -1292,6 +1305,7 @@ function correrDaMao(){
   escrever({
     scores, 'turnDeadline': null, 'trickDoneAt': null,
     phase: fimDeJogo ? 'gameEnd' : 'handEnd',
+    handEndAt: (fim && fim.matchOver) ? null : Date.now(), // idem resolverVaza: avanço automático, exceto no fim da partida
     winner: fim ? fim.winner : null,
     match: fim ? fim.match : (st.match || { A: 0, B: 0 }),
     matchOver: fim ? fim.matchOver : !!st.matchOver,
@@ -1347,6 +1361,7 @@ function aplicarResposta(base, assento, acao, porTimeout){
       scores, 'bet/pending': null, 'turnDeadline': null, 'trickDoneAt': null, // mão encerrada: sem cronômetro
       anuncio: { tipo: 'correr', assento: assento, ts: Date.now() },
       phase: fimDeJogo ? 'gameEnd' : 'handEnd',
+      handEndAt: (fim && fim.matchOver) ? null : Date.now(), // idem resolverVaza: avanço automático, exceto no fim da partida
       winner: fim ? fim.winner : null,
       match: fim ? fim.match : (base.match || { A: 0, B: 0 }),
       matchOver: fim ? fim.matchOver : !!base.matchOver,
@@ -1622,6 +1637,48 @@ function verificarResolucaoTravada(){
   }).catch(() => {});
 }
 
+/* Vigia do AVANÇO AUTOMÁTICO (pedido do Loy: "acabou a rodada, vai pra
+   próxima sozinha"): quando a mão termina, o resultado fica na tela por
+   AVANCO_MAO_MS (~4s) e a próxima mão começa sem ninguém tocar em
+   "Próxima mão" (o botão continua existindo pra quem quiser ir na hora).
+   Num melhor de 3, o fim de um JOGO (a partida continua) avança sozinho
+   pro próximo jogo após AVANCO_JOGO_MS (~6s). O fim da PARTIDA
+   (matchOver) NUNCA é automático: aquela tela é o acerto da aposta
+   (saldo + Copiar Pix) e fica parada de propósito — por isso o carimbo
+   handEndAt nem é gravado nesse caso.
+   Quem avança: o cliente do ANFITRIÃO, ao bater o prazo; se ele sumiu
+   (app fechado, aba congelada), qualquer outro cliente avança depois de
+   AVANCO_GRACA_MS (~2s) de carência. Guarda anti-duplicidade: antes de
+   avançar, relê o estado e só avança se fase, carimbo handEndAt e
+   handNum forem EXATAMENTE os mesmos de quando o prazo venceu — quem já
+   avançou muda os três (e a fase vira "playing"), então um segundo
+   avanço aborta e nenhuma mão é pulada. Mesa encerrada na mão
+   (encerradaManual) ou sem carimbo nunca avança sozinha. */
+let ultimaTentativaAvanco = 0, carimboTentativaAvanco = null;
+function verificarAvancoAutomatico(){
+  if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (st.encerradaManual || !st.handEndAt) return;
+  let prazo = null;
+  if (st.phase === 'handEnd') prazo = st.handEndAt + AVANCO_MAO_MS;
+  else if (st.phase === 'gameEnd' && (st.bestOf || 1) === 3 && !st.matchOver) prazo = st.handEndAt + AVANCO_JOGO_MS;
+  if (prazo === null) return; // lobby, jogando ou FIM DA PARTIDA: nada automático
+  const agora = Date.now();
+  const souAnfitriao = meuAssento === st.hostSeat;
+  if (agora < prazo + (souAnfitriao ? 0 : AVANCO_GRACA_MS)) return; // anfitrião no prazo; a redundância espera a carência
+  if (carimboTentativaAvanco === st.handEndAt && agora - ultimaTentativaAvanco < 1500) return; // tentativa recente DESTE cliente pro mesmo carimbo
+  carimboTentativaAvanco = st.handEndAt; ultimaTentativaAvanco = agora;
+  const carimboRef = st.handEndAt, faseRef = st.phase, handNumRef = st.handNum;
+  refMesa.once('value').then(snap => {
+    const atual = snap.val();
+    if (!atual || atual.encerradaManual || !atual.handEndAt) return;
+    if (atual.phase !== faseRef || atual.handEndAt !== carimboRef || atual.handNum !== handNumRef) return; // alguém já avançou — fase/carimbo/mão mudaram
+    if (faseRef === 'gameEnd' && ((atual.bestOf || 1) !== 3 || atual.matchOver)) return; // fim da partida: nunca automático
+    st = atual;
+    if (faseRef === 'handEnd') novaMao(atual);
+    else iniciarProximoJogo(atual);
+  }).catch(() => {});
+}
+
 /* Quem deve agir agora (pra ganhar o ANEL de tempo no avatar):
    - aposta pendente: TODOS os assentos da dupla que deve responder;
    - senão: o assento da vez. Fora da fase de jogo (ou sem prazo), ninguém. */
@@ -1669,7 +1726,7 @@ function atualizarTimerUI(){
   document.querySelectorAll('.anelProg').forEach(c => { c.style.strokeDashoffset = off; c.style.stroke = cor; });
 }
 
-setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); }, 200);
+setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); verificarAvancoAutomatico(); }, 200);
 
 /* ============================ RENDER ============================ */
 function elCarta(id, extra){
