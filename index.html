@@ -181,7 +181,14 @@
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
   #lobbyMain .cardbox { margin-top:0; }
   .jogoBloco { background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:14px; }
-  .jogoBloco h3 { margin-bottom:10px; font-size:16px; color:#ffd94d; text-align:center; }
+  /* Título do bloco dentro de uma BARRINHA VERMELHA (pedido do Loy,
+     com print da nova inicial): faixa vermelha na largura dos botões,
+     cantos arredondados, texto branco em negrito centralizado */
+  .jogoBloco h3 {
+    margin-bottom:10px; font-size:16px; color:#fff; text-align:center; font-weight:800;
+    background: linear-gradient(180deg,#e0342c,#b31b12); border-radius:999px; padding:7px 10px;
+    box-shadow: 0 2px 0 #7d130c, inset 0 1px 0 rgba(255,255,255,.35); letter-spacing:.3px;
+  }
   .jogoBtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   /* Botão 1x1/2x2: VERDE VIVO do app (gradiente do btn-green), branco
      em negrito, bem grande — um toque já entra na fila daquela opção */
@@ -189,7 +196,16 @@
     background: linear-gradient(180deg,#39d353,#1f9d43); color:#fff; box-shadow: 0 4px 0 #14662c;
     border-radius:14px; font-size:31px; font-weight:800; padding:22px 6px; letter-spacing:.5px;
   }
-  .btn-jogo:active { transform: translateY(2px); box-shadow: 0 2px 0 #14662c; }
+  .btn-jogo:active { transform: translateY(2px); box-shadow: 0 2px 0 #b57f0e; background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; }
+  /* Toque CONFIRMADO na hora (pedido do Loy): tocou, o botão vira
+     DOURADO e segura a cor até a tela da fila abrir — ninguém fica na
+     dúvida se o toque pegou. A classe .clicado entra no toque (JS dos
+     botões) e sai quando a fila se encerra (mesa montada/cancelada)
+     ou quando a entrada na fila não acontece (sem nome/sem banco). */
+  .btn-jogo.clicado {
+    background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00;
+    box-shadow: 0 4px 0 #b57f0e; transform: translateY(2px);
+  }
   /* Direita: botão grande das Competições (abre a tela de campeonatos) */
   #lobbyDir { flex:0 0 98px; display:flex; }
   .btn-comp {
@@ -632,6 +648,25 @@
   #zoacao .ze { font-size: 19px; line-height: 1; }
   #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
 
+  /* ===== FALAR POR ÁUDIO (botão 🎤 no trilho, push-to-talk) =====
+     O microfone mora no fim do trilho da esquerda, no mesmo formato
+     dos botões de zoação (mas SEM data-zoa: ele não é provocação).
+     Gravando: botão VERMELHO pulsante e o rótulo vira o contador de
+     segundos; o ✖ de cancelar só aparece enquanto grava. */
+  #btnVozCancela { background: rgba(140,16,16,.7); }
+  #btnVoz.gravando { background: rgba(198,24,24,.92); animation: vozPulsa 1s ease-in-out infinite; }
+  @keyframes vozPulsa {
+    0%,100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 0 rgba(255,70,70,.55); }
+    50%     { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 8px rgba(255,70,70,0); }
+  }
+  /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
+  #vozSelo {
+    position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
+    background: rgba(0,0,0,.75); color: #ffe9a8; border: 1px solid rgba(201,162,39,.7);
+    border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: 14px;
+    pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  }
+
   /* ===== AVISO "VIRE O CELULAR" (retrato durante a partida) ===== */
   #avisoVirar {
     position:fixed; inset:0; z-index:999; background: rgba(4,30,16,.94);
@@ -660,12 +695,21 @@
        MESA MAIOR (pedido do Loy, com print): a mão dele encolheu (94→82px),
        a coluna da direita estreitou (220→168px) e a folga do topo caiu
        (52→47px) — o orçamento devolvido entrou TODO no tampo, nos dois
-       sentidos: altura útil -218→-200 e largura -302→-250. */
-    #mesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 200px) * 1.34), calc(100dvw - 250px)); min-width: 176px; margin: 47px auto 6px; }
+       sentidos: altura útil -218→-200 e largura -302→-250.
+       PROPORÇÃO DO CLUBE (pedido do Loy, com print da mesa do Clube do
+       Truco): a mesa domina a tela e as cartas da mão são GRANDES de
+       novo (86×124), montadas SOBRE a borda inferior do tampo — a
+       fileira da mão sobe 64px por cima da mesa (margem negativa na
+       #maoLinha) e só as CARTAS sobrepõem o tampo: avatar/nome e o
+       ↩ ENCOBERTA alinham na base da fileira e ficam inteiros ABAIXO
+       da borda, sem nada por cima deles. Com a sobreposição, a altura
+       útil do tampo sobe de novo (-200→-168) e a largura acompanha
+       (-250→-246); a margem de baixo do tampo zera (a fileira cobre). */
+    #mesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 168px) * 1.34), calc(100dvw - 246px)); min-width: 176px; margin: 44px auto 0; }
     /* Espectador: sem coluna lateral nem trilho de zoação — a mesa usa a
        largura quase toda; a altura desconta também o respiro de baixo
        (jogador pendurado sob a mesa) pra caber sem rolagem. */
-    #espMesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 300px) * 1.34), calc(100dvw - 190px)); min-width: 176px; margin: 44px auto 108px; }
+    #espMesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 288px) * 1.34), calc(100dvw - 190px)); min-width: 176px; margin: 44px auto 108px; }
     #mesaLogo, #espMesaLogo { width: 44%; }
     /* Coluna lateral ENXUTA: teto de largura e botões compactos — quem manda na tela é a mesa.
        position+z-index: os botões da coluna pintam SEMPRE acima das plaquinhas
@@ -677,10 +721,16 @@
     #acoes .btn-truco { font-size: 14px; letter-spacing: .5px; }
     #acoes .btnDiscreto { min-height: 28px; padding: 5px; font-size: 12px; }
     #centro, #espCentro { top: 50%; width: 86%; height: 90%; }
-    #centro .carta, #centro .slot { width: 48px; height: 70px; }
-    #espCentro .carta, #espCentro .slot { width: 40px; height: 58px; }
-    #centro .carta .v { font-size: 15px; } #centro .carta .n { font-size: 12px; top: 19px; } #centro .carta .big { font-size: 24px; }
-    #espCentro .carta .v { font-size: 14px; } #espCentro .carta .n { font-size: 11px; top: 17px; } #espCentro .carta .big { font-size: 22px; }
+    /* Centro do JOGO mais alto (94%): com os slots maiores (62×90), os
+       de cima e de baixo continuam sem se encostar no meio do tampo */
+    #centro { height: 94%; }
+    /* Cartas JOGADAS na escala nova da mesa: 48×70 → 62×90 (o tamanho
+       cheio da .carta) — cada uma na frente de quem jogou, com o anel
+       dourado na que está ganhando a vaza (.slot.ganhando, regra base) */
+    #centro .carta, #centro .slot { width: 62px; height: 90px; }
+    #espCentro .carta, #espCentro .slot { width: 46px; height: 68px; }
+    #centro .carta .v { font-size: 19px; } #centro .carta .n { font-size: 15px; top: 23px; } #centro .carta .big { font-size: 31px; }
+    #espCentro .carta .v { font-size: 16px; } #espCentro .carta .n { font-size: 12px; top: 20px; } #espCentro .carta .big { font-size: 25px; }
     #viraBox, #espViraBox { top: 6px; transform: translateX(52px) scale(.78); }
     #monte, #espMonte { left: 8px; bottom: 8px; }
     .montePilha { width: 40px; height: 54px; }
@@ -703,12 +753,27 @@
        sem alcançar a coluna de ações nem o trilho de zoação */
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
-    #minhaMao { min-height: 86px; margin-top: 0; gap: 8px; }
-    #maoLinha { gap: 10px; margin-top: 2px; }
-    #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; }
-    #minhaMao .carta { width: 56px; height: 82px; }
-    #minhaMao .carta .v { font-size: 18px; } #minhaMao .carta .n { font-size: 14px; top: 21px; } #minhaMao .carta .big { font-size: 28px; }
+    #minhaMao { min-height: 124px; margin-top: 0; gap: 10px; }
+    /* A fileira da mão MONTA na borda inferior da mesa (proporção do
+       print do Clube): a margem negativa sobe a fileira 64px por cima
+       do tampo e quem encosta na mesa são só as CARTAS (86×124,
+       alinhadas no topo da fileira). Meu avatar/nome (#jogBaixo) e o
+       ↩ ENCOBERTA alinham na BASE da fileira (flex-end) e ficam
+       inteiros ABAIXO da borda do tampo — nada por cima deles. A
+       fileira pinta acima da mesa (z-index) pras cartas aparecerem
+       sobre o tampo; o espaço líquido abaixo da mesa cai pra ~60px. */
+    #maoLinha { gap: 10px; margin-top: -64px; position: relative; z-index: 6; align-items: flex-start; }
+    #jogBaixo { align-self: flex-end; }
+    #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; align-self: flex-end; }
+    #minhaMao .carta { width: 86px; height: 124px; border-radius: 13px; }
+    #minhaMao .carta .v { font-size: 26px; } #minhaMao .carta .n { font-size: 20px; top: 30px; } #minhaMao .carta .big { font-size: 42px; }
     #dicaCartas { display: none; }
+    /* Trilho da esquerda um pouco mais compacto em paisagem: com o
+       botão 🎤 no fim, são 7 botões — apertando padding/ícone eles
+       cabem nos ~360px de altura sem vazar nem cobrir a mesa */
+    #zoacao { gap: 4px; }
+    #zoacao button { padding: 4px 2px; }
+    #zoacao .ze { font-size: 17px; }
   }
 </style>
 </head>
@@ -853,7 +918,16 @@
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
+    <!-- FALAR POR ÁUDIO (push-to-talk): tocar começa a gravar, tocar de
+         novo para e envia (limite de 15s); o ✖ só aparece gravando e
+         descarta sem enviar. SEM data-zoa de propósito: a fiação da
+         zoação só liga os botões [data-zoa] do trilho. -->
+    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
+    <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
+
+  <!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador -->
+  <div id="vozSelo" style="display:none"></div>
 
 </div>
 
@@ -1361,6 +1435,7 @@ function entrarNaMesa(codigo){
 
 function assinarMesa(){
   refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); render(); });
+  if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (push-to-talk) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -1394,6 +1469,7 @@ function sairDaMesa(){
   if (refMesa && meuAssento !== null && st && st.phase === 'lobby'){
     refMesa.child('seats/' + meuAssento).remove();
   }
+  if (typeof pararEscutaVoz === 'function') pararEscutaVoz(); // desliga o listener de voz e cancela gravação em andamento
   if (refMesa) refMesa.off();
   refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
   history.replaceState(null, '', location.pathname);
@@ -2750,13 +2826,210 @@ function escHtml(s){
 /* ===== ZOAÇÃO RÁPIDA (trilho da esquerda): tocar num ícone grava o evento
    `zoacao` no estado da mesa (função zoar, no script principal) e TODAS as
    telas mostram o splash gigante na frente do monte/BARALHO — o emoji vem
-   do .ze do botão e o rótulo curto do .zt ("Chora!", "Corre!" etc.). ===== */
-document.querySelectorAll('#zoacao button').forEach(b => {
+   do .ze do botão e o rótulo curto do .zt ("Chora!", "Corre!" etc.).
+   ATENÇÃO: a fiação é só pros botões [data-zoa] — o trilho também
+   guarda o 🎤 da voz e o ✖ de cancelar a gravação, que NÃO são zoação
+   e têm os handlers próprios no módulo de voz. ===== */
+document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
   b.onclick = () => {
     const ze = b.querySelector('.ze'), zt = b.querySelector('.zt');
     zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
   };
 });
+</script>
+<script>
+/* ============================ FALAR POR ÁUDIO (push-to-talk) ============================
+   Pedido do Loy (com o print do microfone do Clube do Truco): botão 🎤
+   na tela de jogo pra falar com a mesa por ÁUDIO. Chamada de voz ao
+   vivo não cabe nesta arquitetura — é PUSH-TO-TALK: toca pra gravar,
+   toca de novo pra parar e enviar; limite de 15s (para sozinho no
+   limite e envia); enquanto grava, o botão fica vermelho pulsante
+   com o contador de segundos e um ✖ aparece pra descartar sem enviar.
+
+   DADOS: cada áudio vira um registro em /mesas/{codigo}/voz/{ts} =
+   { de, assento, ts, mime, audio } — o áudio vai em base64 e o nó fica
+   DENTRO da mesa, então as regras atuais do RTDB já cobrem (config do
+   Firebase intocada). Só os últimos 5 áudios ficam: quem envia apaga
+   os mais antigos. Base64 acima de ~400 KB é descartado com aviso
+   (15s de opus passa longe disso — é trava de segurança).
+
+   RECEBER: listener child_added no nó voz da mesa (ligado no
+   assinarMesa, desligado no sairDaMesa). Ignora: os MEUS áudios (ts
+   que eu enviei), os velhos (reconexão não toca áudio antigo — mesmo
+   critério de frescor da zoação) e qualquer repetição (dedupe por ts).
+   Ao tocar, mostra o selo "🔊 {nome} falou" por ~2,5s. O <audio> é
+   criado no primeiro toque na tela (política do navegador: som só
+   depois de um gesto). Microfone negado/sem suporte: aviso amigável
+   e o jogo segue. Espectador NÃO tem botão nem listener (tela inerte). */
+const VOZ_LIMITE_MS = 15000;      // 15 segundos por áudio
+const VOZ_MAX_BASE64 = 400 * 1024; // trava de tamanho do registro
+const VOZ_MANTER = 5;              // só os últimos 5 áudios ficam na mesa
+let vozRec = null;            // MediaRecorder ativo
+let vozStream = null;         // stream do microfone (trilhas paradas no fim)
+let vozChunks = [];           // pedaços da gravação atual
+let vozGravando = false;
+let vozInicio = 0;            // quando a gravação começou (contador/limite)
+let vozTimerId = null;        // relógio do contador
+let vozRef = null;            // ref do nó voz da mesa atual
+let vozOuvinte = null;        // listener child_added atual
+let vozUltimoTs = 0;          // dedupe: maior ts já tratado
+const vozMeusTs = new Set();  // ts dos áudios que EU enviei (não me ouço)
+let vozPlayer = null;         // <audio> reutilizável
+let vozSeloTimer = null;
+
+/* Desbloqueio de áudio: o navegador só libera tocar som depois de um
+   gesto — o primeiro toque em qualquer ponto cria o <audio>. */
+document.addEventListener('pointerdown', function(){ if (!vozPlayer) vozPlayer = new Audio(); }, { once: true });
+
+function mostrarSeloVoz(nome){
+  const selo = $('vozSelo');
+  if (!selo) return;
+  selo.textContent = '🔊 ' + nome + ' falou';
+  selo.style.display = 'block';
+  if (vozSeloTimer) clearTimeout(vozSeloTimer);
+  vozSeloTimer = setTimeout(() => { selo.style.display = 'none'; }, 2500);
+}
+
+function tocarVoz(v){
+  if (!vozPlayer) vozPlayer = new Audio();
+  try {
+    vozPlayer.src = 'data:' + (v.mime || 'audio/webm') + ';base64,' + v.audio;
+    const p = vozPlayer.play();
+    if (p && p.catch) p.catch(function(){});
+  } catch(e) {}
+  mostrarSeloVoz(v.de || 'Jogador');
+}
+
+/* Liga a escuta de áudios da mesa (chamado pelo assinarMesa). O que já
+   estava gravado ao entrar NÃO toca: a marca de dedupe nasce no agora. */
+function iniciarEscutaVoz(){
+  pararEscutaVoz();
+  if (!refMesa) return;
+  vozUltimoTs = Date.now();
+  vozRef = refMesa.child('voz');
+  vozOuvinte = snap => {
+    const v = snap.val();
+    if (!v || !v.ts || !v.audio) return;
+    if (v.ts <= vozUltimoTs) return;          // dedupe / já tratado
+    vozUltimoTs = v.ts;
+    if (vozMeusTs.has(v.ts)) return;          // não me ouço
+    if (Date.now() - v.ts > 10000) return;    // velho (reconexão): não toca
+    tocarVoz(v);
+  };
+  vozRef.on('child_added', vozOuvinte);
+}
+
+/* Desliga a escuta (chamado pelo sairDaMesa) e cancela gravação aberta. */
+function pararEscutaVoz(){
+  if (vozRef && vozOuvinte) vozRef.off('child_added', vozOuvinte);
+  vozRef = null; vozOuvinte = null;
+  if (vozGravando) cancelarGravacaoVoz();
+}
+
+function pararTrilhasVoz(){
+  if (vozStream){ vozStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); vozStream = null; }
+}
+
+/* Volta o botão 🎤 ao repouso (some o ✖, sai o vermelho, zera o rótulo) */
+function encerrarGravacaoUI(){
+  vozGravando = false;
+  if (vozTimerId){ clearInterval(vozTimerId); vozTimerId = null; }
+  const b = $('btnVoz'); if (b) b.classList.remove('gravando');
+  const txt = $('btnVozTxt'); if (txt) txt.textContent = 'Falar';
+  const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
+}
+
+/* ✖: descarta a gravação SEM enviar (o onstop é desligado antes) */
+function cancelarGravacaoVoz(){
+  if (!vozGravando) return;
+  vozChunks = [];
+  const rec = vozRec; vozRec = null;
+  encerrarGravacaoUI();
+  if (rec && rec.state !== 'inactive'){ rec.onstop = null; try { rec.stop(); } catch(e){} }
+  pararTrilhasVoz();
+}
+
+/* Parar tocando no 🎤 de novo (ou pelo limite de 15s): o onstop envia */
+function finalizarGravacaoVoz(){
+  if (!vozGravando) return;
+  encerrarGravacaoUI();
+  const rec = vozRec; vozRec = null;
+  if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} }
+  else pararTrilhasVoz();
+}
+
+async function alternarGravacaoVoz(){
+  if (vozGravando){ finalizarGravacaoVoz(); return; }
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+    alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
+  }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ alert('Permita o microfone pra falar 🎤'); return; }
+  let rec;
+  try { rec = new MediaRecorder(stream); }
+  catch(e){ stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); alert('Seu navegador não deixa gravar áudio aqui 🎤'); return; }
+  vozStream = stream;
+  vozRec = rec;
+  vozChunks = [];
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) vozChunks.push(ev.data); };
+  rec.onstop = () => {
+    const blob = new Blob(vozChunks, { type: rec.mimeType || 'audio/webm' });
+    vozChunks = [];
+    pararTrilhasVoz();
+    enviarVoz(blob, rec.mimeType || 'audio/webm');
+  };
+  vozGravando = true;
+  vozInicio = Date.now();
+  const b = $('btnVoz'); if (b) b.classList.add('gravando');
+  const cx = $('btnVozCancela'); if (cx) cx.style.display = '';
+  const txt = $('btnVozTxt'); if (txt) txt.textContent = '0s';
+  vozTimerId = setInterval(() => {
+    const s = Math.floor((Date.now() - vozInicio) / 1000);
+    const t = $('btnVozTxt'); if (t) t.textContent = s + 's';
+    if (Date.now() - vozInicio >= VOZ_LIMITE_MS) finalizarGravacaoVoz(); // 15s: para sozinho e envia
+  }, 250);
+  rec.start();
+}
+
+/* Converte pra base64, grava em /mesas/{codigo}/voz/{ts} e poda pros 5 */
+function enviarVoz(blob, mime){
+  if (!refMesa || !blob || !blob.size) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const b64 = String(fr.result || '').split(',')[1] || '';
+    if (!b64) return;
+    if (b64.length > VOZ_MAX_BASE64){ alert('Áudio muito longo 🎤'); return; }
+    const ts = Date.now();
+    vozMeusTs.add(ts);
+    if (ts > vozUltimoTs) vozUltimoTs = ts;
+    refMesa.child('voz/' + ts)
+      .set({ de: meuNome || 'Jogador', assento: meuAssento, ts: ts, mime: mime || 'audio/webm', audio: b64 })
+      .then(() => podarVoz())
+      .catch(function(){});
+  };
+  fr.readAsDataURL(blob);
+}
+
+/* Mantém só os últimos VOZ_MANTER áudios da mesa (apaga os mais antigos) */
+function podarVoz(){
+  if (!refMesa) return;
+  const ref = refMesa.child('voz');
+  ref.once('value').then(snap => {
+    const chaves = Object.keys(snap.val() || {}).sort(); // ts de 13 dígitos: ordem de texto = ordem de tempo
+    const excesso = chaves.length - VOZ_MANTER;
+    for (let i = 0; i < excesso; i++) ref.child(chaves[i]).remove();
+  }).catch(function(){});
+}
+
+$('btnVoz').onclick = () => { alternarGravacaoVoz(); };
+$('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
+
+/* Se a página recarregou já sentado numa mesa, o assinarMesa do script
+   principal pode ter rodado ANTES deste módulo carregar — liga a
+   escuta aqui nesse caso (o iniciarEscutaVoz é idempotente). */
+try { if (refMesa && meuAssento !== null && meuAssento !== undefined) iniciarEscutaVoz(); } catch(e) {}
 </script>
 <script>
 /* ============================ CAMPEONATO MATA-MATA ============================
@@ -3967,6 +4240,14 @@ function rapidaOpcaoAtual(){ return rapidaVariante + '_' + rapidaTamanho; }
 function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
 
 /* ---------- entrada / saída da fila ---------- */
+/* Feedback do toque nos botões 1x1/2x2: o tocado ganha .clicado
+   (dourado) NA HORA e segura a cor até a tela da fila abrir; a
+   classe sai quando a fila se encerra (mesa montada ou cancelada —
+   ver encerrarFilaLocal) ou quando a entrada na fila não acontece
+   (sem nome/sem banco — limpa nos retornos abaixo). */
+function limparCliquesRapida(){ document.querySelectorAll('.btn-jogo.clicado').forEach(b => b.classList.remove('clicado')); }
+function marcarBotaoRapida(btn){ limparCliquesRapida(); if (btn) btn.classList.add('clicado'); }
+
 /* UM toque num botão 1x1/2x2 dos blocos do lobby já entra na fila
    daquela combinação (é o antigo "escolher os chips + ▶️ Jogar
    agora" num toque só). Sem nome, abre o painel do Perfil — é lá
@@ -3974,9 +4255,9 @@ function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
 function entrarNaFilaRapida(variante, tamanho){
   rapidaVariante = variante;
   rapidaTamanho = tamanho;
-  if (!exigirNome()){ abrirPainelPerfil(); return; }
-  if (!exigirDb()) return;
-  if (fila) return;
+  if (!exigirNome()){ limparCliquesRapida(); abrirPainelPerfil(); return; }
+  if (!exigirDb()){ limparCliquesRapida(); return; }
+  if (fila){ limparCliquesRapida(); return; }
   const opcao = rapidaOpcaoAtual();
   fila = { opcao: opcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
   window.filaTelaAtiva = true;
@@ -3998,15 +4279,17 @@ function entrarNaFilaRapida(variante, tamanho){
 }
 
 /* Os quatro botões dos blocos centrais do lobby: Mineiro/Paulista ×
-   1x1 (2 pessoas) / 2x2 (4 pessoas) — cada um entra direto na sua fila */
-$('btnRapidaMin2').onclick = () => entrarNaFilaRapida('mineira', 2);
-$('btnRapidaMin4').onclick = () => entrarNaFilaRapida('mineira', 4);
-$('btnRapidaPau2').onclick = () => entrarNaFilaRapida('paulista', 2);
-$('btnRapidaPau4').onclick = () => entrarNaFilaRapida('paulista', 4);
+   1x1 (2 pessoas) / 2x2 (4 pessoas) — cada um entra direto na sua fila.
+   No toque, o botão tocado fica DOURADO (.clicado) até a fila abrir. */
+$('btnRapidaMin2').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('mineira', 2); };
+$('btnRapidaMin4').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('mineira', 4); };
+$('btnRapidaPau2').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('paulista', 2); };
+$('btnRapidaPau4').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('paulista', 4); };
 
 /* Desliga ouvinte/relógios/flag da fila (a entrada no Firebase é tratada
    por quem chama: cancelar apaga; montar a mesa apaga as de todos). */
 function encerrarFilaLocal(){
+  limparCliquesRapida(); // fila fechou (mesa montada/cancelada): o botão 1x1/2x2 volta ao verde
   if (!fila) return;
   const f = fila; fila = null;
   if (f.batidaId) clearInterval(f.batidaId);
