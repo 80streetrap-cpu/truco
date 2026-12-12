@@ -1,10 +1,14 @@
-/* TRUCO — service worker simples
-   Guarda em cache só a casca do próprio site (página, manifesto e ícones),
+/* TRUCO — service worker
+   Guarda em cache a casca do próprio site (página, manifesto e ícones)
    pra abrir rápido e mostrar a tela inicial mesmo offline.
+   ESTRATÉGIA: rede primeiro (network-first) — sempre tenta buscar a
+   versão mais nova do site; o cache só entra quando está offline.
+   Assim, quando o jogo é atualizado no servidor, o celular pega a
+   versão nova na próxima abertura, sozinho.
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v1';
+var CACHE_NAME = 'truco-v2';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -46,20 +50,20 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
   if (/firebaseio\.com$|googleapis\.com$|gstatic\.com$/.test(url.hostname)) return;
 
-  // Só a casca do próprio site: cache primeiro; sem cache, busca na rede e guarda.
+  // Rede primeiro: pega a versão fresca e atualiza o cache.
+  // Sem rede, usa o cache (a tela inicial abre offline).
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(event.request, copy);
-          });
-        }
-        return response;
-      }).catch(function () {
-        // Offline e sem cache: numa navegação, devolve a página principal.
+    fetch(event.request).then(function (response) {
+      if (response && response.ok) {
+        var copy = response.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          cache.put(event.request, copy);
+        });
+      }
+      return response;
+    }).catch(function () {
+      return caches.match(event.request).then(function (cached) {
+        if (cached) return cached;
         if (event.request.mode === 'navigate') {
           return caches.match('./index.html');
         }
