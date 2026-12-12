@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a4d24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>TRUCO — Mesa com amigos</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -55,6 +58,10 @@
     margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
   }
   #mesa { position: relative; height: 330px; margin-top: 4px; }
+  #mesaLogo {
+    position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
+    width: 60%; max-width: 320px; opacity:.5; pointer-events:none; z-index:0;
+  }
   .jogador { position:absolute; text-align:center; width: 118px; }
   .jogador .nome { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .jogador .nome .vez { color:#ffd94d; }
@@ -162,6 +169,7 @@
   </div>
   <div id="evento"></div>
   <div id="mesa">
+    <img id="mesaLogo" src="mesa-logo.png" alt="">
     <div id="viraBox"></div>
     <div class="jogador pos-topo" id="jogTopo"></div>
     <div class="jogador pos-esq" id="jogEsq"></div>
@@ -752,6 +760,16 @@ function renderFim(){
   const p = placarRelativo();
   $('fimTexto').textContent = (ganhei ? 'Deu NÓS! ' : 'Deu ELES dessa vez. ') +
     'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.';
+}
+</script>
+<script>
+/* Registro do service worker (PWA) — se falhar, o jogo funciona igual. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    try {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    } catch (e) { /* navegador sem suporte: segue sem service worker */ }
+  });
 }
 </script>
 </body>
