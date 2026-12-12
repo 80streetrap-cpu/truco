@@ -656,8 +656,10 @@
           <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
         </div>
         <input type="file" id="inpFoto" accept="image/*" style="display:none">
-        <p class="pequeno" style="margin-top:10px">Ou escolhe um emoji como avatar:</p>
-        <div class="emojiRow" id="emojiRow"></div>
+        <div class="row mt">
+          <button id="btnToggleEmojis" type="button" class="btn-ghost" aria-expanded="false">😀 Escolher emoji</button>
+        </div>
+        <div class="emojiRow" id="emojiRow" style="display:none"></div>
         <div class="row mt">
           <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
@@ -4155,6 +4157,17 @@ function renderEmojiRow(){
     '<button type="button" class="emojiBtn' + (meuEmoji === e ? ' sel' : '') + '" data-emoji="' + e + '">' + e + '</button>').join('');
   row.querySelectorAll('[data-emoji]').forEach(b => { b.onclick = () => escolherEmojiAvatar(b.getAttribute('data-emoji')); });
 }
+/* A fileira de emojis fica ESCONDIDA atrás do botão "😀 Escolher emoji"
+   (começa fechada): tocar no botão abre, tocar de novo fecha. Só a
+   fileira de escolha some — o avatar já escolhido continua aparecendo
+   normalmente no perfil, na mesa, na chave e no espectador. */
+function alternarEmojiRow(){
+  const row = $('emojiRow'); if (!row) return;
+  const aberto = row.style.display !== 'none';
+  row.style.display = aberto ? 'none' : 'flex';
+  const btn = $('btnToggleEmojis'); if (btn) btn.setAttribute('aria-expanded', aberto ? 'false' : 'true');
+}
+$('btnToggleEmojis').onclick = alternarEmojiRow;
 function escolherEmojiAvatar(e){
   if (meuEmoji === e){
     meuEmoji = '';
