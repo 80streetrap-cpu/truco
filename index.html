@@ -75,6 +75,10 @@
   input::placeholder { color: rgba(255,255,255,.55); }
   select option { color: #111; }
   h1.logo { font-size: 44px; letter-spacing: 3px; text-align: center; color: #ffd94d; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
+  /* Faixa COPO SUJO (imagem enviada pelo Loy, 2026-12-12): substitui o
+     título em texto da inicial — a foto inteira, sem recorte (a placa já
+     vem com a madeira em volta), larga e centralizada no topo do lobby. */
+  .faixaTitulo { display: block; width: 92%; max-width: 560px; height: auto; margin: 4px auto 6px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   .sub { text-align: center; opacity: .85; margin-top: 4px; font-size: 15px; }
   .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 30px; }
   .cardbox { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 16px; margin-top: 16px; }
@@ -232,6 +236,25 @@
   }
   .btn-lado span { font-size:11.5px; font-weight:700; }
   .btn-lado:active { background: rgba(255,255,255,.22); }
+  /* Escolha do Loy (2026-12-12): os botões da lateral voltaram à altura
+     NATURAL, amontoados no topo (o flex:1 que repartia a altura entre
+     eles foi desfeito a pedido dele) — e o espaço que sobra no painel
+     virou o cartão MEUS NÚMEROS (#cartaoMeusNumeros, flex:1): posição,
+     pontos e vitórias DELE no ranking global, ao vivo. Tocar no cartão
+     abre o modal do Ranking completo. */
+  #cartaoMeusNumeros {
+    flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
+    border:none; border-radius:12px; padding:10px 4px; color:#fff; text-align:center; cursor:pointer;
+    font-family:inherit;
+  }
+  #cartaoMeusNumeros:active { background: rgba(255,255,255,.18); }
+  #cartaoMeusNumeros .mnTitulo { font-size:10px; font-weight:800; letter-spacing:1.2px; color:#ffe9a8; }
+  #cartaoMeusNumeros .mnPos { font-size:27px; font-weight:900; color:#ffd94d; line-height:1.1; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+  #cartaoMeusNumeros .mnNums { font-size:12px; opacity:.95; line-height:1.35; }
+  #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:13px; }
+  #cartaoMeusNumeros .mnPart { font-size:11px; opacity:.7; }
+  #cartaoMeusNumeros .mnEstreia { font-size:12px; line-height:1.45; opacity:.92; padding:0 2px; }
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
   #lobbyMain .cardbox { margin-top:0; }
@@ -931,7 +954,9 @@
      outros modais). E o CADASTRO (nome + foto) é OBRIGATÓRIO: sem
      ele, o painel de Perfil abre em modo bloqueante (portão). -->
 <div id="telaLobby" class="wrap">
-  <h1 class="logo">COPO SUJO</h1>
+  <!-- Título da inicial = a faixa que o Loy mandou (2026-12-12): a placa
+       verde/dourada "COPO SUJO" sobre madeira, imagem inteira sem recorte -->
+  <img class="faixaTitulo" src="faixa-copo-sujo.jpg" alt="COPO SUJO">
 
   <!-- Perfil em DESTAQUE no centro, logo embaixo do título (pedido do
        Loy, 2026-12-12): a foto um pouco MAIOR e o nome do jogador
@@ -947,6 +972,11 @@
       <button id="btnAbrirPerfil" type="button" class="btn-lado">👤<span>Perfil</span></button>
       <button id="btnRanking" type="button" class="btn-lado">🏆<span>Ranking</span></button>
       <button id="btnAjuda" type="button" class="btn-lado">❓<span>Ajuda</span></button>
+      <!-- Cartão MEUS NÚMEROS (escolha do Loy, 2026-12-12): ocupa o espaço
+           que sobra na lateral com a posição/pontos/vitórias DELE no
+           ranking global, ao vivo. Conteúdo renderizado por
+           renderMeusNumeros(); tocar abre o modal do Ranking. -->
+      <button id="cartaoMeusNumeros" type="button"></button>
     </div>
 
     <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
@@ -3077,7 +3107,7 @@ let rankingTentando = false; // trava local: minha contagem desta partida já es
 
 function assinarRanking(){
   if (!db) return;
-  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); });
+  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); renderMeusNumeros(); });
 }
 
 function renderRanking(){
@@ -3100,7 +3130,43 @@ function renderRanking(){
   }).join('');
 }
 
+/* Cartão MEUS NÚMEROS na lateral do lobby (escolha do Loy, 2026-12-12):
+   mostra a posição/pontos/vitórias do jogador logado no ranking global.
+   A chave é o NOME atual do perfil (mesmo critério do ranking), e a
+   ordenação é EXATAMENTE a do modal: pontos ↓, vitórias ↓, menos
+   partidas — a posição é o índice dele na lista completa ordenada (não
+   só no top 10). Sem registro (ou sem partidas contadas), o cartão
+   convida pra primeira partida. Atualiza ao vivo: chamado na assinatura
+   do _ranking (junto do renderRanking) e no renderPerfilPreview (o nome
+   do perfil pode mudar — a chave é recalculada). */
+function renderMeusNumeros(){
+  const cartao = $('cartaoMeusNumeros');
+  if (!cartao) return;
+  const nome = ((($('inpNome') && $('inpNome').value) || '').trim()) || meuNome || '';
+  const lista = Object.keys(rankingGlobal).map(n => {
+    const r = rankingGlobal[n] || {};
+    return { nome: n, pontos: r.pontos || 0, vitorias: r.vitorias || 0, partidas: r.partidas || 0 };
+  }).filter(j => j.partidas > 0);
+  lista.sort((a, b) => (b.pontos - a.pontos) || (b.vitorias - a.vitorias) || (a.partidas - b.partidas));
+  const idx = nome ? lista.findIndex(j => j.nome === nome) : -1;
+  if (idx < 0){
+    cartao.innerHTML = '<span class="mnTitulo">🏆 MEUS NÚMEROS</span>' +
+      '<span class="mnEstreia">Sem pontos ainda — jogue sua primeira partida!</span>';
+    return;
+  }
+  const eu = lista[idx];
+  const posTxt = (idx < 3 ? MEDALHAS_RANKING[idx] + ' ' : '') + (idx + 1) + 'º';
+  const vit = eu.vitorias === 1 ? '1 vitória' : eu.vitorias + ' vitórias';
+  const part = eu.partidas === 1 ? '1 partida' : eu.partidas + ' partidas';
+  cartao.innerHTML = '<span class="mnTitulo">🏆 MEUS NÚMEROS</span>' +
+    '<span class="mnPos">' + posTxt + '</span>' +
+    '<span class="mnNums"><b>' + eu.pontos + ' pts</b> · ' + vit + '</span>' +
+    '<span class="mnPart">' + part + '</span>';
+}
+
 $('btnRanking').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
+$('cartaoMeusNumeros').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
+renderMeusNumeros();
 $('btnFecharRanking').onclick = () => { $('modalRanking').style.display = 'none'; };
 $('modalRanking').addEventListener('click', e => { if (e.target === $('modalRanking')) $('modalRanking').style.display = 'none'; });
 
@@ -4963,6 +5029,9 @@ function renderPerfilPreview(){
   // ou emoji escolhido/removido) reavalia o portão — completou, libera
   // na hora; apagou nome/imagem, volta a bloquear.
   if (typeof verificarPortaoCadastro === 'function') verificarPortaoCadastro();
+  // O cartão MEUS NÚMEROS da lateral é chaveado pelo nome do perfil:
+  // nome mudou, recalcula a posição dele no ranking.
+  if (typeof renderMeusNumeros === 'function') renderMeusNumeros();
 }
 /* Avatar por EMOJI (pedido do Loy): conjunto enxuto na pegada
    agressiva/personagens — caveira, zumbi, mago, coringa, ursinho…
