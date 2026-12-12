@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v2';
+var CACHE_NAME = 'truco-v3';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -51,9 +51,11 @@ self.addEventListener('fetch', function (event) {
   if (/firebaseio\.com$|googleapis\.com$|gstatic\.com$/.test(url.hostname)) return;
 
   // Rede primeiro: pega a versão fresca e atualiza o cache.
+  // cache:'no-cache' força revalidar com o servidor — sem isso, o cache
+  // HTTP do navegador pode devolver a página velha mesmo "indo à rede".
   // Sem rede, usa o cache (a tela inicial abre offline).
   event.respondWith(
-    fetch(event.request).then(function (response) {
+    fetch(event.request, { cache: 'no-cache' }).then(function (response) {
       if (response && response.ok) {
         var copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) {
