@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TRUCO — Mesa com amigos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #0b3d24;
+    background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
+    color: #fff; min-height: 100%; overflow-x: hidden;
+  }
+  button {
+    font-family: inherit; border: none; border-radius: 12px; cursor: pointer;
+    font-weight: 700; padding: 14px 18px; font-size: 17px;
+  }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-gold  { background: linear-gradient(180deg,#ffd94d,#f5b921); color: #4a2f00; box-shadow: 0 3px 0 #b57f0e; }
+  .btn-green { background: linear-gradient(180deg,#39d353,#1f9d43); color: #fff; box-shadow: 0 3px 0 #14662c; }
+  .btn-red   { background: linear-gradient(180deg,#ff6b5e,#d63a2f); color: #fff; box-shadow: 0 3px 0 #8f231c; }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+  .btn-truco { background: linear-gradient(180deg,#ff8a3d,#e85d04); color: #fff; box-shadow: 0 3px 0 #9c3d02; font-size: 20px; letter-spacing: 1px; }
+  input, select {
+    font-family: inherit; font-size: 17px; padding: 13px 14px; border-radius: 12px;
+    border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.30); color: #fff; width: 100%;
+  }
+  input::placeholder { color: rgba(255,255,255,.55); }
+  select option { color: #111; }
+  h1.logo { font-size: 44px; letter-spacing: 3px; text-align: center; color: #ffd94d; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
+  .sub { text-align: center; opacity: .85; margin-top: 4px; font-size: 15px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 30px; }
+  .cardbox { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 16px; margin-top: 16px; }
+  .cardbox h3 { margin-bottom: 10px; font-size: 16px; color: #ffd94d; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
+  .mt { margin-top: 12px; } .center { text-align: center; }
+  #fbAviso { display:none; background:#7a5200; color:#ffe9a8; text-align:center; font-size:13px; padding:8px 10px; }
+  .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
+  .assento { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:16px; }
+  .assento:last-child { border-bottom:none; }
+  .vazio { opacity:.5; }
+
+  /* ===== MESA DE JOGO ===== */
+  #telaJogo { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; }
+  #placar {
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    background: rgba(0,0,0,.35); border-radius: 12px; padding: 8px 12px; font-weight:700;
+  }
+  #placar .pts { font-size: 22px; color:#ffd94d; }
+  #placar .info { font-size: 13px; opacity:.9; text-align:center; line-height:1.35; }
+  #evento {
+    min-height: 24px; text-align:center; font-weight:700; color:#ffe9a8;
+    margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+  #mesa { position: relative; height: 330px; margin-top: 4px; }
+  .jogador { position:absolute; text-align:center; width: 118px; }
+  .jogador .nome { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .jogador .nome .vez { color:#ffd94d; }
+  .jogador .mini { display:flex; justify-content:center; gap:3px; margin-top:4px; min-height:34px; }
+  .pos-topo   { top: 0;    left: 50%; transform: translateX(-50%); }
+  .pos-esq    { left: 0;   top: 42%; transform: translateY(-50%); }
+  .pos-dir    { right: 0;  top: 42%; transform: translateY(-50%); }
+  #centro {
+    position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
+    display:flex; gap:8px; align-items:center; justify-content:center; min-width:120px; min-height:96px;
+  }
+  #viraBox { position:absolute; left:50%; top:6px; transform:translateX(64px); text-align:center; font-size:11px; opacity:.95; }
+  .slot { width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; }
+  .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+
+  /* ===== CARTAS (CSS puro) ===== */
+  .carta {
+    width: 62px; height: 90px; border-radius: 9px; background: #fdfdf8; color:#161616;
+    position: relative; flex: 0 0 auto; user-select:none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35); font-weight: 800;
+  }
+  .carta .v { position:absolute; top:4px; left:6px; font-size:19px; line-height:1; }
+  .carta .n { position:absolute; top:22px; left:6px; font-size:15px; line-height:1; }
+  .carta .big { position:absolute; right:6px; bottom:2px; font-size:30px; line-height:1; }
+  .carta.vermelha { color:#d21f2b; }
+  .carta.verso {
+    background: repeating-linear-gradient(45deg, #b3232a 0 8px, #8f1a20 8px 16px);
+    border: 3px solid #fdfdf8;
+  }
+  .carta.mini { width: 24px; height: 34px; border-radius: 4px; border-width: 2px; }
+  .carta.coberta { transform: rotate(180deg); }
+  #minhaMao { display:flex; justify-content:center; gap:10px; margin-top:6px; min-height:118px; align-items:flex-start; }
+  #minhaMao .carta { width: 76px; height: 112px; border-radius: 11px; cursor:pointer; transition: transform .12s; }
+  #minhaMao .carta .v { font-size: 24px; } #minhaMao .carta .n { font-size: 19px; top: 28px; } #minhaMao .carta .big { font-size: 38px; }
+  #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffd94d, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
+  #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
+  #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
+  #acoes { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
+  #acoes button { flex: 1 1 30%; min-width: 104px; }
+  #vazas { text-align:center; font-size: 15px; margin-top: 10px; letter-spacing: 2px; }
+  .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
+  .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
+  #fimJogo { display:none; text-align:center; padding: 34px 16px; }
+  #fimJogo .trofeu { font-size: 64px; }
+  .pequeno { font-size: 13px; opacity:.8; }
+</style>
+</head>
+<body>
+<div id="fbAviso">⚠️ Firebase ainda não configurado — o jogo abre, mas as mesas online precisam da configuração.</div>
+
+<!-- ================= LOBBY ================= -->
+<div id="telaLobby" class="wrap">
+  <h1 class="logo">TRUCO!</h1>
+  <p class="sub">Mesa com amigos por link 🃏</p>
+
+  <div class="cardbox">
+    <h3>Seu apelido</h3>
+    <input id="inpNome" maxlength="14" placeholder="Ex.: Loy">
+  </div>
+
+  <div class="cardbox">
+    <h3>Criar uma mesa</h3>
+    <div class="row">
+      <select id="selVariante">
+        <option value="paulista">Paulista (com vira)</option>
+        <option value="mineira">Mineira (manilhas fixas)</option>
+      </select>
+      <select id="selModo">
+        <option value="4">4 jogadores (duplas)</option>
+        <option value="2">2 jogadores</option>
+      </select>
+    </div>
+    <button id="btnCriar" class="btn-gold mt" style="width:100%">Criar mesa</button>
+  </div>
+
+  <div class="cardbox">
+    <h3>Entrar numa mesa</h3>
+    <div class="row">
+      <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
+      <button id="btnEntrar" class="btn-green">Entrar</button>
+    </div>
+    <p class="pequeno mt">Quem te convidou manda um link — abrindo o link você cai direto na mesa.</p>
+  </div>
+</div>
+
+<!-- ================= SALA DE ESPERA ================= -->
+<div id="telaEspera" class="wrap" style="display:none">
+  <h1 class="logo" style="font-size:32px">MESA</h1>
+  <div class="codigo" id="espCodigo">----</div>
+  <p class="center pequeno" id="espInfo"></p>
+  <div class="cardbox">
+    <div id="espAssentos"></div>
+  </div>
+  <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
+  <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
+  <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
+</div>
+
+<!-- ================= JOGO ================= -->
+<div id="telaJogo">
+  <div id="placar">
+    <div>NÓS<br><span class="pts" id="ptsNos">0</span></div>
+    <div class="info" id="placarInfo"></div>
+    <div style="text-align:right">ELES<br><span class="pts" id="ptsEles">0</span></div>
+  </div>
+  <div id="evento"></div>
+  <div id="mesa">
+    <div id="viraBox"></div>
+    <div class="jogador pos-topo" id="jogTopo"></div>
+    <div class="jogador pos-esq" id="jogEsq"></div>
+    <div class="jogador pos-dir" id="jogDir"></div>
+    <div id="centro"></div>
+  </div>
+  <div id="vazas"></div>
+  <div id="minhaMao"></div>
+  <div id="acoes"></div>
+  <p class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou jogue <b>coberta</b> pelo botão.</p>
+</div>
+
+<!-- ================= FIM DE JOGO ================= -->
+<div id="fimJogo" class="wrap">
+  <div class="trofeu">🏆</div>
+  <h1 class="logo" style="font-size:32px" id="fimTitulo">FIM DE JOGO</h1>
+  <p class="sub" id="fimTexto"></p>
+  <button id="btnRevanche" class="btn-gold mt" style="width:100%">Revanche</button>
+  <button id="btnSairFim" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =====================================================================
+   CONFIG DO FIREBASE — a configuração real será colada aqui depois.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCjnKKpLCyOE6Eiw5qgKM60T8jg6nb77T4",
+  authDomain: "truco-do-loy.firebaseapp.com",
+  databaseURL: "https://truco-do-loy-default-rtdb.firebaseio.com",
+  projectId: "truco-do-loy",
+  storageBucket: "truco-do-loy.firebasestorage.app",
+  messagingSenderId: "239395741042",
+  appId: "1:239395741042:web:512e8e9dab2e618d76d1eb"
+};
+
+/* ============================ UTILIDADES ============================ */
+const $ = id => document.getElementById(id);
+const NAIPES = { paus:'♣', copas:'♥', espadas:'♠', ouros:'♦' };
+const VERMELHO = { copas:1, ouros:1 };
+const VALORES = ['4','5','6','7','Q','J','K','A','2','3'];           // baralho de 40 (sem 8, 9 e 10)
+const FORCA_BASE = { '4':0,'5':1,'6':2,'7':3,'Q':4,'J':5,'K':6,'A':7,'2':8,'3':9 };
+const ORDEM_NAIPE = { ouros:0, espadas:1, copas:2, paus:3 };          // desempate das manilhas (paulista)
+const MANILHAS_MINEIRA = { '4|paus':13, '7|copas':12, 'A|espadas':11, '7|ouros':10 }; // fixas, nessa ordem
+const ESCADA = [1,3,6,9,12];
+const NOME_APOSTA = { 3:'TRUCO', 6:'SEIS', 9:'NOVE', 12:'DOZE' };
+
+function novaCarta(v, s){ return v + '|' + s; }
+function partesCarta(id){ const [v,s] = id.split('|'); return { v, s }; }
+function montarBaralho(){
+  const b = [];
+  for (const s of Object.keys(NAIPES)) for (const v of VALORES) b.push(novaCarta(v,s));
+  return b;
+}
+function embaralhar(a){
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+function codigoMesa(){
+  const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)];
+  return c;
+}
+function timeDoAssento(assento){ return assento % 2 === 0 ? 'A' : 'B'; } // duplas: 0&2 = A, 1&3 = B (no 1x1: 0=A, 1=B)
+function proximoAssento(assento, n){ return (assento + 1) % n; }
+function nomeJogador(st, assento){ return (st.seats && st.seats[assento] && st.seats[assento].name) || ('Assento ' + (assento+1)); }
+
+/* Força de uma carta na mão atual. Carta coberta vale -1 (menor que todas). */
+function forcaCarta(id, st){
+  const { v, s } = partesCarta(id);
+  if (st.variant === 'mineira'){
+    if (MANILHAS_MINEIRA[id] !== undefined) return MANILHAS_MINEIRA[id];
+    return FORCA_BASE[v];
+  }
+  // Paulista: manilhas definidas pela vira (valor seguinte ao da vira)
+  if (st.vira){
+    const viraV = partesCarta(st.vira).v;
+    const manilhaV = VALORES[(VALORES.indexOf(viraV) + 1) % VALORES.length];
+    if (v === manilhaV) return 10 + ORDEM_NAIPE[s]; // paus(13) > copas(12) > espadas(11) > ouros(10)
+  }
+  return FORCA_BASE[v];
+}
+
+/* Resultado da mão a partir das vazas ('A' | 'B' | 'T'):
+   - 1ª empatada: quem ganhar a 2ª leva; se empatar também, a 3ª decide (podendo ninguém pontuar).
+   - 1ª com vencedor: 2ª do mesmo ou empatada → ele leva; 2ª do outro → 3ª decide (empate na 3ª → vencedor da 1ª). */
+function resultadoMao(vazas){
+  const [t1, t2, t3] = vazas;
+  if (t1 && t1 !== 'T'){
+    if (!t2) return null;
+    if (t2 === t1 || t2 === 'T') return t1;
+    if (!t3) return null;
+    return t3 === 'T' ? t1 : t3;
+  }
+  if (t1 === 'T'){
+    if (!t2) return null;
+    if (t2 !== 'T') return t2;
+    if (!t3) return null;
+    return t3 === 'T' ? null : t3; // empatou tudo: ninguém pontua (retorna null com 3 vazas)
+  }
+  return null;
+}
+function maoDecidida(vazas){ return vazas.length >= 2 && resultadoMao(vazas) !== null || vazas.length === 3; }
+</script>
+<script>
+/* ============================ FIREBASE ============================ */
+let db = null;
+const configOk = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.databaseURL;
+if (configOk){
+  try { firebase.initializeApp(firebaseConfig); db = firebase.database(); }
+  catch(e){ console.warn('Firebase falhou ao iniciar:', e); }
+} else {
+  $('fbAviso').style.display = 'block'; // lobby continua renderizando; só avisa
+}
+
+/* ============================ SESSÃO LOCAL ============================ */
+let meuNome   = localStorage.getItem('truco_nome')   || '';
+let meuCodigo = localStorage.getItem('truco_mesa')   || '';
+let meuAssento = localStorage.getItem('truco_assento');
+meuAssento = meuAssento === null ? null : parseInt(meuAssento, 10);
+let refMesa = null;      // referência da mesa no Firebase
+let st = null;           // estado atual da mesa (snapshot)
+let cobertaSel = false;  // próxima carta sai coberta?
+let selCard = null;      // carta selecionada (a partir da 2ª vaza: 1º toque seleciona)
+let resolvendo = false;  // trava local pra não resolver a vaza duas vezes
+
+function salvarSessao(){
+  localStorage.setItem('truco_nome', meuNome);
+  if (meuCodigo) localStorage.setItem('truco_mesa', meuCodigo); else localStorage.removeItem('truco_mesa');
+  if (meuAssento !== null && meuAssento !== undefined) localStorage.setItem('truco_assento', String(meuAssento));
+  else localStorage.removeItem('truco_assento');
+}
+function escrever(patch){ if (refMesa) refMesa.update(patch); }
+
+/* ============================ LOBBY ============================ */
+$('inpNome').value = meuNome;
+
+function exigirNome(){
+  meuNome = $('inpNome').value.trim();
+  if (!meuNome){ alert('Escreve seu apelido primeiro 🙂'); $('inpNome').focus(); return false; }
+  salvarSessao();
+  return true;
+}
+function exigirDb(){
+  if (!db){ alert('O Firebase ainda não foi configurado neste app.'); return false; }
+  return true;
+}
+
+$('btnCriar').onclick = () => {
+  if (!exigirNome() || !exigirDb()) return;
+  const variant = $('selVariante').value;
+  const mode = parseInt($('selModo').value, 10);
+  meuCodigo = codigoMesa();
+  meuAssento = 0;
+  const mesa = {
+    variant, mode, hostSeat: 0,
+    seats: { 0: { name: meuNome } },
+    phase: 'lobby',
+    scores: { A: 0, B: 0 },
+    handNum: 0, dealer: 0, handLeader: 0,
+    hands: {}, vira: null,
+    trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0,
+    trickWinners: [],
+    bet: { value: 1, pending: null, lastRaiser: null, locked: false },
+    lastEvent: meuNome + ' criou a mesa.',
+    handResult: '', winner: null
+  };
+  refMesa = db.ref('mesas/' + meuCodigo);
+  refMesa.set(mesa).then(() => { salvarSessao(); assinarMesa(); });
+};
+
+$('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
+
+function entrarNaMesa(codigo){
+  if (!exigirNome() || !exigirDb()) return;
+  if (!codigo || codigo.length !== 4){ alert('Digite o código da mesa (4 letras).'); return; }
+  const ref = db.ref('mesas/' + codigo);
+  ref.once('value').then(snap => {
+    const mesa = snap.val();
+    if (!mesa){ alert('Mesa ' + codigo + ' não encontrada.'); return; }
+    // Já tenho assento salvo nessa mesa? (reconectar após recarregar)
+    if (meuCodigo === codigo && meuAssento !== null && mesa.seats && mesa.seats[meuAssento] && mesa.seats[meuAssento].name === meuNome){
+      refMesa = ref; assinarMesa(); return;
+    }
+    if (mesa.phase !== 'lobby'){ alert('Essa mesa já está em jogo.'); return; }
+    let livre = -1;
+    for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
+    if (livre < 0){ alert('Mesa cheia!'); return; }
+    meuCodigo = codigo; meuAssento = livre;
+    ref.child('seats/' + livre).set({ name: meuNome }).then(() => {
+      ref.update({ lastEvent: meuNome + ' entrou na mesa.' });
+      salvarSessao(); refMesa = ref; assinarMesa();
+    });
+  });
+}
+
+function assinarMesa(){
+  refMesa.on('value', snap => { st = snap.val(); render(); });
+  history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
+}
+
+/* Link de convite ?mesa=CODIGO cai direto na mesa */
+(function(){
+  const cod = new URLSearchParams(location.search).get('mesa');
+  if (cod){
+    $('inpCodigo').value = cod.toUpperCase();
+    if (meuCodigo === cod.toUpperCase() && meuAssento !== null && meuNome && db){
+      refMesa = db.ref('mesas/' + meuCodigo);
+      assinarMesa();
+    }
+  } else if (meuCodigo && meuAssento !== null && meuNome && db){
+    refMesa = db.ref('mesas/' + meuCodigo);
+    assinarMesa();
+  }
+})();
+
+$('btnCopiar').onclick = () => {
+  const link = location.origin + location.pathname + '?mesa=' + meuCodigo;
+  if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => alert('Link copiado! Manda no WhatsApp da turma 🔗'));
+  else prompt('Copia o link da mesa:', link);
+};
+
+$('btnSairEspera').onclick = sairDaMesa;
+$('btnSairFim').onclick = sairDaMesa;
+function sairDaMesa(){
+  if (refMesa && meuAssento !== null && st && st.phase === 'lobby'){
+    refMesa.child('seats/' + meuAssento).remove();
+  }
+  if (refMesa) refMesa.off();
+  refMesa = null; st = null; meuCodigo = ''; meuAssento = null; salvarSessao();
+  history.replaceState(null, '', location.pathname);
+  render();
+}
+
+$('btnIniciar').onclick = () => {
+  if (!st || meuAssento !== st.hostSeat) return;
+  const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: st.mode - 1, winner: null };
+  escrever(patch);
+  setTimeout(() => novaMao(Object.assign({}, st, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
+};
+
+$('btnRevanche').onclick = () => {
+  if (!st) return;
+  const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: st.mode - 1, winner: null, lastEvent: 'Revanche! Placar zerado.' };
+  escrever(patch);
+  setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
+};
+
+/* ============================ NOVA MÃO ============================ */
+function novaMao(base){
+  const n = base.mode;
+  const baralho = embaralhar(montarBaralho());
+  const hands = {};
+  for (let s = 0; s < n; s++) hands[s] = [baralho.pop(), baralho.pop(), baralho.pop()];
+  const vira = base.variant === 'paulista' ? baralho.pop() : null;
+  const dealer = proximoAssento(base.dealer, n);
+  const leader = proximoAssento(dealer, n);
+  const maoDe11 = base.scores.A === 11 || base.scores.B === 11; // mão de 11 (ou de ferro): vale 3, sem truco
+  escrever({
+    phase: 'playing',
+    hands, vira,
+    handNum: (base.handNum || 0) + 1,
+    dealer, handLeader: leader,
+    trick: [], trickNum: 1, trickLeader: leader, turn: leader,
+    trickId: (base.trickId || 0) + 1,
+    trickWinners: [],
+    bet: { value: maoDe11 ? 3 : 1, pending: null, lastRaiser: null, locked: maoDe11 },
+    handResult: '',
+    lastEvent: maoDe11
+      ? (base.scores.A === 11 && base.scores.B === 11 ? 'MÃO DE FERRO! Vale 3, sem apostas.' : 'Mão de 11! Vale 3, sem pedir truco.')
+      : 'Mão ' + ((base.handNum || 0) + 1) + ' — ' + nomeJogador(base, leader) + ' sai jogando.'
+  });
+}
+</script>
+<script>
+/* ============================ JOGAR CARTA ============================ */
+function jogarCarta(cardId){
+  if (!st || st.phase !== 'playing' || st.turn !== meuAssento) return;
+  if (st.bet.pending) return; // aposta pendente trava as jogadas até responderem
+  const mao = (st.hands && st.hands[meuAssento]) || [];
+  if (!mao.includes(cardId)) return;
+  const coberta = cobertaSel && st.trickNum >= 2;
+  cobertaSel = false;
+  const novaMaoJogador = mao.filter(c => c !== cardId);
+  const trick = (st.trick || []).concat([{ seat: meuAssento, id: cardId, covered: coberta }]);
+  const patch = {
+    trick,
+    lastEvent: nomeJogador(st, meuAssento) + (coberta ? ' jogou uma carta COBERTA 😏' : ' jogou ' + rotuloCarta(cardId) + '.')
+  };
+  patch['hands/' + meuAssento] = novaMaoJogador;
+  if (trick.length < st.mode){
+    patch.turn = proximoAssento(meuAssento, st.mode);
+    escrever(patch);
+  } else {
+    escrever(patch);
+    // quem jogou a última carta resolve a vaza (com uma pausa pra mesa ver a jogada)
+    setTimeout(() => resolverVaza(st.trickId), 1100);
+    setTimeout(() => resolverVaza(st.trickId), 3200); // reserva, caso o primeiro falhe
+  }
+}
+
+function rotuloCarta(id){ const { v, s } = partesCarta(id); return v + ' de ' + s; }
+
+/* ============================ RESOLVER VAZA / MÃO ============================ */
+function resolverVaza(trickId){
+  if (resolvendo || !st || st.phase !== 'playing') return;
+  if (st.trickId !== trickId || !st.trick || st.trick.length < st.mode) return;
+  resolvendo = true;
+  // Maior força vence; coberta vale -1. Empate no topo entre times diferentes = vaza empatada.
+  let melhor = -Infinity, candidatos = [];
+  for (const p of st.trick){
+    const f = p.covered ? -1 : forcaCarta(p.id, st);
+    if (f > melhor){ melhor = f; candidatos = [p]; }
+    else if (f === melhor){ candidatos.push(p); }
+  }
+  const times = [...new Set(candidatos.map(p => timeDoAssento(p.seat)))];
+  let vencedorAssento = st.trickLeader, resultado;
+  if (times.length === 1){
+    resultado = times[0];
+    vencedorAssento = candidatos[0].seat;
+  } else {
+    resultado = 'T'; // empatou: quem liderou a vaza lidera a próxima
+  }
+  const vazas = (st.trickWinners || []).concat([resultado]);
+  const nomeVenc = resultado === 'T' ? null : nomeJogador(st, vencedorAssento);
+
+  if (maoDecidida(vazas)){
+    const campeao = resultadoMao(vazas); // 'A' | 'B' | null (ninguém)
+    const scores = { A: st.scores.A, B: st.scores.B };
+    if (campeao) scores[campeao] += st.bet.value;
+    const fimDeJogo = scores.A >= 12 || scores.B >= 12;
+    escrever({
+      trickWinners: vazas, scores,
+      phase: fimDeJogo ? 'gameEnd' : 'handEnd',
+      winner: fimDeJogo ? (scores.A >= 12 ? 'A' : 'B') : null,
+      handResult: campeao
+        ? nomeTime(st, campeao) + ' ganhou a mão e fez ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '!'
+        : 'Mão empatada — ninguém pontuou.',
+      lastEvent: (resultado === 'T' ? 'Vaza empatada. ' : nomeVenc + ' levou a vaza. ') +
+                 (campeao ? nomeTime(st, campeao) + ' fechou a mão!' : 'Mão empatada!')
+    });
+  } else {
+    escrever({
+      trick: [], trickNum: st.trickNum + 1,
+      trickLeader: vencedorAssento, turn: vencedorAssento,
+      trickId: st.trickId + 1, trickWinners: vazas,
+      lastEvent: resultado === 'T' ? 'Vaza empatada! ' + nomeJogador(st, vencedorAssento) + ' sai de novo.' : nomeVenc + ' levou a vaza e sai jogando.'
+    });
+  }
+  setTimeout(() => { resolvendo = false; }, 400);
+}
+
+function nomeTime(st, t){
+  // nomes dos jogadores do time (ex.: "Loy e Caio")
+  const nomes = [];
+  for (let s = 0; s < st.mode; s++) if (timeDoAssento(s) === t) nomes.push(nomeJogador(st, s));
+  return nomes.join(' e ');
+}
+
+/* Botão "Próxima mão" (aparece no fim da mão — qualquer um pode chamar, evita mesa travada) */
+function proximaMao(){ if (st && st.phase === 'handEnd') novaMao(st); }
+
+/* ============================ APOSTAS (TRUCO) ============================ */
+function proximoDegrau(valor){ return ESCADA[ESCADA.indexOf(valor) + 1]; }
+
+function podePedirTruco(){
+  if (!st || st.phase !== 'playing' || st.bet.locked || st.bet.pending) return false;
+  if (st.turn !== meuAssento) return false;                       // só na sua vez de jogar
+  if (st.bet.value >= 12) return false;
+  if (st.bet.lastRaiser === timeDoAssento(meuAssento)) return false; // quem pediu o último aumento não pede o próximo
+  return true;
+}
+function pedirTruco(){
+  if (!podePedirTruco()) return;
+  const nivel = proximoDegrau(st.bet.value);
+  escrever({
+    'bet/pending': { level: nivel, bySeat: meuAssento },
+    lastEvent: '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + NOME_APOSTA[nivel] + '!'
+  });
+}
+function responderAposta(acao){
+  const pend = st && st.bet && st.bet.pending;
+  if (!pend || timeDoAssento(pend.bySeat) === timeDoAssento(meuAssento)) return;
+  const meuTime = timeDoAssento(meuAssento);
+  if (acao === 'aceitar'){
+    escrever({
+      'bet/value': pend.level, 'bet/pending': null, 'bet/lastRaiser': timeDoAssento(pend.bySeat),
+      lastEvent: nomeTime(st, meuTime) + ' aceitou! A mão vale ' + pend.level + '.'
+    });
+  } else if (acao === 'correr'){
+    // quem trucou ganha o valor que a mão valia ANTES deste pedido (truco inicial → 1)
+    const scores = { A: st.scores.A, B: st.scores.B };
+    const timeTruco = timeDoAssento(pend.bySeat);
+    scores[timeTruco] += st.bet.value;
+    const fimDeJogo = scores.A >= 12 || scores.B >= 12;
+    escrever({
+      scores, 'bet/pending': null,
+      phase: fimDeJogo ? 'gameEnd' : 'handEnd',
+      winner: fimDeJogo ? (scores.A >= 12 ? 'A' : 'B') : null,
+      handResult: nomeTime(st, meuTime) + ' correu! ' + nomeTime(st, timeTruco) + ' fez ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.',
+      lastEvent: '🏃 ' + nomeTime(st, meuTime) + ' CORREU do ' + NOME_APOSTA[pend.level] + '!'
+    });
+  } else if (acao === 'aumentar'){
+    const nivel = proximoDegrau(pend.level);
+    if (!nivel) return;
+    escrever({
+      'bet/pending': { level: nivel, bySeat: meuAssento },
+      lastEvent: '🔥🔥 ' + nomeJogador(st, meuAssento) + ' aumentou pra ' + NOME_APOSTA[nivel] + '!'
+    });
+  }
+}
+
+/* ============================ RENDER ============================ */
+function elCarta(id, extra){
+  const { v, s } = partesCarta(id);
+  const d = document.createElement('div');
+  d.className = 'carta' + (VERMELHO[s] ? ' vermelha' : '') + (extra || '');
+  d.innerHTML = '<span class="v">' + v + '</span><span class="n">' + NAIPES[s] + '</span><span class="big">' + NAIPES[s] + '</span>';
+  return d;
+}
+function elVerso(mini){ const d = document.createElement('div'); d.className = 'carta verso' + (mini ? ' mini' : ''); return d; }
+
+function mostrarTela(id){
+  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo']) $(t).style.display = (t === id ? 'block' : 'none');
+}
+
+function render(){
+  if (!st || meuAssento === null){ mostrarTela('telaLobby'); return; }
+  if (st.phase === 'lobby') return renderEspera();
+  if (st.phase === 'gameEnd') return renderFim();
+  return renderJogo();
+}
+
+function renderEspera(){
+  mostrarTela('telaEspera');
+  $('espCodigo').textContent = meuCodigo;
+  $('espInfo').textContent = (st.variant === 'paulista' ? 'Truco Paulista' : 'Truco Mineiro') +
+    ' • ' + (st.mode === 4 ? '4 jogadores (duplas)' : '2 jogadores') +
+    (st.mode === 4 ? ' • Duplas: assentos 1 & 3 contra 2 & 4' : '');
+  const box = $('espAssentos'); box.innerHTML = '';
+  let ocupados = 0;
+  for (let s = 0; s < st.mode; s++){
+    const j = st.seats && st.seats[s];
+    if (j) ocupados++;
+    const div = document.createElement('div');
+    div.className = 'assento' + (j ? '' : ' vazio');
+    div.innerHTML = '<span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span><span>' + (j ? j.name : 'aguardando…') + '</span>';
+    box.appendChild(div);
+  }
+  const souAnfitriao = meuAssento === st.hostSeat;
+  const btn = $('btnIniciar');
+  btn.style.display = souAnfitriao ? 'block' : 'none';
+  btn.disabled = ocupados < st.mode;
+  btn.textContent = ocupados < st.mode ? ('Aguardando jogadores (' + ocupados + '/' + st.mode + ')') : 'Começar o jogo';
+}
+
+function placarRelativo(){
+  const meuTime = timeDoAssento(meuAssento);
+  return {
+    nos: meuTime === 'A' ? st.scores.A : st.scores.B,
+    eles: meuTime === 'A' ? st.scores.B : st.scores.A
+  };
+}
+
+function renderJogo(){
+  mostrarTela('telaJogo');
+  const n = st.mode;
+  const p = placarRelativo();
+  $('ptsNos').textContent = p.nos;
+  $('ptsEles').textContent = p.eles;
+  $('placarInfo').innerHTML =
+    'Mão ' + st.handNum + ' • vale <b>' + st.bet.value + '</b> ponto' + (st.bet.value > 1 ? 's' : '') + '<br>' +
+    (st.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • ' + meuCodigo;
+  $('evento').textContent = st.phase === 'handEnd' ? (st.handResult || '') : (st.lastEvent || '');
+
+  // Vira (só paulista)
+  const vb = $('viraBox');
+  vb.innerHTML = '';
+  if (st.variant === 'paulista' && st.vira){
+    vb.appendChild(elCarta(st.vira));
+    const l = document.createElement('div'); l.textContent = 'VIRA'; vb.appendChild(l);
+  }
+
+  // Outros jogadores (posições relativas a mim)
+  const posicoes = n === 2 ? { 1: 'jogTopo' } : { 1: 'jogDir', 2: 'jogTopo', 3: 'jogEsq' };
+  for (const id of ['jogTopo','jogEsq','jogDir']) $(id).innerHTML = '';
+  for (let rel = 1; rel < n; rel++){
+    const assento = (meuAssento + rel) % n;
+    const box = $(posicoes[rel]); if (!box) continue;
+    const qtd = ((st.hands && st.hands[assento]) || []).length;
+    let minis = '';
+    box.innerHTML = '<div class="nome">' + (st.turn === assento && st.phase === 'playing' ? '<span class="vez">▶ </span>' : '') +
+      nomeJogador(st, assento) + (timeDoAssento(assento) === timeDoAssento(meuAssento) && n === 4 ? ' (parceiro)' : '') + '</div>';
+    const m = document.createElement('div'); m.className = 'mini';
+    for (let i = 0; i < qtd; i++) m.appendChild(elVerso(true));
+    box.appendChild(m);
+  }
+
+  // Centro: cartas da vaza atual
+  const centro = $('centro'); centro.innerHTML = '';
+  const jogadas = st.trick || [];
+  for (let rel = 0; rel < n; rel++){
+    const assento = (meuAssento + rel) % n;
+    const slot = document.createElement('div'); slot.className = 'slot';
+    const jogada = jogadas.find(x => x.seat === assento);
+    if (jogada) slot.appendChild(jogada.covered ? elVerso(false) : elCarta(jogada.id));
+    centro.appendChild(slot);
+  }
+
+  // Histórico das vazas
+  const vz = $('vazas');
+  const meuTime = timeDoAssento(meuAssento);
+  vz.innerHTML = 'Vazas: ' + (st.trickWinners || []).map(w =>
+    '<span class="dot ' + (w === 'T' ? 'emp' : (w === meuTime ? 'nos' : 'eles')) + '"></span>').join('') +
+    ' <span class="pequeno">(vaza ' + st.trickNum + ' de 3)</span>';
+
+  // Minha mão
+  const maoBox = $('minhaMao'); maoBox.innerHTML = '';
+  const minha = ((st.hands && st.hands[meuAssento]) || []);
+  const minhaVez = st.phase === 'playing' && st.turn === meuAssento && !st.bet.pending;
+  if (!minhaVez) selCard = null;
+  for (const id of minha){
+    const c = elCarta(id);
+    if (minhaVez) c.classList.add('jogavel');
+    if (selCard === id) c.classList.add('selecionada');
+    c.onclick = () => {
+      if (!minhaVez) return;
+      // Da 2ª vaza em diante: o 1º toque seleciona (aí dá pra jogar coberta pelo botão);
+      // tocar de novo na mesma carta joga ela descoberta. Na 1ª vaza, o toque joga direto.
+      if (st.trickNum >= 2 && selCard !== id){ selCard = id; render(); return; }
+      selCard = null; cobertaSel = false;
+      jogarCarta(id);
+    };
+    maoBox.appendChild(c);
+  }
+
+  renderAcoes();
+}
+
+function renderAcoes(){
+  const box = $('acoes'); box.innerHTML = '';
+  const addBtn = (txt, cls, fn, dis) => {
+    const b = document.createElement('button');
+    b.textContent = txt; b.className = cls; b.onclick = fn; b.disabled = !!dis;
+    box.appendChild(b);
+  };
+  if (st.phase === 'handEnd'){
+    addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
+    return;
+  }
+  if (st.phase !== 'playing') return;
+  const pend = st.bet.pending;
+  if (pend){
+    if (timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento)){
+      addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
+      addBtn('🏃 Correr', 'btn-red', () => responderAposta('correr'), false);
+      if (pend.level < 12) addBtn('🔥 Aumentar pra ' + proximoDegrau(pend.level), 'btn-truco', () => responderAposta('aumentar'), false);
+    } else {
+      const d = document.createElement('div');
+      d.className = 'center'; d.style.width = '100%';
+      d.textContent = '⏳ Aguardando a resposta deles ao ' + NOME_APOSTA[pend.level] + '…';
+      box.appendChild(d);
+    }
+    return;
+  }
+  if (podePedirTruco()){
+    const nivel = proximoDegrau(st.bet.value);
+    addBtn('🔥 ' + NOME_APOSTA[nivel] + '!', 'btn-truco', pedirTruco, false);
+  }
+  if (st.turn === meuAssento && st.trickNum >= 2 && selCard && !st.bet.pending){
+    addBtn('🙈 Jogar a selecionada COBERTA', 'btn-ghost', () => {
+      cobertaSel = true; const id = selCard; selCard = null; jogarCarta(id);
+    }, false);
+  }
+  if (st.turn === meuAssento){
+    const d = document.createElement('div');
+    d.className = 'center pequeno'; d.style.width = '100%';
+    d.textContent = 'Sua vez de jogar 👇';
+    box.appendChild(d);
+  }
+}
+
+function renderFim(){
+  mostrarTela('fimJogo');
+  const ganhei = st.winner === timeDoAssento(meuAssento);
+  $('fimTitulo').textContent = ganhei ? 'VOCÊS VENCERAM! 🎉' : 'FIM DE JOGO';
+  const p = placarRelativo();
+  $('fimTexto').textContent = (ganhei ? 'Deu NÓS! ' : 'Deu ELES dessa vez. ') +
+    'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.';
+}
+</script>
+</body>
+</html>
