@@ -69,22 +69,35 @@
     min-height: 24px; text-align:center; font-weight:700; color:#ffe9a8;
     margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
   }
-  /* Mesa oval: feltro com anel de madeira ao redor (anéis via box-shadow, sem mexer no layout) */
+  /* Cronômetro da vez (30s): o ANEL no avatar é a estrela; aqui fica só o texto com os segundos */
+  #turnTimer {
+    display:none; text-align:center; margin: 6px 0 0;
+    font-size: 13.5px; font-weight: 800; color:#ffe9a8; letter-spacing:.3px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.65);
+  }
+  #turnTimer.urgente { color:#ff9a8a; }
+  /* Mesa de PLÁSTICO AMARELA (monobloco): tampo quadrado, brilho de plástico,
+     ranhuras em X do centro pros cantos (SVG esticado) e borda com espessura */
   #mesa {
-    position: relative; height: 350px; margin: 18px 16px 6px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 50% 38%, #22a457 0%, #12703c 55%, #0a4526 100%);
+    position: relative; height: 340px; margin: 20px 16px 8px;
+    border-radius: 20px;
+    background:
+      linear-gradient(155deg, rgba(255,255,255,.50) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,0) 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none' viewBox='0 0 100 100'%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100' stroke='rgba(122,82,0,0.22)' stroke-width='1.6'/%3E%3Cpath d='M0 2 L100 102 M100 2 L0 102' stroke='rgba(255,255,255,0.38)' stroke-width='1'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #ffdf1f 0%, #ffd400 45%, #f0c000 100%);
+    background-size: auto, 100% 100%, auto;
     box-shadow:
-      0 0 0 6px #7a4a21,
-      0 0 0 12px #54330f,
-      0 0 0 15px #2e1a05,
-      inset 0 0 0 3px rgba(255,217,77,.22),
-      inset 0 0 55px rgba(0,0,0,.55),
-      0 16px 28px rgba(0,0,0,.45);
+      inset 0 0 0 3px rgba(146,104,0,.35),
+      inset 0 -14px 22px rgba(146,104,0,.35),
+      inset 0 10px 18px rgba(255,255,255,.35),
+      0 7px 0 #c79a00,
+      0 18px 30px rgba(0,0,0,.45);
   }
   #mesaLogo {
     position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
-    width: 60%; max-width: 320px; opacity:.5; pointer-events:none; z-index:0;
+    width: 60%; max-width: 320px; opacity:.55; pointer-events:none; z-index:0;
+    /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
+    filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
   }
   .jogador { position:absolute; text-align:center; width: 118px; z-index:2; }
   .jogador .nome {
@@ -105,11 +118,11 @@
   #centro {
     position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:1;
     display:flex; gap:8px; align-items:center; justify-content:center; min-width:120px; min-height:96px;
-    background: radial-gradient(ellipse at center, rgba(0,0,0,.14) 0%, rgba(0,0,0,0) 70%);
-    border-radius: 50%; padding: 6px;
+    background: radial-gradient(ellipse at center, rgba(122,82,0,.12) 0%, rgba(122,82,0,0) 70%);
+    border-radius: 18px; padding: 6px;
   }
-  #viraBox { position:absolute; left:50%; top:24px; transform:translateX(70px); text-align:center; font-size:11px; opacity:.95; z-index:1; }
-  .slot { width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; }
+  #viraBox { position:absolute; left:50%; top:24px; transform:translateX(70px); text-align:center; font-size:11px; font-weight:800; color:#6b4a00; opacity:.95; z-index:1; }
+  .slot { width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
 
   /* ===== CARTAS (CSS puro) ===== */
@@ -160,6 +173,106 @@
     padding: 8px 10px; font-size: 13px; border-radius: 999px;
     background: rgba(255,255,255,.14); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
   }
+  /* ===== PERFIL (nome + foto) ===== */
+  #perfilBox { display:flex; gap:12px; align-items:flex-start; }
+  #perfilAvatar { flex:0 0 auto; padding-top:2px; }
+  #perfilBox .ladoPerfil { flex:1; min-width:0; }
+
+  /* ===== AVATARES + ANEL DE TEMPO ===== */
+  .cabeca { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .avatarWrap { position:relative; width:48px; height:48px; flex:0 0 auto; }
+  .avatar {
+    width:48px; height:48px; border-radius:50%; object-fit:cover;
+    display:flex; align-items:center; justify-content:center;
+    background:#444; color:#fff; font-weight:800; font-size:20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .avatar.pq { width:32px; height:32px; font-size:14px; }
+  .avatar.grande { width:66px; height:66px; font-size:27px; }
+  .anel { position:absolute; left:50%; top:50%; width:62px; height:62px; transform:translate(-50%,-50%) rotate(-90deg); pointer-events:none; }
+  .anel circle { fill:none; stroke-width:4; }
+  .anelFundo { stroke: rgba(0,0,0,.28); }
+  .anelProg { stroke:#39d353; stroke-linecap:round; stroke-dasharray:132; stroke-dashoffset:0; transition: stroke-dashoffset .2s linear, stroke .3s; }
+  .jogador.da-vez .avatarWrap { width:58px; height:58px; }
+  .jogador.da-vez .avatar { width:58px; height:58px; font-size:24px; }
+  .jogador.da-vez .anel { width:74px; height:74px; }
+  .jogador.da-vez .nome { box-shadow: 0 0 0 2px #ffd94d, 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,77,.3); }
+  .pos-baixo { bottom:-12px; left:50%; transform:translateX(-50%); }
+
+  /* ===== ZOAÇÃO RÁPIDA (lateral esquerda) + BALÃOZINHO ===== */
+  #zoacao {
+    position: fixed; left: 4px; top: 50%; transform: translateY(-50%); z-index: 70;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #zoacao button {
+    width: 48px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+    display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
+  }
+  #zoacao .ze { font-size: 19px; line-height: 1; }
+  #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
+  .balao {
+    position:absolute; bottom: calc(100% + 2px); left:50%; transform: translateX(-50%);
+    background:#fff; color:#141414; font-size:12.5px; font-weight:800; line-height:1.15;
+    padding:5px 9px; border-radius:12px; white-space:nowrap; z-index:6; pointer-events:none;
+    box-shadow: 0 4px 12px rgba(0,0,0,.4); animation: balaoPop .18s ease-out;
+  }
+  .balao.embaixo { bottom:auto; top: calc(100% + 2px); }
+  @keyframes balaoPop { from { transform: translateX(-50%) scale(.6); opacity:0; } to { transform: translateX(-50%) scale(1); opacity:1; } }
+
+  /* ===== AVISO "VIRE O CELULAR" (retrato durante a partida) ===== */
+  #avisoVirar {
+    position:fixed; inset:0; z-index:999; background: rgba(4,30,16,.94);
+    align-items:center; justify-content:center; text-align:center; padding:24px;
+  }
+  .virarFone { font-size:64px; animation: virarAnim 1.6s ease-in-out infinite; }
+  @keyframes virarAnim { 0%,20% { transform: rotate(0deg); } 55%,100% { transform: rotate(90deg); } }
+  .virarTxt { font-size:24px; font-weight:800; color:#ffd94d; margin:12px 0 4px; }
+
+  /* ===== LAYOUT DA PARTIDA ===== */
+  #jogoGrid { display:block; }
+  #jogoLado { display:block; }
+
+  /* Paisagem: mesa no centro, mão embaixo, tudo em ~360-430px de altura, sem rolagem */
+  @media (orientation: landscape) {
+    #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
+    #placar { padding: 4px 10px; font-size: 14px; }
+    #placar .pts { font-size: 18px; min-width: 38px; }
+    #partidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; }
+    #evento { min-height: 19px; font-size: 14px; margin: 3px 0 0; }
+    #turnTimer { margin: 2px 0 0; font-size: 12.5px; }
+    #jogoGrid { display:flex; gap:10px; align-items:stretch; }
+    #mesa { flex:1 1 auto; height: calc(100dvh - 228px); min-height: 150px; margin: 12px 2px 2px; }
+    #mesaLogo { width: 44%; }
+    #jogoLado { flex:0 0 188px; display:flex; flex-direction:column; gap:6px; padding-top:10px; }
+    #vazas { margin-top: 0; font-size: 13px; }
+    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; }
+    #acoes button { flex:0 0 auto; width:100%; min-width:0; padding: 10px 6px; font-size: 15px; }
+    #centro { top: 52%; }
+    #centro .carta, #centro .slot { width: 50px; height: 72px; }
+    #centro .carta .v { font-size: 15px; } #centro .carta .n { font-size: 12px; top: 18px; } #centro .carta .big { font-size: 24px; }
+    #viraBox { top: 6px; transform: translateX(52px) scale(.78); }
+    .jogador { width: 104px; }
+    .jogador .nome { font-size: 12px; max-width: 102px; }
+    .avatarWrap { width: 40px; height: 40px; }
+    .avatar { width: 40px; height: 40px; font-size: 17px; }
+    .jogador.da-vez .avatarWrap { width: 50px; height: 50px; }
+    .jogador.da-vez .avatar { width: 50px; height: 50px; font-size: 21px; }
+    .jogador.da-vez .anel { width: 64px; height: 64px; }
+    .jogador .mini { margin-top: 2px; min-height: 29px; }
+    .jogador .mini .carta { width: 20px; height: 29px; }
+    .pos-topo { top: -4px; }
+    .pos-baixo { bottom: -8px; }
+    .pos-esq { left: -2px; } .pos-dir { right: -2px; }
+    #minhaMao { min-height: 96px; margin-top: 0; gap: 8px; }
+    #minhaMao .carta { width: 64px; height: 94px; }
+    #minhaMao .carta .v { font-size: 20px; } #minhaMao .carta .n { font-size: 16px; top: 24px; } #minhaMao .carta .big { font-size: 32px; }
+    #dicaCartas { display: none; }
+    #chatBox { position: fixed; right: 6px; bottom: 6px; width: min(320px, 46vw); margin: 0; z-index: 65; }
+    #chatToggle { padding: 10px 12px; font-size: 14px; }
+    #chatPainel { box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    #chatMsgs { max-height: 36dvh; }
+  }
 </style>
 </head>
 <body>
@@ -171,8 +284,19 @@
   <p class="sub">Mesa com amigos por link 🃏</p>
 
   <div class="cardbox">
-    <h3>Seu apelido</h3>
-    <input id="inpNome" maxlength="14" placeholder="Ex.: Loy">
+    <h3>Seu perfil</h3>
+    <div id="perfilBox">
+      <div id="perfilAvatar"></div>
+      <div class="ladoPerfil">
+        <input id="inpNome" maxlength="14" placeholder="Seu nome. Ex.: Loy">
+        <div class="row mt">
+          <button id="btnFoto" type="button" class="btn-ghost">📷 Colocar foto</button>
+          <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
+        </div>
+        <input type="file" id="inpFoto" accept="image/*" style="display:none">
+      </div>
+    </div>
+    <p class="pequeno mt">Seu nome e sua foto aparecem pros amigos na mesa. Sem senha — é só o seu perfil de jogador.</p>
   </div>
 
   <div class="cardbox">
@@ -228,18 +352,34 @@
   </div>
   <div id="partidaBar"></div>
   <div id="evento"></div>
-  <div id="mesa">
-    <img id="mesaLogo" src="mesa-logo.png" alt="">
-    <div id="viraBox"></div>
-    <div class="jogador pos-topo" id="jogTopo"></div>
-    <div class="jogador pos-esq" id="jogEsq"></div>
-    <div class="jogador pos-dir" id="jogDir"></div>
-    <div id="centro"></div>
+  <div id="turnTimer"><span id="turnTimerTxt"></span></div>
+  <div id="jogoGrid">
+    <div id="mesa">
+      <img id="mesaLogo" src="mesa-logo.png" alt="">
+      <div id="viraBox"></div>
+      <div class="jogador pos-topo" id="jogTopo"></div>
+      <div class="jogador pos-esq" id="jogEsq"></div>
+      <div class="jogador pos-dir" id="jogDir"></div>
+      <div id="centro"></div>
+      <div class="jogador pos-baixo" id="jogBaixo"></div>
+    </div>
+    <div id="jogoLado">
+      <div id="vazas"></div>
+      <div id="acoes"></div>
+    </div>
   </div>
-  <div id="vazas"></div>
   <div id="minhaMao"></div>
-  <div id="acoes"></div>
-  <p class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou jogue <b>coberta</b> pelo botão.</p>
+  <p id="dicaCartas" class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou jogue <b>coberta</b> pelo botão.</p>
+
+  <!-- Zoação rápida: atalho na lateral esquerda (posta no chat e mostra o balãozinho) -->
+  <div id="zoacao">
+    <button type="button" data-zoa="😂 Chora!"><span class="ze">😂</span><span class="zt">Chora!</span></button>
+    <button type="button" data-zoa="🏃 Corre!"><span class="ze">🏃</span><span class="zt">Corre!</span></button>
+    <button type="button" data-zoa="🔥 TRUCO!"><span class="ze">🔥</span><span class="zt">TRUCO!</span></button>
+    <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
+    <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
+    <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
+  </div>
 
   <!-- ================= CHAT DA MESA ================= -->
   <div id="chatBox">
@@ -270,6 +410,15 @@
   <button id="btnSairFim" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
 
+<!-- ================= AVISO: VIRE O CELULAR ================= -->
+<div id="avisoVirar" style="display:none">
+  <div>
+    <div class="virarFone">📱</div>
+    <div class="virarTxt">Vire o celular pra jogar</div>
+    <p class="pequeno">Aqui o truco é com a tela deitada 😄</p>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -295,6 +444,7 @@ const FORCA_BASE = { '4':0,'5':1,'6':2,'7':3,'Q':4,'J':5,'K':6,'A':7,'2':8,'3':9
 const ORDEM_NAIPE = { ouros:0, espadas:1, copas:2, paus:3 };          // desempate das manilhas (paulista)
 const MANILHAS_MINEIRA = { '4|paus':13, '7|copas':12, 'A|espadas':11, '7|ouros':10 }; // fixas, nessa ordem
 const ESCADA = [1,3,6,9,12];
+const TEMPO_JOGADA = 30000; // 30s por vez — estourou, perde a vez (jogada automática)
 const NOME_APOSTA = { 3:'TRUCO', 6:'SEIS', 9:'NOVE', 12:'DOZE' };
 
 function novaCarta(v, s){ return v + '|' + s; }
@@ -370,6 +520,12 @@ let meuNome   = localStorage.getItem('truco_nome')   || '';
 let meuCodigo = localStorage.getItem('truco_mesa')   || '';
 let meuAssento = localStorage.getItem('truco_assento');
 meuAssento = meuAssento === null ? null : parseInt(meuAssento, 10);
+let minhaFoto = localStorage.getItem('truco_foto') || '';
+let meuDeviceId = localStorage.getItem('truco_device') || '';
+if (!meuDeviceId){
+  meuDeviceId = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  localStorage.setItem('truco_device', meuDeviceId);
+}
 let refMesa = null;      // referência da mesa no Firebase
 let st = null;           // estado atual da mesa (snapshot)
 let cobertaSel = false;  // próxima carta sai coberta?
@@ -384,6 +540,35 @@ function salvarSessao(){
 }
 function escrever(patch){ if (refMesa) refMesa.update(patch); }
 
+/* ============================ PERFIL (nome + foto) ============================
+   Sem senha: é o perfil de jogador entre amigos. A foto (recortada e
+   comprimida no aparelho, alvo ≤ ~20 KB em base64) fica salva no
+   localStorage, num registro /perfis/{deviceId} e no assento da mesa —
+   é o assento que todo mundo na mesa enxerga. */
+function salvarPerfilNuvem(){
+  if (!db) return;
+  try {
+    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: minhaFoto || null, ts: Date.now() }).catch(function(){});
+  } catch(e) { /* sem nuvem, o perfil continua valendo no aparelho */ }
+}
+function meuObjetoAssento(){
+  const o = { name: meuNome };
+  if (minhaFoto) o.photo = minhaFoto;
+  return o;
+}
+/* Garante nome/foto atuais no meu assento (ex.: troquei a foto e voltei pra mesa).
+   Só escreve se o assento existe e é meu — nunca ressuscita assento apagado. */
+function sincronizarMeuAssento(){
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  const ref = refMesa.child('seats/' + meuAssento);
+  ref.once('value').then(snap => {
+    const atual = snap.val();
+    if (atual && atual.name === meuNome){
+      ref.update({ name: meuNome, photo: minhaFoto || null }).catch(function(){});
+    }
+  }).catch(function(){});
+}
+
 /* ============================ LOBBY ============================ */
 $('inpNome').value = meuNome;
 
@@ -391,6 +576,7 @@ function exigirNome(){
   meuNome = $('inpNome').value.trim();
   if (!meuNome){ alert('Escreve seu apelido primeiro 🙂'); $('inpNome').focus(); return false; }
   salvarSessao();
+  salvarPerfilNuvem();
   return true;
 }
 function exigirDb(){
@@ -407,13 +593,13 @@ $('btnCriar').onclick = () => {
   meuAssento = 0;
   const mesa = {
     variant, mode, hostSeat: 0,
-    seats: { 0: { name: meuNome } },
+    seats: { 0: meuObjetoAssento() },
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf, match: { A: 0, B: 0 }, matchOver: false,
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
-    trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0,
+    trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
     trickWinners: [],
     bet: { value: 1, pending: null, lastRaiser: null, locked: false },
     lastEvent: meuNome + ' criou a mesa.',
@@ -441,7 +627,7 @@ function entrarNaMesa(codigo){
     for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
     if (livre < 0){ alert('Mesa cheia!'); return; }
     meuCodigo = codigo; meuAssento = livre;
-    ref.child('seats/' + livre).set({ name: meuNome }).then(() => {
+    ref.child('seats/' + livre).set(meuObjetoAssento()).then(() => {
       ref.update({ lastEvent: meuNome + ' entrou na mesa.' });
       salvarSessao(); refMesa = ref; assinarMesa();
     });
@@ -451,6 +637,8 @@ function entrarNaMesa(codigo){
 function assinarMesa(){
   refMesa.on('value', snap => { st = snap.val(); render(); });
   if (typeof iniciarChat === 'function') iniciarChat(); // chat vive num nó separado da mesa
+  if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
+  sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
 }
 
@@ -528,6 +716,7 @@ function novaMao(base){
     dealer, handLeader: leader,
     trick: [], trickNum: 1, trickLeader: leader, turn: leader,
     trickId: (base.trickId || 0) + 1,
+    turnDeadline: Date.now() + TEMPO_JOGADA, // 30s pra quem sai jogando
     trickWinners: [],
     bet: { value: maoDe11 ? 3 : 1, pending: null, lastRaiser: null, locked: maoDe11 },
     handResult: '',
@@ -539,22 +728,25 @@ function novaMao(base){
 </script>
 <script>
 /* ============================ JOGAR CARTA ============================ */
-function jogarCarta(cardId){
+function jogarCarta(cardId, automatica){
   if (!st || st.phase !== 'playing' || st.turn !== meuAssento) return;
   if (st.bet.pending) return; // aposta pendente trava as jogadas até responderem
   const mao = (st.hands && st.hands[meuAssento]) || [];
   if (!mao.includes(cardId)) return;
-  const coberta = cobertaSel && st.trickNum >= 2;
+  const coberta = cobertaSel && st.trickNum >= 2 && !automatica; // jogada automática é sempre descoberta
   cobertaSel = false;
   const novaMaoJogador = mao.filter(c => c !== cardId);
   const trick = (st.trick || []).concat([{ seat: meuAssento, id: cardId, covered: coberta }]);
   const patch = {
     trick,
-    lastEvent: nomeJogador(st, meuAssento) + (coberta ? ' jogou uma carta COBERTA 😏' : ' jogou ' + rotuloCarta(cardId) + '.')
+    lastEvent: automatica
+      ? '⏱️ O tempo de ' + nomeJogador(st, meuAssento) + ' acabou — o jogo jogou a carta mais fraca dele.'
+      : nomeJogador(st, meuAssento) + (coberta ? ' jogou uma carta COBERTA 😏' : ' jogou ' + rotuloCarta(cardId) + '.')
   };
   patch['hands/' + meuAssento] = novaMaoJogador;
   if (trick.length < st.mode){
     patch.turn = proximoAssento(meuAssento, st.mode);
+    patch.turnDeadline = Date.now() + TEMPO_JOGADA; // 30s pro próximo
     escrever(patch);
   } else {
     escrever(patch);
@@ -598,6 +790,7 @@ function resolverVaza(trickId){
     escrever({
       trickWinners: vazas, scores,
       phase: fimDeJogo ? 'gameEnd' : 'handEnd',
+      turnDeadline: null, // fim da mão: sem cronômetro (o botão "Próxima mão" não tem prazo)
       winner: fim ? fim.winner : null,
       match: fim ? fim.match : (st.match || { A: 0, B: 0 }),
       matchOver: fim ? fim.matchOver : !!st.matchOver,
@@ -612,6 +805,7 @@ function resolverVaza(trickId){
       trick: [], trickNum: st.trickNum + 1,
       trickLeader: vencedorAssento, turn: vencedorAssento,
       trickId: st.trickId + 1, trickWinners: vazas,
+      turnDeadline: Date.now() + TEMPO_JOGADA, // 30s pra quem sai na nova vaza
       lastEvent: resultado === 'T' ? 'Vaza empatada! ' + nomeJogador(st, vencedorAssento) + ' sai de novo.' : nomeVenc + ' levou a vaza e sai jogando.'
     });
   }
@@ -654,16 +848,18 @@ function pedirTruco(){
   const nivel = proximoDegrau(st.bet.value);
   escrever({
     'bet/pending': { level: nivel, bySeat: meuAssento },
+    'turnDeadline': Date.now() + TEMPO_JOGADA, // 30s pra outra dupla responder
     lastEvent: '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + NOME_APOSTA[nivel] + '!'
   });
 }
-function responderAposta(acao){
+function responderAposta(acao, porTimeout){
   const pend = st && st.bet && st.bet.pending;
   if (!pend || timeDoAssento(pend.bySeat) === timeDoAssento(meuAssento)) return;
   const meuTime = timeDoAssento(meuAssento);
   if (acao === 'aceitar'){
     escrever({
       'bet/value': pend.level, 'bet/pending': null, 'bet/lastRaiser': timeDoAssento(pend.bySeat),
+      'turnDeadline': Date.now() + TEMPO_JOGADA, // pendência resolvida: 30s fresquinhos pra quem tem a vez de jogar
       lastEvent: nomeTime(st, meuTime) + ' aceitou! A mão vale ' + pend.level + '.'
     });
   } else if (acao === 'correr'){
@@ -673,24 +869,133 @@ function responderAposta(acao){
     scores[timeTruco] += st.bet.value;
     const fimDeJogo = scores.A >= 12 || scores.B >= 12;
     const fim = fimDeJogo ? dadosFimDeJogo(scores) : null;
+    const msgTimeout = '⏱️ ' + nomeJogador(st, meuAssento) + ' não respondeu a tempo — contou como correu.';
     escrever({
-      scores, 'bet/pending': null,
+      scores, 'bet/pending': null, 'turnDeadline': null, // mão encerrada: sem cronômetro
       phase: fimDeJogo ? 'gameEnd' : 'handEnd',
       winner: fim ? fim.winner : null,
       match: fim ? fim.match : (st.match || { A: 0, B: 0 }),
       matchOver: fim ? fim.matchOver : !!st.matchOver,
-      handResult: nomeTime(st, meuTime) + ' correu! ' + nomeTime(st, timeTruco) + ' fez ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.',
-      lastEvent: '🏃 ' + nomeTime(st, meuTime) + ' CORREU do ' + NOME_APOSTA[pend.level] + '!'
+      handResult: porTimeout
+        ? msgTimeout + ' ' + nomeTime(st, timeTruco) + ' fez ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.'
+        : nomeTime(st, meuTime) + ' correu! ' + nomeTime(st, timeTruco) + ' fez ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.',
+      lastEvent: porTimeout ? msgTimeout : '🏃 ' + nomeTime(st, meuTime) + ' CORREU do ' + NOME_APOSTA[pend.level] + '!'
     });
   } else if (acao === 'aumentar'){
     const nivel = proximoDegrau(pend.level);
     if (!nivel) return;
     escrever({
       'bet/pending': { level: nivel, bySeat: meuAssento },
+      'turnDeadline': Date.now() + TEMPO_JOGADA, // 30s pra outra dupla responder ao aumento
       lastEvent: '🔥🔥 ' + nomeJogador(st, meuAssento) + ' aumentou pra ' + NOME_APOSTA[nivel] + '!'
     });
   }
 }
+
+/* ============================ TEMPO POR JOGADA (30s) ============================
+   O prazo vive no estado da mesa (turnDeadline, em ms) e é renovado a cada
+   passagem de vez: nova mão, carta jogada, nova vaza, truco pedido/aumentado
+   e truco aceito. Todas as telas leem o MESMO turnDeadline — a contagem é
+   igual pra todo mundo. Quem executa a jogada automática é o cliente do
+   jogador que deve agir (carta: o dono da vez; resposta de truco: um cliente
+   da dupla que deve responder), relendo o estado antes de escrever pra
+   nunca executar duas vezes. */
+let timeoutEmCurso = false;   // trava local: uma verificação de timeout por vez
+let ultimoTimeoutKey = null;  // última vez já executada por este cliente (não repete)
+
+/* O que EU devo fazer agora: 'carta' | 'responder' | null */
+function acaoPendenteMinha(){
+  if (!st || st.phase !== 'playing' || meuAssento === null || meuAssento === undefined) return null;
+  const pend = st.bet && st.bet.pending;
+  if (pend) return timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento) ? 'responder' : null;
+  if (st.turn !== meuAssento) return null;
+  if ((st.trick || []).some(p => p.seat === meuAssento)) return null; // já joguei nesta vaza (vaza completa aguardando resolução)
+  if (!st.hands || !(st.hands[meuAssento] || []).length) return null;
+  return 'carta';
+}
+
+/* Carta mais fraca da minha mão, pela força da variante (manilhas incluídas) */
+function cartaMaisFraca(){
+  const mao = (st.hands && st.hands[meuAssento]) || [];
+  let fraca = null, menor = Infinity;
+  for (const id of mao){ const f = forcaCarta(id, st); if (f < menor){ menor = f; fraca = id; } }
+  return fraca;
+}
+
+function verificarTimeout(){
+  if (!st || !refMesa || st.phase !== 'playing' || !st.turnDeadline) return;
+  if (Date.now() <= st.turnDeadline) return; // ainda há tempo
+  const acao = acaoPendenteMinha();
+  if (!acao || timeoutEmCurso) return;
+  const key = (st.trickId || 0) + '|' + (st.turn || 0) + '|' + st.turnDeadline + '|' + acao;
+  if (ultimoTimeoutKey === key) return;
+  timeoutEmCurso = true;
+  ultimoTimeoutKey = key;
+  // Fotografia da vez que estourou — depois de reler, tudo tem que continuar igual
+  const trickIdRef = st.trickId, turnRef = st.turn;
+  const pendRef = st.bet && st.bet.pending ? (st.bet.pending.level + ':' + st.bet.pending.bySeat) : null;
+  refMesa.once('value').then(snap => {
+    timeoutEmCurso = false;
+    const atual = snap.val();
+    if (!atual || atual.phase !== 'playing' || !atual.turnDeadline || Date.now() <= atual.turnDeadline) return;
+    if (atual.trickId !== trickIdRef || atual.turn !== turnRef) return; // a vez andou — outra tela já resolveu
+    const pendAtual = atual.bet && atual.bet.pending ? (atual.bet.pending.level + ':' + atual.bet.pending.bySeat) : null;
+    if (pendAtual !== pendRef) return; // a pendência mudou — não é mais o mesmo timeout
+    st = atual;
+    if (acaoPendenteMinha() !== acao) return;
+    if (acao === 'carta'){
+      const id = cartaMaisFraca();
+      if (id){ cobertaSel = false; selCard = null; jogarCarta(id, true); }
+    } else {
+      responderAposta('correr', true); // não respondeu a tempo = correu
+    }
+  }).catch(() => { timeoutEmCurso = false; });
+}
+
+/* Quem deve agir agora (pra ganhar o ANEL de tempo no avatar):
+   - aposta pendente: TODOS os assentos da dupla que deve responder;
+   - senão: o assento da vez. Fora da fase de jogo (ou sem prazo), ninguém. */
+function assentosDaVez(){
+  if (!st || st.phase !== 'playing' || !st.turnDeadline || meuAssento === null || meuAssento === undefined) return [];
+  const pend = st.bet && st.bet.pending;
+  if (pend){
+    const timeResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
+    const r = [];
+    for (let s = 0; s < st.mode; s++) if (timeDoAssento(s) === timeResponde) r.push(s);
+    return r;
+  }
+  return [st.turn];
+}
+
+/* Contagem regressiva — calculada do turnDeadline do estado (igual pra todos).
+   O texto fica em #turnTimer; a estrela é o ANEL VERDE em volta do avatar
+   de quem deve agir, que vai se esvaziando (verde → amarelo → vermelho). */
+function atualizarTimerUI(){
+  const box = $('turnTimer'); if (!box) return;
+  if (!st || st.phase !== 'playing' || !st.turnDeadline){ box.style.display = 'none'; return; }
+  const restante = Math.max(0, st.turnDeadline - Date.now());
+  const seg = Math.ceil(restante / 1000);
+  box.style.display = 'block';
+  box.classList.toggle('urgente', seg <= 10);
+  const pend = st.bet && st.bet.pending;
+  if (pend){
+    const minhaDuplaResponde = timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento);
+    $('turnTimerTxt').textContent = minhaDuplaResponde
+      ? '⏱️ ' + seg + 's pra responder ao ' + NOME_APOSTA[pend.level] + '!'
+      : '⏱️ Eles têm ' + seg + 's pra responder ao ' + NOME_APOSTA[pend.level] + '…';
+  } else {
+    $('turnTimerTxt').textContent = st.turn === meuAssento
+      ? '⏱️ Sua vez — ' + seg + 's'
+      : '⏱️ Vez de ' + nomeJogador(st, st.turn) + ' — ' + seg + 's';
+  }
+  // Anel de tempo: stroke-dashoffset a partir da fração restante (C = 2π×21 ≈ 132)
+  const C = 132;
+  const off = (C * (1 - restante / TEMPO_JOGADA)).toFixed(1);
+  const cor = seg > 15 ? '#39d353' : (seg > 7 ? '#f5b921' : '#ff5252');
+  document.querySelectorAll('.anelProg').forEach(c => { c.style.strokeDashoffset = off; c.style.stroke = cor; });
+}
+
+setInterval(() => { atualizarTimerUI(); verificarTimeout(); }, 200);
 
 /* ============================ RENDER ============================ */
 function elCarta(id, extra){
@@ -707,6 +1012,7 @@ function mostrarTela(id){
 }
 
 function render(){
+  if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
   if (!st || meuAssento === null){ mostrarTela('telaLobby'); return; }
   if (st.phase === 'lobby') return renderEspera();
   if (st.phase === 'gameEnd') return renderFim();
@@ -727,7 +1033,7 @@ function renderEspera(){
     if (j) ocupados++;
     const div = document.createElement('div');
     div.className = 'assento' + (j ? '' : ' vazio');
-    div.innerHTML = '<span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span><span>' + (j ? j.name : 'aguardando…') + '</span>';
+    div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;">' + avatarHtml(j, 'pq') + '<span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
     box.appendChild(div);
   }
   const souAnfitriao = meuAssento === st.hostSeat;
@@ -743,6 +1049,37 @@ function placarRelativo(){
     nos: meuTime === 'A' ? st.scores.A : st.scores.B,
     eles: meuTime === 'A' ? st.scores.B : st.scores.A
   };
+}
+
+/* ============================ AVATARES / PERFIS ============================ */
+let mapaAssentos = {}; // assento -> id do elemento .jogador na mesa (pros balõezinhos de zoação)
+const CORES_AVATAR = ['#7c4dff','#00897b','#c2185b','#5d4037','#3949ab','#00838f','#ad1457','#6d4c41','#2e7d32','#ef6c00'];
+function corDoNome(nome){
+  let h = 0; const s = String(nome || '?');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return CORES_AVATAR[h % CORES_AVATAR.length];
+}
+/* Avatar de um assento: a FOTO da pessoa ou um círculo colorido com a inicial do nome */
+function avatarHtml(j, cls){
+  cls = cls ? ' ' + cls : '';
+  if (j && j.photo) return '<img class="avatar' + cls + '" src="' + j.photo + '" alt="">';
+  const nome = (j && j.name) || '?';
+  const letra = nome.trim().charAt(0).toUpperCase() || '?';
+  return '<div class="avatar avatar-letra' + cls + '" style="background:' + corDoNome(nome) + '">' + escHtml(letra) + '</div>';
+}
+/* Cabeça do jogador na mesa: avatar (com o ANEL de tempo quando ele deve agir) + plaquinha de nome */
+function cabecaJogador(assento){
+  const j = st.seats && st.seats[assento];
+  const ativo = assentosDaVez().indexOf(assento) >= 0;
+  const vez = st.turn === assento && st.phase === 'playing';
+  const parceiro = assento !== meuAssento && st.mode === 4 && timeDoAssento(assento) === timeDoAssento(meuAssento);
+  return '<div class="cabeca">' +
+    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
+      (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProg" cx="24" cy="24" r="21"></circle></svg>' : '') +
+      avatarHtml(j) +
+    '</div>' +
+    '<div class="nome">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
+  '</div>';
 }
 
 function renderJogo(){
@@ -775,20 +1112,27 @@ function renderJogo(){
     const l = document.createElement('div'); l.textContent = 'VIRA'; vb.appendChild(l);
   }
 
-  // Outros jogadores (posições relativas a mim)
+  // Jogadores ao redor da mesa (posições relativas a mim) — avatar + nome + cartas em leque
   const posicoes = n === 2 ? { 1: 'jogTopo' } : { 1: 'jogDir', 2: 'jogTopo', 3: 'jogEsq' };
-  for (const id of ['jogTopo','jogEsq','jogDir']) $(id).innerHTML = '';
+  for (const id of ['jogTopo','jogEsq','jogDir','jogBaixo']) $(id).innerHTML = '';
+  mapaAssentos = {};
+  const daVez = assentosDaVez();
   for (let rel = 1; rel < n; rel++){
     const assento = (meuAssento + rel) % n;
     const box = $(posicoes[rel]); if (!box) continue;
+    mapaAssentos[assento] = posicoes[rel];
     const qtd = ((st.hands && st.hands[assento]) || []).length;
-    let minis = '';
-    box.innerHTML = '<div class="nome">' + (st.turn === assento && st.phase === 'playing' ? '<span class="vez">▶ </span>' : '') +
-      nomeJogador(st, assento) + (timeDoAssento(assento) === timeDoAssento(meuAssento) && n === 4 ? ' (parceiro)' : '') + '</div>';
+    box.innerHTML = cabecaJogador(assento);
+    box.classList.toggle('da-vez', daVez.indexOf(assento) >= 0);
     const m = document.createElement('div'); m.className = 'mini';
     for (let i = 0; i < qtd; i++) m.appendChild(elVerso(true));
     box.appendChild(m);
   }
+  // Eu, embaixo da mesa (meu avatar também ganha o anel quando é minha vez)
+  mapaAssentos[meuAssento] = 'jogBaixo';
+  const jb = $('jogBaixo');
+  jb.innerHTML = cabecaJogador(meuAssento);
+  jb.classList.toggle('da-vez', daVez.indexOf(meuAssento) >= 0);
 
   // Centro: cartas da vaza atual
   const centro = $('centro'); centro.innerHTML = '';
@@ -910,6 +1254,7 @@ let refChat = null;
 let chatMensagens = [];   // últimas ~30 mensagens { name, text, ts }
 let chatVistos = 0;       // quantas mensagens já foram vistas (pro selo de "novas")
 let chatPainelAberto = false;
+let ultimoBalaoTs = Date.now(); // zoações anteriores a isso não viram balãozinho (só as novas)
 
 function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -918,12 +1263,19 @@ function escHtml(s){
 function iniciarChat(){
   if (refChat){ refChat.off(); refChat = null; }
   chatMensagens = []; chatVistos = 0;
+  ultimoBalaoTs = Date.now();
   if (!refMesa) { renderChat(); return; }
   refChat = refMesa.child('chat');
   refChat.limitToLast(30).on('value', snap => {
     chatMensagens = [];
     snap.forEach(f => { chatMensagens.push(f.val()); });
     renderChat();
+    // Zoação nova: balãozinho ao lado do avatar de quem mandou (em todas as telas)
+    let balao = null;
+    for (const m of chatMensagens){
+      if (m.zoa && m.ts && m.ts > ultimoBalaoTs && m.seat !== undefined && m.seat !== null) balao = m;
+    }
+    if (balao){ ultimoBalaoTs = balao.ts; mostrarBalao(balao.seat, balao.text); }
   });
 }
 
@@ -948,11 +1300,14 @@ function renderChat(){
   if (chatPainelAberto) chatVistos = chatMensagens.length;
 }
 
-function enviarChat(texto){
+function enviarChat(texto, zoa){
   texto = (texto || '').trim().slice(0, 120);
   if (!texto) return;
   if (!refChat){ alert('Entre numa mesa pra usar o chat.'); return; }
-  refChat.push({ name: meuNome || 'Jogador', text: texto, ts: Date.now() });
+  const msg = { name: meuNome || 'Jogador', text: texto, ts: Date.now() };
+  if (meuAssento !== null && meuAssento !== undefined) msg.seat = meuAssento;
+  if (zoa) msg.zoa = true; // zoação: além do chat, vira balãozinho no avatar de quem mandou
+  refChat.push(msg);
 }
 
 $('chatToggle').onclick = () => {
@@ -973,6 +1328,100 @@ $('inpChat').addEventListener('keydown', e => {
 document.querySelectorAll('#chatProvoca button').forEach(b => {
   b.onclick = () => enviarChat(b.getAttribute('data-prov'));
 });
+
+/* ===== ZOAÇÃO RÁPIDA (lateral esquerda): atalho dos comandos de provocação.
+   Posta no MESMO nó de chat (não é um segundo chat) e o balãozinho aparece
+   ao lado do avatar de quem mandou, em todas as telas, por ~2,5s. ===== */
+function mostrarBalao(assento, texto){
+  const id = mapaAssentos[assento];
+  if (!id) return;
+  const box = $(id); if (!box) return;
+  const antigo = box.querySelector('.balao'); if (antigo) antigo.remove();
+  const b = document.createElement('div');
+  b.className = 'balao' + (id === 'jogTopo' ? ' embaixo' : ''); // no topo, o balão abre pra baixo pra não sair da tela
+  b.textContent = texto;
+  box.appendChild(b);
+  setTimeout(() => { if (b.parentNode) b.remove(); }, 2500);
+}
+document.querySelectorAll('#zoacao button').forEach(b => {
+  b.onclick = () => enviarChat(b.getAttribute('data-zoa'), true);
+});
+</script>
+<script>
+/* ============================ PERFIL: FOTO (galeria ou câmera) ============================
+   A foto é recortada quadrada e comprimida AQUI no aparelho (canvas 96×96,
+   JPEG) até caber em ~20 KB de base64 — nada de foto pesada no Firebase. */
+function renderPerfilPreview(){
+  const box = $('perfilAvatar'); if (!box) return;
+  const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
+  box.innerHTML = avatarHtml({ name: nomeAtual, photo: minhaFoto }, 'grande');
+  $('btnSemFoto').style.display = minhaFoto ? 'block' : 'none';
+}
+$('btnFoto').onclick = () => $('inpFoto').click();
+$('btnSemFoto').onclick = () => {
+  minhaFoto = '';
+  localStorage.removeItem('truco_foto');
+  renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
+};
+$('inpNome').addEventListener('input', renderPerfilPreview);
+$('inpFoto').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    const lado = Math.min(w, h), sx = (w - lado) / 2, sy = (h - lado) / 2;
+    let data = '';
+    const tentativas = [[96, .8], [96, .6], [80, .6], [64, .5]]; // vai apertando até caber no alvo
+    for (const t of tentativas){
+      const cv = document.createElement('canvas'); cv.width = cv.height = t[0];
+      cv.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, t[0], t[0]);
+      data = cv.toDataURL('image/jpeg', t[1]);
+      if (data.length <= 27000) break; // ~20 KB de imagem em base64
+    }
+    minhaFoto = data;
+    try { localStorage.setItem('truco_foto', minhaFoto); } catch(err) { /* sem espaço no aparelho: vale a nuvem e a mesa */ }
+    renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Não consegui ler essa imagem 😕 Tenta outra foto.'); };
+  img.src = url;
+});
+renderPerfilPreview();
+
+/* ============================ PAISAGEM: o jogo é com o celular deitado ============================
+   1) o manifest já pede landscape (app instalado abre deitado);
+   2) ao entrar na mesa, tenta travar a orientação (só funciona com
+      fullscreen/gesto — onde o navegador não deixa, não quebra nada);
+   3) em retrato durante a partida, o aviso "vire o celular" cobre a mesa. */
+function tentarTravarPaisagem(){
+  try {
+    if (!('ontouchstart' in window)) return; // foco em celular/tablet
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement){
+      const p = el.requestFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    }
+    if (screen.orientation && screen.orientation.lock){
+      const q = screen.orientation.lock('landscape');
+      if (q && q.catch) q.catch(function(){});
+    }
+  } catch(e) { /* navegador não permitiu: vale o aviso de virar o celular */ }
+}
+function atualizarAvisoVirar(){
+  const el = $('avisoVirar'); if (!el) return;
+  const emMesa = !!(st && meuAssento !== null && meuAssento !== undefined);
+  const retrato = !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+  el.style.display = (emMesa && retrato) ? 'flex' : 'none';
+}
+window.addEventListener('resize', atualizarAvisoVirar);
+if (window.matchMedia){
+  const mqVirar = window.matchMedia('(orientation: portrait)');
+  if (mqVirar.addEventListener) mqVirar.addEventListener('change', atualizarAvisoVirar);
+}
+atualizarAvisoVirar();
 </script>
 <script>
 /* Registro do service worker (PWA) — se falhar, o jogo funciona igual. */
