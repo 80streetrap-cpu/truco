@@ -389,19 +389,29 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.75);
   }
   #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
-  /* Mesa de PLÁSTICO AMARELA em PERSPECTIVA (modelo do print, autorizado
-     pelo Loy): o tampo é um LOSANGO desenhado em SVG (.mesaArte) com
-     degradê, facetas de brilho, borda interna, PERNAS e sombra no chão.
-     O #mesa vira só a caixa de posicionamento (proporção 1.35) — quem
-     desenha é a arte. No centro do tampo, a NOSSA logo Street Rap. */
+  /* Mesa de PLÁSTICO AMARELA QUADRADA (o clássico do app, aprovado pelo
+     Loy — o losango em perspectiva foi testado e REJEITADO por ele:
+     "pode colocar um quadrado normal porém grande"). Tampo quadrado de
+     cantos arredondados desenhado em CSS puro (degradê amarelo, borda
+     externa e a borda INTERNA do tampo no ::after), GRANDE — a caixa da
+     mesa domina a área de jogo (proporção 4/3). No centro do tampo, a
+     NOSSA logo Street Rap. */
   #mesa, #espMesa {
-    position: relative; aspect-ratio: 1.35; width: calc(100% - 8px);
+    position: relative; aspect-ratio: 4 / 3; width: calc(100% - 8px);
     margin: 54px auto 8px;
+    background: linear-gradient(180deg, #ffe93d 0%, #ffd400 48%, #f0b400 100%);
+    border: 3px solid #b8860b; border-radius: 26px;
+    box-shadow: 0 18px 34px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -14px 26px rgba(146,104,0,.28);
   }
-  .mesaArte { position:absolute; inset:0; z-index:0; pointer-events:none; }
-  .mesaArte svg { display:block; width:100%; height:100%; }
+  /* Borda interna do tampo (a moldura clássica da mesa de plástico) */
+  #mesa::after, #espMesa::after {
+    content:''; position:absolute; inset:12px; z-index:0; pointer-events:none;
+    border: 2.5px solid rgba(146,104,0,.45); border-radius: 16px;
+    background: rgba(255,255,255,.05);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  }
   #mesaLogo, #espMesaLogo {
-    position:absolute; left:50%; top:46.7%; transform:translate(-50%,-50%);
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
     width: 46%; max-width: 300px; opacity:.55; pointer-events:none; z-index:0;
     /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
     filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
@@ -429,8 +439,8 @@
   /* Nome e avatar FORA do tampo (do lado de fora das bordas): em cima do
      feltro só ficam as cartas da vaza, a vira e o logo no centro. */
   .pos-topo   { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
-  .pos-esq    { right: calc(100% + 4px); left: auto; top: 47%; transform: translateY(-50%); }
-  .pos-dir    { left: calc(100% + 4px); right: auto; top: 47%; transform: translateY(-50%); }
+  .pos-esq    { right: calc(100% + 4px); left: auto; top: 50%; transform: translateY(-50%); }
+  .pos-dir    { left: calc(100% + 4px); right: auto; top: 50%; transform: translateY(-50%); }
   /* Acima/abaixo da mesa o jogador vira uma tirinha horizontal (avatar + nome + leque lado a lado) */
   .jogador.pos-topo, .jogador.pos-baixo { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; }
   .jogador.pos-topo .cabeca, .jogador.pos-baixo .cabeca { flex-direction:row; align-items:center; gap:6px; }
@@ -441,24 +451,24 @@
      logo do centro, como numa mesa de truco de verdade. O #centro vira a
      área central da mesa (também é o alvo do arrastar) e cada .slot tem
      sua posição pelo assento: baixo/topo/esq/dir. */
-  /* No LOSANGO, a área da vaza é o miolo do tampo (40% × 58%, centrada no
-     centro do losango): os slots ficam na frente de cada jogador sem
-     encostar nas bordas inclinadas do tampo. */
+  /* No QUADRADO, a área da vaza é o miolo do tampo (44% × 62%, centrada
+     no centro da mesa): os slots ficam na frente de cada jogador, em
+     volta da logo do centro, sem encostar nas bordas do tampo. */
   #centro, #espCentro {
-    position:absolute; left:50%; top:46.7%; transform:translate(-50%,-50%); z-index:1;
-    width: 40%; height: 58%;
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1;
+    width: 44%; height: 62%;
     background: radial-gradient(ellipse at center, rgba(122,82,0,.12) 0%, rgba(122,82,0,0) 70%);
     border-radius: 18px;
   }
   /* A VIRA mora colada no monte (como na mesa de verdade: vira do lado do
-     baralho), sobre o tampo, no canto esquerdo. */
+     baralho), sobre o tampo, no canto inferior esquerdo, junto do monte. */
   #viraBox, #espViraBox {
-    position:absolute; left: calc(13.5% + var(--tampoW) * .102); bottom: 44.5%;
+    position:absolute; left: calc(3.5% + var(--tampoW) * .112); bottom: 4%;
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
   #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: calc(var(--tampoW) * .016); }
-  #espViraBox { left: calc(13.5% + var(--tampoWEsp) * .102); }
+  #espViraBox { left: calc(3.5% + var(--tampoWEsp) * .112); }
   #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: calc(var(--tampoWEsp) * .016); }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .046); }
@@ -519,7 +529,7 @@
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
      esta faixa e cobria o botão) e virou item desta linha. Se a tela apertar,
      a linha quebra pra segunda linha centralizada — nunca sobrepõe. */
-  /* A fileira da mão MONTA na ponta inferior do losango (como no print):
+  /* A fileira da mão MONTA na borda inferior do tampo:
      a margem negativa é fração da mesa — encolhe junto com ela. Só as
      CARTAS encostam no tampo; avatar/nome e o ENCOBERTA alinham na base
      da fileira e ficam inteiros abaixo da borda. */
@@ -557,13 +567,12 @@
      Pilha decorativa de versos com a marca Street Rap; é o ALVO do arrasto
      pra jogar COBERTA. pointer-events:none — o alvo é testado por coordenada
      no código do arrasto, então o monte nunca intercepta clique de ninguém. */
-  /* ===== MONTE (BARALHO) sobre o tampo, no canto esquerdo do losango =====
-     Pilha de versos com a marca Street Rap, centrada na altura do vértice
-     esquerdo do tampo (única faixa onde um retângulo cabe no losango);
-     é o ALVO do arrasto pra jogar COBERTA. pointer-events:none — o alvo
-     é testado por coordenada no código do arrasto. O rótulo BARALHO virou
-     uma plaquinha SOBRE a pilha (nunca cai fora do tampo). */
-  #monte, #espMonte { position:absolute; left:13.5%; bottom:44.5%; z-index:1; text-align:center; pointer-events:none; }
+  /* ===== MONTE (BARALHO) sobre o tampo, no canto inferior esquerdo =====
+     Pilha de versos com a marca Street Rap, no canto inferior esquerdo
+     do tampo, com a vira colada ao lado; é o ALVO do arrasto pra jogar
+     COBERTA. pointer-events:none — o alvo é testado por coordenada no
+     código do arrasto. O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
+  #monte, #espMonte { position:absolute; left:3.5%; bottom:4%; z-index:1; text-align:center; pointer-events:none; }
   .montePilha { position:relative; width: calc(var(--tampoW) * .092); height: calc(var(--tampoW) * .131); margin:0 auto; transition: transform .12s, filter .12s; }
   #espMonte .montePilha { width: calc(var(--tampoWEsp) * .092); height: calc(var(--tampoWEsp) * .131); }
   .monteCarta { position:absolute; width: calc(var(--tampoW) * .08); height: calc(var(--tampoW) * .116); border-radius: calc(var(--tampoW) * .014); }
@@ -648,7 +657,7 @@
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:1%; bottom:56%; width:220px; height:128px; z-index:6;
+    position:absolute; left:1%; bottom:24%; width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
   #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
@@ -690,7 +699,7 @@
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
   #zoaSplash, #espZoaSplash {
-    position:absolute; left:4%; bottom:36%; width:120px; z-index:5;
+    position:absolute; left:2%; bottom:7%; width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -807,9 +816,9 @@
   #jogoGrid { display:block; }
   #jogoLado { display:block; }
 
-  /* Paisagem: mesa losango dominando a tela, mão embaixo montada na ponta
-     inferior do tampo, ações ancoradas no canto inferior direito e a
-     caixinha TENTO no canto superior direito — tudo sem rolagem. */
+  /* Paisagem: mesa QUADRADA dominando a tela, mão embaixo montada na
+     borda inferior do tampo, ações ancoradas no canto inferior direito
+     e a caixinha TENTO no canto superior direito — tudo sem rolagem. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
@@ -819,19 +828,20 @@
     #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; padding-right: 160px; }
     #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; padding-right: 160px; }
     #jogoGrid { display:flex; gap:10px; align-items:stretch; }
-    /* LOSANGO dominante: a caixa da mesa (proporção 1.35, da regra base)
-       usa ~85–90% da altura útil e o que couber da largura; o desenho
-       (tampo + pernas + sombra) é a .mesaArte em SVG. A folga do topo
-       (44px) é o lugar do adversário, que pendura acima do vértice.
+    /* QUADRADO dominante: a caixa da mesa (proporção 4/3, da regra base)
+       usa praticamente toda a altura útil e o que couber da largura —
+       a caixa É o tampo (sem pernas/arte em volta), então tudo que era
+       altura vira mesa de verdade. A folga do topo (36px) é o lugar do
+       adversário, que pendura acima da borda superior.
        Desconto de largura = MÍNIMO REAL das colunas: 58px do trilho de
        zoação (padding esquerdo) + 10px de gap + 168px do dock de ações
        + 8px de padding direito = 244px. Teto solto pra 760px: quem
        segura a mesa em celular paisagem é o termo da altura, não o teto. */
-    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.35), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
+    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.3333), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
     /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
        quase toda; a altura desconta o respiro de baixo (jogador
        pendurado sob a mesa) pra caber sem rolagem. */
-    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.35), calc(100dvw - 70px), 560px); min-width: 176px; margin: 40px auto 108px; }
+    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.3333), calc(100dvw - 70px), 640px); min-width: 176px; margin: 40px auto 108px; }
     /* Coluna da direita vira o DOCK das ações: botões ancorados no CANTO
        INFERIOR DIREITO (justify-content:flex-end), tamanho médio.
        position+z-index: os botões pintam SEMPRE acima das plaquinhas
@@ -858,7 +868,7 @@
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
     #minhaMao { margin-top: 0; gap: 10px; }
-    /* A fileira da mão monta na ponta inferior do losango (margem
+    /* A fileira da mão monta na borda inferior do tampo (margem
        negativa na regra base, fração da mesa); avatar e ENCOBERTA
        alinham na BASE da fileira, inteiros abaixo da borda do tampo. */
     #maoLinha { gap: 10px; align-items: flex-start; }
@@ -969,27 +979,9 @@
   <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
     <div id="mesa">
-      <!-- Arte da mesa LOSANGO (SVG): sombra no chão, pernas, tampo com
-           degradê/facetas e borda interna — a logo Street Rap vai por cima -->
-      <div class="mesaArte" aria-hidden="true">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="tampoGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffec45"/><stop offset=".45" stop-color="#ffd400"/><stop offset="1" stop-color="#eda900"/>
-            </linearGradient>
-            <linearGradient id="pernaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#e8ba00"/><stop offset="1" stop-color="#bd9200"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="200" cy="277" rx="182" ry="16" fill="rgba(0,0,0,.28)"/>
-          <polygon points="92,192 126,192 118,290 88,290" fill="url(#pernaGrad)"/>
-          <polygon points="274,192 308,192 312,290 282,290" fill="url(#pernaGrad)"/>
-          <polygon points="200,14 392,140 200,266 8,140" fill="url(#tampoGrad)" stroke="#b8860b" stroke-width="3"/>
-          <path d="M200 14 L392 140 L200 140 Z" fill="rgba(255,255,255,.13)"/>
-          <path d="M8 140 L200 266 L200 140 Z" fill="rgba(120,70,0,.10)"/>
-          <polygon points="200,36 366,140 200,244 34,140" fill="rgba(255,255,255,.05)" stroke="rgba(146,104,0,.45)" stroke-width="2.5"/>
-        </svg>
-      </div>
+      <!-- Mesa QUADRADA clássica: o tampo é o próprio #mesa (CSS: degradê
+           amarelo, cantos arredondados e borda interna) — a logo Street
+           Rap vai por cima, no centro -->
       <img id="mesaLogo" src="mesa-logo.png" alt="">
       <div id="viraBox"></div>
       <div id="monte">
@@ -1065,26 +1057,7 @@
   <div id="espEvento"></div>
   <div id="espTimer"><span id="espTimerTxt"></span></div>
   <div id="espMesa">
-    <!-- Arte da mesa LOSANGO (SVG, ids de degradê próprios) -->
-    <div class="mesaArte" aria-hidden="true">
-      <svg viewBox="0 0 400 300" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="tampoGradEsp" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffec45"/><stop offset=".45" stop-color="#ffd400"/><stop offset="1" stop-color="#eda900"/>
-          </linearGradient>
-          <linearGradient id="pernaGradEsp" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#e8ba00"/><stop offset="1" stop-color="#bd9200"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="200" cy="277" rx="182" ry="16" fill="rgba(0,0,0,.28)"/>
-        <polygon points="92,192 126,192 118,290 88,290" fill="url(#pernaGradEsp)"/>
-        <polygon points="274,192 308,192 312,290 282,290" fill="url(#pernaGradEsp)"/>
-        <polygon points="200,14 392,140 200,266 8,140" fill="url(#tampoGradEsp)" stroke="#b8860b" stroke-width="3"/>
-        <path d="M200 14 L392 140 L200 140 Z" fill="rgba(255,255,255,.13)"/>
-        <path d="M8 140 L200 266 L200 140 Z" fill="rgba(120,70,0,.10)"/>
-        <polygon points="200,36 366,140 200,244 34,140" fill="rgba(255,255,255,.05)" stroke="rgba(146,104,0,.45)" stroke-width="2.5"/>
-      </svg>
-    </div>
+    <!-- Mesa QUADRADA clássica (mesmo CSS do jogo) com a logo no centro -->
     <img id="espMesaLogo" src="mesa-logo.png" alt="">
     <div id="espViraBox"></div>
     <div id="espMonte">
