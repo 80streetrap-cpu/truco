@@ -230,44 +230,107 @@
   .modalTitulo { font-size:20px; font-weight:800; color:#ffd94d; }
   .modalTexto { margin-top:8px; font-size:15px; line-height:1.4; opacity:.92; }
 
-  /* ===== ANÚNCIO GIGANTE (TRUCO / CORRER): aparece no meio da tela pra
-     todo mundo ver e some rápido (~1,6s). Não bloqueia toque nenhum. ===== */
-  #anuncioGigante {
+  /* ===== BALÃO DO TRUCO (amarelo, letras vermelhas) =====
+     Quem pede truco/aumenta: um balão de propaganda (explosão de
+     quadrinhos) AMARELO com a aposta em VERMELHO estoura no meio da
+     tela, com o nome de quem pediu logo embaixo do balão. Tamanho
+     MÉDIO: o conjunto ocupa no máximo ~56% da largura da tela.
+     Aparece e some em ~1,5s. Não bloqueia toque nenhum. ===== */
+  #balaoTruco {
     position:fixed; inset:0; z-index:1200; pointer-events:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; padding:16px; opacity:0; visibility:hidden;
   }
-  #anuncioGigante.mostrando { animation: anuncioPop 1.6s ease forwards; }
-  @keyframes anuncioPop {
-    0% { opacity:0; visibility:visible; transform: scale(.55); }
-    14% { opacity:1; transform: scale(1.06); }
-    24% { transform: scale(1); }
+  #balaoTruco.mostrando { animation: balaoPop 1.5s ease forwards; }
+  @keyframes balaoPop {
+    0% { opacity:0; visibility:visible; transform: scale(.45) rotate(-5deg); }
+    14% { opacity:1; transform: scale(1.07) rotate(1.5deg); }
+    24% { transform: scale(1) rotate(0deg); }
     78% { opacity:1; transform: scale(1); }
-    100% { opacity:0; visibility:hidden; transform: scale(1.03); }
+    100% { opacity:0; visibility:hidden; transform: scale(1.04); }
   }
-  #anuncioNome {
-    font-size: clamp(46px, 15vw, 104px); font-weight:900; line-height:1;
+  #balaoCaixa { position:relative; width:min(56vw, 320px); aspect-ratio: 200 / 136; }
+  #balaoForma { position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
+  #balaoForma polygon { fill:#ffd21a; stroke:#d99400; stroke-width:2.5; stroke-linejoin:round; }
+  #balaoTexto {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding: 0 17%; color:#d40000; font-weight:900; line-height:1;
+    font-size: clamp(30px, 8.5vw, 46px); letter-spacing:1px; text-transform:uppercase;
+    text-shadow: 0 2px 0 rgba(255,255,255,.55);
+  }
+  #balaoNome {
+    margin-top:12px; font-size: clamp(19px, 5.2vw, 28px); font-weight:900; line-height:1.1;
     color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
-    text-shadow: 0 4px 0 #7a5200, 0 10px 30px rgba(0,0,0,.75), 0 0 44px rgba(255,180,0,.45);
-  }
-  #anuncioAcao {
-    margin-top:10px; font-size: clamp(26px, 7vw, 48px); font-weight:900; line-height:1.1;
-    color:#fff; text-transform:uppercase;
-    text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.8);
+    text-shadow: 0 2px 0 #7a5200, 0 5px 16px rgba(0,0,0,.8);
   }
 
-  /* ===== CHAT DA MESA ===== */
-  #chatBox { margin-top: 14px; }
-  #chatToggle { width: 100%; }
-  #chatBadge { color: #ffd94d; }
-  #chatPainel { margin-top: 8px; background: rgba(0,0,0,.30); border:1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px; }
-  #chatMsgs { max-height: 170px; overflow-y: auto; font-size: 14px; line-height: 1.45; padding: 2px; }
-  #chatMsgs .msg { margin: 3px 0; word-break: break-word; text-align: left; }
-  #chatMsgs .msg b { color: #ffd94d; }
-  #chatProvoca { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0; }
-  #chatProvoca button {
-    padding: 8px 10px; font-size: 13px; border-radius: 999px;
-    background: rgba(255,255,255,.14); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+  /* ===== CORREU! (bonequinho correndo por cima do BARALHO) =====
+     Quem corre (resposta correr, correr da mão ou timeout): o
+     bonequinho 🏃 atravessa correndo por cima da pilha do monte,
+     com o nome de quem correu + "CORREU!" logo acima do monte.
+     Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
+  #correSplash {
+    position:absolute; left:-26px; bottom:80px; width:220px; height:128px; z-index:6;
+    pointer-events:none; opacity:0; visibility:hidden;
+  }
+  #correSplash.mostrando { animation: correSome 1.35s ease forwards; }
+  @keyframes correSome {
+    0% { opacity:0; visibility:visible; }
+    10% { opacity:1; }
+    84% { opacity:1; }
+    100% { opacity:0; visibility:hidden; }
+  }
+  #correTexto { position:absolute; top:0; left:0; width:100%; text-align:center; line-height:1.15; }
+  #correNome {
+    display:block; font-size:15px; font-weight:900; color:#fff; text-transform:uppercase;
+    letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.7);
+  }
+  #correAcao {
+    display:block; font-size:20px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
+    text-shadow: 0 2px 0 #7a5200, 0 4px 10px rgba(0,0,0,.7);
+  }
+  #correBonequinho {
+    position:absolute; bottom:0; left:0; font-size:78px; line-height:1;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,.45));
+  }
+  #correSplash.mostrando #correBonequinho { animation: correAtravessa 1.35s ease-in-out forwards; }
+  @keyframes correAtravessa {
+    0% { opacity:0; transform: translate(-36px, 0) scaleX(-1); }
+    10% { opacity:1; }
+    25% { transform: translate(14px, -8px) scaleX(-1); }
+    50% { transform: translate(64px, 0) scaleX(-1); }
+    75% { transform: translate(114px, -8px) scaleX(-1); }
+    90% { opacity:1; }
+    100% { opacity:0; transform: translate(162px, 0) scaleX(-1); }
+  }
+
+  /* ===== SPLASH DE ZOAÇÃO (na frente do monte/BARALHO) =====
+     Quem toca num ícone do trilho da esquerda grava `zoacao` no estado da
+     mesa; TODAS as telas mostram o emoji em tamanho MÉDIO sobre a pilha
+     do baralho (canto inferior esquerdo da mesa), com o rótulo curto
+     embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
+     toque nem carta. */
+  #zoaSplash {
+    position:absolute; left:-10px; bottom:0; width:120px; z-index:5;
+    text-align:center; pointer-events:none; opacity:0; visibility:hidden;
+  }
+  #zoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
+  @keyframes zoaPop {
+    0% { opacity:0; visibility:visible; transform: scale(.4) rotate(-8deg); }
+    16% { opacity:1; transform: scale(1.12) rotate(2deg); }
+    26% { transform: scale(1) rotate(0deg); }
+    76% { opacity:1; transform: scale(1); }
+    100% { opacity:0; visibility:hidden; transform: scale(1.04); }
+  }
+  #zoaEmoji {
+    font-size: clamp(60px, 20dvh, 76px); line-height: 1;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.5));
+  }
+  #zoaTexto {
+    margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: .5px;
+    color: #fff; text-transform: uppercase; white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
   }
   /* ===== PERFIL (nome + foto) ===== */
   #perfilBox { display:flex; gap:12px; align-items:flex-start; }
@@ -308,14 +371,6 @@
   }
   #zoacao .ze { font-size: 19px; line-height: 1; }
   #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
-  .balao {
-    position:absolute; bottom: calc(100% + 2px); left:50%; transform: translateX(-50%);
-    background:#fff; color:#141414; font-size:12.5px; font-weight:800; line-height:1.15;
-    padding:5px 9px; border-radius:12px; white-space:nowrap; z-index:6; pointer-events:none;
-    box-shadow: 0 4px 12px rgba(0,0,0,.4); animation: balaoPop .18s ease-out;
-  }
-  .balao.embaixo { bottom:auto; top: calc(100% + 2px); }
-  @keyframes balaoPop { from { transform: translateX(-50%) scale(.6); opacity:0; } to { transform: translateX(-50%) scale(1); opacity:1; } }
 
   /* ===== AVISO "VIRE O CELULAR" (retrato durante a partida) ===== */
   #avisoVirar {
@@ -383,13 +438,6 @@
     #minhaMao .carta { width: 64px; height: 94px; }
     #minhaMao .carta .v { font-size: 20px; } #minhaMao .carta .n { font-size: 16px; top: 24px; } #minhaMao .carta .big { font-size: 32px; }
     #dicaCartas { display: none; }
-    /* Chat em paisagem: painel FLUTUANTE compacto no canto inferior direito —
-       nunca empurra nem encolhe a mesa; a lista de mensagens rola por dentro */
-    #chatBox { position: fixed; right: 6px; bottom: 6px; width: 250px; margin: 0; z-index: 65; }
-    #chatToggle { padding: 9px 10px; font-size: 13.5px; }
-    #chatPainel { box-shadow: 0 10px 30px rgba(0,0,0,.5); max-height: 58dvh; overflow: hidden; }
-    #chatMsgs { max-height: calc(58dvh - 124px); }
-    #chatProvoca button { padding: 6px 8px; font-size: 12px; }
   }
 </style>
 </head>
@@ -483,6 +531,10 @@
         </div>
         <div id="monteRotulo">BARALHO</div>
       </div>
+      <!-- Splash de zoação: emoji médio na frente do monte quando alguém zoa -->
+      <div id="zoaSplash"><div id="zoaEmoji"></div><div id="zoaTexto"></div></div>
+      <!-- Correu!: bonequinho correndo por cima do monte + nome de quem correu -->
+      <div id="correSplash"><div id="correTexto"><span id="correNome"></span><span id="correAcao">CORREU!</span></div><div id="correBonequinho">🏃</div></div>
       <div class="jogador pos-topo" id="jogTopo"></div>
       <div class="jogador pos-esq" id="jogEsq"></div>
       <div class="jogador pos-dir" id="jogDir"></div>
@@ -500,7 +552,8 @@
   </div>
   <p id="dicaCartas" class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou toque em <b>↩ ENCOBERTA</b> (ao lado das cartas) e depois na carta, ou <b>arraste a carta até o monte</b> 🙈 pra jogar <b>coberta</b> (soltar no meio da mesa joga normal).</p>
 
-  <!-- Zoação rápida: atalho na lateral esquerda (posta no chat e mostra o balãozinho) -->
+  <!-- Zoação rápida: atalho na lateral esquerda (grava o evento no estado da
+       mesa e o emoji aparece em tamanho médio na frente do monte/BARALHO, em todas as telas) -->
   <div id="zoacao">
     <button type="button" data-zoa="😂 Chora!"><span class="ze">😂</span><span class="zt">Chora!</span></button>
     <button type="button" data-zoa="🏃 Corre!"><span class="ze">🏃</span><span class="zt">Corre!</span></button>
@@ -510,24 +563,6 @@
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
   </div>
 
-  <!-- ================= CHAT DA MESA ================= -->
-  <div id="chatBox">
-    <button id="chatToggle" class="btn-ghost">💬 Chat da mesa<span id="chatBadge"></span></button>
-    <div id="chatPainel" style="display:none">
-      <div id="chatMsgs"></div>
-      <div id="chatProvoca">
-        <button type="button" data-prov="TRUCO! 🃏">TRUCO! 🃏</button>
-        <button type="button" data-prov="Corre! 😂">Corre! 😂</button>
-        <button type="button" data-prov="Chora! 😭">Chora! 😭</button>
-        <button type="button" data-prov="Bora! 🔥">Bora! 🔥</button>
-        <button type="button" data-prov="É meu! 👑">É meu! 👑</button>
-      </div>
-      <div class="row">
-        <input id="inpChat" maxlength="120" placeholder="Mensagem pra mesa…">
-        <button id="btnChatEnviar" class="btn-green">Enviar</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- ================= FIM DE JOGO ================= -->
@@ -551,8 +586,8 @@
   </div>
 </div>
 
-<!-- ================= ANÚNCIO GIGANTE (TRUCO / CORRER) ================= -->
-<div id="anuncioGigante"><div id="anuncioNome"></div><div id="anuncioAcao"></div></div>
+<!-- ================= BALÃO DO TRUCO (amarelo, letras vermelhas) ================= -->
+<div id="balaoTruco"><div id="balaoCaixa"><svg id="balaoForma" viewBox="0 0 200 136" preserveAspectRatio="none" aria-hidden="true"><polygon points="100.0,2.0 116.2,16.0 137.9,7.0 146.1,23.9 170.0,21.3 169.0,38.6 191.5,42.7 181.4,57.7 199.0,68.0 181.4,78.3 191.5,93.3 169.0,97.4 170.0,114.7 146.1,112.1 137.9,129.0 116.2,120.0 100.0,134.0 83.8,120.0 62.1,129.0 53.9,112.1 30.0,114.7 31.0,97.4 8.5,93.3 18.6,78.3 1.0,68.0 18.6,57.7 8.5,42.7 31.0,38.6 30.0,21.3 53.9,23.9 62.1,7.0 83.8,16.0"/></svg><div id="balaoTexto"></div></div><div id="balaoNome"></div></div>
 
 <!-- ================= AVISO: VIRE O CELULAR ================= -->
 <div id="avisoVirar" style="display:none">
@@ -781,8 +816,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); render(); });
-  if (typeof iniciarChat === 'function') iniciarChat(); // chat vive num nó separado da mesa
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); render(); });
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -816,7 +850,6 @@ function sairDaMesa(){
     refMesa.child('seats/' + meuAssento).remove();
   }
   if (refMesa) refMesa.off();
-  if (typeof pararChat === 'function') pararChat();
   refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
   history.replaceState(null, '', location.pathname);
   render();
@@ -1238,13 +1271,17 @@ function responderAposta(acao, porTimeout){
   aplicarResposta(st, meuAssento, acao, porTimeout);
 }
 
-/* ============================ ANÚNCIO GIGANTE (TRUCO / CORRER) ============================
+/* ================= ANÚNCIOS: BALÃO DO TRUCO / BONEQUINHO DO CORREU =================
    Quem pede truco/aumenta ou corre grava `anuncio` no estado (com ts).
    TODAS as telas leem esse campo a cada snapshot: se o ts é novo (dedupe
-   por ts — re-renderização não repete) e o evento é recente (reconexão não
-   reexibe anúncio velho), o nome de quem fez aparece ENORME no meio da
-   tela e some em ~1,6s. Vale também pro correr por timeout, porque ele
-   passa pelo mesmo aplicarResposta. */
+   por ts — re-renderização não repete) e o evento é recente (reconexão
+   não reexibe anúncio velho), o efeito aparece e some rapidinho:
+   - TRUCO/AUMENTO → o balão de propaganda AMARELO com a aposta em
+     VERMELHO no meio da tela e o nome de quem pediu embaixo (~1,5s);
+   - CORRER → o bonequinho 🏃 atravessando por cima do BARALHO, com o
+     nome de quem correu + "CORREU!" acima do monte (~1,35s).
+   Vale também pro correr por timeout, porque ele passa pelo mesmo
+   aplicarResposta. */
 let ultimoAnuncioTs = 0;
 function verificarAnuncio(){
   const a = st && st.anuncio;
@@ -1252,13 +1289,45 @@ function verificarAnuncio(){
   ultimoAnuncioTs = a.ts;
   if (Date.now() - a.ts > 5000) return; // evento velho (ex.: reconectou): não reexibe
   const nome = nomeJogador(st, a.assento);
-  $('anuncioNome').textContent = nome;
-  $('anuncioAcao').textContent = a.tipo === 'correr'
-    ? 'CORREU! 🏃'
-    : (a.nivel === 3 ? 'pediu TRUCO! 🔥' : 'aumentou pra ' + (NOME_APOSTA[a.nivel] || '') + '! 🔥');
-  const box = $('anuncioGigante');
+  if (a.tipo === 'correr'){
+    $('correNome').textContent = nome;
+    const box = $('correSplash');
+    box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+    box.classList.add('mostrando');
+  } else {
+    $('balaoTexto').textContent = (NOME_APOSTA[a.nivel] || 'TRUCO') + '!';
+    $('balaoNome').textContent = nome;
+    const box = $('balaoTruco');
+    box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+    box.classList.add('mostrando');
+  }
+}
+
+/* ============================ ZOAÇÃO (splash no baralho) ============================
+   Tocar num ícone do trilho da esquerda grava `zoacao` no estado da mesa
+   (emoji + rótulo curto + assento + ts), pelo mesmo escrever() dos demais
+   eventos. TODAS as telas leem esse campo a cada snapshot: se o ts é novo
+   (dedupe por ts — re-renderização não repete) e o evento é recente
+   (reconexão não reexibe zoação velha), o emoji aparece em tamanho MÉDIO
+   na frente do monte/BARALHO com o rótulo embaixo e some em ~1,4s. Um
+   splash novo substitui o anterior na hora (a animação reinicia). Quem
+   zoou também vê: o snapshot da própria escrita volta pra ele como pros
+   outros. */
+let ultimoZoaTs = 0;
+function verificarZoacao(){
+  const z = st && st.zoacao;
+  if (!z || !z.ts || z.ts === ultimoZoaTs) return;
+  ultimoZoaTs = z.ts;
+  if (Date.now() - z.ts > 5000) return; // evento velho (ex.: reconectou): não reexibe
+  $('zoaEmoji').textContent = z.emoji || '';
+  $('zoaTexto').textContent = z.texto || '';
+  const box = $('zoaSplash');
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
+}
+function zoar(emoji, texto){
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  escrever({ zoacao: { emoji: emoji, texto: texto, assento: meuAssento, ts: Date.now() } });
 }
 
 /* ============================ TEMPO POR JOGADA (15s) ============================
@@ -1477,7 +1546,7 @@ function placarRelativo(){
 }
 
 /* ============================ AVATARES / PERFIS ============================ */
-let mapaAssentos = {}; // assento -> id do elemento .jogador na mesa (pros balõezinhos de zoação)
+let mapaAssentos = {}; // assento -> id do elemento .jogador na mesa
 let ultVazaRenderKey = null; const ultVazaRenderMap = {}; // última vaza renderizada (pra animar só a carta que ACABOU de cair)
 const CORES_AVATAR = ['#7c4dff','#00897b','#c2185b','#5d4037','#3949ab','#00838f','#ad1457','#6d4c41','#2e7d32','#ef6c00'];
 function corDoNome(nome){
@@ -1712,104 +1781,20 @@ function renderFim(){
 }
 </script>
 <script>
-/* ============================ CHAT DA MESA ============================
-   Vive em /mesas/{CODIGO}/chat — nó SEPARADO do estado do jogo.
-   O chat nunca escreve em nenhum campo da partida. */
-let refChat = null;
-let chatMensagens = [];   // últimas ~30 mensagens { name, text, ts }
-let chatVistos = 0;       // quantas mensagens já foram vistas (pro selo de "novas")
-let chatPainelAberto = false;
-let ultimoBalaoTs = Date.now(); // zoações anteriores a isso não viram balãozinho (só as novas)
-
+/* ============================ UTILIDADE DE TEXTO ============================ */
 function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-function iniciarChat(){
-  if (refChat){ refChat.off(); refChat = null; }
-  chatMensagens = []; chatVistos = 0;
-  ultimoBalaoTs = Date.now();
-  if (!refMesa) { renderChat(); return; }
-  refChat = refMesa.child('chat');
-  refChat.limitToLast(30).on('value', snap => {
-    chatMensagens = [];
-    snap.forEach(f => { chatMensagens.push(f.val()); });
-    renderChat();
-    // Zoação nova: balãozinho ao lado do avatar de quem mandou (em todas as telas)
-    let balao = null;
-    for (const m of chatMensagens){
-      if (m.zoa && m.ts && m.ts > ultimoBalaoTs && m.seat !== undefined && m.seat !== null) balao = m;
-    }
-    if (balao){ ultimoBalaoTs = balao.ts; mostrarBalao(balao.seat, balao.text); }
-  });
-}
-
-function pararChat(){
-  if (refChat){ refChat.off(); refChat = null; }
-  chatMensagens = []; chatVistos = 0;
-  chatPainelAberto = false;
-  const painel = $('chatPainel');
-  if (painel) painel.style.display = 'none';
-  renderChat();
-}
-
-function renderChat(){
-  const box = $('chatMsgs');
-  if (!box) return;
-  box.innerHTML = chatMensagens.length
-    ? chatMensagens.map(m => '<div class="msg"><b>' + escHtml(m.name || 'Jogador') + ':</b> ' + escHtml(m.text || '') + '</div>').join('')
-    : '<div class="msg" style="opacity:.6">Nenhuma mensagem ainda. Manda a primeira! 😄</div>';
-  box.scrollTop = box.scrollHeight;
-  const novas = chatPainelAberto ? 0 : Math.max(0, chatMensagens.length - chatVistos);
-  $('chatBadge').textContent = novas > 0 ? ' (' + novas + ' nova' + (novas > 1 ? 's' : '') + ')' : '';
-  if (chatPainelAberto) chatVistos = chatMensagens.length;
-}
-
-function enviarChat(texto, zoa){
-  texto = (texto || '').trim().slice(0, 120);
-  if (!texto) return;
-  if (!refChat){ alert('Entre numa mesa pra usar o chat.'); return; }
-  const msg = { name: meuNome || 'Jogador', text: texto, ts: Date.now() };
-  if (meuAssento !== null && meuAssento !== undefined) msg.seat = meuAssento;
-  if (zoa) msg.zoa = true; // zoação: além do chat, vira balãozinho no avatar de quem mandou
-  refChat.push(msg);
-}
-
-$('chatToggle').onclick = () => {
-  chatPainelAberto = !chatPainelAberto;
-  $('chatPainel').style.display = chatPainelAberto ? 'block' : 'none';
-  if (chatPainelAberto){
-    chatVistos = chatMensagens.length;
-    renderChat();
-    const box = $('chatMsgs'); box.scrollTop = box.scrollHeight;
-  } else {
-    renderChat();
-  }
-};
-$('btnChatEnviar').onclick = () => { enviarChat($('inpChat').value); $('inpChat').value = ''; };
-$('inpChat').addEventListener('keydown', e => {
-  if (e.key === 'Enter'){ enviarChat($('inpChat').value); $('inpChat').value = ''; }
-});
-document.querySelectorAll('#chatProvoca button').forEach(b => {
-  b.onclick = () => enviarChat(b.getAttribute('data-prov'));
-});
-
-/* ===== ZOAÇÃO RÁPIDA (lateral esquerda): atalho dos comandos de provocação.
-   Posta no MESMO nó de chat (não é um segundo chat) e o balãozinho aparece
-   ao lado do avatar de quem mandou, em todas as telas, por ~2,5s. ===== */
-function mostrarBalao(assento, texto){
-  const id = mapaAssentos[assento];
-  if (!id) return;
-  const box = $(id); if (!box) return;
-  const antigo = box.querySelector('.balao'); if (antigo) antigo.remove();
-  const b = document.createElement('div');
-  b.className = 'balao' + (id === 'jogTopo' ? ' embaixo' : ''); // no topo, o balão abre pra baixo pra não sair da tela
-  b.textContent = texto;
-  box.appendChild(b);
-  setTimeout(() => { if (b.parentNode) b.remove(); }, 2500);
-}
+/* ===== ZOAÇÃO RÁPIDA (trilho da esquerda): tocar num ícone grava o evento
+   `zoacao` no estado da mesa (função zoar, no script principal) e TODAS as
+   telas mostram o splash gigante na frente do monte/BARALHO — o emoji vem
+   do .ze do botão e o rótulo curto do .zt ("Chora!", "Corre!" etc.). ===== */
 document.querySelectorAll('#zoacao button').forEach(b => {
-  b.onclick = () => enviarChat(b.getAttribute('data-zoa'), true);
+  b.onclick = () => {
+    const ze = b.querySelector('.ze'), zt = b.querySelector('.zt');
+    zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
+  };
 });
 </script>
 <script>
