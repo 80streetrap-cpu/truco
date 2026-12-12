@@ -10,11 +10,23 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
+  /* Escala da MESA: o JS (atualizarEscalaMesa) mede a largura real do tampo
+     e grava aqui; TODOS os tamanhos de carta derivam destas variáveis —
+     carta nunca mais descasa da mesa (foi o bug do print do Loy: cartas
+     gigantes com a mesa pequena). */
+  :root { --tampoW: 340px; --tampoWEsp: 320px; }
   body {
     font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background: #0b3d24;
     background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
     color: #fff; min-height: 100%; overflow-x: hidden;
+  }
+  /* Na mesa (jogo ou espectador), o fundo vira o CINZA CONCRETO do print:
+     a classe é ligada pelo mostrarTela. */
+  body.naMesa {
+    background: #83837d;
+    background:
+      radial-gradient(ellipse at 50% 36%, #9d9d97 0%, #87877f 52%, #5d5d58 100%);
   }
   button {
     font-family: inherit; border: none; border-radius: 12px; cursor: pointer;
@@ -25,7 +37,18 @@
   .btn-green { background: linear-gradient(180deg,#39d353,#1f9d43); color: #fff; box-shadow: 0 3px 0 #14662c; }
   .btn-red   { background: linear-gradient(180deg,#ff6b5e,#d63a2f); color: #fff; box-shadow: 0 3px 0 #8f231c; }
   .btn-ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
-  .btn-truco { background: linear-gradient(180deg,#ff8a3d,#e85d04); color: #fff; box-shadow: 0 3px 0 #9c3d02; font-size: 20px; letter-spacing: 1px; }
+  /* TRUCAR no modelo do print: VERDE com listras diagonais sutis, texto
+     branco em negrito. Vale pro TRUCO! e pro Aumentar (mesma família). */
+  .btn-truco {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 7px, rgba(0,0,0,.07) 7px 14px),
+      linear-gradient(180deg,#37c95a,#149a3c);
+    color: #fff; box-shadow: 0 3px 0 #0d6e2a; font-size: 20px; letter-spacing: 1px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  }
+  /* CORRER no modelo do print: AMARELO, ao lado do TRUCO! (o 🏃 vai no texto).
+     Classe própria — o .btn-red continua pros botões de perigo (apagar/encerrar). */
+  .btn-correr { background: linear-gradient(180deg,#ffe14d,#ffc400); color: #4a2f00; box-shadow: 0 3px 0 #b57f0e; }
   input, select {
     font-family: inherit; font-size: 17px; padding: 13px 14px; border-radius: 12px;
     border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.30); color: #fff; width: 100%;
@@ -263,20 +286,40 @@
   .vazio { opacity:.5; }
 
   /* ===== MESA DE JOGO ===== */
-  #telaJogo, #telaEspectador { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; }
-  #placar, #espPlacar {
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
-    background: linear-gradient(180deg,#4a2c14,#2e1a05);
-    border: 2px solid #c9a227; border-radius: 12px; padding: 8px 12px; font-weight:700;
-    box-shadow: inset 0 1px 0 rgba(255,217,77,.35), inset 0 -8px 14px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.4);
+  #telaJogo, #telaEspectador { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; position:relative; }
+  /* Linha discreta da mão (Mão X • variante • código), no lugar da antiga
+     barra de placar — quem mostra placar agora é a caixinha TENTO. */
+  #placarInfo, #espInfoMao {
+    font-size: 13px; font-weight: 700; color:#fff; line-height:1.35;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6); margin: 2px 0 0 2px; min-height: 18px;
   }
-  #placar .pts, #espPlacar .pts {
-    font-size: 22px; color:#4a2f00; display:inline-block; min-width:46px; text-align:center;
-    background: radial-gradient(circle at 35% 30%, #ffe9a8, #f5b921 60%, #b57f0e);
-    border-radius: 999px; padding: 2px 10px; margin-top: 2px;
-    box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -2px 4px rgba(0,0,0,.25);
+  /* ===== CAIXINHA TENTO (modelo do print) =====
+     Canto superior direito da mesa: no topo, "Tento: {valor da mão}";
+     embaixo, NÓS no lado PRETO (esquerda) × ELES no lado VERMELHO
+     (direita), cada lado com os pontos e as 3 BOLINHAS das vazas
+     (verde = ganhou a vaza, vermelha = perdeu, cinza = empate,
+     apagada = vaza ainda não jogada). */
+  .tentoBox {
+    position:absolute; top:6px; right:6px; z-index:40; width:150px;
+    border-radius:10px; overflow:hidden; border:2px solid #d8c690;
+    box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
   }
-  #placar .info, #espPlacar .info { font-size: 13px; opacity:.9; text-align:center; line-height:1.35; }
+  .tentoTopo {
+    background: linear-gradient(180deg,#f6d67c,#dfae35); color:#3a2700;
+    text-align:center; font-size:14px; padding:3px 4px; letter-spacing:.4px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .tentoCorpo { display:flex; }
+  .tentoLado { flex:1; text-align:center; padding:4px 2px 6px; min-width:0; }
+  .tentoLado.nos { background: linear-gradient(180deg,#2b2b2e,#0e0e10); }
+  .tentoLado.eles { background: linear-gradient(180deg,#c0271f,#8f1710); }
+  .tentoLado .tNome { font-size:10.5px; letter-spacing:1px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tentoLado .tPts { font-size:22px; line-height:1.1; }
+  .tentoVazas { display:flex; justify-content:center; gap:4px; margin-top:3px; min-height:11px; }
+  .tVaza { width:11px; height:11px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
+  .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
+  .tVaza.cinza { background:#9a9a94; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
   #partidaBar, #espPartidaBar {
     display:none; text-align:center; font-weight:700; font-size:14px; color:#ffe9a8;
     background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
@@ -312,36 +355,30 @@
      (btn-gold, largura total) — mesmo tamanho/estilo de "Revanche"/"Encerrar".
      Só nasce na caixinha do acerto, só pra quem tem saldo positivo. */
   #evento, #espEvento {
-    min-height: 24px; text-align:center; font-weight:700; color:#ffe9a8;
-    margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+    min-height: 24px; text-align:center; font-weight:700; color:#ffffff;
+    margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.45);
   }
   /* Cronômetro da vez (15s): o ANEL no avatar é a estrela; aqui fica só o texto com os segundos */
   #turnTimer, #espTimer {
     display:none; text-align:center; margin: 6px 0 0;
-    font-size: 13.5px; font-weight: 800; color:#ffe9a8; letter-spacing:.3px;
-    text-shadow: 0 1px 3px rgba(0,0,0,.65);
+    font-size: 13.5px; font-weight: 800; color:#fff; letter-spacing:.3px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.75);
   }
   #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
-  /* Mesa de PLÁSTICO AMARELA (monobloco): tampo quadrado, brilho de plástico,
-     ranhuras em X do centro pros cantos (SVG esticado) e borda com espessura */
+  /* Mesa de PLÁSTICO AMARELA em PERSPECTIVA (modelo do print, autorizado
+     pelo Loy): o tampo é um LOSANGO desenhado em SVG (.mesaArte) com
+     degradê, facetas de brilho, borda interna, PERNAS e sombra no chão.
+     O #mesa vira só a caixa de posicionamento (proporção 1.35) — quem
+     desenha é a arte. No centro do tampo, a NOSSA logo Street Rap. */
   #mesa, #espMesa {
-    position: relative; height: 320px; margin: 64px 16px 14px;
-    border-radius: 20px;
-    background:
-      linear-gradient(155deg, rgba(255,255,255,.50) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,0) 60%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none' viewBox='0 0 100 100'%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100' stroke='rgba(122,82,0,0.22)' stroke-width='1.6'/%3E%3Cpath d='M0 2 L100 102 M100 2 L0 102' stroke='rgba(255,255,255,0.38)' stroke-width='1'/%3E%3C/svg%3E"),
-      linear-gradient(180deg, #ffdf1f 0%, #ffd400 45%, #f0c000 100%);
-    background-size: auto, 100% 100%, auto;
-    box-shadow:
-      inset 0 0 0 3px rgba(146,104,0,.35),
-      inset 0 -14px 22px rgba(146,104,0,.35),
-      inset 0 10px 18px rgba(255,255,255,.35),
-      0 7px 0 #c79a00,
-      0 18px 30px rgba(0,0,0,.45);
+    position: relative; aspect-ratio: 1.35; width: calc(100% - 8px);
+    margin: 54px auto 8px;
   }
+  .mesaArte { position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .mesaArte svg { display:block; width:100%; height:100%; }
   #mesaLogo, #espMesaLogo {
-    position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
-    width: 60%; max-width: 320px; opacity:.55; pointer-events:none; z-index:0;
+    position:absolute; left:50%; top:46.7%; transform:translate(-50%,-50%);
+    width: 46%; max-width: 300px; opacity:.55; pointer-events:none; z-index:0;
     /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
     filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
   }
@@ -352,6 +389,13 @@
     border: 1px solid #c9a227; border-radius: 999px; padding: 3px 10px;
     box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,77,.3);
   }
+  /* Adversário: pill VERMELHA de nome (modelo do print); eu e o parceiro
+     seguem na pill escura acima. */
+  .jogador .nome.adv {
+    background: linear-gradient(180deg,#e0342c,#b31b12); color:#fff;
+    border-color: rgba(255,154,138,.8);
+    box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35);
+  }
   .jogador .nome .vez { color:#ffd94d; }
   .jogador .mini { display:flex; justify-content:center; gap:0; margin-top:5px; min-height:34px; }
   .jogador .mini .carta { margin: 0 -4px; }
@@ -361,8 +405,8 @@
   /* Nome e avatar FORA do tampo (do lado de fora das bordas): em cima do
      feltro só ficam as cartas da vaza, a vira e o logo no centro. */
   .pos-topo   { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
-  .pos-esq    { right: calc(100% + 4px); left: auto; top: 50%; transform: translateY(-50%); }
-  .pos-dir    { left: calc(100% + 4px); right: auto; top: 50%; transform: translateY(-50%); }
+  .pos-esq    { right: calc(100% + 4px); left: auto; top: 47%; transform: translateY(-50%); }
+  .pos-dir    { left: calc(100% + 4px); right: auto; top: 47%; transform: translateY(-50%); }
   /* Acima/abaixo da mesa o jogador vira uma tirinha horizontal (avatar + nome + leque lado a lado) */
   .jogador.pos-topo, .jogador.pos-baixo { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; }
   .jogador.pos-topo .cabeca, .jogador.pos-baixo .cabeca { flex-direction:row; align-items:center; gap:6px; }
@@ -373,14 +417,39 @@
      logo do centro, como numa mesa de truco de verdade. O #centro vira a
      área central da mesa (também é o alvo do arrastar) e cada .slot tem
      sua posição pelo assento: baixo/topo/esq/dir. */
+  /* No LOSANGO, a área da vaza é o miolo do tampo (40% × 58%, centrada no
+     centro do losango): os slots ficam na frente de cada jogador sem
+     encostar nas bordas inclinadas do tampo. */
   #centro, #espCentro {
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1;
-    width: min(360px, 82%); height: 224px;
+    position:absolute; left:50%; top:46.7%; transform:translate(-50%,-50%); z-index:1;
+    width: 40%; height: 58%;
     background: radial-gradient(ellipse at center, rgba(122,82,0,.12) 0%, rgba(122,82,0,0) 70%);
     border-radius: 18px;
   }
-  #viraBox, #espViraBox { position:absolute; left:50%; top:24px; transform:translateX(70px); text-align:center; font-size:11px; font-weight:800; color:#6b4a00; opacity:.95; z-index:1; }
-  .slot { position:absolute; width: 62px; height: 90px; border-radius: 9px; border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
+  /* A VIRA mora colada no monte (como na mesa de verdade: vira do lado do
+     baralho), sobre o tampo, no canto esquerdo. */
+  #viraBox, #espViraBox {
+    position:absolute; left: calc(13.5% + var(--tampoW) * .102); bottom: 44.5%;
+    text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
+    text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
+  }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: calc(var(--tampoW) * .016); }
+  #espViraBox { left: calc(13.5% + var(--tampoWEsp) * .102); }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: calc(var(--tampoWEsp) * .016); }
+  #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
+  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .046); }
+  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .05); }
+  /* Carta JOGADA amarrada à mesa: 14% da largura do tampo (regra do Loy:
+     ~13–15%). A carta preenche o slot; as fontes acompanham a escala. */
+  .slot { position:absolute; width: calc(var(--tampoW) * .14); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
+  #espCentro .slot { width: calc(var(--tampoWEsp) * .14); height: calc(var(--tampoWEsp) * .203); border-radius: calc(var(--tampoWEsp) * .02); }
+  .slot .carta { width: 100%; height: 100%; }
+  #centro .carta .v { font-size: calc(var(--tampoW) * .052); top: calc(var(--tampoW) * .01); left: calc(var(--tampoW) * .014); }
+  #centro .carta .n { font-size: calc(var(--tampoW) * .04); top: calc(var(--tampoW) * .06); left: calc(var(--tampoW) * .014); }
+  #centro .carta .big { font-size: calc(var(--tampoW) * .086); right: calc(var(--tampoW) * .012); }
+  #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .052); top: calc(var(--tampoWEsp) * .01); left: calc(var(--tampoWEsp) * .014); }
+  #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .04); top: calc(var(--tampoWEsp) * .06); left: calc(var(--tampoWEsp) * .014); }
+  #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .086); right: calc(var(--tampoWEsp) * .012); }
   .slot-baixo { left:50%; bottom:0; transform:translateX(-50%); }
   .slot-topo  { left:50%; top:0; transform:translateX(-50%); }
   .slot-esq   { left:0; top:50%; transform:translateY(-50%); }
@@ -412,14 +481,25 @@
     border: 2px solid #c9a227;
   }
   .carta.mini { width: 24px; height: 34px; border-radius: 4px; border-width: 2px; }
+  /* Leque de versos dos outros jogadores: também amarrado à mesa (6%). */
+  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .087); border-radius: calc(var(--tampoW) * .012); }
+  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .087); border-radius: calc(var(--tampoWEsp) * .012); }
+  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .09); }
+  #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .09); }
   .carta.coberta { transform: rotate(180deg); }
-  #minhaMao { display:flex; justify-content:center; gap:10px; margin-top:0; min-height:106px; align-items:flex-start; }
+  /* Minha mão amarrada à mesa: cada carta = 17% da largura do tampo
+     (regra do Loy: ~16–18%, ≈1/6 da mesa, como no print). */
+  #minhaMao { display:flex; justify-content:center; gap:10px; margin-top:0; min-height: calc(var(--tampoW) * .254); align-items:flex-start; }
   /* FAIXA INFERIOR DO JOGADOR: meu bloco (avatar + nome), botão ENCOBERTA e
      minhas cartas, LADO A LADO no fluxo, com espaçamento real — nada absoluto
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
      esta faixa e cobria o botão) e virou item desta linha. Se a tela apertar,
      a linha quebra pra segunda linha centralizada — nunca sobrepõe. */
-  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  /* A fileira da mão MONTA na ponta inferior do losango (como no print):
+     a margem negativa é fração da mesa — encolhe junto com ela. Só as
+     CARTAS encostam no tampo; avatar/nome e o ENCOBERTA alinham na base
+     da fileira e ficam inteiros abaixo da borda. */
+  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top: calc(var(--tampoW) * -.13); position:relative; z-index:6; }
   #jogBaixo {
     position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none;
     flex:0 0 auto; z-index:1;
@@ -434,8 +514,10 @@
     box-shadow:0 0 0 3px rgba(255,138,61,.5), 0 6px 16px rgba(0,0,0,.45);
   }
   #btnCoberta.desabilitado { opacity:.45; filter:grayscale(.75); }
-  #minhaMao .carta { width: 68px; height: 100px; border-radius: 11px; cursor:pointer; transition: transform .12s; }
-  #minhaMao .carta .v { font-size: 22px; } #minhaMao .carta .n { font-size: 17px; top: 25px; } #minhaMao .carta .big { font-size: 34px; }
+  #minhaMao .carta { width: calc(var(--tampoW) * .17); height: calc(var(--tampoW) * .246); border-radius: calc(var(--tampoW) * .026); cursor:pointer; transition: transform .12s; }
+  #minhaMao .carta .v { font-size: calc(var(--tampoW) * .068); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .018); }
+  #minhaMao .carta .n { font-size: calc(var(--tampoW) * .05); top: calc(var(--tampoW) * .08); left: calc(var(--tampoW) * .018); }
+  #minhaMao .carta .big { font-size: calc(var(--tampoW) * .11); right: calc(var(--tampoW) * .016); bottom: calc(var(--tampoW) * .006); }
   #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffd94d, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
   #minhaMao .carta { touch-action: none; } /* o arrasto da carta não pode brigar com a rolagem da página */
   /* Carta sendo ARRASTADA pelo dedo/mouse: segue o ponteiro, acima de tudo */
@@ -451,24 +533,35 @@
      Pilha decorativa de versos com a marca Street Rap; é o ALVO do arrasto
      pra jogar COBERTA. pointer-events:none — o alvo é testado por coordenada
      no código do arrasto, então o monte nunca intercepta clique de ninguém. */
-  #monte, #espMonte { position:absolute; left:12px; bottom:12px; z-index:1; text-align:center; pointer-events:none; }
-  .montePilha { position:relative; width:46px; height:62px; margin:0 auto; transition: transform .12s, filter .12s; }
-  .monteCarta { position:absolute; width:40px; height:56px; border-radius:6px; }
+  /* ===== MONTE (BARALHO) sobre o tampo, no canto esquerdo do losango =====
+     Pilha de versos com a marca Street Rap, centrada na altura do vértice
+     esquerdo do tampo (única faixa onde um retângulo cabe no losango);
+     é o ALVO do arrasto pra jogar COBERTA. pointer-events:none — o alvo
+     é testado por coordenada no código do arrasto. O rótulo BARALHO virou
+     uma plaquinha SOBRE a pilha (nunca cai fora do tampo). */
+  #monte, #espMonte { position:absolute; left:13.5%; bottom:44.5%; z-index:1; text-align:center; pointer-events:none; }
+  .montePilha { position:relative; width: calc(var(--tampoW) * .092); height: calc(var(--tampoW) * .131); margin:0 auto; transition: transform .12s, filter .12s; }
+  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .092); height: calc(var(--tampoWEsp) * .131); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .08); height: calc(var(--tampoW) * .116); border-radius: calc(var(--tampoW) * .014); }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .08); height: calc(var(--tampoWEsp) * .116); border-radius: calc(var(--tampoWEsp) * .014); }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
-  #monteRotulo, #espMonteRotulo { margin-top:3px; font-size:10px; font-weight:800; letter-spacing:1.5px; color:#6b4a00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+  #monteRotulo, #espMonteRotulo {
+    position:absolute; left:50%; transform:translateX(-50%); bottom:-7px; z-index:2;
+    font-size:9px; font-weight:800; letter-spacing:1.5px; color:#ffe9a8; white-space:nowrap;
+    background: rgba(0,0,0,.45); border-radius:6px; padding:1px 5px;
+  }
   /* Durante o arrasto, os alvos válidos BRILHAM; o que está sob o dedo brilha mais */
   #monte.alvo .montePilha { filter: drop-shadow(0 0 6px rgba(255,217,77,.9)); }
   #monte.sobre .montePilha { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,217,77,1)) drop-shadow(0 0 3px rgba(255,255,255,.9)); }
-  #monte.sobre #monteRotulo { color:#3a2700; }
+  #monte.sobre #monteRotulo { background: rgba(90,60,0,.8); }
   #centro.alvo { box-shadow: inset 0 0 0 3px rgba(255,217,77,.55), 0 0 14px rgba(255,217,77,.30); }
   #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
   #acoes { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
   #acoes button { flex: 1 1 30%; min-width: 104px; }
-  #vazas, #espVazas { text-align:center; font-size: 15px; margin-top: 10px; letter-spacing: 2px; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
@@ -493,7 +586,7 @@
      Quem pede truco/aumenta: um balão de propaganda (explosão de
      quadrinhos) AMARELO com a aposta em VERMELHO estoura no meio da
      tela, com o nome de quem pediu logo embaixo do balão. Tamanho
-     MÉDIO: o conjunto ocupa no máximo ~56% da largura da tela.
+     reduzido (refino do Loy): ~38% da largura da MESA.
      Aparece e some em ~1,5s. Não bloqueia toque nenhum. ===== */
   #balaoTruco {
     position:fixed; inset:0; z-index:1200; pointer-events:none;
@@ -508,17 +601,19 @@
     78% { opacity:1; transform: scale(1); }
     100% { opacity:0; visibility:hidden; transform: scale(1.04); }
   }
-  #balaoCaixa { position:relative; width:min(56vw, 320px); aspect-ratio: 200 / 136; }
+  /* Balão MENOR (refino do Loy: estava exagerado): ~38% da largura da
+     MESA (amarrado no --tampoW), textos proporcionais. */
+  #balaoCaixa { position:relative; width: calc(var(--tampoW, 340px) * .38); max-width: 185px; min-width: 108px; aspect-ratio: 200 / 136; }
   #balaoForma { position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
   #balaoForma polygon { fill:#ffd21a; stroke:#d99400; stroke-width:2.5; stroke-linejoin:round; }
   #balaoTexto {
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     padding: 0 17%; color:#d40000; font-weight:900; line-height:1;
-    font-size: clamp(30px, 8.5vw, 46px); letter-spacing:1px; text-transform:uppercase;
+    font-size: clamp(17px, calc(var(--tampoW, 340px) * .066), 30px); letter-spacing:1px; text-transform:uppercase;
     text-shadow: 0 2px 0 rgba(255,255,255,.55);
   }
   #balaoNome {
-    margin-top:12px; font-size: clamp(19px, 5.2vw, 28px); font-weight:900; line-height:1.1;
+    margin-top:8px; font-size: clamp(13px, calc(var(--tampoW, 340px) * .044), 20px); font-weight:900; line-height:1.1;
     color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
     text-shadow: 0 2px 0 #7a5200, 0 5px 16px rgba(0,0,0,.8);
   }
@@ -529,7 +624,7 @@
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:-26px; bottom:80px; width:220px; height:128px; z-index:6;
+    position:absolute; left:1%; bottom:56%; width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
   #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
@@ -571,7 +666,7 @@
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
   #zoaSplash, #espZoaSplash {
-    position:absolute; left:-10px; bottom:0; width:120px; z-index:5;
+    position:absolute; left:4%; bottom:36%; width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -688,62 +783,36 @@
   #jogoGrid { display:block; }
   #jogoLado { display:block; }
 
-  /* Paisagem: mesa no centro, mão embaixo, tudo em ~360-430px de altura, sem rolagem */
+  /* Paisagem: mesa losango dominando a tela, mão embaixo montada na ponta
+     inferior do tampo, ações ancoradas no canto inferior direito e a
+     caixinha TENTO no canto superior direito — tudo sem rolagem. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
-    #placar, #espPlacar { padding: 4px 10px; font-size: 14px; }
-    #placar .pts, #espPlacar .pts { font-size: 18px; min-width: 38px; }
-    #partidaBar, #espPartidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; }
-    #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; }
-    #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; }
+    /* As faixas do topo param antes da caixinha TENTO (150px no canto) */
+    #partidaBar, #espPartidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; margin-right: 160px; }
+    #apostaBar { margin-right: 160px; }
+    #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; padding-right: 160px; }
+    #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; padding-right: 160px; }
     #jogoGrid { display:flex; gap:10px; align-items:stretch; }
-    /* Tampo quase quadrado (4:3), dimensionado pela altura útil da tela e
-       centralizado — cara da mesa de plástico da foto, sem esticar de ponta a ponta.
-       MESA MAIOR (pedido do Loy, com print): a mão dele encolheu (94→82px),
-       a coluna da direita estreitou (220→168px) e a folga do topo caiu
-       (52→47px) — o orçamento devolvido entrou TODO no tampo, nos dois
-       sentidos: altura útil -218→-200 e largura -302→-250.
-       PROPORÇÃO DO CLUBE (pedido do Loy, com print da mesa do Clube do
-       Truco): a mesa domina a tela e as cartas da mão são GRANDES de
-       novo (86×124), montadas SOBRE a borda inferior do tampo — a
-       fileira da mão sobe 64px por cima da mesa (margem negativa na
-       #maoLinha) e só as CARTAS sobrepõem o tampo: avatar/nome e o
-       ↩ ENCOBERTA alinham na base da fileira e ficam inteiros ABAIXO
-       da borda, sem nada por cima deles. Com a sobreposição, a altura
-       útil do tampo sobe de novo (-200→-168) e a largura acompanha
-       (-250→-246); a margem de baixo do tampo zera (a fileira cobre). */
-    #mesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 168px) * 1.34), calc(100dvw - 246px)); min-width: 176px; margin: 44px auto 0; }
-    /* Espectador: sem coluna lateral nem trilho de zoação — a mesa usa a
-       largura quase toda; a altura desconta também o respiro de baixo
-       (jogador pendurado sob a mesa) pra caber sem rolagem. */
-    #espMesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 288px) * 1.34), calc(100dvw - 190px)); min-width: 176px; margin: 44px auto 108px; }
-    #mesaLogo, #espMesaLogo { width: 44%; }
-    /* Coluna lateral ENXUTA: teto de largura e botões compactos — quem manda na tela é a mesa.
-       position+z-index: os botões da coluna pintam SEMPRE acima das plaquinhas
-       laterais (jogEsq/jogDir) que penduram pra fora da mesa — plaquinha nenhuma cobre botão. */
-    #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; gap:5px; padding-top:6px; position:relative; z-index:3; }
-    #vazas, #espVazas { margin-top: 0; font-size: 13px; }
-    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 5px; }
-    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:32px; padding: 6px 4px; font-size: 13px; }
-    #acoes .btn-truco { font-size: 14px; letter-spacing: .5px; }
-    #acoes .btnDiscreto { min-height: 28px; padding: 5px; font-size: 12px; }
-    #centro, #espCentro { top: 50%; width: 86%; height: 90%; }
-    /* Centro do JOGO mais alto (94%): com os slots maiores (62×90), os
-       de cima e de baixo continuam sem se encostar no meio do tampo */
-    #centro { height: 94%; }
-    /* Cartas JOGADAS na escala nova da mesa: 48×70 → 62×90 (o tamanho
-       cheio da .carta) — cada uma na frente de quem jogou, com o anel
-       dourado na que está ganhando a vaza (.slot.ganhando, regra base) */
-    #centro .carta, #centro .slot { width: 62px; height: 90px; }
-    #espCentro .carta, #espCentro .slot { width: 46px; height: 68px; }
-    #centro .carta .v { font-size: 19px; } #centro .carta .n { font-size: 15px; top: 23px; } #centro .carta .big { font-size: 31px; }
-    #espCentro .carta .v { font-size: 16px; } #espCentro .carta .n { font-size: 12px; top: 20px; } #espCentro .carta .big { font-size: 25px; }
-    #viraBox, #espViraBox { top: 6px; transform: translateX(52px) scale(.78); }
-    #monte, #espMonte { left: 8px; bottom: 8px; }
-    .montePilha { width: 40px; height: 54px; }
-    .monteCarta { width: 34px; height: 48px; }
-    #monteRotulo, #espMonteRotulo { font-size: 9px; }
+    /* LOSANGO dominante: a caixa da mesa (proporção 1.35, da regra base)
+       usa ~85–90% da altura útil e o que couber da largura; o desenho
+       (tampo + pernas + sombra) é a .mesaArte em SVG. A folga do topo
+       (44px) é o lugar do adversário, que pendura acima do vértice. */
+    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.35), calc(100dvw - 252px), 560px); min-width: 176px; margin: 36px auto 0; }
+    /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
+       quase toda; a altura desconta o respiro de baixo (jogador
+       pendurado sob a mesa) pra caber sem rolagem. */
+    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.35), calc(100dvw - 70px), 560px); min-width: 176px; margin: 40px auto 108px; }
+    /* Coluna da direita vira o DOCK das ações: botões ancorados no CANTO
+       INFERIOR DIREITO (justify-content:flex-end), tamanho médio.
+       position+z-index: os botões pintam SEMPRE acima das plaquinhas
+       laterais (jogEsq/jogDir) que penduram pra fora da mesa. */
+    #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; padding-top:6px; position:relative; z-index:3; }
+    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:42px; padding: 8px 6px; font-size: 14.5px; }
+    #acoes .btn-truco { font-size: 16.5px; letter-spacing: .5px; }
+    #acoes .btnDiscreto { min-height: 30px; padding: 5px; font-size: 12px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
     .avatarWrap { width: 40px; height: 40px; }
@@ -751,30 +820,22 @@
     .jogador.da-vez .avatarWrap { width: 50px; height: 50px; }
     .jogador.da-vez .avatar { width: 50px; height: 50px; font-size: 21px; }
     .jogador.da-vez .anel { width: 64px; height: 64px; }
-    .jogador .mini { margin-top: 2px; min-height: 29px; }
-    .jogador .mini .carta { width: 20px; height: 29px; }
+    .jogador .mini { margin-top: 2px; }
     .pos-topo { bottom: calc(100% + 3px); top: auto; }
-    /* Meu avatar/nome NÃO pendura mais embaixo da mesa: o #jogBaixo fica na
+    /* Meu avatar/nome NÃO pendura embaixo da mesa: o #jogBaixo fica na
        faixa das minhas cartas (#maoLinha, no fluxo, à esquerda do ENCOBERTA) */
     .pos-esq { right: calc(100% + 2px); left: auto; } .pos-dir { left: calc(100% + 2px); right: auto; }
     /* Laterais um pouco mais estreitas em paisagem: penduram pra fora da mesa
        sem alcançar a coluna de ações nem o trilho de zoação */
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
-    #minhaMao { min-height: 124px; margin-top: 0; gap: 10px; }
-    /* A fileira da mão MONTA na borda inferior da mesa (proporção do
-       print do Clube): a margem negativa sobe a fileira 64px por cima
-       do tampo e quem encosta na mesa são só as CARTAS (86×124,
-       alinhadas no topo da fileira). Meu avatar/nome (#jogBaixo) e o
-       ↩ ENCOBERTA alinham na BASE da fileira (flex-end) e ficam
-       inteiros ABAIXO da borda do tampo — nada por cima deles. A
-       fileira pinta acima da mesa (z-index) pras cartas aparecerem
-       sobre o tampo; o espaço líquido abaixo da mesa cai pra ~60px. */
-    #maoLinha { gap: 10px; margin-top: -64px; position: relative; z-index: 6; align-items: flex-start; }
+    #minhaMao { margin-top: 0; gap: 10px; }
+    /* A fileira da mão monta na ponta inferior do losango (margem
+       negativa na regra base, fração da mesa); avatar e ENCOBERTA
+       alinham na BASE da fileira, inteiros abaixo da borda do tampo. */
+    #maoLinha { gap: 10px; align-items: flex-start; }
     #jogBaixo { align-self: flex-end; }
     #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; align-self: flex-end; }
-    #minhaMao .carta { width: 86px; height: 124px; border-radius: 13px; }
-    #minhaMao .carta .v { font-size: 26px; } #minhaMao .carta .n { font-size: 20px; top: 30px; } #minhaMao .carta .big { font-size: 42px; }
     #dicaCartas { display: none; }
     /* Trilho da esquerda um pouco mais compacto em paisagem: com o
        botão 🎤 no fim, são 7 botões — apertando padding/ícone eles
@@ -863,10 +924,15 @@
 
 <!-- ================= JOGO ================= -->
 <div id="telaJogo">
-  <div id="placar">
-    <div>NÓS<br><span class="pts" id="ptsNos">0</span></div>
-    <div class="info" id="placarInfo"></div>
-    <div style="text-align:right">ELES<br><span class="pts" id="ptsEles">0</span></div>
+  <div id="placarInfo"></div>
+  <!-- Caixinha TENTO (modelo do print): valor da mão no topo, NÓS preto ×
+       ELES vermelho, bolinhas das vazas embaixo de cada placar -->
+  <div class="tentoBox" id="tentoBox">
+    <div class="tentoTopo">Tento: <span id="tentoValor">1</span></div>
+    <div class="tentoCorpo">
+      <div class="tentoLado nos"><div class="tNome">NÓS</div><div class="tPts" id="ptsNos">0</div><div class="tentoVazas" id="tentoVazasNos"></div></div>
+      <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
+    </div>
   </div>
   <div id="partidaBar"></div>
   <div id="apostaBar"></div>
@@ -874,6 +940,27 @@
   <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
     <div id="mesa">
+      <!-- Arte da mesa LOSANGO (SVG): sombra no chão, pernas, tampo com
+           degradê/facetas e borda interna — a logo Street Rap vai por cima -->
+      <div class="mesaArte" aria-hidden="true">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="tampoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffec45"/><stop offset=".45" stop-color="#ffd400"/><stop offset="1" stop-color="#eda900"/>
+            </linearGradient>
+            <linearGradient id="pernaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8ba00"/><stop offset="1" stop-color="#bd9200"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="200" cy="277" rx="182" ry="16" fill="rgba(0,0,0,.28)"/>
+          <polygon points="92,192 126,192 118,290 88,290" fill="url(#pernaGrad)"/>
+          <polygon points="274,192 308,192 312,290 282,290" fill="url(#pernaGrad)"/>
+          <polygon points="200,14 392,140 200,266 8,140" fill="url(#tampoGrad)" stroke="#b8860b" stroke-width="3"/>
+          <path d="M200 14 L392 140 L200 140 Z" fill="rgba(255,255,255,.13)"/>
+          <path d="M8 140 L200 266 L200 140 Z" fill="rgba(120,70,0,.10)"/>
+          <polygon points="200,36 366,140 200,244 34,140" fill="rgba(255,255,255,.05)" stroke="rgba(146,104,0,.45)" stroke-width="2.5"/>
+        </svg>
+      </div>
       <img id="mesaLogo" src="mesa-logo.png" alt="">
       <div id="viraBox"></div>
       <div id="monte">
@@ -894,7 +981,6 @@
       <div id="centro"></div>
     </div>
     <div id="jogoLado">
-      <div id="vazas"></div>
       <div id="acoes"></div>
     </div>
   </div>
@@ -936,15 +1022,40 @@
     <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
     <div id="espSelo">👀 Assistindo</div>
   </div>
-  <div id="espPlacar">
-    <div><span id="espNomeA"></span><br><span class="pts" id="espPtsA">0</span></div>
-    <div class="info" id="espInfo"></div>
-    <div style="text-align:right"><span id="espNomeB"></span><br><span class="pts" id="espPtsB">0</span></div>
+  <p id="espInfoMao"></p>
+  <!-- Caixinha TENTO do público: mesmo modelo do jogo (dupla A no preto,
+       dupla B no vermelho, bolinhas das vazas) -->
+  <div class="tentoBox" id="espTentoBox">
+    <div class="tentoTopo">Tento: <span id="espTentoValor">1</span></div>
+    <div class="tentoCorpo">
+      <div class="tentoLado nos"><div class="tNome" id="espNomeA"></div><div class="tPts" id="espPtsA">0</div><div class="tentoVazas" id="espTentoVazasA"></div></div>
+      <div class="tentoLado eles"><div class="tNome" id="espNomeB"></div><div class="tPts" id="espPtsB">0</div><div class="tentoVazas" id="espTentoVazasB"></div></div>
+    </div>
   </div>
   <div id="espPartidaBar"></div>
   <div id="espEvento"></div>
   <div id="espTimer"><span id="espTimerTxt"></span></div>
   <div id="espMesa">
+    <!-- Arte da mesa LOSANGO (SVG, ids de degradê próprios) -->
+    <div class="mesaArte" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="tampoGradEsp" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffec45"/><stop offset=".45" stop-color="#ffd400"/><stop offset="1" stop-color="#eda900"/>
+          </linearGradient>
+          <linearGradient id="pernaGradEsp" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8ba00"/><stop offset="1" stop-color="#bd9200"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="200" cy="277" rx="182" ry="16" fill="rgba(0,0,0,.28)"/>
+        <polygon points="92,192 126,192 118,290 88,290" fill="url(#pernaGradEsp)"/>
+        <polygon points="274,192 308,192 312,290 282,290" fill="url(#pernaGradEsp)"/>
+        <polygon points="200,14 392,140 200,266 8,140" fill="url(#tampoGradEsp)" stroke="#b8860b" stroke-width="3"/>
+        <path d="M200 14 L392 140 L200 140 Z" fill="rgba(255,255,255,.13)"/>
+        <path d="M8 140 L200 266 L200 140 Z" fill="rgba(120,70,0,.10)"/>
+        <polygon points="200,36 366,140 200,244 34,140" fill="rgba(255,255,255,.05)" stroke="rgba(146,104,0,.45)" stroke-width="2.5"/>
+      </svg>
+    </div>
     <img id="espMesaLogo" src="mesa-logo.png" alt="">
     <div id="espViraBox"></div>
     <div id="espMonte">
@@ -963,7 +1074,6 @@
     <div class="jogador pos-baixo" id="espJogBaixo"></div>
     <div id="espCentro"></div>
   </div>
-  <div id="espVazas"></div>
 </div>
 
 <!-- ================= FIM DE JOGO ================= -->
@@ -2304,6 +2414,39 @@ function elVerso(mini){ const d = document.createElement('div'); d.className = '
 
 function mostrarTela(id){
   for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador']) $(t).style.display = (t === id ? 'block' : 'none');
+  // Na mesa (jogando ou assistindo), o fundo da página vira o cinza concreto
+  document.body.classList.toggle('naMesa', id === 'telaJogo' || id === 'telaEspectador');
+}
+
+/* ESCALA DA MESA: mede a largura REAL do tampo e publica nas variáveis
+   --tampoW/--tampoWEsp, das quais TODOS os tamanhos de carta derivam
+   (jogadas 14%, mão 17%, monte/vira/minis idem). É a correção da causa
+   do bug das cartas gigantes: tamanho de carta não é mais px solto. */
+function atualizarEscalaMesa(){
+  const m = $('mesa');
+  if (m && m.clientWidth) document.documentElement.style.setProperty('--tampoW', m.clientWidth + 'px');
+  const e = $('espMesa');
+  if (e && e.clientWidth) document.documentElement.style.setProperty('--tampoWEsp', e.clientWidth + 'px');
+}
+window.addEventListener('resize', atualizarEscalaMesa);
+window.addEventListener('orientationchange', () => setTimeout(atualizarEscalaMesa, 80));
+
+/* Bolinhas das vazas da caixinha TENTO: 3 posições por lado — verde pra
+   quem ganhou a vaza, vermelha pra quem perdeu, cinza no empate e
+   apagada enquanto a vaza não sai. winners: array de 'A'|'B'|'T'. */
+function bolinhasTento(elLado1, elLado2, winners, timeLado1){
+  const timeLado2 = timeLado1 === 'A' ? 'B' : 'A';
+  const monta = (el, time) => {
+    if (!el) return;
+    let h = '';
+    for (let i = 0; i < 3; i++){
+      const w = (winners || [])[i];
+      const cls = !w ? '' : (w === 'T' ? ' cinza' : (w === time ? ' verde' : ' vermelha'));
+      h += '<span class="tVaza' + cls + '"></span>';
+    }
+    el.innerHTML = h;
+  };
+  monta(elLado1, timeLado1); monta(elLado2, timeLado2);
 }
 
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
@@ -2399,19 +2542,24 @@ function cabecaJogador(assento){
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProg" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
     '</div>' +
-    '<div class="nome">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
+    '<div class="nome' + (timeDoAssento(assento) !== timeDoAssento(meuAssento) ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
   '</div>';
 }
 
 function renderJogo(){
   mostrarTela('telaJogo');
+  atualizarEscalaMesa();
+  requestAnimationFrame(atualizarEscalaMesa);
   const n = st.mode;
   const p = placarRelativo();
   $('ptsNos').textContent = p.nos;
   $('ptsEles').textContent = p.eles;
-  $('placarInfo').innerHTML =
-    'Mão ' + st.handNum + ' • vale <b>' + st.bet.value + '</b> ponto' + (st.bet.value > 1 ? 's' : '') + '<br>' +
-    (st.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • ' + meuCodigo;
+  // Caixinha TENTO: o valor da mão no topo e as bolinhas das vazas
+  // embaixo de cada placar (verde/vermelha/cinza, relativas a mim)
+  $('tentoValor').textContent = st.bet.value;
+  bolinhasTento($('tentoVazasNos'), $('tentoVazasEles'), st.trickWinners, timeDoAssento(meuAssento));
+  $('placarInfo').textContent =
+    'Mão ' + st.handNum + ' • ' + (st.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • ' + meuCodigo;
   // Placar da partida (melhor de 3): jogos vencidos por dupla, relativos a mim
   const pb = $('partidaBar');
   if ((st.bestOf || 1) === 3){
@@ -2488,12 +2636,7 @@ function renderJogo(){
     centro.appendChild(slot);
   }
 
-  // Histórico das vazas
-  const vz = $('vazas');
-  const meuTime = timeDoAssento(meuAssento);
-  vz.innerHTML = 'Vazas: ' + (st.trickWinners || []).map(w =>
-    '<span class="dot ' + (w === 'T' ? 'emp' : (w === meuTime ? 'nos' : 'eles')) + '"></span>').join('') +
-    ' <span class="pequeno">(vaza ' + st.trickNum + ' de 3)</span>';
+  // (O histórico das vazas mora na caixinha TENTO — bolinhasTento, acima.)
 
   // Minha mão
   limparAlvosArrasto(); // se um render chegou no meio de um arrasto, nenhum alvo fica aceso
@@ -2552,7 +2695,7 @@ function renderAcoes(){
   if (pend){
     if (timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento)){
       addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
-      addBtn('🏃 Correr', 'btn-red', () => responderAposta('correr'), false);
+      addBtn('🏃 Correr', 'btn-correr', () => responderAposta('correr'), false);
       if (pend.level < 12) addBtn('🔥 Aumentar pra ' + proximoDegrau(pend.level), 'btn-truco', () => responderAposta('aumentar'), false);
     } else {
       const d = document.createElement('div');
@@ -2570,7 +2713,7 @@ function renderAcoes(){
   // Correr DA MÃO na própria vez (sem aposta pendente — com pendência, vale o Correr da resposta)
   const pendMesa = acaoPendenteDaMesa(st);
   if (pendMesa && pendMesa.tipo === 'carta' && pendMesa.assento === meuAssento){
-    addBtn('🏃 Correr', 'btn-red', () => {
+    addBtn('🏃 Correr', 'btn-correr', () => {
       abrirConfirmacao('Correr dessa mão?', 'Sua dupla desiste desta mão e a dupla adversária marca ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.', 'Correr', 'Continuar jogando', correrDaMao);
     }, false);
   }
@@ -4050,12 +4193,14 @@ function cabecaJogadorEsp(assento){
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProgEsp" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
     '</div>' +
-    '<div class="nome">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(base, assento)) + '</div>' +
+    '<div class="nome' + (assento % 2 === 1 ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(base, assento)) + '</div>' +
   '</div>';
 }
 
 function renderEspectador(){
   mostrarTela('telaEspectador');
+  atualizarEscalaMesa();
+  requestAnimationFrame(atualizarEscalaMesa);
   const base = stEsp;
   if (!base){ $('espEvento').textContent = 'Carregando a mesa…'; return; }
   const n = base.mode;
@@ -4065,9 +4210,11 @@ function renderEspectador(){
   $('espNomeB').textContent = nomeTime(base, 'B');
   $('espPtsA').textContent = base.scores.A;
   $('espPtsB').textContent = base.scores.B;
-  $('espInfo').innerHTML =
-    'Mão ' + base.handNum + ' • vale <b>' + base.bet.value + '</b> ponto' + (base.bet.value > 1 ? 's' : '') + '<br>' +
-    (base.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • Mesa ' + espCodigo;
+  // Caixinha TENTO do público: valor da mão + bolinhas (A no preto, B no vermelho)
+  $('espTentoValor').textContent = base.bet.value;
+  bolinhasTento($('espTentoVazasA'), $('espTentoVazasB'), base.trickWinners, 'A');
+  $('espInfoMao').textContent =
+    'Mão ' + base.handNum + ' • ' + (base.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • Mesa ' + espCodigo;
   const pb = $('espPartidaBar');
   if ((base.bestOf || 1) === 3){
     const mt = base.match || { A: 0, B: 0 };
@@ -4129,10 +4276,7 @@ function renderEspectador(){
     centro.appendChild(slot);
   }
 
-  // Histórico das vazas (verde = dupla A, vermelho = dupla B)
-  $('espVazas').innerHTML = 'Vazas: ' + (base.trickWinners || []).map(w =>
-    '<span class="dot ' + (w === 'T' ? 'emp' : (w === 'A' ? 'nos' : 'eles')) + '"></span>').join('') +
-    ' <span class="pequeno">(vaza ' + base.trickNum + ' de 3)</span>';
+  // (As vazas do público moram na caixinha TENTO dele — bolinhasTento, acima.)
 
   atualizarTimerEsp();
 }
