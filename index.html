@@ -95,8 +95,57 @@
   .campDataHoraLinha { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; }
   .campDataPil { display:inline-block; background: rgba(20,83,45,.85); color:#eafff1; border:1px solid rgba(255,255,255,.25); font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; }
   .campApostaFaixa { display:block; text-align:center; font-weight:800; font-size:13.5px; color:#4a2f00; background: linear-gradient(180deg,#ffd94d,#f5b921); border-radius:10px; padding:5px 10px; box-shadow: 0 2px 0 #b57f0e; }
+  /* Fundos dos cards da LISTA de campeonatos (pedido do Loy em voz):
+     cada campeonato ganha UMA cor de fundo própria, bem diferente das
+     outras, pra não parecer que é tudo o mesmo campeonato. A cor é
+     escolhida por hash do id do campeonato (função fundoCamp) — o mesmo
+     campeonato mostra sempre a mesma cor, em qualquer celular, sem
+     depender da posição na lista. Paleta de tons ESCUROS e bem
+     contrastantes entre si; sem vermelho vivo nem verde vivo (são as
+     cores das pílulas do nome e da data/hora) e sem fundo claro, pra
+     pílulas, faixa dourada, "N inscritos" e o botão Abrir seguirem
+     legíveis em cima de qualquer uma. Só a LISTA usa — o detalhe não. */
+  .campFundo0 { background: linear-gradient(160deg,#1d3a5f,#12263f); border-color: rgba(255,255,255,.30); } /* azul-marinho */
+  .campFundo1 { background: linear-gradient(160deg,#452a6e,#2e1b4a); border-color: rgba(255,255,255,.30); } /* roxo */
+  .campFundo2 { background: linear-gradient(160deg,#5c1f31,#3c1220); border-color: rgba(255,255,255,.30); } /* vinho */
+  .campFundo3 { background: linear-gradient(160deg,#0e4a56,#072f38); border-color: rgba(255,255,255,.30); } /* petróleo */
+  .campFundo4 { background: linear-gradient(160deg,#553a1e,#37250f); border-color: rgba(255,255,255,.30); } /* marrom */
+  .campFundo5 { background: linear-gradient(160deg,#3b4046,#25282c); border-color: rgba(255,255,255,.30); } /* grafite */
+  .campFundo6 { background: linear-gradient(160deg,#49531f,#303812); border-color: rgba(255,255,255,.30); } /* verde-musgo escuro */
+  .campFundo7 { background: linear-gradient(160deg,#7c3e10,#532a06); border-color: rgba(255,255,255,.30); } /* laranja queimado */
+  .campFundo8 { background: linear-gradient(160deg,#612354,#401536); border-color: rgba(255,255,255,.30); } /* ameixa */
+  .campFundo9 { background: linear-gradient(160deg,#6e5510,#473708); border-color: rgba(255,255,255,.30); } /* ocre escuro */
   .campCampeao { text-align:center; font-size:20px; font-weight:800; color:#ffd94d; margin-top:14px; line-height:1.4; }
   .campCampeao span { font-size:26px; }
+  /* ===== GRÁFICO DA CHAVE (estilo Copa do Mundo — pedido do Loy) =====
+     Colunas por fase com rolagem horizontal; cada confronto é uma
+     caixinha e cada jogador aparece com o AVATAR EM CIMA e o NOME
+     EMBAIXO. Vencedor: anel dourado + selo ✓ verde. Eliminado:
+     esmaecido, nome riscado + selo ✗ vermelho. De relance dá pra ler
+     quem eliminou quem, fase a fase, até a caixinha do campeão. */
+  .chaveWrap { overflow-x:auto; padding:4px 2px 10px; }
+  .chave { display:flex; gap:12px; align-items:stretch; min-width:min-content; }
+  .chaveCol { display:flex; flex-direction:column; min-width:164px; }
+  .chaveColTit { text-align:center; font-weight:800; color:#ffd94d; font-size:13.5px; margin-bottom:8px; }
+  .chaveJogos { display:flex; flex-direction:column; justify-content:space-around; flex:1; gap:10px; }
+  .chaveBox { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:9px 6px 7px; }
+  .chaveBox.bye { border-style:dashed; }
+  .chaveBox.campeao { border:2px solid #ffd94d; background: rgba(255,217,77,.13); }
+  .chaveDuelo { display:flex; align-items:flex-start; justify-content:space-around; gap:2px; }
+  .chaveVs { font-weight:800; opacity:.55; padding-top:15px; font-size:15px; }
+  .chaveJog { display:flex; flex-direction:column; align-items:center; width:72px; }
+  .chaveAvatar { position:relative; }
+  .chaveJog.win .avatar { box-shadow: 0 0 0 3px #ffd94d, 0 2px 6px rgba(0,0,0,.45); }
+  .chaveJog.win .chaveNome { color:#ffd94d; font-weight:800; }
+  .chaveJog.out { opacity:.48; }
+  .chaveJog.out .chaveNome { text-decoration: line-through; }
+  .chaveMarca { position:absolute; right:-5px; bottom:-5px; width:20px; height:20px; border-radius:50%; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#fff; background:#2e7d32; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .chaveMarca.out { background:#b3261e; }
+  .chaveMarca.camp { background:#b57f0e; }
+  .chaveNome { font-size:13px; margin-top:5px; text-align:center; line-height:1.15; word-break:break-word; }
+  .chaveNota { font-size:11.5px; text-align:center; margin-top:6px; opacity:.8; }
+  .chaveNota.vivo { color:#ff8a80; opacity:1; font-weight:700; }
+  .avatar-vazio { background:#333; opacity:.55; }
   #campConteudo .apostaAviso { font-size:17px; }
   /* ===== PARTIDA RÁPIDA (fila de matchmaking + bot de reserva) =====
      Tela de espera própria: status, variante e o contador regressivo de
@@ -480,6 +529,15 @@
   }
   .avatar.pq { width:32px; height:32px; font-size:14px; }
   .avatar.grande { width:66px; height:66px; font-size:27px; }
+  /* Avatar por EMOJI (escolha do perfil, alternativa à foto) */
+  .avatar-emoji { background:#2f2f38; font-size:26px; }
+  .avatar-emoji.pq { font-size:18px; }
+  .avatar-emoji.grande { font-size:38px; }
+  .jogador.da-vez .avatar-emoji { font-size:32px; }
+  /* Seletor de emojis do perfil */
+  .emojiRow { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .emojiBtn { width:42px; height:42px; border-radius:50%; border:2px solid rgba(255,255,255,.18); background:rgba(0,0,0,.25); font-size:22px; line-height:1; cursor:pointer; padding:0; }
+  .emojiBtn.sel { border-color:#ffd94d; background:rgba(255,217,77,.20); box-shadow:0 0 0 2px #ffd94d; }
   .anel { position:absolute; left:50%; top:50%; width:62px; height:62px; transform:translate(-50%,-50%) rotate(-90deg); pointer-events:none; }
   .anel circle { fill:none; stroke-width:4; }
   .anelFundo { stroke: rgba(0,0,0,.28); }
@@ -598,6 +656,8 @@
           <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
         </div>
         <input type="file" id="inpFoto" accept="image/*" style="display:none">
+        <p class="pequeno" style="margin-top:10px">Ou escolhe um emoji como avatar:</p>
+        <div class="emojiRow" id="emojiRow"></div>
         <div class="row mt">
           <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
@@ -965,6 +1025,7 @@ let meuCodigo = localStorage.getItem('truco_mesa')   || '';
 let meuAssento = localStorage.getItem('truco_assento');
 meuAssento = meuAssento === null ? null : parseInt(meuAssento, 10);
 let minhaFoto = localStorage.getItem('truco_foto') || '';
+let meuEmoji  = localStorage.getItem('truco_emoji') || ''; // avatar por emoji (alternativa à foto: um limpa o outro)
 let minhaPix  = localStorage.getItem('truco_pix')  || ''; // chave Pix do jogador (nunca exibida no jogo)
 let meuDeviceId = localStorage.getItem('truco_device') || '';
 if (!meuDeviceId){
@@ -1001,12 +1062,13 @@ function escrever(patch){ if (refMesa) refMesa.update(patch); }
 function salvarPerfilNuvem(){
   if (!db) return;
   try {
-    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: minhaFoto || null, pix: minhaPix || null, ts: Date.now() }).catch(function(){});
+    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: minhaPix || null, ts: Date.now() }).catch(function(){});
   } catch(e) { /* sem nuvem, o perfil continua valendo no aparelho */ }
 }
 function meuObjetoAssento(){
   const o = { name: meuNome };
-  if (minhaFoto) o.photo = minhaFoto;
+  if (meuEmoji) o.emoji = meuEmoji; // avatar por emoji escolhido no perfil
+  else if (minhaFoto) o.photo = minhaFoto;
   if (minhaPix) o.pix = minhaPix; // viaja no assento pra mesa poder COPIAR no acerto (nunca é exibida)
   return o;
 }
@@ -1018,7 +1080,7 @@ function sincronizarMeuAssento(){
   ref.once('value').then(snap => {
     const atual = snap.val();
     if (atual && atual.name === meuNome){
-      ref.update({ name: meuNome, photo: minhaFoto || null, pix: minhaPix || null }).catch(function(){});
+      ref.update({ name: meuNome, photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: minhaPix || null }).catch(function(){});
     }
   }).catch(function(){});
 }
@@ -2078,9 +2140,12 @@ function corDoNome(nome){
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return CORES_AVATAR[h % CORES_AVATAR.length];
 }
-/* Avatar de um assento: a FOTO da pessoa ou um círculo colorido com a inicial do nome */
+/* Avatar de um assento: o EMOJI escolhido no perfil, a FOTO da pessoa ou
+   um círculo colorido com a inicial do nome (foto e emoji são exclusivos:
+   escolher um limpa o outro no perfil) */
 function avatarHtml(j, cls){
   cls = cls ? ' ' + cls : '';
+  if (j && j.emoji) return '<div class="avatar avatar-emoji' + cls + '">' + escHtml(j.emoji) + '</div>';
   if (j && j.photo) return '<img class="avatar' + cls + '" src="' + j.photo + '" alt="">';
   const nome = (j && j.name) || '?';
   const letra = nome.trim().charAt(0).toUpperCase() || '?';
@@ -2671,6 +2736,41 @@ function campByes(camp){
   if (Array.isArray(b)) return b;
   return Object.keys(b).sort().map(k => b[k]); // RTDB pode devolver objeto em vez de array
 }
+/* ===== AVATARES DOS INSCRITOS (foto/emoji pro gráfico da chave) =====
+   O registro de inscrição guarda um instantâneo do avatar (foto/emoji)
+   no ato da inscrição — canal garantido, dentro de /mesas. Como reforço,
+   o perfil completo é buscado em /perfis/{deviceId} UMA vez por aparelho
+   e guardado em cache (se a leitura não vier, vale o instantâneo; sem
+   nenhum dos dois, o avatar cai pra inicial colorida de sempre). */
+let perfisCampCache = {}; // deviceId -> { photo, emoji } | null (já tentou)
+function carregarPerfisCamp(devs){
+  if (!db) return;
+  (devs || []).forEach(dev => {
+    if (!dev || perfisCampCache[dev] !== undefined) return;
+    perfisCampCache[dev] = null; // marca como pedido pra não repetir a leitura
+    db.ref('perfis/' + dev).once('value').then(snap => {
+      const p = snap.val();
+      if (p && (p.photo || p.emoji)){
+        perfisCampCache[dev] = { photo: p.photo || null, emoji: p.emoji || null };
+        renderCampeonato(); // chegou avatar novo: redesenha com as fotinhas
+      }
+    }).catch(() => {});
+  });
+}
+/* Objeto de avatar de um participante: { name, photo?, emoji? } pronto
+   pro avatarHtml — instantâneo da inscrição primeiro, /perfis depois. */
+function avatarObjCamp(camp, dev, nome){
+  const reg = campInscritosObj(camp)[dev] || {};
+  const o = { name: nome || reg.nome || 'Jogador' };
+  if (reg.emoji) o.emoji = reg.emoji;
+  else if (reg.foto) o.photo = reg.foto;
+  else {
+    const c = perfisCampCache[dev];
+    if (c){ if (c.emoji) o.emoji = c.emoji; else if (c.photo) o.photo = c.photo; }
+  }
+  return o;
+}
+
 function campTotalRodadas(camp){
   const n = (camp && camp.numInscritosInicio) || campListaInscritos(camp).length || 2;
   let pot = 1, t = 0;
@@ -2776,10 +2876,22 @@ function renderListaCamps(box){
   ligarBotoesCamp(box);
 }
 
+/* Cor de fundo do card da LISTA por campeonato: hash simples do id →
+   uma das 10 cores da paleta (.campFundo0..9 no CSS). Determinístico:
+   o mesmo campeonato tem sempre a mesma cor, em qualquer celular, e a
+   cor não muda quando a lista reordena — cada card fica com uma cara
+   própria, bem diferente dos vizinhos. */
+function fundoCamp(id){
+  const s = String(id || '');
+  let hsh = 0;
+  for (let i = 0; i < s.length; i++) hsh = ((hsh * 31) + s.charCodeAt(i)) >>> 0;
+  return 'campFundo' + (hsh % 10);
+}
+
 function itemListaCamp(id, camp){
   const inscritos = campListaInscritos(camp);
   const dhp = dataHoraPartesCamp(camp);
-  let h = '<div class="campConf">' +
+  let h = '<div class="campConf ' + fundoCamp(id) + '">' +
     '<div class="campNomeLinha"><span class="campNomePil">' + escHtml(camp.nome || 'Campeonato') + '</span></div>' +
     (dhp ? '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
       '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
@@ -2820,9 +2932,95 @@ function renderFormCriarCamp(box){
 }
 
 /* ---- Detalhe de UM campeonato (inscritos, chave e campeão) ---- */
+/* ===== GRÁFICO DA CHAVE — estilo Copa do Mundo (pedido do Loy) =====
+   Só VISUALIZAÇÃO (os botões de jogar/assistir/desistir seguem nas
+   listas de confrontos logo abaixo, intocados). Colunas por fase; cada
+   jogador é uma caixinha com o AVATAR EM CIMA (foto, emoji ou inicial)
+   e o NOME EMBAIXO. Vencedor com anel dourado + ✓; eliminado esmaecido,
+   riscado + ✗ — dá pra ler de relance quem eliminou quem. */
+function chaveJogadorHtml(camp, dev, nome, estado, marca){
+  let av;
+  if (dev) av = avatarHtml(avatarObjCamp(camp, dev, nome));
+  else av = '<div class="avatar avatar-vazio">?</div>';
+  return '<div class="chaveJog ' + estado + '">' +
+    '<div class="chaveAvatar">' + av +
+    (marca ? '<span class="chaveMarca ' + estado + '">' + marca + '</span>' : '') +
+    '</div>' +
+    '<div class="chaveNome">' + escHtml(nome || 'a definir') + '</div>' +
+  '</div>';
+}
+function caixaConfrontoChave(camp, c){
+  if (c.bye){ // confronto de passagem direta (ímpar na geração da rodada)
+    return '<div class="chaveBox bye">' +
+      '<div class="chaveDuelo">' + chaveJogadorHtml(camp, c.p1dev, c.p1nome, 'win', '✓') + '</div>' +
+      '<div class="chaveNota">⭐ passou direto (bye)</div></div>';
+  }
+  const temV = !!c.vencedorDev;
+  const e1 = temV ? (c.vencedorDev === c.p1dev ? 'win' : 'out') : '';
+  const e2 = temV && c.p2dev ? (c.vencedorDev === c.p2dev ? 'win' : 'out') : '';
+  let h = '<div class="chaveBox"><div class="chaveDuelo">' +
+    chaveJogadorHtml(camp, c.p1dev, c.p1nome, e1, temV ? (e1 === 'win' ? '✓' : '✗') : '') +
+    '<div class="chaveVs">×</div>' +
+    chaveJogadorHtml(camp, c.p2dev, c.p2nome, e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
+    '</div>';
+  if (temV && c.wo) h += '<div class="chaveNota">adversário desistiu</div>';
+  else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
+  return h + '</div>';
+}
+function caixaAguardandoChave(){
+  return '<div class="chaveBox"><div class="chaveDuelo">' +
+    chaveJogadorHtml(null, null, null, '', '') + '<div class="chaveVs">×</div>' +
+    chaveJogadorHtml(null, null, null, '', '') + '</div></div>';
+}
+function graficoChaveHtml(camp){
+  const confs = campConfrontos(camp);
+  if (!confs.length) return '';
+  const rodadas = Array.from(new Set(confs.map(c => c.rodada))).sort((a, b) => a - b);
+  let h = '<h4 class="campSub">🗺️ Chave do campeonato</h4><div class="chaveWrap"><div class="chave">';
+  rodadas.forEach(r => {
+    h += '<div class="chaveCol"><div class="chaveColTit">' + nomeRodadaCamp(camp, r) + '</div><div class="chaveJogos">';
+    if (r === 0){
+      campByes(camp).forEach(b => {
+        h += '<div class="chaveBox bye"><div class="chaveDuelo">' +
+          chaveJogadorHtml(camp, b.dev, b.nome, 'win', '✓') + '</div>' +
+          '<div class="chaveNota">⭐ passou direto (bye)</div></div>';
+      });
+    }
+    confs.filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem).forEach(c => { h += caixaConfrontoChave(camp, c); });
+    h += '</div></div>';
+  });
+  /* Fases que ainda não foram geradas entram como colunas "a definir" —
+     a árvore inteira fica visível desde o começo, igual ao quadro da
+     Copa do Mundo (a rodada seguinte nasce quando a atual termina). */
+  const total = campTotalRodadas(camp);
+  for (let r = rodadas[rodadas.length - 1] + 1; r < total; r++){
+    const qtd = Math.pow(2, total - 1 - r);
+    h += '<div class="chaveCol"><div class="chaveColTit">' + nomeRodadaCamp(camp, r) + '</div><div class="chaveJogos">';
+    for (let i = 0; i < qtd; i++) h += caixaAguardandoChave();
+    h += '</div></div>';
+  }
+  /* Coluna final: a caixinha do campeão (ou o lugar dela, esperando a final) */
+  h += '<div class="chaveCol"><div class="chaveColTit">🏆 Campeão</div><div class="chaveJogos">';
+  if (camp.campeaoDev){
+    h += '<div class="chaveBox campeao"><div class="chaveDuelo">' +
+      chaveJogadorHtml(camp, camp.campeaoDev, camp.campeaoNome, 'win', '🏆') + '</div></div>';
+  } else {
+    h += '<div class="chaveBox"><div class="chaveNota" style="font-size:12.5px; margin:6px 0">🏆 sai no fim da final</div></div>';
+  }
+  h += '</div></div></div></div>';
+  return h;
+}
+
 function renderDetalheCamp(box, id, camp){
 
   const inscritos = campListaInscritos(camp);
+  /* Avatares (foto/emoji) de todo mundo que aparece neste campeonato:
+     pede os perfis que ainda não estão em cache (uma vez por aparelho). */
+  const devsAvatar = inscritos.map(j => j.dev);
+  campConfrontos(camp).forEach(c => { devsAvatar.push(c.p1dev, c.p2dev); });
+  campByes(camp).forEach(b => devsAvatar.push(b.dev));
+  if (camp.campeaoDev) devsAvatar.push(camp.campeaoDev);
+  carregarPerfisCamp(devsAvatar);
   const souAnfitriao = camp.anfitriaoDev === meuDeviceId;
   const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
   let h = '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
@@ -2838,7 +3036,7 @@ function renderDetalheCamp(box, id, camp){
     h += '<h4 class="campSub">✍️ Inscritos (' + inscritos.length + ')</h4>';
     h += inscritos.length
       ? inscritos.map(j =>
-          '<div class="campLinha"><span>' + escHtml(j.nome) + (j.dev === camp.anfitriaoDev ? ' 👑' : '') + '</span>' +
+          '<div class="campLinha"><span style="display:flex; align-items:center; gap:8px;">' + avatarHtml(avatarObjCamp(camp, j.dev, j.nome), 'pq') + '<span>' + escHtml(j.nome) + (j.dev === camp.anfitriaoDev ? ' 👑' : '') + '</span></span>' +
           (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-id="' + escHtml(id) + '" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
           '</div>').join('')
       : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
@@ -2853,6 +3051,7 @@ function renderDetalheCamp(box, id, camp){
   /* ---- Chave (em andamento e encerrado) ---- */
   const confs = campConfrontos(camp);
   if (confs.length){
+    h += graficoChaveHtml(camp); // o gráfico estilo Copa do Mundo vem primeiro; as listas com os botões seguem abaixo
     const rodadas = Array.from(new Set(confs.map(c => c.rodada))).sort((a, b) => a - b);
     rodadas.forEach(r => {
       h += '<h4 class="campSub">' + nomeRodadaCamp(camp, r) + '</h4>';
@@ -2867,7 +3066,7 @@ function renderDetalheCamp(box, id, camp){
 
   /* ---- Tela do campeão ---- */
   if (camp.estado === 'encerrado' && camp.campeaoDev){
-    h += '<div class="campCampeao">🏆 CAMPEÃO<br><span>' + escHtml(camp.campeaoNome || '') + '</span></div>';
+    h += '<div class="campCampeao">🏆 CAMPEÃO<br><span style="display:flex; justify-content:center; margin:6px 0 2px">' + avatarHtml(avatarObjCamp(camp, camp.campeaoDev, camp.campeaoNome), 'grande') + '</span><span>' + escHtml(camp.campeaoNome || '') + '</span></div>';
     if (camp.aposta > 0){
       const n = camp.numInscritosInicio || inscritos.length;
       const premio = camp.aposta * n;
@@ -2958,7 +3157,7 @@ function criarCamp(){
   }
   const inscritos = {};
   // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
-  inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null };
+  inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
   // Push na LISTA: criar não apaga nem substitui os outros campeonatos.
   const novaRef = refCamps().push();
   novaRef.set({
@@ -2974,7 +3173,7 @@ function inscreverCamp(id){
   if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
   const camp = campPorId(id);
   if (!camp || camp.estado !== 'inscricoes') return;
-  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null });
+  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null });
 }
 
 function cancelarInscricaoCamp(id){
@@ -3941,14 +4140,40 @@ function escolherCartaBot(base, assento){
 function renderPerfilPreview(){
   const box = $('perfilAvatar'); if (!box) return;
   const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
-  box.innerHTML = avatarHtml({ name: nomeAtual, photo: minhaFoto }, 'grande');
-  $('btnSemFoto').style.display = minhaFoto ? 'block' : 'none';
+  box.innerHTML = avatarHtml({ name: nomeAtual, photo: minhaFoto, emoji: meuEmoji }, 'grande');
+  $('btnSemFoto').style.display = (minhaFoto || meuEmoji) ? 'block' : 'none';
+  $('btnSemFoto').textContent = meuEmoji ? 'Remover emoji' : 'Remover foto';
+}
+/* Avatar por EMOJI (pedido do Loy): conjunto enxuto na pegada
+   agressiva/personagens — caveira, zumbi, mago, coringa, ursinho…
+   Tocar num emoji escolhe ele como avatar e LIMPA a foto; tocar de
+   novo no mesmo desmarca. Foto e emoji nunca coexistem. */
+const EMOJIS_AVATAR = ['💀','☠️','🧟','🧙','🃏','👹','😈','🧸','🤖','👽','🦁','🐺','🔥','👑','😎'];
+function renderEmojiRow(){
+  const row = $('emojiRow'); if (!row) return;
+  row.innerHTML = EMOJIS_AVATAR.map(e =>
+    '<button type="button" class="emojiBtn' + (meuEmoji === e ? ' sel' : '') + '" data-emoji="' + e + '">' + e + '</button>').join('');
+  row.querySelectorAll('[data-emoji]').forEach(b => { b.onclick = () => escolherEmojiAvatar(b.getAttribute('data-emoji')); });
+}
+function escolherEmojiAvatar(e){
+  if (meuEmoji === e){
+    meuEmoji = '';
+    localStorage.removeItem('truco_emoji');
+  } else {
+    meuEmoji = e;
+    try { localStorage.setItem('truco_emoji', e); } catch(err) {}
+    minhaFoto = ''; // escolheu emoji: a foto sai (um avatar só)
+    localStorage.removeItem('truco_foto');
+  }
+  renderEmojiRow(); renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
 }
 $('btnFoto').onclick = () => $('inpFoto').click();
 $('btnSemFoto').onclick = () => {
   minhaFoto = '';
+  meuEmoji = '';
   localStorage.removeItem('truco_foto');
-  renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
+  localStorage.removeItem('truco_emoji');
+  renderEmojiRow(); renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
 };
 $('inpNome').addEventListener('input', renderPerfilPreview);
 /* Chave Pix do perfil: salva ao sair do campo (sem escrever a cada tecla) e
@@ -3975,11 +4200,14 @@ $('inpFoto').addEventListener('change', e => {
     }
     minhaFoto = data;
     try { localStorage.setItem('truco_foto', minhaFoto); } catch(err) { /* sem espaço no aparelho: vale a nuvem e a mesa */ }
-    renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
+    meuEmoji = ''; // escolheu foto: o emoji sai (um avatar só)
+    localStorage.removeItem('truco_emoji');
+    renderEmojiRow(); renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
   };
   img.onerror = () => { URL.revokeObjectURL(url); alert('Não consegui ler essa imagem 😕 Tenta outra foto.'); };
   img.src = url;
 });
+renderEmojiRow();
 renderPerfilPreview();
 
 /* ============================ PAISAGEM: o jogo é com o celular deitado ============================
