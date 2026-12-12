@@ -158,6 +158,33 @@
   #minhaMao .carta { width: 76px; height: 112px; border-radius: 11px; cursor:pointer; transition: transform .12s; }
   #minhaMao .carta .v { font-size: 24px; } #minhaMao .carta .n { font-size: 19px; top: 28px; } #minhaMao .carta .big { font-size: 38px; }
   #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffd94d, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
+  #minhaMao .carta { touch-action: none; } /* o arrasto da carta não pode brigar com a rolagem da página */
+  /* Carta sendo ARRASTADA pelo dedo/mouse: segue o ponteiro, acima de tudo */
+  #minhaMao .carta.arrastando {
+    transition: none; z-index: 60;
+    box-shadow: 0 16px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(255,217,77,.85);
+  }
+  /* Balançadinha de "não pode" quando o arrasto termina onde não vale */
+  @keyframes balanca { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  #minhaMao .carta.balanca { animation: balanca .35s ease; }
+
+  /* ===== MONTE (BARALHO) na quina inferior esquerda da mesa =====
+     Pilha decorativa de versos com a marca Street Rap; é o ALVO do arrasto
+     pra jogar COBERTA. pointer-events:none — o alvo é testado por coordenada
+     no código do arrasto, então o monte nunca intercepta clique de ninguém. */
+  #monte { position:absolute; left:12px; bottom:12px; z-index:1; text-align:center; pointer-events:none; }
+  .montePilha { position:relative; width:46px; height:62px; margin:0 auto; transition: transform .12s, filter .12s; }
+  .monteCarta { position:absolute; width:40px; height:56px; border-radius:6px; }
+  .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
+  .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
+  .monteCarta.mcC { left:6px; top:0; }
+  #monteRotulo { margin-top:3px; font-size:10px; font-weight:800; letter-spacing:1.5px; color:#6b4a00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+  /* Durante o arrasto, os alvos válidos BRILHAM; o que está sob o dedo brilha mais */
+  #monte.alvo .montePilha { filter: drop-shadow(0 0 6px rgba(255,217,77,.9)); }
+  #monte.sobre .montePilha { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,217,77,1)) drop-shadow(0 0 3px rgba(255,255,255,.9)); }
+  #monte.sobre #monteRotulo { color:#3a2700; }
+  #centro.alvo { box-shadow: inset 0 0 0 3px rgba(255,217,77,.55), 0 0 14px rgba(255,217,77,.30); }
+  #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
   #acoes { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
@@ -269,14 +296,21 @@
        centralizado — cara da mesa de plástico da foto, sem esticar de ponta a ponta. */
     #mesa { flex:0 0 auto; aspect-ratio: 4 / 3; height:auto; min-height:0; width: min(calc((100dvh - 218px) * 1.34), calc(100dvw - 302px)); min-width: 176px; margin: 52px auto 6px; }
     #mesaLogo { width: 44%; }
-    #jogoLado { flex:0 0 188px; display:flex; flex-direction:column; gap:6px; padding-top:10px; }
+    /* Coluna lateral ENXUTA: teto de largura e botões compactos — quem manda na tela é a mesa */
+    #jogoLado { flex:0 0 220px; max-width:250px; display:flex; flex-direction:column; gap:6px; padding-top:10px; }
     #vazas { margin-top: 0; font-size: 13px; }
-    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; }
-    #acoes button { flex:0 0 auto; width:100%; min-width:0; padding: 10px 6px; font-size: 15px; }
+    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:38px; padding: 8px 6px; font-size: 14px; }
+    #acoes .btn-truco { font-size: 16px; letter-spacing: .5px; }
+    #acoes .btnDiscreto { min-height: 32px; padding: 6px; font-size: 12.5px; }
     #centro { top: 52%; }
     #centro .carta, #centro .slot { width: 50px; height: 72px; }
     #centro .carta .v { font-size: 15px; } #centro .carta .n { font-size: 12px; top: 18px; } #centro .carta .big { font-size: 24px; }
     #viraBox { top: 6px; transform: translateX(52px) scale(.78); }
+    #monte { left: 8px; bottom: 8px; }
+    .montePilha { width: 40px; height: 54px; }
+    .monteCarta { width: 34px; height: 48px; }
+    #monteRotulo { font-size: 9px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
     .avatarWrap { width: 40px; height: 40px; }
@@ -294,10 +328,13 @@
     #minhaMao .carta { width: 64px; height: 94px; }
     #minhaMao .carta .v { font-size: 20px; } #minhaMao .carta .n { font-size: 16px; top: 24px; } #minhaMao .carta .big { font-size: 32px; }
     #dicaCartas { display: none; }
-    #chatBox { position: fixed; right: 6px; bottom: 6px; width: min(320px, 46vw); margin: 0; z-index: 65; }
-    #chatToggle { padding: 10px 12px; font-size: 14px; }
-    #chatPainel { box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-    #chatMsgs { max-height: 36dvh; }
+    /* Chat em paisagem: painel FLUTUANTE compacto no canto inferior direito —
+       nunca empurra nem encolhe a mesa; a lista de mensagens rola por dentro */
+    #chatBox { position: fixed; right: 6px; bottom: 6px; width: 250px; margin: 0; z-index: 65; }
+    #chatToggle { padding: 9px 10px; font-size: 13.5px; }
+    #chatPainel { box-shadow: 0 10px 30px rgba(0,0,0,.5); max-height: 58dvh; overflow: hidden; }
+    #chatMsgs { max-height: calc(58dvh - 124px); }
+    #chatProvoca button { padding: 6px 8px; font-size: 12px; }
   }
 </style>
 </head>
@@ -383,6 +420,14 @@
     <div id="mesa">
       <img id="mesaLogo" src="mesa-logo.png" alt="">
       <div id="viraBox"></div>
+      <div id="monte">
+        <div class="montePilha">
+          <div class="carta verso monteCarta mcA"></div>
+          <div class="carta verso monteCarta mcB"></div>
+          <div class="carta verso monteCarta mcC"></div>
+        </div>
+        <div id="monteRotulo">BARALHO</div>
+      </div>
       <div class="jogador pos-topo" id="jogTopo"></div>
       <div class="jogador pos-esq" id="jogEsq"></div>
       <div class="jogador pos-dir" id="jogDir"></div>
@@ -395,7 +440,7 @@
     </div>
   </div>
   <div id="minhaMao"></div>
-  <p id="dicaCartas" class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou jogue <b>coberta</b> pelo botão.</p>
+  <p id="dicaCartas" class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou <b>arraste a carta até o monte</b> 🙈 pra jogar <b>coberta</b> (soltar no meio da mesa joga normal).</p>
 
   <!-- Zoação rápida: atalho na lateral esquerda (posta no chat e mostra o balãozinho) -->
   <div id="zoacao">
@@ -817,6 +862,90 @@ function jogarCarta(cardId, automatica){
   const coberta = cobertaSel && st.trickNum >= 2 && !automatica; // jogada automática é sempre descoberta
   cobertaSel = false;
   executarJogadaCarta(st, meuAssento, cardId, { coberta, automatica: !!automatica });
+}
+
+/* ============================ ARRASTAR CARTA (mouse/toque) ============================
+   Gesto a MAIS, sem trocar o hábito de quem joga por toque:
+   - arrastar a carta da mão e soltar NO MONTE (quina da mesa) joga ela COBERTA
+     (só da 2ª vaza em diante — na 1ª, a regra não deixa);
+   - soltar NO CENTRO da mesa (área da vaza) joga descoberta, normal;
+   - soltar em qualquer outro lugar cancela e a carta volta pra mão.
+   Tap (mover menos que o limiar) NÃO é arrasto: o clique segue o fluxo de
+   sempre (selecionar/jogar), e o clique que o navegador dispara logo depois
+   de um arrasto é engolido pela flag suprimirClickCarta. */
+const ARRASTO_LIMIAR = 10; // px de movimento pra virar arrasto (abaixo disso é toque)
+let arrasto = null;        // { id, el, x0, y0, ativo, monteRc, centroRc }
+let suprimirClickCarta = false;
+
+function podeArrastarJogar(){
+  return !!st && st.phase === 'playing' && st.turn === meuAssento && !(st.bet && st.bet.pending);
+}
+function retanguloDe(el){ const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }
+function pontoDentro(x, y, rc){ return !!rc && x >= rc.l && x <= rc.r && y >= rc.t && y <= rc.b; }
+
+function iniciarArrasto(ev, id, el){
+  if (arrasto) return;
+  if (ev.button !== undefined && ev.button !== 0) return; // mouse: só o botão principal
+  arrasto = { id, el, x0: ev.clientX, y0: ev.clientY, ativo: false, monteRc: null, centroRc: null };
+  window.addEventListener('pointermove', moverArrasto, { passive: false });
+  window.addEventListener('pointerup', soltarArrasto);
+  window.addEventListener('pointercancel', soltarArrasto);
+}
+function moverArrasto(ev){
+  if (!arrasto) return;
+  const dx = ev.clientX - arrasto.x0, dy = ev.clientY - arrasto.y0;
+  if (!arrasto.ativo){
+    if (Math.hypot(dx, dy) < ARRASTO_LIMIAR) return; // ainda é toque
+    arrasto.ativo = true;
+    arrasto.el.classList.add('arrastando');
+    // Os alvos válidos acendem: centro sempre que dá pra jogar;
+    // o monte só da 2ª vaza em diante (antes disso, coberta não vale).
+    if (podeArrastarJogar()){
+      arrasto.centroRc = retanguloDe($('centro'));
+      $('centro').classList.add('alvo');
+      if (st.trickNum >= 2){
+        arrasto.monteRc = retanguloDe($('monte'));
+        $('monte').classList.add('alvo');
+      }
+    }
+  }
+  if (ev.cancelable) ev.preventDefault();
+  arrasto.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.07)';
+  $('centro').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.centroRc));
+  $('monte').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.monteRc));
+}
+function limparAlvosArrasto(){
+  for (const id of ['monte', 'centro']){
+    const el = $(id);
+    if (el) el.classList.remove('alvo', 'sobre');
+  }
+}
+function soltarArrasto(ev){
+  window.removeEventListener('pointermove', moverArrasto);
+  window.removeEventListener('pointerup', soltarArrasto);
+  window.removeEventListener('pointercancel', soltarArrasto);
+  const a = arrasto; arrasto = null;
+  limparAlvosArrasto();
+  if (!a || !a.ativo) return; // foi só um toque: quem manda é o clique
+  suprimirClickCarta = true;  // o clique pós-arrasto não pode jogar a carta de novo
+  setTimeout(() => { suprimirClickCarta = false; }, 0);
+  a.el.classList.remove('arrastando');
+  a.el.style.transform = '';
+  if (ev.type === 'pointercancel' || !podeArrastarJogar()) return;
+  const x = ev.clientX, y = ev.clientY;
+  if (pontoDentro(x, y, a.centroRc)){
+    selCard = null; cobertaSel = false;
+    jogarCarta(a.id); // soltou no meio da mesa: jogada normal, descoberta
+    return;
+  }
+  if (st.trickNum >= 2 && pontoDentro(x, y, a.monteRc)){
+    selCard = null; cobertaSel = false;
+    executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // soltou no monte: COBERTA
+    return;
+  }
+  // Soltou onde não vale (inclusive no monte durante a 1ª vaza): balança e fica na mão
+  a.el.classList.remove('balanca'); void a.el.offsetWidth; a.el.classList.add('balanca');
+  setTimeout(() => { if (a.el) a.el.classList.remove('balanca'); }, 400);
 }
 
 function rotuloCarta(id){ const { v, s } = partesCarta(id); return v + ' de ' + s; }
@@ -1348,6 +1477,7 @@ function renderJogo(){
     ' <span class="pequeno">(vaza ' + st.trickNum + ' de 3)</span>';
 
   // Minha mão
+  limparAlvosArrasto(); // se um render chegou no meio de um arrasto, nenhum alvo fica aceso
   const maoBox = $('minhaMao'); maoBox.innerHTML = '';
   const minha = ((st.hands && st.hands[meuAssento]) || []);
   const minhaVez = st.phase === 'playing' && st.turn === meuAssento && !st.bet.pending;
@@ -1356,7 +1486,9 @@ function renderJogo(){
     const c = elCarta(id);
     if (minhaVez) c.classList.add('jogavel');
     if (selCard === id) c.classList.add('selecionada');
+    c.onpointerdown = (ev) => iniciarArrasto(ev, id, c);
     c.onclick = () => {
+      if (suprimirClickCarta) return; // esse clique é só o eco de um arrasto
       if (!minhaVez) return;
       // Da 2ª vaza em diante: o 1º toque seleciona (aí dá pra jogar coberta pelo botão);
       // tocar de novo na mesma carta joga ela descoberta. Na 1ª vaza, o toque joga direto.
