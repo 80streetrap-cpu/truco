@@ -21,19 +21,23 @@
     background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
     color: #fff; min-height: 100%; overflow-x: hidden;
   }
-  /* Na mesa (jogo ou espectador), o fundo vira o CINZA CONCRETO do print:
-     a classe é ligada pelo mostrarTela. */
+  /* Na mesa (jogo ou espectador), o fundo é o MESMO tema da inicial
+     (foto das cartas vintage/madeira/feltro), com um véu escuro MAIS
+     FECHADO que o do lobby — a mesa agora é RECORTADA (sem o chão
+     cinza da foto original) e precisa se destacar do fundo. A classe
+     é ligada pelo mostrarTela. */
   body.naMesa {
-    background: #63625b;
+    background: #0b3d24;
     background:
-      radial-gradient(ellipse at 50% 36%, #7d7d75 0%, #63625b 52%, #42413a 100%);
+      linear-gradient(rgba(3,26,14,.82), rgba(3,26,14,.82)),
+      url('fundo-inicial.jpg') center / cover no-repeat;
   }
   /* Na INICIAL (lobby), o fundo é a FOTO que o Loy mandou (cartas
      vintage sobre o feltro verde oval, mesa de madeira escura), com um
      VÉU ESCURO translúcido por cima pra UI continuar perfeitamente
      legível — a classe é ligada pelo mostrarTela e já vem no <body>
-     pra primeira pintura já ser a foto. As outras telas NÃO usam:
-     espera/fim seguem no verde padrão e o jogo no cinza (.naMesa). */
+     pra primeira pintura já ser a foto. Espera/fim seguem no verde
+     padrão; o jogo usa a mesma foto com véu mais fechado (.naMesa). */
   body.noLobby {
     background: #0b3d24;
     background:
@@ -78,7 +82,7 @@
   /* Faixa COPO SUJO (imagem enviada pelo Loy, 2026-12-12): substitui o
      título em texto da inicial — a foto inteira, sem recorte (a placa já
      vem com a madeira em volta), larga e centralizada no topo do lobby. */
-  .faixaTitulo { display: block; width: 92%; max-width: 560px; height: auto; margin: 4px auto 6px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .faixaTitulo { display: block; width: 82%; max-width: 470px; height: auto; margin: 4px auto 6px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   .sub { text-align: center; opacity: .85; margin-top: 4px; font-size: 15px; }
   .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 30px; }
   .cardbox { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 16px; margin-top: 16px; }
@@ -442,18 +446,25 @@
     text-shadow: 0 1px 3px rgba(0,0,0,.75);
   }
   #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
-  /* Mesa = A FOTO que o Loy mandou (mesa de plástico em perspectiva
-     sobre o chão cinza): a foto É o tampo — o contêiner tem a proporção
-     real dela (1079×858) e a foto preenche 100%×100%. A COR da foto
-     (amarela/azul/branca) vem do estado da partida (corMesa) e é
-     aplicada pelo JS (aplicarCorMesa); o default do CSS é a amarela.
-     GRANDE: a caixa domina a área de jogo. No centro do tampo da foto
-     (~50%,38%), a NOSSA logo Street Rap. */
+  /* Mesa = A FOTO que o Loy mandou, RECORTADA (só tampo + pernas, sem
+     o chão cinza — inclusive o chão entre/atrás das pernas): os arquivos
+     mesa-recorte-{amarela,azul,branca}.webp têm transparência real na
+     MESMA tela 1079×858 da foto, então nenhuma coordenada % se move.
+     A imagem vai no ::before pra sombra ser SÓ da silhueta da mesa
+     (drop-shadow segue o alfa do recorte; no contêiner, o filtro
+     pegaria as cartas e os avatares junto). A COR vem do estado da
+     partida (corMesa) via aplicarCorMesa, que troca a variável
+     --fotoMesa; o default do CSS é a amarela. GRANDE: a caixa domina
+     a área de jogo. No centro do tampo (~50%,38%), a NOSSA logo. */
   #mesa, #espMesa {
     position: relative; aspect-ratio: 1079 / 858; width: calc(100% - 8px);
     margin: 54px auto 8px;
-    background-image: url('mesa-foto-amarela.jpg');
+  }
+  #mesa::before, #espMesa::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: var(--fotoMesa, url('mesa-recorte-amarela.webp'));
     background-size: 100% 100%; background-position: center; background-repeat: no-repeat;
+    filter: drop-shadow(0 20px 18px rgba(0,0,0,.55));
   }
   #mesaLogo, #espMesaLogo {
     position:absolute; left:50%; top:38%; transform:translate(-50%,-50%);
@@ -1048,9 +1059,10 @@
   <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
     <div id="mesa">
-      <!-- Mesa = A FOTO do Loy (fundo do #mesa, cor sorteada por
-           partida: mesa-foto-amarela/azul/branca.jpg) — a logo Street
-           Rap vai por cima, no centro do tampo da foto -->
+      <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
+           sorteada por partida: mesa-recorte-amarela/azul/branca.webp,
+           no ::before do #mesa) — a logo Street Rap vai por cima, no
+           centro do tampo -->
       <img id="mesaLogo" src="mesa-logo.png" alt="">
       <div id="viraBox"></div>
       <div id="monte">
@@ -2597,14 +2609,16 @@ function mostrarTela(id){
    a cor NÃO muda. Todos os clientes e o espectador leem do estado;
    mesa antiga sem o campo = 'amarela'. */
 const CORES_MESA = ['amarela', 'azul', 'branca'];
-CORES_MESA.forEach(c => { const i = new Image(); i.src = 'mesa-foto-' + c + '.jpg'; }); // pré-carrega as 3 fotos
+CORES_MESA.forEach(c => { const i = new Image(); i.src = 'mesa-recorte-' + c + '.webp'; }); // pré-carrega os 3 recortes
 function sortearCorMesa(){ return CORES_MESA[Math.floor(Math.random() * CORES_MESA.length)]; }
 function aplicarCorMesa(el, cor){
   if (!el) return;
   const c = CORES_MESA.indexOf(cor) >= 0 ? cor : 'amarela';
   if (el.dataset.corMesa !== c){
     el.dataset.corMesa = c;
-    el.style.backgroundImage = "url('mesa-foto-" + c + ".jpg')";
+    // A imagem mora no ::before do contêiner (pra sombra ser só da
+    // silhueta recortada) — quem troca é a variável --fotoMesa.
+    el.style.setProperty('--fotoMesa', "url('mesa-recorte-" + c + ".webp')");
   }
 }
 
