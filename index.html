@@ -151,11 +151,73 @@
      Tela de espera própria: status, variante e o contador regressivo de
      1 minuto bem grande — zerou sem parear, entra o 🤖 Bot. */
   #filaContagem { font-size:52px; font-weight:800; color:#ffd94d; text-align:center; margin:8px 0 2px; letter-spacing:2px; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
-  /* Botões da partida rápida: duas escolhas separadas em dois grupos —
-     variante (Mineira · Paulista) e jogadores (2 pessoas · 4 pessoas). */
-  .chipsRapida { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .chipRapida { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:8px 4px; font-size:14px; }
-  .chipRapida.sel { background: linear-gradient(180deg,#39d353,#1f9d43); box-shadow: 0 3px 0 #14662c; }
+  /* ===== LOBBY NOVO (redesign do Loy, 2026-12-12) =====
+     Página inicial LIMPA, layout inspirado na referência que ele
+     mandou (coluna lateral + blocos centrais + Competições), mas com
+     a identidade verde/dourada do Copo Sujo: o perfil e o criar mesa
+     saíram da inicial e moram em PAINÉIS (modais) abertos pelos
+     botões da lateral. Os botões 1x1/2x2 do centro usam o VERDE VIVO
+     do próprio app (o mesmo gradiente do antigo "▶️ Jogar agora" e
+     dos chips verdes selecionados da partida rápida) — nada de
+     cartão verde-escuro com borda dourada imitando o app de fora. */
+  #telaLobby { max-width: 720px; }
+  #lobbyGrid { display:flex; gap:10px; align-items:stretch; margin-top:16px; }
+  /* Coluna lateral esquerda estreita: avatar + saudação no topo e o
+     menu empilhado (Perfil · Criar Mesa · Ranking · Ajuda) */
+  #lobbyLado {
+    flex:0 0 98px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
+    background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:12px 8px;
+  }
+  #lobbyAvatar { display:flex; justify-content:center; }
+  #lobbyOla { text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8; line-height:1.25; word-break:break-word; margin-bottom:2px; }
+  .btn-lado {
+    background: rgba(255,255,255,.10); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+    border-radius:12px; padding:10px 2px; font-size:21px; line-height:1.1;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+  }
+  .btn-lado span { font-size:12px; font-weight:700; }
+  .btn-lado:active { background: rgba(255,255,255,.22); }
+  /* Centro: blocos de jogo rápido (Mineiro / Paulista) + entrar por código */
+  #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
+  #lobbyMain .cardbox { margin-top:0; }
+  .jogoBloco { background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:14px; }
+  .jogoBloco h3 { margin-bottom:10px; font-size:16px; color:#ffd94d; text-align:center; }
+  .jogoBtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  /* Botão 1x1/2x2: VERDE VIVO do app (gradiente do btn-green), branco
+     em negrito, bem grande — um toque já entra na fila daquela opção */
+  .btn-jogo {
+    background: linear-gradient(180deg,#39d353,#1f9d43); color:#fff; box-shadow: 0 4px 0 #14662c;
+    border-radius:14px; font-size:31px; font-weight:800; padding:22px 6px; letter-spacing:.5px;
+  }
+  .btn-jogo:active { transform: translateY(2px); box-shadow: 0 2px 0 #14662c; }
+  /* Direita: botão grande das Competições (abre a tela de campeonatos) */
+  #lobbyDir { flex:0 0 98px; display:flex; }
+  .btn-comp {
+    flex:1; background: rgba(0,0,0,.35); color:#fff; box-shadow: inset 0 0 0 2px #c9a227;
+    border-radius:16px; padding:12px 2px; font-size:27px; line-height:1.15;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  }
+  .btn-comp span { font-size:12.5px; font-weight:800; }
+  .btn-comp:active { background: rgba(0,0,0,.5); }
+  /* Retrato estreito: lateral + centro na primeira linha e o botão de
+     Competições em faixa cheia embaixo (o layout de 3 colunas é pra
+     telas mais largas/paisagem) */
+  @media (max-width: 600px) {
+    #lobbyGrid { flex-wrap:wrap; }
+    #lobbyLado { order:1; } #lobbyMain { order:2; } #lobbyDir { order:3; flex:1 1 100%; }
+    .btn-comp { flex-direction:row; padding:13px 8px; font-size:22px; }
+    .btn-comp span { font-size:15px; }
+  }
+  /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
+     modais do Ranking/Ajuda — a inicial fica limpa e os formulários
+     moram aqui dentro, com os MESMOS campos/IDs de antes */
+  #modalPerfil, #modalCriar {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .perfilCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
+  .criarCard { max-width:430px; max-height:88vh; overflow-y:auto; text-align:left; }
+  .perfilCard .modalTitulo, .criarCard .modalTitulo { text-align:center; }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
      com o VERDE da rápida. */
@@ -654,83 +716,60 @@
 <div id="fbAviso">⚠️ Firebase ainda não configurado — o jogo abre, mas as mesas online precisam da configuração.</div>
 <div id="barraOnline"></div>
 
-<!-- ================= LOBBY ================= -->
+<!-- ================= LOBBY =================
+     Redesign do Loy (2026-12-12): inicial LIMPA — lateral estreita com
+     avatar + "Olá, {nome}" e o menu (Perfil · Criar Mesa · Ranking ·
+     Ajuda), centro com os blocos de jogo rápido (Mineiro/Paulista,
+     botões 1x1 e 2x2 no VERDE VIVO do app — um toque já entra na
+     fila) e o entrar por código discreto embaixo; à direita, o botão
+     grande das Competições. Perfil e Criar Mesa viraram PAINÉIS
+     (modais #modalPerfil / #modalCriar, junto dos outros modais). -->
 <div id="telaLobby" class="wrap">
   <h1 class="logo">COPO SUJO</h1>
 
-  <div class="cardbox">
-    <h3>Seu perfil</h3>
-    <div id="perfilBox">
-      <div id="perfilAvatar"></div>
-      <div class="ladoPerfil">
-        <input id="inpNome" maxlength="14" placeholder="Seu nome. Ex.: Loy">
-        <div class="row mt">
-          <button id="btnFoto" type="button" class="btn-ghost">📷 Colocar foto</button>
-          <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
+  <div id="lobbyGrid">
+    <!-- Coluna lateral esquerda: avatar + saudação + menu -->
+    <div id="lobbyLado">
+      <div id="lobbyAvatar"></div>
+      <div id="lobbyOla">Olá!</div>
+      <button id="btnAbrirPerfil" type="button" class="btn-lado">👤<span>Perfil</span></button>
+      <button id="btnAbrirCriar" type="button" class="btn-lado">🪑<span>Criar Mesa</span></button>
+      <button id="btnRanking" type="button" class="btn-lado">🏆<span>Ranking</span></button>
+      <button id="btnAjuda" type="button" class="btn-lado">❓<span>Ajuda</span></button>
+    </div>
+
+    <!-- Centro: jogo rápido por blocos + entrar com código -->
+    <div id="lobbyMain">
+      <div class="jogoBloco">
+        <h3>Jogar Truco Mineiro</h3>
+        <div class="jogoBtns">
+          <button id="btnRapidaMin2" type="button" class="btn-jogo">1x1</button>
+          <button id="btnRapidaMin4" type="button" class="btn-jogo">2x2</button>
         </div>
-        <input type="file" id="inpFoto" accept="image/*" style="display:none">
-        <div class="row mt">
-          <button id="btnToggleEmojis" type="button" class="btn-ghost" aria-expanded="false">😀 Escolher emoji</button>
+      </div>
+      <div class="jogoBloco">
+        <h3>Jogar Truco Paulista</h3>
+        <div class="jogoBtns">
+          <button id="btnRapidaPau2" type="button" class="btn-jogo">1x1</button>
+          <button id="btnRapidaPau4" type="button" class="btn-jogo">2x2</button>
         </div>
-        <div class="emojiRow" id="emojiRow" style="display:none"></div>
-        <div class="row mt">
-          <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
+      </div>
+      <div class="cardbox">
+        <h3>Entrar numa mesa</h3>
+        <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
+        <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
+        <div class="row">
+          <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
+          <button id="btnEntrar" class="btn-green">Entrar</button>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="cardbox">
-    <h3>⚡ Partida rápida</h3>
-    <div class="chipsRapida" id="chipsRapidaVar">
-      <button type="button" class="chipRapida sel" data-var="mineira">Mineira</button>
-      <button type="button" class="chipRapida" data-var="paulista">Paulista</button>
-    </div>
-    <div class="chipsRapida mt" id="chipsRapidaQtd">
-      <button type="button" class="chipRapida sel" data-qtd="2">2 pessoas</button>
-      <button type="button" class="chipRapida" data-qtd="4">4 pessoas</button>
-    </div>
-    <button id="btnJogarRapido" class="btn-green mt" style="width:100%; font-size:22px; padding:17px 12px">▶️ Jogar agora</button>
-  </div>
-
-  <div class="cardbox">
-    <h3>Criar uma mesa</h3>
-    <div class="chipsCriar" id="chipsCriarVar">
-      <button type="button" class="chipCriar sel" data-var="mineira">Mineira</button>
-      <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
-    </div>
-    <div class="chipsCriar mt" id="chipsCriarQtd">
-      <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
-      <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
-    </div>
-    <div class="chipsCriar mt" id="chipsCriarPartida">
-      <button type="button" class="chipCriar sel" data-partida="1">Partida única</button>
-      <button type="button" class="chipCriar" data-partida="3">Melhor de 3</button>
-    </div>
-    <div class="chipsCriar mt" id="chipsCriarAposta">
-      <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
-      <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
-      <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
-      <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
-      <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
-    </div>
-    <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
-  </div>
-
-  <div class="cardbox">
-    <h3>Entrar numa mesa</h3>
-    <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
-    <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
-    <div class="row">
-      <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
-      <button id="btnEntrar" class="btn-green">Entrar</button>
+    <!-- Direita: Competições (abre a tela de campeonatos) -->
+    <div id="lobbyDir">
+      <button id="btnCampeonato" type="button" class="btn-comp">🏆<span>Competições</span></button>
     </div>
   </div>
-
-  <button id="btnRanking" class="btn-ghost mt" style="width:100%">🏆 Ranking</button>
-  <button id="btnCampeonato" class="btn-ghost mt" style="width:100%">🏆 Campeonato</button>
-  <button id="btnAjuda" class="btn-ghost mt" style="width:100%">❓ Como funciona</button>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -910,7 +949,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Escolhe Mineira ou Paulista e 2 ou 4 pessoas, e toca em ▶️ Jogar agora: você entra na fila e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
+      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca num botão <b>1x1</b> ou <b>2x2</b> do Truco Mineiro ou do Paulista: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
       <p class="ajudaItem"><b>🪑 Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
       <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
@@ -919,6 +958,68 @@
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — Só vale da 2ª vaza em diante: toca em ↩ ENCOBERTA e depois na carta, ou arrasta a carta até o monte BARALHO.</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= PERFIL (painel do botão 👤 Perfil do lobby) =================
+     O perfil saiu da página inicial e mora AQUI dentro: são os MESMOS
+     campos, IDs e lógica de antes (nome, foto, emoji, Pix com olhinho —
+     localStorage, /perfis e o assento da mesa seguem iguais). -->
+<div id="modalPerfil" style="display:none">
+  <div class="modalCard perfilCard">
+    <div class="modalTitulo">👤 Meu perfil</div>
+    <div id="perfilBox" class="mt">
+      <div id="perfilAvatar"></div>
+      <div class="ladoPerfil">
+        <input id="inpNome" maxlength="14" placeholder="Seu nome. Ex.: Loy">
+        <div class="row mt">
+          <button id="btnFoto" type="button" class="btn-ghost">📷 Colocar foto</button>
+          <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
+        </div>
+        <input type="file" id="inpFoto" accept="image/*" style="display:none">
+        <div class="row mt">
+          <button id="btnToggleEmojis" type="button" class="btn-ghost" aria-expanded="false">😀 Escolher emoji</button>
+        </div>
+        <div class="emojiRow" id="emojiRow" style="display:none"></div>
+        <div class="row mt">
+          <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
+        </div>
+      </div>
+    </div>
+    <button id="btnFecharPerfil" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= CRIAR MESA (painel do botão 🪑 Criar Mesa do lobby) =================
+     É o NOSSO criar mesa de sempre, sem fluxo novo: os mesmos grupos
+     amarelos (variante, pessoas, partida única/melhor de 3, aposta) e
+     o mesmo botão Criar mesa, com os mesmos IDs e a mesma lógica —
+     só mudou de lugar (da inicial pra dentro deste painel). -->
+<div id="modalCriar" style="display:none">
+  <div class="modalCard criarCard">
+    <div class="modalTitulo">🪑 Criar mesa</div>
+    <div class="chipsCriar mt" id="chipsCriarVar">
+      <button type="button" class="chipCriar sel" data-var="mineira">Mineira</button>
+      <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
+    </div>
+    <div class="chipsCriar mt" id="chipsCriarQtd">
+      <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
+      <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
+    </div>
+    <div class="chipsCriar mt" id="chipsCriarPartida">
+      <button type="button" class="chipCriar sel" data-partida="1">Partida única</button>
+      <button type="button" class="chipCriar" data-partida="3">Melhor de 3</button>
+    </div>
+    <div class="chipsCriar mt" id="chipsCriarAposta">
+      <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
+      <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
+      <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
+      <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
+      <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
+    </div>
+    <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
+    <button id="btnFecharCriar" class="btn-ghost mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -1163,7 +1264,8 @@ document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(ch => {
 });
 
 $('btnCriar').onclick = () => {
-  if (!exigirNome() || !exigirDb()) return;
+  if (!exigirNome()){ fecharPainelCriar(); abrirPainelPerfil(); return; } // o nome mora no painel do Perfil
+  if (!exigirDb()) return;
   const variant = criarVariante;
   const mode = criarModo;
   const bestOf = criarPartida || 1;
@@ -1186,10 +1288,25 @@ $('btnCriar').onclick = () => {
     handResult: '', winner: null
   };
   refMesa = db.ref('mesas/' + meuCodigo);
-  refMesa.set(mesa).then(() => { salvarSessao(); assinarMesa(); });
+  refMesa.set(mesa).then(() => { fecharPainelCriar(); salvarSessao(); assinarMesa(); });
 };
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
+
+/* ============ PAINÉIS DO LOBBY (Perfil e Criar Mesa) ============
+   No redesign da inicial, o perfil e o criar mesa saíram da página e
+   viraram painéis (modais) abertos pelos botões da coluna lateral —
+   mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
+function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
+function fecharPainelPerfil(){ $('modalPerfil').style.display = 'none'; }
+function abrirPainelCriar(){ $('modalCriar').style.display = 'flex'; }
+function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
+$('btnAbrirPerfil').onclick = abrirPainelPerfil;
+$('btnFecharPerfil').onclick = fecharPainelPerfil;
+$('modalPerfil').addEventListener('click', e => { if (e.target === $('modalPerfil')) fecharPainelPerfil(); });
+$('btnAbrirCriar').onclick = abrirPainelCriar;
+$('btnFecharCriar').onclick = fecharPainelCriar;
+$('modalCriar').addEventListener('click', e => { if (e.target === $('modalCriar')) fecharPainelCriar(); });
 
 /* ================= APOSTA: AVISO ANTES DE ENTRAR NA MESA =================
    Entrar na mesa é aceitar a aposta SABENDO o valor: ao abrir o link
@@ -3791,11 +3908,16 @@ renderCampeonato();
    estão ali querendo jogar também e junta todo mundo na mesma mesa. E
    se em um minuto não tiver ninguém online disponível, o próprio
    aplicativo coloca uma pessoa virtual pra jogar — um bot."
-   Correção dele (teste de 2026-12-12): NADA de dois seletores — o card
-   tem QUATRO opções combinadas e diretas: Mineira 2 · Mineira 4 ·
-   Paulista 2 · Paulista 4 (Mineira 2 pré-selecionada).
+   Correção dele (teste de 2026-12-12): NADA de dois seletores — são
+   QUATRO opções combinadas e diretas: Mineira 2 · Mineira 4 ·
+   Paulista 2 · Paulista 4.
+   Redesign da inicial (2026-12-12): as quatro opções viraram os
+   blocos centrais do lobby — "Jogar Truco Mineiro" e "Jogar Truco
+   Paulista", cada um com os botões grandes 1x1 (= 2 pessoas) e 2x2
+   (= 4 pessoas) no VERDE VIVO do app. UM toque no botão já entra na
+   fila daquela opção (sem chip nem botão de confirmar).
 
-   FLUXO: chips da opção → "▶️ Jogar agora" → FILA daquela opção →
+   FLUXO: botão 1x1/2x2 do bloco → FILA daquela opção →
    fechou o número de jogadores (2 ou 4), o mais antigo da fila monta
    uma mesa comum (sem aposta) que começa sozinha → se o relógio de
    1 minuto zerar sem fechar, o mais antigo monta a mesa com quem está
@@ -3835,8 +3957,8 @@ const FILA_BATIDA_MS = 5000;   // heartbeat de quem está na fila
 const FILA_JANELA_MS = 90000;  // heartbeat mais velho que 90s = entrada morta
 const FILA_ESPERA_MS = 60000;  // 1 minuto procurando gente de verdade — zerou, o mais antigo monta a mesa e os bots completam
 let fila = null;               // { opcao, variante, tamanho, desde, expirou, refEu, refVar, ouvinte, batidaId, relogioId, pareando }
-let rapidaVariante = 'mineira'; // botão de variante (Mineira pré-selecionada)
-let rapidaTamanho = 2;          // botão de jogadores (2 pessoas pré-selecionado)
+let rapidaVariante = 'mineira'; // variante da fila atual (vem do botão 1x1/2x2 tocado)
+let rapidaTamanho = 2;          // tamanho da fila atual (1x1 = 2 · 2x2 = 4)
 
 /* A fila continua endereçada pela combinação variante_tamanho
    (/mesas/_fila/{variante}_{2|4}) — só a UI de seleção mudou. */
@@ -3844,30 +3966,17 @@ function rapidaOpcaoAtual(){ return rapidaVariante + '_' + rapidaTamanho; }
 
 function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
 
-/* Botões da partida rápida: dois grupos independentes — um toque no
-   grupo da variante troca só a variante; um toque no grupo de
-   jogadores troca só o tamanho. */
-document.querySelectorAll('#chipsRapidaVar .chipRapida').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsRapidaVar .chipRapida').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    rapidaVariante = ch.getAttribute('data-var') || 'mineira';
-  };
-});
-document.querySelectorAll('#chipsRapidaQtd .chipRapida').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsRapidaQtd .chipRapida').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    rapidaTamanho = parseInt(ch.getAttribute('data-qtd'), 10) || 2;
-  };
-});
-
 /* ---------- entrada / saída da fila ---------- */
-$('btnJogarRapido').onclick = () => {
-  if (!exigirNome() || !exigirDb()) return;
+/* UM toque num botão 1x1/2x2 dos blocos do lobby já entra na fila
+   daquela combinação (é o antigo "escolher os chips + ▶️ Jogar
+   agora" num toque só). Sem nome, abre o painel do Perfil — é lá
+   que o nome mora agora. */
+function entrarNaFilaRapida(variante, tamanho){
+  rapidaVariante = variante;
+  rapidaTamanho = tamanho;
+  if (!exigirNome()){ abrirPainelPerfil(); return; }
+  if (!exigirDb()) return;
   if (fila) return;
-  const variante = rapidaVariante;
-  const tamanho = rapidaTamanho;
   const opcao = rapidaOpcaoAtual();
   fila = { opcao: opcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
   window.filaTelaAtiva = true;
@@ -3886,7 +3995,14 @@ $('btnJogarRapido').onclick = () => {
   fila.relogioId = setInterval(atualizarRelogioFila, 250);
   fila.ouvinte = snap => processarFila(snap.val() || {});
   fila.refVar.on('value', fila.ouvinte);
-};
+}
+
+/* Os quatro botões dos blocos centrais do lobby: Mineiro/Paulista ×
+   1x1 (2 pessoas) / 2x2 (4 pessoas) — cada um entra direto na sua fila */
+$('btnRapidaMin2').onclick = () => entrarNaFilaRapida('mineira', 2);
+$('btnRapidaMin4').onclick = () => entrarNaFilaRapida('mineira', 4);
+$('btnRapidaPau2').onclick = () => entrarNaFilaRapida('paulista', 2);
+$('btnRapidaPau4').onclick = () => entrarNaFilaRapida('paulista', 4);
 
 /* Desliga ouvinte/relógios/flag da fila (a entrada no Firebase é tratada
    por quem chama: cancelar apaga; montar a mesa apaga as de todos). */
@@ -4204,7 +4320,11 @@ function escolherCartaBot(base, assento){
 function renderPerfilPreview(){
   const box = $('perfilAvatar'); if (!box) return;
   const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
-  box.innerHTML = avatarHtml({ name: nomeAtual, photo: minhaFoto, emoji: meuEmoji }, 'grande');
+  const htmlAvatar = avatarHtml({ name: nomeAtual, photo: minhaFoto, emoji: meuEmoji }, 'grande');
+  box.innerHTML = htmlAvatar;
+  // A lateral do lobby mostra o MESMO avatar + a saudação "Olá, {nome}"
+  const lado = $('lobbyAvatar'); if (lado) lado.innerHTML = htmlAvatar;
+  const ola = $('lobbyOla'); if (ola) ola.textContent = 'Olá, ' + nomeAtual;
   $('btnSemFoto').style.display = (minhaFoto || meuEmoji) ? 'block' : 'none';
   $('btnSemFoto').textContent = meuEmoji ? 'Remover emoji' : 'Remover foto';
 }
