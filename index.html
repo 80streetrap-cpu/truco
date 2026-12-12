@@ -59,6 +59,24 @@
   .rankLinha .rankNome { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rankLinha .rankNums { white-space:nowrap; opacity:.92; font-size:14px; }
   .rankLinha .rankPts { font-weight:800; color:#ffd94d; font-size:16px; }
+  /* ===== CAMPEONATO MATA-MATA (botão 🏆 Campeonato do lobby, painel próprio) =====
+     z-index 950: fica abaixo do modal de confirmação (1000), que é usado
+     pra desistir de confronto e apagar o campeonato a partir do painel. */
+  #modalCampeonato {
+    position:fixed; inset:0; z-index:950; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:16px;
+  }
+  .campCard { max-width:460px; max-height:88vh; overflow-y:auto; text-align:left; }
+  .campCab { text-align:center; }
+  .campNome { font-size:19px; font-weight:800; color:#ffd94d; }
+  .campSub { margin:16px 0 6px; font-size:15px; color:#ffd94d; }
+  .campLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.12); font-size:15px; }
+  .campLinha:last-child { border-bottom:none; }
+  .campConf { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; margin-top:8px; }
+  .campConfNomes { font-size:16px; font-weight:700; }
+  .campCampeao { text-align:center; font-size:20px; font-weight:800; color:#ffd94d; margin-top:14px; line-height:1.4; }
+  .campCampeao span { font-size:26px; }
+  #campConteudo .apostaAviso { font-size:17px; }
   .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
   .assento { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:16px; }
   .assento:last-child { border-bottom:none; }
@@ -562,6 +580,7 @@
   </div>
 
   <button id="btnRanking" class="btn-ghost mt" style="width:100%">🏆 Ranking</button>
+  <button id="btnCampeonato" class="btn-ghost mt" style="width:100%">🏆 Campeonato</button>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -671,6 +690,15 @@
     <p class="modalTexto">Quem mais ganhou na turma — cada partida vencida vale <b>3 pontos</b>.</p>
     <div id="rankingLista" class="mt"></div>
     <button id="btnFecharRanking" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= CAMPEONATO (abre pelo botão 🏆 Campeonato do lobby) ================= -->
+<div id="modalCampeonato" style="display:none">
+  <div class="modalCard campCard">
+    <div class="modalTitulo">🏆 Campeonato</div>
+    <div id="campConteudo" class="mt"></div>
+    <button id="btnFecharCamp" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -949,7 +977,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); render(); });
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -2310,6 +2338,520 @@ document.querySelectorAll('#zoacao button').forEach(b => {
     zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
   };
 });
+</script>
+<script>
+/* ============================ CAMPEONATO MATA-MATA ============================
+   Modo pedido pelo Loy: campeonato de eliminação simples — "as pessoas
+   vão se inscrever; mata-mata, perdeu saiu; quem for fazer a inscrição já
+   concorda que está valendo tanto; quem ganhar no final leva o dinheiro
+   de todo mundo". Dinheiro NUNCA entra no app: igual às mesas, o app só
+   registra quem deve pro campeão e o acerto é Pix direto entre eles.
+
+   ACESSO: botão discreto "🏆 Campeonato" no lobby, ao lado do Ranking —
+   abre o painel #modalCampeonato, fechado por padrão. Nada sobre a mesa.
+
+   DADOS — um campeonato por vez, em nó reservado dentro de /mesas (as
+   regras do RTDB só liberam /mesas/{codigo}): /mesas/_campeonato =
+   {
+     nome, variante ('mineira'|'paulista'), aposta (R$ por pessoa, 0 = sem),
+     anfitriaoDev, anfitriaoNome,
+     estado: 'inscricoes' | 'em_andamento' | 'encerrado',
+     criadoEm, rodadaAtual, numInscritosInicio (base do prêmio),
+     inscritos: { deviceId: { nome, pix } },   // pix NUNCA é exibido
+     byes: [ { dev, nome } ],                  // quem passou direto na 1ª rodada
+     confrontos: { 'c<rodada>_<ordem>': {
+        rodada, ordem, p1dev, p1nome, p2dev, p2nome,
+        mesa (código ou null), vencedorDev, vencedorNome, wo, bye } },
+     campeaoDev, campeaoNome
+   }
+
+   FLUXO: anfitrião cria → jogadores se inscrevem pelo nome do perfil
+   (com a faixa dourada do valor, quando há aposta: inscrever = concordar)
+   → anfitrião encerra inscrições e sorteia a chave (mín. 2 inscritos;
+   quem não fecha potência de 2 gera byes pros primeiros sorteados) →
+   cada confronto tem botão "🎮 Jogar esta partida": quem toca primeiro
+   cria uma mesa comum de 2 jogadores (variante do campeonato) com o
+   vínculo campConfronto gravado nela e o código anotado no confronto;
+   o adversário entra pelo código na chave → o fim da partida alimenta a
+   chave sozinho (ver verificarCampeonato) → rodada completa gera a
+   próxima emparelhando os vencedores na ordem → a final grava o campeão
+   → tela do campeão mostra o prêmio (aposta × inscritos que começaram)
+   e cada participante com "deve R$ X" + o Copiar Pix DO CAMPEÃO.
+
+   GUARDA ANTI-DUPLA-CONTAGEM (mesmo espírito da aposta e do ranking):
+   a mesa do confronto carrega campContabilizado. Quem vê o fim da
+   partida relê a mesa e o campeonato antes de gravar; o vencedor é
+   gravado no confronto com valores absolutos e o avanço da chave
+   (processarChaveCamp) usa IDs de confronto determinísticos
+   (c<rodada>_<ordem>) e relê o nó antes de gerar a rodada seguinte —
+   vários clientes fazendo ao mesmo tempo gravam a mesma coisa, nunca
+   dobrado. Empate total (encerramento manual sem time na frente) NÃO
+   elimina ninguém: o código da mesa é limpo do confronto e eles jogam
+   outra. Desistência no confronto = adversário avança (wo). */
+let campAtual = null;         // snapshot de /mesas/_campeonato (null = nenhum campeonato)
+let campProcessando = false;  // trava local: avanço da chave em andamento neste aparelho
+let campTentando = false;     // trava local: resultado de mesa em andamento neste aparelho
+
+function refCamp(){ return db.ref('mesas/_campeonato'); }
+function campInscritosObj(camp){ return (camp && camp.inscritos) || {}; }
+function campListaInscritos(camp){
+  const ins = campInscritosObj(camp);
+  return Object.keys(ins).map(dev => ({ dev: dev, nome: ins[dev].nome || 'Jogador', pix: ins[dev].pix || null }));
+}
+function campConfrontos(camp){
+  const cs = (camp && camp.confrontos) || {};
+  return Object.keys(cs).map(id => Object.assign({ id: id }, cs[id]));
+}
+function campByes(camp){
+  const b = (camp && camp.byes) || [];
+  if (Array.isArray(b)) return b;
+  return Object.keys(b).sort().map(k => b[k]); // RTDB pode devolver objeto em vez de array
+}
+function campTotalRodadas(camp){
+  const n = (camp && camp.numInscritosInicio) || campListaInscritos(camp).length || 2;
+  let pot = 1, t = 0;
+  while (pot < n){ pot *= 2; t++; }
+  return Math.max(t, 1);
+}
+function nomeRodadaCamp(camp, r){
+  const total = campTotalRodadas(camp);
+  if (r === total - 1) return '🏁 Final';
+  if (r === total - 2) return 'Semifinal';
+  if (r === total - 3) return 'Quartas de final';
+  return 'Rodada ' + (r + 1);
+}
+
+function assinarCampeonato(){
+  if (!db) return;
+  refCamp().on('value', snap => { campAtual = snap.val(); renderCampeonato(); processarChaveCamp(); });
+}
+
+/* ============================ RENDER DO PAINEL ============================ */
+function renderCampeonato(){
+  const box = $('campConteudo');
+  if (!box) return;
+  const camp = campAtual;
+
+  /* ---- Nenhum campeonato: formulário de criação ---- */
+  if (!camp){
+    box.innerHTML =
+      '<p class="modalTexto">Nenhum campeonato no momento.</p>' +
+      '<div class="mt">' +
+        '<label class="pequeno">Nome do campeonato</label>' +
+        '<input id="inpCampNome" maxlength="30" placeholder="Campeonato do Loy">' +
+        '<div class="row mt"><select id="selCampVariante">' +
+          '<option value="mineira" selected>Mineira (manilhas fixas)</option>' +
+          '<option value="paulista">Paulista (com vira)</option>' +
+        '</select></div>' +
+        '<div class="row mt"><select id="selCampAposta">' +
+          '<option value="0">💰 Sem aposta</option>' +
+          '<option value="2">💰 Vale R$ 2 por pessoa</option>' +
+          '<option value="5" selected>💰 Vale R$ 5 por pessoa</option>' +
+          '<option value="10">💰 Vale R$ 10 por pessoa</option>' +
+          '<option value="20">💰 Vale R$ 20 por pessoa</option>' +
+        '</select></div>' +
+        '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem se inscrever já entra sabendo o valor — e o dinheiro NÃO passa pelo jogo: no fim, cada um paga o campeão direto por Pix.</p>' +
+        '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
+      '</div>';
+    ligarBotoesCamp(box);
+    return;
+  }
+
+  const inscritos = campListaInscritos(camp);
+  const souAnfitriao = camp.anfitriaoDev === meuDeviceId;
+  const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
+  let h = '<div class="campCab"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
+    '<div class="pequeno">' + (camp.variante === 'paulista' ? 'Paulista (com vira)' : 'Mineira (manilhas fixas)') +
+    ' · mata-mata · organizado por ' + escHtml(camp.anfitriaoNome || '') + '</div></div>';
+
+  /* ---- Inscrições abertas ---- */
+  if (camp.estado === 'inscricoes'){
+    if (camp.aposta > 0){
+      h += '<div class="apostaAviso mt">💰 Esse campeonato vale R$ ' + camp.aposta + ' por pessoa — o campeão leva tudo (R$ ' +
+        camp.aposta + ' × ' + inscritos.length + ' inscritos = R$ ' + (camp.aposta * inscritos.length) + ')</div>';
+    }
+    h += '<h4 class="campSub">✍️ Inscritos (' + inscritos.length + ')</h4>';
+    h += inscritos.length
+      ? inscritos.map(j =>
+          '<div class="campLinha"><span>' + escHtml(j.nome) + (j.dev === camp.anfitriaoDev ? ' 👑' : '') + '</span>' +
+          (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
+          '</div>').join('')
+      : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
+    if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever">✍️ Quero participar</button>';
+    else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar">Cancelar minha inscrição</button>';
+    if (souAnfitriao){
+      h += '<button type="button" class="btn-green mt" style="width:100%" data-camp="comecar"' + (inscritos.length < 2 ? ' disabled' : '') + '>▶️ Começar campeonato (sortear a chave)</button>';
+      if (inscritos.length < 2) h += '<p class="pequeno mt">Precisa de pelo menos 2 inscritos pra começar.</p>';
+    }
+  }
+
+  /* ---- Chave (em andamento e encerrado) ---- */
+  const confs = campConfrontos(camp);
+  if (confs.length){
+    const rodadas = Array.from(new Set(confs.map(c => c.rodada))).sort((a, b) => a - b);
+    rodadas.forEach(r => {
+      h += '<h4 class="campSub">' + nomeRodadaCamp(camp, r) + '</h4>';
+      if (r === 0){
+        campByes(camp).forEach(b => {
+          h += '<div class="campConf"><span>⭐ ' + escHtml(b.nome) + ' — passou direto (bye)</span></div>';
+        });
+      }
+      confs.filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem).forEach(c => { h += linhaConfrontoCamp(camp, c); });
+    });
+  }
+
+  /* ---- Tela do campeão ---- */
+  if (camp.estado === 'encerrado' && camp.campeaoDev){
+    h += '<div class="campCampeao">🏆 CAMPEÃO<br><span>' + escHtml(camp.campeaoNome || '') + '</span></div>';
+    if (camp.aposta > 0){
+      const n = camp.numInscritosInicio || inscritos.length;
+      const premio = camp.aposta * n;
+      const regCamp = campInscritosObj(camp)[camp.campeaoDev] || {};
+      const pixCamp = regCamp.pix || null;
+      h += '<p class="center mt"><b>Prêmio total: R$ ' + premio + '</b> (' + n + ' inscritos × R$ ' + camp.aposta + ' por pessoa)</p>';
+      inscritos.filter(j => j.dev !== camp.campeaoDev).forEach(j => {
+        h += '<div class="campLinha"><span>' + escHtml(j.nome) + '</span><span class="apostaSaldo neg">deve R$ ' + camp.aposta + '</span></div>';
+        if (pixCamp) h += '<button type="button" class="btn-gold" style="width:100%; margin:4px 0 8px" data-camp="pixcampeao">' + escHtml(camp.campeaoNome || 'Campeão') + ' — Copiar Pix</button>';
+      });
+      if (!pixCamp) h += '<p class="pequeno mt">Pix do campeão não cadastrado</p>';
+      h += '<p class="pequeno mt">Acerto por fora, direto pro campeão — o jogo só registra quem deve.</p>';
+    }
+  }
+
+  if (souAnfitriao){
+    h += '<button type="button" class="btn-red mt" style="width:100%" data-camp="apagar">🗑️ Apagar campeonato</button>';
+  }
+  box.innerHTML = h;
+  ligarBotoesCamp(box);
+}
+
+function linhaConfrontoCamp(camp, c){
+  const meu = meuDeviceId === c.p1dev || meuDeviceId === c.p2dev;
+  let h = '<div class="campConf"><div class="campConfNomes">' + escHtml(c.p1nome) + ' <b>×</b> ' + escHtml(c.p2nome || '—') + '</div>';
+  if (c.vencedorDev){
+    h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
+      (c.wo ? ' (desistência do adversário)' : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
+  } else if (camp.estado === 'em_andamento' && meu){
+    if (c.mesa) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-conf="' + c.id + '">🎮 Entrar na mesa ' + escHtml(c.mesa) + '</button>';
+    else h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-conf="' + c.id + '">🎮 Jogar esta partida</button>';
+    h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-conf="' + c.id + '">🏃 Desistir</button>';
+  } else if (c.mesa){
+    h += '<div class="pequeno" style="margin-top:4px">Mesa ' + escHtml(c.mesa) + ' — aguardando o resultado…</div>';
+  } else {
+    h += '<div class="pequeno" style="margin-top:4px">Aguardando os dois jogarem…</div>';
+  }
+  return h + '</div>';
+}
+
+function ligarBotoesCamp(box){
+  box.querySelectorAll('[data-camp]').forEach(b => {
+    b.onclick = () => {
+      const acao = b.getAttribute('data-camp');
+      if (acao === 'criar') criarCamp();
+      else if (acao === 'inscrever') inscreverCamp();
+      else if (acao === 'cancelar') cancelarInscricaoCamp();
+      else if (acao === 'remover') removerInscritoCamp(b.getAttribute('data-dev'));
+      else if (acao === 'comecar') sortearChaveCamp();
+      else if (acao === 'jogar') jogarConfrontoCamp(b.getAttribute('data-conf'));
+      else if (acao === 'desistir') desistirConfrontoCamp(b.getAttribute('data-conf'));
+      else if (acao === 'apagar') apagarCamp();
+      else if (acao === 'pixcampeao') copiarPixCampeao(b);
+    };
+  });
+}
+
+$('btnCampeonato').onclick = () => { renderCampeonato(); $('modalCampeonato').style.display = 'flex'; };
+$('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; };
+$('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')) $('modalCampeonato').style.display = 'none'; });
+
+/* ============================ AÇÕES DO CAMPEONATO ============================ */
+function criarCamp(){
+  if (!exigirNome() || !exigirDb()) return;
+  const box = $('campConteudo');
+  const nome = ((box.querySelector('#inpCampNome').value || '').trim()) || ('Campeonato do ' + meuNome);
+  const variante = box.querySelector('#selCampVariante').value;
+  const aposta = parseInt(box.querySelector('#selCampAposta').value, 10) || 0;
+  refCamp().once('value').then(snap => {
+    if (snap.val()){ alert('Já tem um campeonato rolando — apaga ele primeiro pra criar outro.'); return; }
+    const inscritos = {};
+    // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
+    inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null };
+    refCamp().set({
+      nome: nome, variante: variante, aposta: aposta,
+      anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
+      estado: 'inscricoes', criadoEm: Date.now(),
+      rodadaAtual: 0, numInscritosInicio: 0,
+      inscritos: inscritos
+    });
+  });
+}
+
+function inscreverCamp(){
+  if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
+  if (!campAtual || campAtual.estado !== 'inscricoes') return;
+  refCamp().child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null });
+}
+
+function cancelarInscricaoCamp(){
+  if (!db || !campAtual || campAtual.estado !== 'inscricoes') return;
+  refCamp().child('inscritos/' + meuDeviceId).remove();
+}
+
+function removerInscritoCamp(dev){
+  if (!db || !campAtual || campAtual.estado !== 'inscricoes') return;
+  if (campAtual.anfitriaoDev !== meuDeviceId) return;
+  refCamp().child('inscritos/' + dev).remove();
+}
+
+function apagarCamp(){
+  if (!campAtual || campAtual.anfitriaoDev !== meuDeviceId) return;
+  const aviso = campAtual.aposta > 0
+    ? 'Isso apaga o campeonato inteiro. ATENÇÃO: havendo aposta, apagar CANCELA o bolão do campeonato aqui no app — qualquer acerto já combinado é entre vocês, por fora.'
+    : 'Isso apaga o campeonato inteiro e libera a criação de outro.';
+  abrirConfirmacao('Apagar o campeonato?', aviso, 'Apagar', 'Cancelar', () => { refCamp().remove(); });
+}
+
+/* Sorteio da chave: embaralha os inscritos; se a quantidade não fecha
+   potência de 2, os primeiros sorteados ganham bye (avançam direto) e os
+   demais jogam a rodada 0 — daí em diante a chave é sempre potência de 2. */
+function sortearChaveCamp(){
+  if (!db || !campAtual || campAtual.anfitriaoDev !== meuDeviceId) return;
+  refCamp().once('value').then(snap => {
+    const camp = snap.val();
+    if (!camp || camp.estado !== 'inscricoes') return;
+    const lista = campListaInscritos(camp);
+    if (lista.length < 2){ alert('Precisa de pelo menos 2 inscritos pra começar.'); return; }
+    embaralhar(lista);
+    let pot = 1;
+    while (pot < lista.length) pot *= 2;
+    const byes = lista.slice(0, pot - lista.length);
+    const jogadores = lista.slice(pot - lista.length);
+    const confrontos = {};
+    for (let i = 0; i < jogadores.length; i += 2){
+      confrontos['c0_' + (i / 2)] = {
+        rodada: 0, ordem: i / 2,
+        p1dev: jogadores[i].dev, p1nome: jogadores[i].nome,
+        p2dev: jogadores[i + 1].dev, p2nome: jogadores[i + 1].nome,
+        mesa: null, vencedorDev: null, vencedorNome: null, wo: false
+      };
+    }
+    refCamp().update({
+      estado: 'em_andamento', rodadaAtual: 0,
+      confrontos: confrontos, byes: byes,
+      numInscritosInicio: lista.length, campeaoDev: null, campeaoNome: null
+    });
+  });
+}
+
+/* Jogar o confronto: se a mesa já existe, entra nela; se não, cria uma
+   mesa comum de 2 jogadores (variante do campeonato, sem aposta de mesa)
+   com o vínculo campConfronto e anota o código no confronto. Se os dois
+   tocarem ao mesmo tempo, quem gravou o código por último fica valendo:
+   o outro desfaz a própria mesa e entra na que ficou. */
+function jogarConfrontoCamp(confId){
+  if (!exigirNome() || !exigirDb()) return;
+  refCamp().once('value').then(snap => {
+    const camp = snap.val();
+    const conf = camp && camp.confrontos && camp.confrontos[confId];
+    if (!camp || camp.estado !== 'em_andamento' || !conf){ alert('Esse confronto não está mais valendo.'); return; }
+    if (conf.vencedorDev){ alert('Esse confronto já terminou.'); return; }
+    if (meuDeviceId !== conf.p1dev && meuDeviceId !== conf.p2dev){ alert('Esse confronto não é seu 🙂'); return; }
+    $('modalCampeonato').style.display = 'none';
+    if (conf.mesa){ entrarNaMesa(conf.mesa); return; }
+    meuCodigo = codigoMesa();
+    meuAssento = 0;
+    const meuCod = meuCodigo;
+    const mesa = {
+      variant: camp.variante, mode: 2, hostSeat: 0,
+      seats: { 0: meuObjetoAssento() },
+      phase: 'lobby',
+      scores: { A: 0, B: 0 },
+      bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
+      apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null,
+      campConfronto: confId, campContabilizado: false,
+      handNum: 0, dealer: 0, handLeader: 0,
+      hands: {}, vira: null,
+      trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
+      trickWinners: [],
+      bet: { value: 1, pending: null, lastRaiser: null, locked: false },
+      lastEvent: meuNome + ' criou a mesa do campeonato.',
+      handResult: '', winner: null
+    };
+    refMesa = db.ref('mesas/' + meuCod);
+    refMesa.set(mesa).then(() => {
+      salvarSessao(); assinarMesa();
+      return refCamp().child('confrontos/' + confId).update({ mesa: meuCod });
+    }).then(() => refCamp().child('confrontos/' + confId).once('value')).then(cs => {
+      const atual = cs && cs.val();
+      if (atual && atual.mesa && atual.mesa !== meuCod){
+        const minhaRef = refMesa;
+        if (minhaRef){ minhaRef.off(); minhaRef.remove(); }
+        refMesa = null; st = null; meuCodigo = ''; meuAssento = null; salvarSessao();
+        entrarNaMesa(atual.mesa);
+      }
+    }).catch(() => {});
+  });
+}
+
+function desistirConfrontoCamp(confId){
+  abrirConfirmacao('Desistir do confronto?', 'Você perde este confronto e está FORA do campeonato. Seu adversário avança pra próxima rodada.', 'Desistir', 'Continuar no campeonato', () => {
+    refCamp().once('value').then(snap => {
+      const camp = snap.val();
+      const conf = camp && camp.confrontos && camp.confrontos[confId];
+      if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev) return;
+      if (meuDeviceId !== conf.p1dev && meuDeviceId !== conf.p2dev) return;
+      const adv = conf.p1dev === meuDeviceId
+        ? { dev: conf.p2dev, nome: conf.p2nome }
+        : { dev: conf.p1dev, nome: conf.p1nome };
+      refCamp().child('confrontos/' + confId).update({ vencedorDev: adv.dev, vencedorNome: adv.nome, wo: true, mesa: null });
+    });
+  });
+}
+
+/* ==================== RESULTADO DA MESA → CHAVE ====================
+   Chamado a cada snapshot da mesa (junto de verificarAposta/Ranking).
+   Só age em mesa com campConfronto, na fase gameEnd, uma única vez
+   (campContabilizado na mesa + releituras antes de gravar). */
+function devDoVencedorCamp(conf, mesaSt, vencedorTime){
+  const assentoV = vencedorTime === 'A' ? 0 : 1;
+  const nomeV = nomeJogador(mesaSt, assentoV);
+  const bate1 = conf.p1nome === nomeV, bate2 = conf.p2nome === nomeV;
+  if (bate1 && !bate2) return conf.p1dev;
+  if (bate2 && !bate1) return conf.p2dev;
+  // Nomes iguais nos dois lados (ou nome não bate): decide pelo MEU aparelho, se eu joguei essa mesa
+  if (meuAssento !== null && meuAssento !== undefined && (meuDeviceId === conf.p1dev || meuDeviceId === conf.p2dev)){
+    return timeDoAssento(meuAssento) === vencedorTime
+      ? meuDeviceId
+      : (meuDeviceId === conf.p1dev ? conf.p2dev : conf.p1dev);
+  }
+  return conf.p1dev; // último recurso (não deve acontecer entre amigos)
+}
+
+function verificarCampeonato(){
+  if (!st || !db || !refMesa || !st.campConfronto) return;
+  if (st.phase !== 'gameEnd') return;
+  if (st.campContabilizado) return; // esta mesa já alimentou a chave
+  let vencedorTime = null;
+  if (st.encerradaManual){
+    vencedorTime = timeNaFrente(st); // encerrada na mão: quem estava na frente (ou null = empate)
+  } else {
+    if (!st.matchOver) return;
+    vencedorTime = st.winner;
+  }
+  if (campTentando) return;
+  const confId = st.campConfronto;
+  const base = st;
+  campTentando = true;
+  refMesa.once('value').then(snap => {
+    const atual = snap.val();
+    if (!atual || atual.phase !== 'gameEnd' || atual.campContabilizado){ campTentando = false; return; }
+    return refCamp().once('value').then(csnap => {
+      const camp = csnap.val();
+      const conf = camp && camp.confrontos && camp.confrontos[confId];
+      if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev){
+        // Campeonato sumiu/mudou ou o confronto já tem vencedor (ex.: desistência): só marca a mesa
+        escrever({ campContabilizado: true });
+        campTentando = false;
+        return;
+      }
+      if (!vencedorTime){
+        // Empate total: ninguém é eliminado — limpa o código da mesa do
+        // confronto pra eles jogarem outra, e marca esta como contada.
+        return refCamp().child('confrontos/' + confId).update({ mesa: null }).then(() => {
+          escrever({ campContabilizado: true });
+          campTentando = false;
+        });
+      }
+      const devV = devDoVencedorCamp(conf, base, vencedorTime);
+      const nomeV = devV === conf.p1dev ? conf.p1nome : conf.p2nome;
+      return refCamp().child('confrontos/' + confId).update({ vencedorDev: devV, vencedorNome: nomeV, wo: false }).then(() => {
+        escrever({ campContabilizado: true }); // o marcador vai por último: contou, marca
+        campTentando = false;
+      });
+    });
+  }).catch(() => { campTentando = false; });
+}
+
+/* ==================== AVANÇO DA CHAVE ====================
+   Roda a cada snapshot do campeonato, em todos os aparelhos: se a rodada
+   atual terminou, gera a próxima (vencedores na ordem da chave; na 1ª
+   rodada, intercala quem teve bye) ou, restando um vencedor só, coroa o
+   campeão. IDs determinísticos + releitura antes de gravar = idempotente. */
+function processarChaveCamp(){
+  if (!db || !campAtual || campAtual.estado !== 'em_andamento' || campProcessando) return;
+  const camp = campAtual;
+  const r = camp.rodadaAtual || 0;
+  const daRodada = campConfrontos(camp).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
+  if (!daRodada.length || !daRodada.every(c => c.vencedorDev)) return;
+  campProcessando = true;
+  refCamp().once('value').then(snap => {
+    campProcessando = false;
+    const atual = snap.val();
+    if (!atual || atual.estado !== 'em_andamento' || (atual.rodadaAtual || 0) !== r) return;
+    const confsA = campConfrontos(atual).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
+    if (!confsA.length || !confsA.every(c => c.vencedorDev)) return;
+    const vencedores = confsA.map(c => ({ dev: c.vencedorDev, nome: c.vencedorNome }));
+    if (vencedores.length === 1){
+      refCamp().update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nome });
+      return;
+    }
+    if (campConfrontos(atual).some(c => c.rodada === r + 1)){
+      refCamp().update({ rodadaAtual: r + 1 }); // outro aparelho já gerou a rodada: só acompanha
+      return;
+    }
+    let participantes = vencedores.slice();
+    if (r === 0){
+      const byes = campByes(atual);
+      if (byes.length){
+        const inter = [];
+        const max = Math.max(participantes.length, byes.length);
+        for (let i = 0; i < max; i++){
+          if (byes[i]) inter.push({ dev: byes[i].dev, nome: byes[i].nome });
+          if (participantes[i]) inter.push(participantes[i]);
+        }
+        participantes = inter;
+      }
+    }
+    const patch = { rodadaAtual: r + 1 };
+    for (let i = 0; i < participantes.length; i += 2){
+      const p1 = participantes[i], p2 = participantes[i + 1];
+      if (!p2){
+        // Ímpar (não deve acontecer com a chave em potência de 2): passa direto
+        patch['confrontos/c' + (r + 1) + '_' + (i / 2)] = {
+          rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, p2dev: null, p2nome: null,
+          mesa: null, vencedorDev: p1.dev, vencedorNome: p1.nome, wo: false, bye: true
+        };
+      } else {
+        patch['confrontos/c' + (r + 1) + '_' + (i / 2)] = {
+          rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, p2dev: p2.dev, p2nome: p2.nome,
+          mesa: null, vencedorDev: null, vencedorNome: null, wo: false
+        };
+      }
+    }
+    refCamp().update(patch);
+  }).catch(() => { campProcessando = false; });
+}
+
+/* Copiar o Pix do CAMPEÃO na tela do acerto: a chave sai do registro de
+   inscrição direto pro clipboard — nunca é escrita na tela (mesmo padrão
+   do acerto da aposta das mesas). */
+function copiarPixCampeao(btn){
+  if (!campAtual || !campAtual.campeaoDev) return;
+  const reg = campInscritosObj(campAtual)[campAtual.campeaoDev] || {};
+  if (!reg.pix) return;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(reg.pix).then(
+      () => feedbackBotaoPix(btn, 'Copiado! ✅'),
+      () => feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo')
+    );
+  } else {
+    feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo');
+  }
+}
+
+/* O campeonato vale pro lobby e pra mesa: assina ao abrir a página */
+assinarCampeonato();
+renderCampeonato();
 </script>
 <script>
 /* ============================ PERFIL: FOTO (galeria ou câmera) ============================
