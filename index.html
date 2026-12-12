@@ -59,6 +59,16 @@
   .rankLinha .rankNome { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rankLinha .rankNums { white-space:nowrap; opacity:.92; font-size:14px; }
   .rankLinha .rankPts { font-weight:800; color:#ffd94d; font-size:16px; }
+  /* Ajuda (botão ❓ do lobby): as explicações curtas moram AQUI dentro,
+     pra tela inicial ficar limpa — mesmo padrão visual do modal do Ranking. */
+  #modalAjuda {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .ajudaCard { max-width:400px; max-height:88vh; overflow-y:auto; }
+  .ajudaLista { text-align:left; }
+  .ajudaItem { margin-top:11px; font-size:14.5px; line-height:1.45; opacity:.95; }
+  .ajudaItem b { color:#ffd94d; }
   /* ===== CAMPEONATO MATA-MATA (botão 🏆 Campeonato do lobby, painel próprio) =====
      z-index 950: fica abaixo do modal de confirmação (1000), que é usado
      pra desistir de confronto e apagar o campeonato a partir do painel. */
@@ -81,6 +91,11 @@
      Tela de espera própria: status, variante e o contador regressivo de
      1 minuto bem grande — zerou sem parear, entra o 🤖 Bot. */
   #filaContagem { font-size:52px; font-weight:800; color:#ffd94d; text-align:center; margin:8px 0 2px; letter-spacing:2px; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
+  /* Chips da partida rápida: 4 opções combinadas (Mineira 2 · Mineira 4 ·
+     Paulista 2 · Paulista 4) — um toque escolhe variante E jogadores. */
+  .chipsRapida { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chipRapida { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:12px 6px; font-size:16px; }
+  .chipRapida.sel { background: linear-gradient(180deg,#39d353,#1f9d43); box-shadow: 0 3px 0 #14662c; }
   .codigo { font-size: 34px; letter-spacing: 8px; font-weight: 800; color: #ffd94d; text-align: center; }
   .assento { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:16px; }
   .assento:last-child { border-bottom:none; }
@@ -518,7 +533,6 @@
 <!-- ================= LOBBY ================= -->
 <div id="telaLobby" class="wrap">
   <h1 class="logo">TRUCO!</h1>
-  <p class="sub">Mesa com amigos por link 🃏</p>
 
   <div class="cardbox">
     <h3>Seu perfil</h3>
@@ -535,20 +549,17 @@
           <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
         </div>
-        <p class="pequeno mt">Sua chave Pix fica escondida (tipo senha) e nunca aparece escrita no jogo — na hora do acerto, a mesa só vê um botão "Copiar Pix" pra te pagar por fora. O jogo não faz pagamento nenhum.</p>
       </div>
     </div>
-    <p class="pequeno mt">Seu nome e sua foto aparecem pros amigos na mesa. Sem senha — é só o seu perfil de jogador.</p>
   </div>
 
   <div class="cardbox">
     <h3>⚡ Partida rápida</h3>
-    <p class="pequeno">Sem criar mesa e sem link: o jogo junta você com quem mais estiver querendo jogar, na mesma variante. Se ninguém aparecer em 1 minuto, o 🤖 Bot entra pra jogar com você.</p>
-    <div class="row mt">
-      <select id="selRapidaVariante">
-        <option value="mineira" selected>Mineira (manilhas fixas)</option>
-        <option value="paulista">Paulista (com vira)</option>
-      </select>
+    <div class="chipsRapida" id="chipsRapida">
+      <button type="button" class="chipRapida sel" data-op="mineira_2">Mineira 2</button>
+      <button type="button" class="chipRapida" data-op="mineira_4">Mineira 4</button>
+      <button type="button" class="chipRapida" data-op="paulista_2">Paulista 2</button>
+      <button type="button" class="chipRapida" data-op="paulista_4">Paulista 4</button>
     </div>
     <button id="btnJogarRapido" class="btn-green mt" style="width:100%; font-size:20px">▶️ Jogar agora</button>
   </div>
@@ -580,7 +591,6 @@
         <option value="20">💰 Aposta por partida: R$ 20</option>
       </select>
     </div>
-    <p class="pequeno mt">A aposta é só um registro entre amigos: o jogo não mexe com dinheiro — o Pix é feito por fora, entre vocês.</p>
     <button id="btnCriar" class="btn-gold mt" style="width:100%">Criar mesa</button>
   </div>
 
@@ -592,11 +602,11 @@
       <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
       <button id="btnEntrar" class="btn-green">Entrar</button>
     </div>
-    <p class="pequeno mt">Quem te convidou manda um link — abrindo o link você cai direto na mesa.</p>
   </div>
 
   <button id="btnRanking" class="btn-ghost mt" style="width:100%">🏆 Ranking</button>
   <button id="btnCampeonato" class="btn-ghost mt" style="width:100%">🏆 Campeonato</button>
+  <button id="btnAjuda" class="btn-ghost mt" style="width:100%">❓ Como funciona</button>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -618,10 +628,11 @@
 <div id="telaFila" class="wrap" style="display:none">
   <h1 class="logo" style="font-size:32px">PARTIDA RÁPIDA</h1>
   <div class="cardbox center">
-    <p id="filaStatus" style="font-size:18px; font-weight:700">🔍 Procurando adversário…</p>
+    <p id="filaStatus" style="font-size:18px; font-weight:700">🔍 Procurando jogadores…</p>
     <p class="pequeno mt" id="filaVariante"></p>
+    <p class="pequeno" id="filaQtd" style="display:none"></p>
     <div id="filaContagem">1:00</div>
-    <p class="pequeno">Se ninguém aparecer nesse tempo, o 🤖 Bot entra pra jogar com você.</p>
+    <p class="pequeno">Se não fechar nesse tempo, o 🤖 Bot completa a mesa.</p>
     <button id="btnCancelarFila" class="btn-ghost mt" style="width:100%">Cancelar</button>
   </div>
 </div>
@@ -727,6 +738,24 @@
     <div class="modalTitulo">🏆 Campeonato</div>
     <div id="campConteudo" class="mt"></div>
     <button id="btnFecharCamp" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= AJUDA (abre pelo botão ❓ do lobby) =================
+     A tela inicial fica limpa: todas as explicações curtas moram aqui dentro. -->
+<div id="modalAjuda" style="display:none">
+  <div class="modalCard ajudaCard">
+    <div class="modalTitulo">❓ Como funciona</div>
+    <div class="ajudaLista">
+      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Toca numa opção (Mineira 2, Mineira 4, Paulista 2 ou Paulista 4) e em ▶️ Jogar agora: você entra na fila e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
+      <p class="ajudaItem"><b>🪑 Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
+      <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
+      <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
+      <p class="ajudaItem"><b>🏆 Ranking</b> — Cada partida vencida vale 3 pontos. Toca em 🏆 Ranking pra ver quem está na frente (partida contra o bot não conta).</p>
+      <p class="ajudaItem"><b>🏆 Campeonato</b> — É mata-mata: você se inscreve, joga o seu confronto e quem perde está fora. Se o campeonato tiver aposta, o campeão leva o bolão.</p>
+      <p class="ajudaItem"><b>🙈 Carta coberta</b> — Só vale da 2ª vaza em diante: toca em ↩ ENCOBERTA e depois na carta, ou arrasta a carta até o monte BARALHO.</p>
+    </div>
+    <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -2303,6 +2332,11 @@ $('btnRanking').onclick = () => { renderRanking(); $('modalRanking').style.displ
 $('btnFecharRanking').onclick = () => { $('modalRanking').style.display = 'none'; };
 $('modalRanking').addEventListener('click', e => { if (e.target === $('modalRanking')) $('modalRanking').style.display = 'none'; });
 
+/* Ajuda ❓: as explicações curtas ficam guardadas neste modal (lobby limpo). */
+$('btnAjuda').onclick = () => { $('modalAjuda').style.display = 'flex'; };
+$('btnFecharAjuda').onclick = () => { $('modalAjuda').style.display = 'none'; };
+$('modalAjuda').addEventListener('click', e => { if (e.target === $('modalAjuda')) $('modalAjuda').style.display = 'none'; });
+
 function verificarRanking(){
   if (!st || !db || !refMesa) return;
   if (st.phase !== 'gameEnd') return;                    // só no fim
@@ -2886,68 +2920,89 @@ assinarCampeonato();
 renderCampeonato();
 </script>
 <script>
-/* ============================ PARTIDA RÁPIDA (matchmaking + bot) ============================
+/* ============================ PARTIDA RÁPIDA (matchmaking + bots) ============================
    Ideia do Loy, na voz dele: "um botão pra colocar jogar; escolhe
    paulista ou mineiro; o próprio aplicativo escolhe outras pessoas que
    estão ali querendo jogar também e junta todo mundo na mesma mesa. E
    se em um minuto não tiver ninguém online disponível, o próprio
    aplicativo coloca uma pessoa virtual pra jogar — um bot."
+   Correção dele (teste de 2026-12-12): NADA de dois seletores — o card
+   tem QUATRO opções combinadas e diretas: Mineira 2 · Mineira 4 ·
+   Paulista 2 · Paulista 4 (Mineira 2 pré-selecionada).
 
-   FLUXO: botão "▶️ Jogar agora" no lobby → escolhe a variante → entra
-   na FILA daquela variante → pintou outra pessoa na mesma fila, os dois
-   caem numa mesa comum de 2 jogadores (sem aposta) que começa sozinha
-   → se o relógio de 1 minuto zerar sem parear, o próprio aparelho cria
-   uma mesa com o 🤖 Bot no outro assento e o jogo começa na hora.
+   FLUXO: chips da opção → "▶️ Jogar agora" → FILA daquela opção →
+   fechou o número de jogadores (2 ou 4), o mais antigo da fila monta
+   uma mesa comum (sem aposta) que começa sozinha → se o relógio de
+   1 minuto zerar sem fechar, o mais antigo monta a mesa com quem está
+   esperando e os 🤖 Bots ocupam TODOS os assentos que faltam.
 
    DADOS — a fila mora em nó reservado dentro de /mesas (as regras do
    RTDB só liberam /mesas/{codigo}, mesmo truque do _online/_ranking):
-   /mesas/_fila/{variante}/{deviceId} = { nome, ts, mesa? }.
+   /mesas/_fila/{variante}_{tamanho}/{deviceId} = { nome, ts, desde, mesa? }.
    Presença na fila = heartbeat a cada 5s; entrada com +90s sem bater é
    lixo (aba fechada sem limpar) e qualquer cliente pode removê-la.
 
-   PAREAMENTO SEM MESA DUPLA: quem cria é o dono da entrada FRESCA MAIS
-   ANTIGA da fila (desempate pelo deviceId — a conta é igual em todos os
-   aparelhos, então um só se reconhece criador). Antes de criar, ele RELÊ
-   a fila (se a própria entrada já ganhou `mesa`, ou o parceiro sumiu /
-   já tem mesa, aborta). Ele cria a mesa, anota o código na entrada do
-   PARCEIRO e CONFERE relendo: se o código lá não é o dele, outro
-   pareamento venceu a corrida — ele apaga a mesa que criou e segue na
-   fila. Confirmado, apaga as duas entradas e entra na mesa como
-   anfitrião; o parceiro, ao ver `mesa` na própria entrada, navega pela
-   entrarNaMesa de sempre. Mesas rápidas carregam rapida:true e começam
-   SOZINHAS quando os dois assentos enchem (ver verificarInicioRapido).
+   MONTAGEM SEM MESA DUPLA: quem monta é o dono da entrada mais antiga
+   da fila (ordem de chegada `desde`, desempate pelo deviceId — a conta
+   é igual em todos os aparelhos, então um só se reconhece montador).
+   Antes de criar, ele RELÊ a fila (se a própria entrada já ganhou
+   `mesa`, ou algum parceiro sumiu / já tem mesa, aborta). Ele cria a
+   mesa, anota o código na entrada de CADA parceiro e CONFERE relendo:
+   se algum código lá não é o dele, outra montagem venceu a corrida —
+   ele apaga a mesa que criou e segue na fila. Confirmado, apaga as
+   entradas de todo mundo e entra na mesa como anfitrião; os parceiros,
+   ao verem `mesa` na própria entrada, navegam pela entrarNaMesa de
+   sempre. Mesas rápidas carregam rapida:true e começam SOZINHAS
+   quando todos os assentos enchem (ver verificarInicioRapido).
 
-   O BOT: mesa comum com treinoBot:true e o assento 1 = { name:'🤖 Bot',
-   bot:true }. Quem dirige o bot é o cliente do jogador humano (é o
-   único aparelho na mesa): a cada vez do bot, depois de um delay
-   natural de ~1–1,6s, ele decide e joga pelas MESMAS funções de uma
-   jogada manual (executarJogadaCarta / aplicarResposta / o mesmo patch
-   do pedirTruco) — nenhuma regra é duplicada. Partida contra o bot é
-   TREINO: verificarRanking pula mesas treinoBot e o bot nunca aparece
+   OS BOTS: mesa comum com treinoBot:true e os assentos vagos ocupados
+   por { name:'🤖 Bot', bot:true }. Os bots sentam nos assentos de cima
+   (quem entra ocupa o livre mais baixo) — e na de 4 com 2 humanos,
+   sentam no 1 e no 3, pra os humanos caírem no 0 e no 2 e jogarem como
+   DUPLA. Quem dirige TODOS os bots é o cliente do ANFITRIÃO da mesa
+   (um motorista só): a cada vez de um bot, depois de um delay natural
+   de ~1–1,6s, ele decide e joga pelas MESMAS funções de uma jogada
+   manual (executarJogadaCarta / aplicarResposta / o mesmo patch do
+   pedirTruco) — nenhuma regra é duplicada. Mesa com qualquer bot é
+   TREINO: verificarRanking pula mesas treinoBot e bot nunca aparece
    no ranking; aposta nem existe (apostaValor 0). */
 const FILA_BATIDA_MS = 5000;   // heartbeat de quem está na fila
 const FILA_JANELA_MS = 90000;  // heartbeat mais velho que 90s = entrada morta
-const FILA_ESPERA_MS = 60000;  // 1 minuto procurando gente de verdade — zerou, entra o bot
-let fila = null;               // { variante, desde, refEu, refVar, ouvinte, batidaId, relogioId, pareando }
+const FILA_ESPERA_MS = 60000;  // 1 minuto procurando gente de verdade — zerou, o mais antigo monta a mesa e os bots completam
+let fila = null;               // { opcao, variante, tamanho, desde, expirou, refEu, refVar, ouvinte, batidaId, relogioId, pareando }
+let rapidaOpcao = 'mineira_2'; // opção combinada dos chips (Mineira 2 pré-selecionada)
 
-function refFilaVar(v){ return db.ref('mesas/_fila/' + v); }
+function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
+
+/* Chips da partida rápida: um toque escolhe variante E jogadores */
+document.querySelectorAll('.chipRapida').forEach(ch => {
+  ch.onclick = () => {
+    document.querySelectorAll('.chipRapida').forEach(c => c.classList.remove('sel'));
+    ch.classList.add('sel');
+    rapidaOpcao = ch.getAttribute('data-op') || 'mineira_2';
+  };
+});
 
 /* ---------- entrada / saída da fila ---------- */
 $('btnJogarRapido').onclick = () => {
   if (!exigirNome() || !exigirDb()) return;
   if (fila) return;
-  const variante = $('selRapidaVariante').value;
-  fila = { variante: variante, desde: Date.now(), pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
+  const partes = rapidaOpcao.split('_');
+  const variante = partes[0];
+  const tamanho = parseInt(partes[1], 10) || 2;
+  fila = { opcao: rapidaOpcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
   window.filaTelaAtiva = true;
-  $('filaStatus').textContent = '🔍 Procurando adversário…';
-  $('filaVariante').textContent = variante === 'paulista' ? 'Truco Paulista' : 'Truco Mineiro';
+  $('filaStatus').textContent = '🔍 Procurando jogadores…';
+  $('filaVariante').textContent = (variante === 'paulista' ? 'Paulista' : 'Mineira') + ' · ' + tamanho + ' jogadores';
+  $('filaQtd').style.display = tamanho === 4 ? 'block' : 'none';
+  $('filaQtd').textContent = '1 de 4 jogadores';
   $('filaContagem').textContent = '1:00';
   mostrarTela('telaFila');
-  const refEu = refFilaVar(variante).child(meuDeviceId);
+  const refEu = refFilaOpcao(rapidaOpcao).child(meuDeviceId);
   fila.refEu = refEu;
-  fila.refVar = refFilaVar(variante);
+  fila.refVar = refFilaOpcao(rapidaOpcao);
   refEu.onDisconnect().remove(); // fechou o app na fila: a entrada some sozinha
-  refEu.set({ nome: meuNome, ts: Date.now() }).catch(function(){});
+  refEu.set({ nome: meuNome, ts: Date.now(), desde: fila.desde }).catch(function(){});
   fila.batidaId = setInterval(() => { if (fila && fila.refEu) fila.refEu.update({ ts: Date.now() }).catch(function(){}); }, FILA_BATIDA_MS);
   fila.relogioId = setInterval(atualizarRelogioFila, 250);
   fila.ouvinte = snap => processarFila(snap.val() || {});
@@ -2955,7 +3010,7 @@ $('btnJogarRapido').onclick = () => {
 };
 
 /* Desliga ouvinte/relógios/flag da fila (a entrada no Firebase é tratada
-   por quem chama: cancelar apaga; parear apaga; bot apaga). */
+   por quem chama: cancelar apaga; montar a mesa apaga as de todos). */
 function encerrarFilaLocal(){
   if (!fila) return;
   const f = fila; fila = null;
@@ -2981,15 +3036,38 @@ function atualizarRelogioFila(){
   const resto = Math.max(0, FILA_ESPERA_MS - (Date.now() - fila.desde));
   const seg = Math.ceil(resto / 1000);
   $('filaContagem').textContent = Math.floor(seg / 60) + ':' + ('0' + (seg % 60)).slice(-2);
-  if (resto <= 0) entrarComBot();
+  if (resto <= 0 && !fila.expirou){
+    // Zerou: marca a expiração e reavalia a fila na hora — se eu for o
+    // mais antigo, monto a mesa com quem estiver esperando + bots.
+    fila.expirou = true;
+    if (fila.refVar) fila.refVar.once('value').then(snap => processarFila(snap.val() || {})).catch(function(){});
+  }
 }
 
-/* ---------- pareamento ---------- */
+/* ---------- pareamento / montagem da mesa ---------- */
+/* Entradas vivas e sem mesa, na ordem de chegada (desde; desempate pelo
+   deviceId) — a MESMA ordem em todos os aparelhos. Entrada morta
+   (heartbeat velho) é faxinada por quem a vê. */
+function entradasFrescas(dados){
+  const agora = Date.now();
+  const frescos = [];
+  Object.keys(dados).forEach(dev => {
+    const e = dados[dev] || {};
+    if (agora - (e.ts || 0) > FILA_JANELA_MS){
+      if (fila && dev !== meuDeviceId) refFilaOpcao(fila.opcao).child(dev).remove().catch(function(){}); // faxina da entrada morta
+      return;
+    }
+    if (!e.mesa) frescos.push({ dev: dev, nome: e.nome || 'Jogador', desde: e.desde || e.ts || 0 });
+  });
+  frescos.sort((a, b) => (a.desde - b.desde) || (a.dev < b.dev ? -1 : 1));
+  return frescos;
+}
+
 function processarFila(dados){
   if (!fila) return;
   const minha = dados[meuDeviceId];
   if (minha && minha.mesa){
-    // Outro jogador me pareou: a mesa já existe — vou pra ela pelo caminho de sempre.
+    // Outro jogador montou a mesa e me chamou: vou pra ela pelo caminho de sempre.
     const codigo = minha.mesa;
     const refEu = fila.refEu;
     encerrarFilaLocal();
@@ -2997,30 +3075,25 @@ function processarFila(dados){
     entrarNaMesa(codigo);
     return;
   }
-  if (fila.pareando || !minha) return; // pareamento em curso, ou minha entrada ainda não apareceu no snapshot
-  const agora = Date.now();
-  const frescos = [];
-  Object.keys(dados).forEach(dev => {
-    const e = dados[dev] || {};
-    if (agora - (e.ts || 0) > FILA_JANELA_MS){
-      if (dev !== meuDeviceId) refFilaVar(fila.variante).child(dev).remove().catch(function(){}); // faxina da entrada morta
-      return;
-    }
-    if (!e.mesa) frescos.push({ dev: dev, nome: e.nome || 'Jogador', ts: e.ts || 0 });
-  });
-  const outros = frescos.filter(x => x.dev !== meuDeviceId);
-  if (!outros.length) return;
-  // Quem cria é a entrada fresca mais antiga (desempate pelo deviceId:
-  // a ordenação é idêntica em todos os aparelhos, um só se reconhece criador).
-  frescos.sort((a, b) => (a.ts - b.ts) || (a.dev < b.dev ? -1 : 1));
-  if (frescos[0].dev !== meuDeviceId) return; // não sou o mais antigo: espero ele criar
-  outros.sort((a, b) => (a.ts - b.ts) || (a.dev < b.dev ? -1 : 1));
-  parearFila(outros[0]);
+  if (fila.pareando || !minha) return; // montagem em curso, ou minha entrada ainda não apareceu no snapshot
+  const frescos = entradasFrescas(dados);
+  if (fila.tamanho === 4){
+    const naFila = frescos.some(x => x.dev === meuDeviceId) ? frescos.length : frescos.length + 1;
+    $('filaQtd').textContent = Math.min(naFila, 4) + ' de 4 jogadores';
+  }
+  if (!frescos.length || frescos[0].dev !== meuDeviceId) return; // quem monta é o mais antigo da fila
+  if (frescos.length >= fila.tamanho){
+    // Fechou o número de jogadores: mesa só de gente de verdade.
+    montarMesaRapida(frescos.slice(0, fila.tamanho), false);
+  } else if (fila.expirou){
+    // 1 minuto sem fechar: monto com quem está esperando e os bots completam.
+    montarMesaRapida(frescos, true);
+  }
 }
 
-function mesaRapidaBase(variante, evento){
+function mesaRapidaBase(variante, evento, tamanho){
   return {
-    variant: variante, mode: 2, hostSeat: 0,
+    variant: variante, mode: tamanho, hostSeat: 0,
     seats: { 0: meuObjetoAssento() },
     phase: 'lobby',
     scores: { A: 0, B: 0 },
@@ -3037,41 +3110,65 @@ function mesaRapidaBase(variante, evento){
   };
 }
 
-function parearFila(parceiro){
+/* Assentos que os bots ocupam quando a mesa não fechou só com humanos:
+   quem entra ocupa o assento livre mais baixo (entrarNaMesa), então os
+   bots travam os de cima — e na de 4 com 2 humanos, travam o 1 e o 3,
+   pra os dois humanos caírem nos assentos 0 e 2 e jogarem como DUPLA. */
+function assentosDosBots(tamanho, humanos){
+  if (tamanho === 4 && humanos === 2) return [1, 3];
+  const bots = [];
+  for (let s = humanos; s < tamanho; s++) bots.push(s);
+  return bots;
+}
+
+/* Monta a mesa rápida: participantes = os primeiros da fila (o primeiro
+   sou eu, o montador). comBots = true → os assentos que faltam são dos
+   bots e a mesa vira treino (treinoBot, fora do ranking). */
+function montarMesaRapida(participantes, comBots){
   if (!fila || fila.pareando) return;
   fila.pareando = true;
-  const variante = fila.variante;
-  const refVar = refFilaVar(variante);
+  const variante = fila.variante, tamanho = fila.tamanho;
+  const refVar = refFilaOpcao(fila.opcao);
+  const outros = participantes.filter(p => p.dev !== meuDeviceId);
   // Releitura de segurança antes de criar: o cenário pode ter mudado
-  // desde o snapshot que me elegeu criador (já me parearam, o parceiro
-  // sumiu ou já tem mesa) — qualquer mudança aborta sem criar nada.
+  // desde o snapshot que me elegeu montador (já me chamaram pra uma
+  // mesa, alguém sumiu ou já tem mesa) — qualquer mudança aborta.
   refVar.once('value').then(snap => {
     if (!fila) return;
     const dados = snap.val() || {};
     const minha = dados[meuDeviceId] || {};
-    const dele = dados[parceiro.dev] || {};
-    if (minha.mesa || !dele || dele.mesa || (Date.now() - (dele.ts || 0)) > FILA_JANELA_MS){
-      fila.pareando = false; // o próximo snapshot decide de novo
-      return;
+    if (minha.mesa){ fila.pareando = false; return; }
+    for (const p of outros){
+      const e = dados[p.dev] || {};
+      if (!e || e.mesa || (Date.now() - (e.ts || 0)) > FILA_JANELA_MS){ fila.pareando = false; return; }
     }
     const codigo = codigoMesa();
     const refNova = db.ref('mesas/' + codigo);
-    refNova.set(mesaRapidaBase(variante, '⚡ Partida rápida: ' + meuNome + ' × ' + (dele.nome || 'Jogador') + '!')).then(() => {
-      // Anota o código na entrada do parceiro e CONFERE relendo: se o
-      // código lá não é o meu, outro pareamento venceu a corrida.
-      return refVar.child(parceiro.dev).update({ mesa: codigo }).then(() => refVar.child(parceiro.dev).once('value'));
-    }).then(psnap => {
-      const atual = psnap && psnap.val();
-      if (!atual || atual.mesa !== codigo){
+    let mesa;
+    if (comBots){
+      mesa = mesaRapidaBase(variante, 'Ninguém mais apareceu — o 🤖 Bot completou a mesa. Bom treino!', tamanho);
+      assentosDosBots(tamanho, participantes.length).forEach(s => { mesa.seats[s] = { name: '🤖 Bot', bot: true }; });
+      mesa.treinoBot = true; // treino: NÃO conta pro ranking, sem aposta
+    } else {
+      mesa = mesaRapidaBase(variante, '⚡ Partida rápida: ' + participantes.map(p => p.nome).join(' × ') + '!', tamanho);
+    }
+    refNova.set(mesa).then(() => {
+      // Anota o código na entrada de CADA parceiro e CONFERE relendo:
+      // se algum código lá não é o meu, outra montagem venceu a corrida.
+      return Promise.all(outros.map(p => refVar.child(p.dev).update({ mesa: codigo })))
+        .then(() => Promise.all(outros.map(p => refVar.child(p.dev).once('value'))));
+    }).then(snaps => {
+      const perdeu = snaps.some(s => { const v = s && s.val(); return !v || v.mesa !== codigo; });
+      if (perdeu){
         refNova.remove().catch(function(){}); // desfaz a minha mesa e sigo na fila
         if (fila) fila.pareando = false;
         return;
       }
-      // Confirmado: apago as duas entradas e entro na mesa como anfitrião.
+      // Confirmado: apago as entradas de todo mundo e entro como anfitrião.
       const refEu = fila.refEu;
       encerrarFilaLocal();
       if (refEu){ refEu.onDisconnect().cancel().catch(function(){}); refEu.remove().catch(function(){}); }
-      refVar.child(parceiro.dev).remove().catch(function(){});
+      outros.forEach(p => refVar.child(p.dev).remove().catch(function(){}));
       meuCodigo = codigo; meuAssento = 0;
       refMesa = refNova;
       salvarSessao(); assinarMesa();
@@ -3079,41 +3176,13 @@ function parearFila(parceiro){
   }).catch(() => { if (fila) fila.pareando = false; });
 }
 
-/* ---------- fallback: 1 minuto sem ninguém → entra o bot ---------- */
-function entrarComBot(){
-  if (!fila || fila.pareando) return;
-  fila.pareando = true; // trava: ninguém me pareia no caminho do bot
-  const variante = fila.variante;
-  const refEu = fila.refEu;
-  if (fila.batidaId) clearInterval(fila.batidaId);
-  if (fila.relogioId) clearInterval(fila.relogioId);
-  if (fila.refVar && fila.ouvinte) fila.refVar.off('value', fila.ouvinte);
-  if (refEu){ refEu.onDisconnect().cancel().catch(function(){}); refEu.remove().catch(function(){}); }
-  $('filaStatus').textContent = 'Ninguém apareceu — entrei com o 🤖 Bot pra você jogar agora';
-  $('filaContagem').textContent = '🤖';
-  setTimeout(() => {
-    fila = null;
-    window.filaTelaAtiva = false;
-    criarMesaBot(variante);
-  }, 1500);
-}
-
-function criarMesaBot(variante){
-  meuCodigo = codigoMesa();
-  meuAssento = 0;
-  const mesa = mesaRapidaBase(variante, 'Ninguém apareceu na fila — o 🤖 Bot entrou pra jogar com você. Bom treino!');
-  mesa.seats = { 0: meuObjetoAssento(), 1: { name: '🤖 Bot', bot: true } };
-  mesa.treinoBot = true; // treino: NÃO conta pro ranking, sem aposta
-  refMesa = db.ref('mesas/' + meuCodigo);
-  refMesa.set(mesa).then(() => { salvarSessao(); assinarMesa(); });
-}
-
 /* ---------- mesa rápida começa SOZINHA quando enche ----------
    Nas mesas por link quem aperta "Começar o jogo" é o anfitrião; na
-   rápida (e na do bot, que já nasce cheia) ninguém devia precisar
-   apertar nada: o cliente do anfitrião clica o botão por ele assim que
-   os dois assentos estão ocupados. A flag evita clique dobrado; se algo
-   falhar, ela se libera em 3s e o vigia tenta de novo. */
+   rápida (e nas mesas completadas por bots, que já nascem cheias)
+   ninguém devia precisar apertar nada: o cliente do anfitrião clica o
+   botão por ele assim que todos os assentos estão ocupados. A flag
+   evita clique dobrado; se algo falhar, ela se libera em 3s e o
+   vigia tenta de novo. */
 let rapidaIniciando = false;
 function verificarInicioRapido(){
   if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
@@ -3127,23 +3196,20 @@ function verificarInicioRapido(){
 }
 setInterval(verificarInicioRapido, 700);
 
-/* ============================ O MOTORISTA DO BOT ============================
-   Só existe em mesa treinoBot, e só no aparelho do jogador humano (o
-   único cliente da mesa): a cada vez do bot, agenda UMA decisão com
-   delay natural e, na hora de executar, RELÊ a mesa e só age se a ação
-   pendente for exatamente a mesma (mesma chave) — snapshot novo com a
-   vez já andada aborta em silêncio. A chave inclui trickId/prazo/nível,
-   então cada vez do bot gera uma chave nova e nenhuma se repete. */
-let botChaveAgendada = null;
-function assentoDoBot(base){
-  if (!base || !base.seats) return -1;
-  for (let s = 0; s < base.mode; s++) if (base.seats[s] && base.seats[s].bot) return s;
-  return -1;
-}
+/* ============================ O MOTORISTA DOS BOTS ============================
+   Só existe em mesa treinoBot, e só no aparelho do ANFITRIÃO da mesa
+   (um motorista só, mesmo com 2 ou 3 humanos na mesa): a cada vez de
+   QUALQUER bot, agenda UMA decisão por assento com delay natural e,
+   na hora de executar, RELÊ a mesa e só age se a ação pendente for
+   exatamente a mesma (mesma chave) — snapshot novo com a vez já andada
+   aborta em silêncio. A chave inclui trickId/prazo/nível/assento,
+   então cada vez de cada bot gera uma chave nova e nenhuma se repete. */
+let botAgendado = {}; // assento -> chave da ação já agendada
+function ehAssentoBot(base, s){ return !!(base && base.seats && base.seats[s] && base.seats[s].bot); }
 function chaveAcaoBot(base, pend, botSeat){
   if (!pend) return null;
   if (pend.tipo === 'responder' && pend.assentos.indexOf(botSeat) >= 0)
-    return 'resp|' + (base.trickId || 0) + '|' + base.bet.pending.level + '|' + base.bet.pending.bySeat;
+    return 'resp|' + (base.trickId || 0) + '|' + base.bet.pending.level + '|' + base.bet.pending.bySeat + '|' + botSeat;
   if (pend.tipo === 'carta' && pend.assento === botSeat)
     return 'carta|' + (base.trickId || 0) + '|' + (base.turnDeadline || 0);
   return null;
@@ -3151,22 +3217,27 @@ function chaveAcaoBot(base, pend, botSeat){
 function verificarBot(){
   if (!st || !refMesa || !st.treinoBot || meuAssento === null || meuAssento === undefined) return;
   if (st.phase !== 'playing') return;
-  const botSeat = assentoDoBot(st);
-  if (botSeat < 0 || botSeat === meuAssento) return;
-  const chave = chaveAcaoBot(st, acaoPendenteDaMesa(st), botSeat);
-  if (!chave || chave === botChaveAgendada) return;
-  botChaveAgendada = chave;
-  const atraso = 1000 + Math.random() * 600; // ~1–1,6s: tempo de "pensar"
-  setTimeout(() => executarAcaoBot(chave, botSeat), atraso);
+  if (meuAssento !== st.hostSeat) return; // um motorista só: o anfitrião dirige TODOS os bots
+  const pend = acaoPendenteDaMesa(st);
+  if (!pend) return;
+  for (let s = 0; s < st.mode; s++){
+    if (!ehAssentoBot(st, s)) continue;
+    const chave = chaveAcaoBot(st, pend, s);
+    if (!chave || botAgendado[s] === chave) continue;
+    botAgendado[s] = chave;
+    const atraso = 1000 + Math.random() * 600; // ~1–1,6s: tempo de "pensar"
+    setTimeout(() => executarAcaoBot(chave, s), atraso);
+  }
 }
 setInterval(verificarBot, 350);
 
 function executarAcaoBot(chave, botSeat){
+  delete botAgendado[botSeat]; // libera o assento pra próxima ação ser agendada
   if (!refMesa) return;
   refMesa.once('value').then(snap => {
     const atual = snap.val();
     if (!atual || !atual.treinoBot || atual.phase !== 'playing') return;
-    if (assentoDoBot(atual) !== botSeat) return;
+    if (!ehAssentoBot(atual, botSeat)) return;
     const pend = acaoPendenteDaMesa(atual);
     if (chaveAcaoBot(atual, pend, botSeat) !== chave) return; // a vez já andou — outro caminho resolveu
     st = atual;
