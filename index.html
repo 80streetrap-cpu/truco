@@ -591,9 +591,9 @@
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
-  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .088); border-radius: calc(var(--tampoW) * .016); }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .088); border-radius: 1px; }
   #espViraBox { left: calc(38% - var(--tampoWEsp) * .157); }
-  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .088); border-radius: calc(var(--tampoWEsp) * .016); }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .088); border-radius: 1px; }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .034); }
   #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .044); }
@@ -603,8 +603,8 @@
      slot; as fontes acompanham a nova largura (×~1,35).
      SEM PONTILHADO (pedido do Loy, 2026-12-12): o espaço vazio não
      desenha NADA — a carta jogada aparece direto sobre o tampo. */
-  .slot { position:absolute; width: calc(var(--tampoW) * .189); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: none; display:flex; align-items:center; justify-content:center; }
-  #espCentro .slot { width: calc(var(--tampoWEsp) * .189); height: calc(var(--tampoWEsp) * .203); border-radius: calc(var(--tampoWEsp) * .02); }
+  .slot { position:absolute; width: calc(var(--tampoW) * .189); height: calc(var(--tampoW) * .203); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
+  #espCentro .slot { width: calc(var(--tampoWEsp) * .189); height: calc(var(--tampoWEsp) * .203); border-radius: 1px; }
   .slot .carta { width: 100%; height: 100%; }
   #centro .carta .v { font-size: calc(var(--tampoW) * .07); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .018); }
   #centro .carta .n { font-size: calc(var(--tampoW) * .054); top: calc(var(--tampoW) * .08); left: calc(var(--tampoW) * .018); }
@@ -633,9 +633,14 @@
   @keyframes cartaCai { 0% { transform: translateY(-30px) scale(1.14) rotate(-3deg); opacity:.35; } 55% { transform: translateY(2px) scale(.985) rotate(.5deg); opacity:1; } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity:1; } }
   .slot .carta.caiu { animation: cartaCai .3s ease-out; }
 
-  /* ===== CARTAS (CSS puro) ===== */
+  /* ===== CARTAS (CSS puro) =====
+     QUINAS QUADRADAS (pedido do Loy, 2026-12-12): TODAS as cartas
+     (mão, jogadas, monte, vira, leques, face e verso — jogo e
+     espectador) têm border-radius de 1px, o mínimo técnico: carta
+     retangular de quina reta, igual às do print do Clube. Só as
+     cartas mudaram — botões e caixas seguem arredondados. */
   .carta {
-    width: 62px; height: 67px; border-radius: 9px; background: #fdfdf8; color:#161616;
+    width: 62px; height: 67px; border-radius: 1px; background: #fdfdf8; color:#161616;
     position: relative; flex: 0 0 auto; user-select:none;
     box-shadow: 0 2px 6px rgba(0,0,0,.35); font-weight: 800;
   }
@@ -654,11 +659,11 @@
        igual às cartas do print do Clube. */
     border: 2px solid #f5f5f0;
   }
-  .carta.mini { width: 24px; height: 26px; border-radius: 4px; border-width: 2px; }
+  .carta.mini { width: 24px; height: 26px; border-radius: 1px; border-width: 2px; }
   /* Leque de versos dos outros jogadores: também amarrado à mesa (6% de
      largura; altura na proporção nova ~0,93: .06/0,93 ≈ .065). */
-  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .065); border-radius: calc(var(--tampoW) * .012); }
-  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .065); border-radius: calc(var(--tampoWEsp) * .012); }
+  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .065); border-radius: 1px; }
+  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .065); border-radius: 1px; }
   #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .068); }
   #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .068); }
   .carta.coberta { transform: rotate(180deg); }
@@ -706,7 +711,7 @@
     box-shadow:0 0 0 3px rgba(255,138,61,.5), 0 6px 16px rgba(0,0,0,.45);
   }
   #btnCoberta.desabilitado { opacity:.45; filter:grayscale(.75); }
-  #minhaMao .carta { width: calc(var(--tampoW) * .23); height: calc(var(--tampoW) * .247); border-radius: calc(var(--tampoW) * .03); cursor:pointer; transition: transform .12s; }
+  #minhaMao .carta { width: calc(var(--tampoW) * .23); height: calc(var(--tampoW) * .247); border-radius: 1px; cursor:pointer; transition: transform .12s; }
   #minhaMao .carta .v { font-size: calc(var(--tampoW) * .088); top: calc(var(--tampoW) * .014); left: calc(var(--tampoW) * .022); }
   #minhaMao .carta .n { font-size: calc(var(--tampoW) * .064); top: calc(var(--tampoW) * .1); left: calc(var(--tampoW) * .022); }
   #minhaMao .carta .big { font-size: calc(var(--tampoW) * .14); right: calc(var(--tampoW) * .02); bottom: calc(var(--tampoW) * .008); }
@@ -752,8 +757,8 @@
   #monte, #espMonte { position:absolute; left:38%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
   .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .129); margin:0 auto; transition: transform .12s, filter .12s; }
   #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .129); }
-  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .112); border-radius: calc(var(--tampoW) * .018); }
-  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .112); border-radius: calc(var(--tampoWEsp) * .018); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .112); border-radius: 1px; }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .112); border-radius: 1px; }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
