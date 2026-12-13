@@ -16,7 +16,9 @@
      gigantes com a mesa pequena). A referência continua sendo a largura
      PRÉ-AUMENTO da mesa (fórmula antiga, ver larguraVirtualMesa); o que
      mudou (pedido do Loy, 2026-12-12, modelo do print do Clube) são as
-     FRAÇÕES: cartas MAIS QUADRADAS (proporção ~0,93 largura:altura) e a
+     FRAÇÕES: cartas de proporção ~0,93 largura:altura até a rodada
+     do "caber na tela" (2026-12-12), quando o Loy pediu cartas
+     RETANGULARES de verdade (~0,80 — só as alturas mudaram) e a
      carta da mão MAIOR (~.23 da referência ≈ 85px na tela dele). */
   :root { --tampoW: 340px; --tampoWEsp: 320px; }
   body {
@@ -436,7 +438,7 @@
      cinza = empate, apagada = vaza ainda não jogada). Bem mais baixa
      que a caixa antiga (~52px no total) — tela limpa, mesa maior. */
   .tentoBox {
-    position:absolute; top:6px; right:6px; z-index:40; width:178px;
+    position:absolute; top:10px; right:10px; z-index:40; width:178px;
     border-radius:9px; overflow:hidden; border:2px solid #d8c690;
     box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
   }
@@ -591,20 +593,23 @@
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
-  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .088); border-radius: 1px; }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .103); border-radius: 1px; }
   #espViraBox { left: calc(38% - var(--tampoWEsp) * .157); }
-  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .088); border-radius: 1px; }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .103); border-radius: 1px; }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .034); }
   #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .044); }
   /* Carta JOGADA amarrada à mesa: ~82% da largura da carta da mão
-     (.189 da referência) e na MESMA proporção quase quadrada (~0,93)
-     — a altura fica .203 porque .189/0,93 = .203. A carta preenche o
-     slot; as fontes acompanham a nova largura (×~1,35).
+     (.189 da referência) e na proporção RETANGULAR nova (~0,80,
+     pedido do Loy 2026-12-12 — a de ~0,93 ainda parecia quadrada
+     demais pra ele): a altura fica .236 porque .189/0,80 = .236.
+     As LARGURAS de todas as cartas NÃO mudaram nesta rodada — só
+     as alturas. A carta preenche o slot; as fontes acompanham a
+     largura (×~1,35).
      SEM PONTILHADO (pedido do Loy, 2026-12-12): o espaço vazio não
      desenha NADA — a carta jogada aparece direto sobre o tampo. */
-  .slot { position:absolute; width: calc(var(--tampoW) * .189); height: calc(var(--tampoW) * .203); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
-  #espCentro .slot { width: calc(var(--tampoWEsp) * .189); height: calc(var(--tampoWEsp) * .203); border-radius: 1px; }
+  .slot { position:absolute; width: calc(var(--tampoW) * .189); height: calc(var(--tampoW) * .236); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
+  #espCentro .slot { width: calc(var(--tampoWEsp) * .189); height: calc(var(--tampoWEsp) * .236); border-radius: 1px; }
   .slot .carta { width: 100%; height: 100%; }
   #centro .carta .v { font-size: calc(var(--tampoW) * .07); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .018); }
   #centro .carta .n { font-size: calc(var(--tampoW) * .054); top: calc(var(--tampoW) * .08); left: calc(var(--tampoW) * .018); }
@@ -615,11 +620,21 @@
   /* Posições DENTRO do #centro (a caixa do losango interno): os % são
      calculados pra o centro da carta cair nas coordenadas do tampo da
      foto — baixo (50%,63,6%), topo (50%,25,9%), esq (31%,44,7%),
-     dir (69%,44,7%) na tela recortada. */
-  .slot-baixo { left:50%; top:83.3%; transform:translate(-50%,-50%); }
-  .slot-topo  { left:50%; top:16.7%; transform:translate(-50%,-50%); }
-  .slot-esq   { left:20.3%; top:50%; transform:translate(-50%,-50%); }
-  .slot-dir   { left:79.7%; top:50%; transform:translate(-50%,-50%); }
+     dir (69%,44,7%) na tela recortada.
+     AFASTAMENTO (rodada do "caber na tela", 2026-12-12): com as
+     cartas RETANGULARES (altura /0,80) e a mesa MENOR, os centros
+     documentados fariam as cartas jogadas se encostarem (a largura/
+     altura da carta é fixa em px — referência virtual — e os centros
+     são % de uma mesa menor). Os slots abriram o mínimo pra manter
+     ≥2px entre cartas vizinhas nos modelos 915×412 e 890×400:
+     topo 16,7→13,2%, baixo 83,3→86,8%, esq 20,3→14,8%, dir
+     79,7→85,2% do #centro. Centros resultantes no tampo: baixo
+     (50%,65,5%), topo (50%,24,0%), esq (27,5%,44,7%), dir
+     (72,5%,44,7%) — cada carta segue na frente do seu jogador. */
+  .slot-baixo { left:50%; top:86.8%; transform:translate(-50%,-50%); }
+  .slot-topo  { left:50%; top:13.2%; transform:translate(-50%,-50%); }
+  .slot-esq   { left:14.8%; top:50%; transform:translate(-50%,-50%); }
+  .slot-dir   { left:85.2%; top:50%; transform:translate(-50%,-50%); }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
   /* Destaque da carta que está GANHANDO a vaza: o brilho mora na
      própria carta (box-shadow abaixo) — o slot não desenha contorno
@@ -640,7 +655,7 @@
      retangular de quina reta, igual às do print do Clube. Só as
      cartas mudaram — botões e caixas seguem arredondados. */
   .carta {
-    width: 62px; height: 67px; border-radius: 1px; background: #fdfdf8; color:#161616;
+    width: 62px; height: 78px; border-radius: 1px; background: #fdfdf8; color:#161616;
     position: relative; flex: 0 0 auto; user-select:none;
     box-shadow: 0 2px 6px rgba(0,0,0,.35); font-weight: 800;
   }
@@ -659,21 +674,22 @@
        igual às cartas do print do Clube. */
     border: 2px solid #f5f5f0;
   }
-  .carta.mini { width: 24px; height: 26px; border-radius: 1px; border-width: 2px; }
+  .carta.mini { width: 24px; height: 30px; border-radius: 1px; border-width: 2px; }
   /* Leque de versos dos outros jogadores: também amarrado à mesa (6% de
-     largura; altura na proporção nova ~0,93: .06/0,93 ≈ .065). */
-  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .065); border-radius: 1px; }
-  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .065); border-radius: 1px; }
-  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .068); }
-  #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .068); }
+     largura; altura na proporção retangular nova ~0,80: .06/0,80 = .075). */
+  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .075); border-radius: 1px; }
+  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .075); border-radius: 1px; }
+  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .08); }
+  #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .08); }
   .carta.coberta { transform: rotate(180deg); }
   /* Minha mão amarrada à mesa: cada carta = 23% da largura de
      referência (≈85px na tela do Loy, o tamanho das cartas do print
-     do Clube) e QUASE QUADRADA (proporção ~0,93: altura .23/0,93
-     ≈ .247). As cartas ficam SOBREPOSTAS em leque (ver a regra do
+     do Clube) e RETANGULAR (proporção ~0,80, pedido do Loy
+     2026-12-12: altura .23/0,80 ≈ .288 — a de ~0,93 ainda parecia
+     quadrada demais pra ele). As cartas ficam SOBREPOSTAS em leque (ver a regra do
      margin-left negativo junto das cartas da mão): a fileira inteira
      ocupa MENOS largura que as 3 cartas antigas lado a lado. */
-  #minhaMao { display:flex; justify-content:center; gap:0; margin-top:0; min-height: calc(var(--tampoW) * .254); align-items:flex-start; }
+  #minhaMao { display:flex; justify-content:center; gap:0; margin-top:0; min-height: calc(var(--tampoW) * .29); align-items:flex-start; }
   /* FAIXA INFERIOR DO JOGADOR: meu bloco (avatar + nome), botão ENCOBERTA e
      minhas cartas, LADO A LADO no fluxo, com espaçamento real — nada absoluto
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
@@ -711,7 +727,7 @@
     box-shadow:0 0 0 3px rgba(255,138,61,.5), 0 6px 16px rgba(0,0,0,.45);
   }
   #btnCoberta.desabilitado { opacity:.45; filter:grayscale(.75); }
-  #minhaMao .carta { width: calc(var(--tampoW) * .23); height: calc(var(--tampoW) * .247); border-radius: 1px; cursor:pointer; transition: transform .12s; }
+  #minhaMao .carta { width: calc(var(--tampoW) * .23); height: calc(var(--tampoW) * .288); border-radius: 1px; cursor:pointer; transition: transform .12s; }
   #minhaMao .carta .v { font-size: calc(var(--tampoW) * .088); top: calc(var(--tampoW) * .014); left: calc(var(--tampoW) * .022); }
   #minhaMao .carta .n { font-size: calc(var(--tampoW) * .064); top: calc(var(--tampoW) * .1); left: calc(var(--tampoW) * .022); }
   #minhaMao .carta .big { font-size: calc(var(--tampoW) * .14); right: calc(var(--tampoW) * .02); bottom: calc(var(--tampoW) * .008); }
@@ -755,10 +771,10 @@
      arrasto, então o monte nunca intercepta clique de ninguém.
      O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
   #monte, #espMonte { position:absolute; left:38%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
-  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .129); margin:0 auto; transition: transform .12s, filter .12s; }
-  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .129); }
-  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .112); border-radius: 1px; }
-  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .112); border-radius: 1px; }
+  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .15); margin:0 auto; transition: transform .12s, filter .12s; }
+  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .15); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .13); border-radius: 1px; }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .13); border-radius: 1px; }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
@@ -831,17 +847,23 @@
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
   /* ENCERRAR PARTIDA PERTO DO TENTO, COM "SAIR" ESCRITO EMBAIXO
      (pedido do Loy, 2026-12-12): o botão REDONDO com o 🏁 voltou pro
-     canto superior DIREITO, logo ABAIXO da caixinha do Tento
-     (centrado sob ela: a Tento tem 178px em right:6px, então o
-     invólucro de 56px fica em right:67px), com a palavra "SAIR" em
-     letras pequenas embaixo dele. Histórico: ele já morou embaixo do
-     Tento, foi pro canto superior esquerdo na rodada da tela limpa
-     (posição do ✕ do print) e agora volta pra perto do Tento a
-     pedido do Loy. O comportamento é o de sempre: abre o modal de
+     canto superior DIREITO, logo ABAIXO da caixinha do Tento,
+     com a palavra "SAIR" em letras pequenas embaixo dele.
+     Histórico: ele já morou embaixo do Tento, foi pro canto
+     superior esquerdo na rodada da tela limpa (posição do ✕ do
+     print) e voltou pra perto do Tento a pedido do Loy.
+     RODADA DO "CABER NA TELA" (2026-12-12): o Loy pediu o SAIR
+     "um pouco mais perto do canto" — o invólucro saiu do centro
+     da Tento (right:67px) pro canto (right:10px, alinhado com a
+     borda direita da Tento, que também foi de right:6 pra 10px),
+     e o top desceu 64→68px: a Tento ganhou respiro no topo
+     (top:6→10px, ~53px de altura → fundo em ~63px) e o SAIR fica
+     5px abaixo dela, sem encostar e sem cortar no topo.
+     O comportamento é o de sempre: abre o modal de
      confirmação. Higiene de toque: o invólucro é transparente; só o
      botão recebe (a palavra SAIR não é botão). */
   #encerrarTopo {
-    position:absolute; top:64px; right:67px; z-index:40;
+    position:absolute; top:68px; right:10px; z-index:40;
     display:flex; flex-direction:column; align-items:center; gap:2px;
     pointer-events:none;
   }
@@ -980,7 +1002,7 @@
      da #maoLinha), então a mesa do espectador ganha respiro embaixo; e o
      topo tem o botão de voltar + o selo "👀 Assistindo". */
   #espMesa { margin-bottom: 108px; }
-  #espTopo { display:flex; align-items:center; gap:10px; margin: 2px 0 10px; }
+  #espTopo { display:flex; align-items:center; gap:10px; margin: 2px 0 6px; }
   #btnSairEsp { flex:0 0 auto; }
   #espSelo {
     font-weight:900; font-size:14px; color:#ffe9a8; letter-spacing:.3px;
@@ -1115,7 +1137,20 @@
        (na tela do Loy a mesa vai de ~456 pra ~480px de largura).
        As cartas derivam do --tampoW (referência virtual, fórmula
        antiga) nas frações NOVAS desta rodada — mão .23, jogadas
-       .189, tudo na proporção ~0,93. */
+       .189, tudo na proporção ~0,93.
+       MESA MENOR — RODADA DO "CABER NA TELA" (2026-12-12, print do
+       Loy: vértice cortando em cima, pernas cortando embaixo, Tento
+       cortado): a mesa DIMINUIU pra caber INTEIRA entre a faixa de
+       cima e a fileira da mão, sem rolagem. O desconto de altura
+       88→192px e o teto 1000→680px saem da pilha REAL da tela
+       (barra online ~27 + padding 4 + margem 36 + mesa + folga 6 +
+       fileira da mão ~107 + padding 6 ≤ altura da tela), já com as
+       cartas RETANGULARES (~0,80) desta rodada — a fileira da mão
+       ficou ~15px mais alta e comeu parte do desconto. Conferido
+       nos modelos 915×412 (mesa ~326×220, pilha ~406) e 890×400
+       (mesa ~308×208, pilha ~390): mesa inteira, Tento inteiro,
+       mão e botões inteiros. As cartas NÃO mudam com a mesa: a
+       referência virtual (larguraVirtualMesa) é a mesma. */
     /* CENTRO UM POUCO PRA ESQUERDA (pedido do Loy, 2026-12-12): o
        lado direito concentra Tento + botões de ação e o centro
        parecia deslocado pra direita — a mesa (e tudo dentro dela:
@@ -1123,18 +1158,26 @@
        ~3,5% da largura da tela pra esquerda via left relativo
        (a caixa é position:relative; o arrasto mede por
        getBoundingClientRect, então acompanha o deslocamento). */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 88px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 192px) * 1.4801), calc(100dvw - 70px), 680px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
        desconto 215→192px, teto 780→860px. Rodada do leque: desconto
-       192→176px, teto 860→900px (na tela do Loy: ~326→~349px). */
-    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 176px) * 1.4801), calc(100dvw - 40px), 900px); min-width: 176px; margin: 40px auto 108px; left: -3.5vw; }
-    /* Respiro à direita da fileira da mão em paisagem: os botões de
-       ação ficam no canto inferior direito — a fileira (avatar +
-       ENCOBERTA + cartas) centra no espaço que sobra e a última
-       carta nunca fica embaixo deles. */
-    #maoLinha { padding-right: 248px; }
+       192→176px, teto 860→900px (na tela do Loy: ~326→~349px).
+       RODADA DO "CABER NA TELA" (2026-12-12): o espectador também
+       DIMINUIU no mesmo passo — desconto 176→234px, teto 900→680px,
+       margens 40→38px (topo) e 108→100px (embaixo; o jogador de
+       baixo pendurado ocupa ~95px no pior caso) e a faixa #espTopo
+       apertou a margem de baixo (10→6px). Pilha conferida nos
+       modelos 915×412 (~402) e 890×400 (~390). */
+    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 234px) * 1.4801), calc(100dvw - 40px), 680px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
+    /* FILEIRA DA MÃO PRA ESQUERDA (pedido do Loy, 2026-12-12):
+       a fileira de baixo inteira (meu avatar+nome + VIRAR + cartas)
+       encosta na ESQUERDA, liberando o lado direito pra barra de
+       ações descer até a altura das cartas sem cobrir a carta da
+       direita. O respiro de 248px à direita continua como reserva
+       da barra. */
+    #maoLinha { padding-right: 248px; justify-content: flex-start; }
     /* Barra de ações na MESMA linha de base da fileira da mão: em
        paisagem o padding-bottom da #telaJogo é 6px, então o bottom
        da barra (absolute) é 6px — base dos botões = base das cartas
@@ -1172,16 +1215,19 @@
     #lateralJogo .ze { font-size: 17px; }
   }
 
-  /* Paisagem ESTREITA (≤840px): não cabe o respiro de 248px ao lado
-     da mão sem quebrar a fileira — então a barra de ações SOBE pra
-     cima da faixa da mão (bottom:106px), flutuando sobre o canto
-     inferior direito da mesa (só perna/feltro vazio na foto, nenhum
-     elemento de jogo ali), com os botões um pouco menores e os 3
-     numa linha só. A fileira da mão fica livre, sem reserva. */
+  /* Paisagem ESTREITA (≤840px): a barra de ações fica na MESMA
+     altura da fileira da mão, como na paisagem larga (pedido do
+     Loy, 2026-12-12 — antes ela flutuava no meio da lateral
+     direita, bottom:106px). Quem libera o espaço é a fileira da
+     mão encostada na esquerda (ver #maoLinha na paisagem geral):
+     mesmo com a tela estreita, a fileira termina bem antes da
+     zona da barra (244px à direita), então a barra desce pra
+     base das cartas sem cobrir a carta da direita — e volta a
+     quebrar pra segunda linha (regra base do #acoes) quando os
+     3 botões não cabem numa linha só. Botões um pouco menores. */
   @media (orientation: landscape) and (max-width: 840px) {
     #maoLinha { padding-right: 0; }
-    #acoesBar { bottom: 106px; }
-    #acoes { flex-wrap: nowrap; max-width: none; }
+    #acoesBar { bottom: 6px; }
     #acoes button { min-width: 92px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
     #acoes .btn-truco { font-size: 16px; }
     #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
@@ -2922,8 +2968,9 @@ function mostrarTela(id){
 
 /* ESCALA DA MESA: publica nas variáveis --tampoW/--tampoWEsp a largura
    de REFERÊNCIA (larguraVirtualMesa), da qual TODOS os tamanhos de
-   carta derivam (mão .23, jogadas .189, monte .12, vira .082, leques
-   .06 — tudo na proporção ~0,93). É a correção da causa do bug das
+   carta derivam (larguras: mão .23, jogadas .189, monte .12, vira
+   .082, leques .06; alturas = largura/0,80 desde a rodada do "caber
+   na tela", 2026-12-12). É a correção da causa do bug das
    cartas gigantes: tamanho de carta não é mais px solto. */
 /* ============ COR DA MESA (a foto tem 3 cores) ============
    A cor é da PARTIDA e igual pra todos: sorteada quando uma partida
@@ -2949,15 +2996,18 @@ function aplicarCorMesa(el, cor){
 /* A REFERÊNCIA DAS CARTAS é a largura que a mesa TERIA pela fórmula
    ANTIGA (a de antes dos aumentos): o --tampoW publica esse valor e
    TODOS os tamanhos de carta derivam dele em frações fixas — assim a
-   mesa (elemento) pode crescer rodada após rodada sem as cartas
-   descasarem dela. HISTÓRICO das frações: até a rodada da tela limpa
-   valia a regra "cartas congeladas" (mão .17, jogadas .14, proporção
-   ~0,69); na rodada do leque (2026-12-12) o Loy SUBSTITUIU a regra
-   pelo modelo do print do Clube: cartas QUASE QUADRADAS (proporção
-   ~0,93) e a mão do tamanho da foto — mão .23 (≈85px na tela dele),
-   jogadas .189 (~82% da mão), monte .12, vira .082, leques .06, com
-   as alturas = largura/0,93. A LOGO é 22% do elemento da mesa e
-   cresce junto com ele. */
+   mesa (elemento) pode crescer ou DIMINUIR rodada após rodada sem
+   as cartas descasarem dela. HISTÓRICO das frações: até a rodada da
+   tela limpa valia a regra "cartas congeladas" (mão .17, jogadas
+   .14, proporção ~0,69); na rodada do leque (2026-12-12) o Loy
+   SUBSTITUIU a regra pelo modelo do print do Clube: cartas QUASE
+   QUADRADAS (proporção ~0,93) e a mão do tamanho da foto — mão .23
+   (≈85px na tela dele), jogadas .189 (~82% da mão), monte .12,
+   vira .082, leques .06, com as alturas = largura/0,93; na rodada
+   do "caber na tela" (2026-12-12) as LARGURAS ficaram e as alturas
+   viraram largura/0,80 (cartas RETANGULARES: mão .288, jogadas
+   .236, monte .15/.13, vira .103, leques .075). A LOGO é 22% do
+   elemento da mesa e cresce junto com ele. */
 function larguraVirtualMesa(esp){
   const vw = window.innerWidth, vh = window.innerHeight;
   if (esp) return Math.max(176, Math.min((vh - 215) * 1.2576, vw - 70, 640)); // fórmula antiga do espectador
