@@ -525,6 +525,24 @@
   }
   #apostaAvisoEspera { margin-top: 16px; }
   #apostaAvisoEntrada { margin-bottom: 12px; }
+  /* ALERTA DE PARTIDA RÁPIDA no lobby (pedido do Loy, 00:26): banner
+     dourado chamativo — com um brilho que pulsa de leve — que aparece
+     no topo do lobby quando alguém entra na fila rápida, chamando
+     quem está livre pra entrar. SEM som, só visual. Os botões são
+     Entrar (dourado) e Ignorar (fantasma escuro, pra ler no dourado). */
+  #alertaRapida {
+    margin-top: 14px; text-align: center; border-radius: 14px; padding: 14px 12px;
+    background: linear-gradient(180deg,#ffe9a8,#f5b921 60%,#e0a50c);
+    border: 2px solid #b57f0e; color: #4a2f00;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6);
+    animation: alertaRapidaPulso 1.6s ease-in-out infinite;
+  }
+  @keyframes alertaRapidaPulso {
+    0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,.45), 0 0 0 0 rgba(245,185,33,0), inset 0 1px 0 rgba(255,255,255,.6); }
+    50%      { box-shadow: 0 4px 14px rgba(0,0,0,.45), 0 0 22px 4px rgba(245,185,33,.55), inset 0 1px 0 rgba(255,255,255,.6); }
+  }
+  #alertaRapidaTexto { font-weight: 800; font-size: 17px; line-height: 1.35; margin-bottom: 10px; }
+  #alertaRapida .btn-ghost { background: rgba(74,47,0,.14); color: #4a2f00; box-shadow: inset 0 0 0 2px rgba(74,47,0,.45); }
   /* Título da sala de espera: o tamanho morava inline no HTML e passou
      pra cá, pra compactação por altura (abaixo) poder reduzi-lo sem
      precisar de !important. */
@@ -1282,6 +1300,29 @@
      pontinho; mora no fim do cartão de assentos da espera. */
   #btnVozEspera { width: 100%; margin-top: 8px; }
   #btnVozCancela { background: rgba(140,16,16,.7); }
+  /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
+     Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
+     Volume LADO A LADO — a linha tem a mesma altura de quando era
+     só o alto-falante, então o cartão de assentos NÃO cresce (a
+     sala continua cabendo sem rolar nas telas baixas). */
+  #espVozLinha { display: flex; gap: 8px; margin-top: 8px; }
+  #espVozLinha #btnVozEspera, #espVozLinha #btnVolumeEspera { flex: 1 1 0; width: auto; margin-top: 0; }
+  /* Painelzinho do volume: slider horizontal + a porcentagem, no
+     mesmo padrão visual do painel de sinais (fundo escuro, borda
+     dourada). No JOGO ele encosta na coluna lateral (left:66px,
+     como o dos sinais); na ESPERA ele flutua centrado embaixo —
+     nos dois casos é position:fixed DENTRO da própria tela, então
+     some junto com ela ao trocar de tela, sem ocupar espaço no
+     layout de nenhuma das duas. */
+  .volumePainel {
+    position: fixed; left: 66px; bottom: 12px; z-index: 85;
+    align-items: center; gap: 10px;
+    background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
+    border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+  }
+  .volumePainel input[type="range"] { width: 170px; accent-color: #ffd21a; cursor: pointer; }
+  .volumePainel .volumePct { font-size: 13px; font-weight: 800; color: #ffe9a8; min-width: 42px; text-align: right; }
+  #volumePainelEspera { left: 50%; transform: translateX(-50%); bottom: 16px; }
   /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
   #vozSelo {
     position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
@@ -1483,12 +1524,15 @@
     #jogBaixo { width: auto; min-width: 104px; }
     #jogBaixo .nome { max-width: 180px; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
-    /* Coluna lateral compacta em paisagem: as 7 posições (6
-       provocações + Falar) um pouco mais apertadas pra coluna
-       inteira caber na altura sem brigar com a mesa maior */
-    #lateralJogo { gap: 6px; }
+    /* Coluna lateral compacta em paisagem: as posições um pouco
+       mais apertadas pra coluna inteira caber na altura sem brigar
+       com a mesa maior. Com o botão 🎚️ Volume a coluna ganhou mais
+       uma posição (7 zoações + Sinais + Som + Volume): gap e emoji
+       um fio menores pra ela continuar cabendo inteira mesmo no
+       viewport mais baixo (~345px, Chrome com a barra visível). */
+    #lateralJogo { gap: 4px; }
     #lateralJogo button { padding: 5px 2px; }
-    #lateralJogo .ze { font-size: 17px; }
+    #lateralJogo .ze { font-size: 16px; }
   }
 
   /* Paisagem ESTREITA (≤840px): a barra de ações fica na MESMA
@@ -1531,6 +1575,17 @@
   <!-- Título da inicial = a faixa que o Loy mandou (2026-12-12): a placa
        verde/dourada "COPO SUJO" sobre madeira, imagem inteira sem recorte -->
   <img class="faixaTitulo" src="faixa-copo-sujo.jpg" alt="COPO SUJO">
+
+  <!-- ALERTA DE PARTIDA RÁPIDA (pedido do Loy, 00:26): escondido por
+       padrão; quem pinta/esconde é o avaliarAlertaRapida() — aparece
+       quando alguém está na fila rápida e eu estou livre no lobby. -->
+  <div id="alertaRapida" style="display:none">
+    <div id="alertaRapidaTexto"></div>
+    <div class="row">
+      <button id="btnAlertaEntrar" class="btn-gold" type="button">Entrar</button>
+      <button id="btnAlertaIgnorar" class="btn-ghost" type="button">Ignorar</button>
+    </div>
+  </div>
 
   <!-- Perfil em DESTAQUE no centro, logo embaixo do título (pedido do
        Loy, 2026-12-12): a foto um pouco MAIOR e o nome do jogador
@@ -1601,8 +1656,14 @@
            23:13): a conversa automática vale aqui também, então o
            controle mora aqui — botão gêmeo do 🔊 do jogo (mesmo corte,
            mesma preferência salva, mesmo pontinho vermelho); quem
-           pinta os dois é o atualizarBotaoVoz. -->
-      <button id="btnVozEspera" class="btn-ghost" type="button"><span class="ze">🔊</span> <span id="btnVozEsperaTxt">Som</span><span class="vozPonto"></span></button>
+           pinta os dois é o atualizarBotaoVoz. Na mesma linha, o
+           🎚️ Volume (2026-12-13): lado a lado pra linha NÃO crescer
+           (a sala cabe sem rolar como sempre); tocar abre o
+           #volumePainelEspera com o slider do volume da conversa. -->
+      <div id="espVozLinha">
+        <button id="btnVozEspera" class="btn-ghost" type="button"><span class="ze">🔊</span> <span id="btnVozEsperaTxt">Som</span><span class="vozPonto"></span></button>
+        <button id="btnVolumeEspera" class="btn-ghost" type="button">🎚️ Volume</button>
+      </div>
     </div>
     <div id="espAcoes">
       <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
@@ -1611,6 +1672,14 @@
       <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
     </div>
+  </div>
+  <!-- Painelzinho do VOLUME na espera (botão 🎚️ da linha de voz):
+       slider + porcentagem; flutua (fixed) sem mexer no layout da
+       sala; o slider é gêmeo do slider do jogo — os dois movem o
+       MESMO volume salvo. -->
+  <div id="volumePainelEspera" class="volumePainel" style="display:none">
+    <input type="range" id="vozVolumeSliderEspera" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
+    <span class="volumePct" id="vozVolumePctEspera">100%</span>
   </div>
 </div>
 
@@ -1744,6 +1813,12 @@
          de propósito: a fiação da zoação só liga os [data-zoa] da
          coluna, e o alto-falante não é provocação. -->
     <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
+    <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): botão 🎚️
+         logo depois do alto-falante; tocar abre o #volumePainel
+         (slider) encostado na coluna. Só regula quanto ELE ouve os
+         outros — microfone e corte (🔊/🔇) não mudam. SEM data-zoa
+         de propósito, igual ao alto-falante. -->
+    <button type="button" id="btnVolume"><span class="ze">🎚️</span><span class="zt">Volume</span></button>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
@@ -1757,6 +1832,16 @@
     <button type="button" data-sinal="🔥|Mão forte"><span class="se">🔥</span><span class="st2">Mão forte</span></button>
     <button type="button" data-sinal="⬆️|Pode trucar"><span class="se">⬆️</span><span class="st2">Pode trucar</span></button>
     <button type="button" data-sinal="✋|Segura"><span class="se">✋</span><span class="st2">Segura</span></button>
+  </div>
+
+  <!-- PAINELZINHO DO VOLUME: abre pelo botão 🎚️ da coluna; o
+       slider regula NA HORA o volume das vozes que ele ouve e a
+       preferência fica salva no aparelho. Mora dentro da #telaJogo
+       (some junto com ela), encostado na coluna como o painel de
+       sinais — abrir um fecha o outro. -->
+  <div id="volumePainel" class="volumePainel" style="display:none">
+    <input type="range" id="vozVolumeSlider" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
+    <span class="volumePct" id="vozVolumePct">100%</span>
   </div>
 
 </div>
@@ -3427,6 +3512,11 @@ function mostrarTela(id){
   // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
   // nas outras telas a foto some (espera/fim no verde, jogo no cinza)
   document.body.classList.toggle('noLobby', id === 'telaLobby');
+  // Alerta de partida rápida: toda troca de tela reavalia — entrou
+  // numa mesa/fila, o alerta some; voltou pro lobby livre, ele
+  // reaparece se o convite ainda estiver vivo (bloco dos convites
+  // carrega depois; o typeof protege as primeiras chamadas).
+  if (typeof avaliarAlertaRapida === 'function') avaliarAlertaRapida();
   // Véu global de paisagem: toda troca de tela reavalia na hora (em
   // retrato cobre qualquer tela FORA do lobby — a inicial é livre;
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
@@ -4146,6 +4236,7 @@ document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
 $('btnSinal').onclick = () => {
   const p = $('sinalPainel');
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
+  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // sinais e volume dividem o canto: um aberto fecha o outro
 };
 document.querySelectorAll('#sinalPainel button[data-sinal]').forEach(b => {
   b.onclick = () => {
@@ -4217,6 +4308,15 @@ let vozSeloTimer = null;
    (getUserMedia pendente) — trava contra tentativas duplicadas. */
 let vozCortada = false;
 try { vozCortada = localStorage.getItem('truco_voz_cortada') === '1'; } catch(e) {}
+/* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
+   vozVolume (0..1): quanto ELE ouve os outros — os <audio> dos
+   pares do ao vivo (WebRTC) e o player dos pedacinhos nascem e
+   vivem com este volume. Fica LEMBRADO no aparelho (localStorage)
+   entre mesas e sessões. NÃO mexe no microfone dele nem no corte:
+   🔇 cortado continua MUDO mesmo com o volume em 100% (quem manda
+   no mudo é o muted do aplicarCorteVoz; volume é outra camada). */
+let vozVolume = 1;
+try { const vv = parseFloat(localStorage.getItem('truco_voz_volume')); if (!isNaN(vv)) vozVolume = Math.min(1, Math.max(0, vv)); } catch(e) {}
 let vozMicNegado = false;
 let vozAutoTentando = false;
 
@@ -4252,6 +4352,7 @@ function mostrarSeloVoz(nome){
 function tocarVoz(v){
   if (vozCortada) return; // 🔇 cortado: não ouço os pedacinhos de ninguém
   if (!vozPlayer) vozPlayer = new Audio();
+  vozPlayer.volume = vozVolume; // pedacinhos tocam no volume salvo da conversa
   try {
     vozPlayer.src = 'data:' + (v.mime || 'audio/webm') + ';base64,' + v.audio;
     const p = vozPlayer.play();
@@ -4331,6 +4432,37 @@ function aplicarCorteVoz(){
     });
   }
   atualizarBotaoVoz();
+}
+
+/* Aplica o volume salvo em TODOS os áudios de escuta que existem
+   AGORA: o player dos pedacinhos e o <audio> de cada par do ao
+   vivo. Quem nasce depois pega o valor no nascimento (no ontrack
+   do ao vivo e no tocarVoz dos pedacinhos). */
+function aplicarVolumeVoz(){
+  if (vozPlayer){ try { vozPlayer.volume = vozVolume; } catch(e){} }
+  if (typeof livePares !== 'undefined' && livePares){
+    Object.keys(livePares).forEach(dev => {
+      const par = livePares[dev];
+      if (par && par.audioEl){ try { par.audioEl.volume = vozVolume; } catch(e){} }
+    });
+  }
+}
+
+/* Mexeu num dos sliders (jogo ou espera — são GÊMEOS do mesmo
+   volume): guarda a preferência no aparelho, sincroniza os dois
+   sliders/porcentagens e aplica NA HORA nos áudios existentes. */
+function definirVolumeVoz(pct){
+  vozVolume = Math.min(1, Math.max(0, pct / 100));
+  try { localStorage.setItem('truco_voz_volume', String(vozVolume)); } catch(e) {}
+  sincronizarVolumeVoz();
+  aplicarVolumeVoz();
+}
+function sincronizarVolumeVoz(){
+  const pct = Math.round(vozVolume * 100);
+  [['vozVolumeSlider', 'vozVolumePct'], ['vozVolumeSliderEspera', 'vozVolumePctEspera']].forEach(par => {
+    const s = $(par[0]); if (s) s.value = pct;
+    const t = $(par[1]); if (t) t.textContent = pct + '%';
+  });
 }
 
 /* ===== GATILHO AUTOMÁTICO DA CONVERSA =====
@@ -4516,6 +4648,24 @@ function podarVoz(){
 $('btnVoz').onclick = () => { alternarCorteVoz(); };
 $('btnVozEspera').onclick = () => { alternarCorteVoz(); }; // gêmeo da sala de espera: mesmo corte/preferência
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
+/* Volume da conversa: os botões 🎚️ (jogo e espera) abrem/fecham o
+   painelzinho do slider da PRÓPRIA tela e fecham o da outra (e o
+   de sinais, que divide o canto com o do jogo); arrastar qualquer
+   slider muda o volume na hora e salva (definirVolumeVoz). */
+function alternarPainelVolume(painelId, outroId){
+  const p = $(painelId); if (!p) return;
+  const aberto = p.style.display !== 'none' && p.style.display !== '';
+  p.style.display = aberto ? 'none' : 'flex';
+  if (!aberto){
+    const o = $(outroId); if (o) o.style.display = 'none';
+    const sp = $('sinalPainel'); if (sp) sp.style.display = 'none';
+  }
+}
+$('btnVolume').onclick = () => { alternarPainelVolume('volumePainel', 'volumePainelEspera'); };
+$('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', 'volumePainel'); };
+$('vozVolumeSlider').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); };
+$('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); };
+try { sincronizarVolumeVoz(); } catch(e) {} // sliders já nascem na preferência salva
 try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava lembrado, o botão já abre 🔇
 
 /* ============================ VOZ AO VIVO (WebRTC) ============================
@@ -4705,6 +4855,7 @@ function criarParLive(dev){
       par.audioEl = document.createElement('audio');
       par.audioEl.autoplay = true;
       par.audioEl.muted = vozCortada; // nasce já respeitando o alto-falante
+      par.audioEl.volume = vozVolume; // e já no volume salvo da conversa
       par.audioEl.style.display = 'none';
       document.body.appendChild(par.audioEl);
     }
@@ -6181,7 +6332,7 @@ function entrarNaFilaRapida(variante, tamanho){
   if (!exigirDb()){ limparCliquesRapida(); return; }
   if (fila){ limparCliquesRapida(); return; }
   const opcao = rapidaOpcaoAtual();
-  fila = { opcao: opcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, ouvinte: null, batidaId: null, relogioId: null };
+  fila = { opcao: opcao, variante: variante, tamanho: tamanho, desde: Date.now(), expirou: false, pareando: false, refEu: null, refVar: null, refConvite: null, ouvinte: null, batidaId: null, relogioId: null };
   window.filaTelaAtiva = true;
   $('filaStatus').textContent = '🔍 Procurando jogadores…';
   $('filaVariante').textContent = (variante === 'paulista' ? 'Paulista' : 'Mineira') + ' · ' + tamanho + ' jogadores';
@@ -6195,7 +6346,20 @@ function entrarNaFilaRapida(variante, tamanho){
   fila.refVar = refFilaOpcao(opcao);
   refEu.onDisconnect().remove(); // fechou o app na fila: a entrada some sozinha
   refEu.set({ nome: meuNome, ts: Date.now(), desde: fila.desde }).catch(function(){});
-  fila.batidaId = setInterval(() => { if (fila && fila.refEu) fila.refEu.update({ ts: Date.now() }).catch(function(){}); }, FILA_BATIDA_MS);
+  // CONVITE do alerta (pedido do Loy, 00:26): entrar na fila também me
+  // anuncia em /mesas/_convites — quem está livre no lobby vê o alerta
+  // e pode entrar na minha fila. O ts renova junto do heartbeat da
+  // fila; o `desde` fica fixo (é a identidade do convite: ignorar um
+  // convite é ignorar ESTE desde). Apaga ao sair da fila
+  // (encerrarFilaLocal) e no onDisconnect, como a entrada da fila.
+  const refConvite = db.ref('mesas/_convites/' + meuDeviceId);
+  fila.refConvite = refConvite;
+  refConvite.onDisconnect().remove();
+  refConvite.set({ nome: meuNome, variante: variante, tamanho: tamanho, ts: Date.now(), desde: fila.desde }).catch(function(){});
+  fila.batidaId = setInterval(() => {
+    if (fila && fila.refEu) fila.refEu.update({ ts: Date.now() }).catch(function(){});
+    if (fila && fila.refConvite) fila.refConvite.update({ ts: Date.now() }).catch(function(){});
+  }, FILA_BATIDA_MS);
   fila.relogioId = setInterval(atualizarRelogioFila, 250);
   fila.ouvinte = snap => processarFila(snap.val() || {});
   fila.refVar.on('value', fila.ouvinte);
@@ -6215,6 +6379,10 @@ function encerrarFilaLocal(){
   limparCliquesRapida(); // fila fechou (mesa montada/cancelada): o botão 1x1/2x2 volta ao verde
   if (!fila) return;
   const f = fila; fila = null;
+  // Saiu da fila (pareou, cancelou ou o robô entrou): o CONVITE do
+  // alerta apaga junto — ninguém pode ser chamado pra uma fila que
+  // não existe mais. TODOS os caminhos de saída passam por aqui.
+  if (f.refConvite){ f.refConvite.onDisconnect().cancel().catch(function(){}); f.refConvite.remove().catch(function(){}); f.refConvite = null; }
   if (f.batidaId) clearInterval(f.batidaId);
   if (f.relogioId) clearInterval(f.relogioId);
   if (f.refVar && f.ouvinte) f.refVar.off('value', f.ouvinte);
@@ -6229,8 +6397,104 @@ $('btnCancelarFila').onclick = () => {
   render(); // de volta ao lobby
 };
 
-/* Fechou a aba no meio da fila: tenta apagar a entrada (o onDisconnect é a rede de segurança) */
-window.addEventListener('beforeunload', () => { if (fila && fila.refEu) fila.refEu.remove(); });
+/* Fechou a aba no meio da fila: tenta apagar a entrada e o convite (o onDisconnect é a rede de segurança) */
+window.addEventListener('beforeunload', () => { if (fila && fila.refEu) fila.refEu.remove(); if (fila && fila.refConvite) fila.refConvite.remove(); });
+
+/* ---------- ALERTA DE PARTIDA RÁPIDA NO LOBBY (pedido do Loy, 00:26) ----------
+   "Quando coloca pra jogar uma partida rápida, a outra pessoa que não
+   tiver em nenhuma partida recebe uma notificação com alerta pra
+   entrar na mesa." Até aqui o Jogo Rápido só pareava quem já estava
+   na fila ao mesmo tempo — quem estava parado no lobby nem ficava
+   sabendo. Agora quem entra na fila se ANUNCIA e quem está livre é
+   chamado.
+
+   DADOS — nó reservado /mesas/_convites/{deviceId} (mesmo truque do
+   _online/_ranking/_fila): { nome, variante, tamanho, ts, desde }.
+   Escrito ao entrar na fila (junto da entrada em _fila), com o ts
+   renovado no MESMO heartbeat de 5s da fila; o `desde` é o da entrada
+   na fila e NÃO muda — é a identidade do convite. Apagado ao sair da
+   fila (encerrarFilaLocal cobre pareou/cancelou/robô) e no
+   onDisconnect. Convite com ts velho é lixo: +90s sem bater, qualquer
+   cliente apaga (mesma janela da fila).
+
+   QUEM VÊ: só quem está LIVRE NO LOBBY (tela inicial visível, sem
+   mesa, sem fila, sem assistir) — em mesa, na fila ou de espectador
+   o alerta nunca aparece. Vale o convite MAIS RECENTE de outra
+   pessoa (um por vez) com heartbeat vivo (<60s). Ignorar esconde
+   AQUELE convite (chave deviceId|desde) e ele não volta; se a pessoa
+   sair e entrar de novo na fila, é um convite novo (desde novo) e
+   alerta de novo. Tocar em Entrar = entrar na fila daquela
+   variante/tamanho pela entrarNaFilaRapida de sempre — quem chamou
+   é a entrada mais antiga da fila, então o pareamento existente casa
+   os dois. SEM som: o alerta é só o banner visual no lobby. */
+const CONVITE_VIVO_MS = 60000;   // heartbeat do convite dentro de 60s = quem chamou está na fila AGORA
+const CONVITE_LIXO_MS = 90000;   // +90s sem bater = convite morto, qualquer cliente apaga (mesma janela da fila)
+let conviteCandidato = null;     // o melhor convite do último snapshot { dev, nome, variante, tamanho, ts, desde }
+let conviteMostrado = null;      // o convite que está no banner agora (ou null)
+let conviteIgnoradoChave = '';   // deviceId|desde do convite ignorado — este não alerta de novo
+
+function estouNoLobbyLivre(){
+  return document.body.classList.contains('noLobby') && !fila && !codigoTelaAtiva && !modoEsp;
+}
+
+function avaliarAlertaRapida(){
+  const caixa = $('alertaRapida');
+  if (!caixa) return;
+  const c = conviteCandidato;
+  const chave = c ? (c.dev + '|' + c.desde) : '';
+  if (!c || !estouNoLobbyLivre() || chave === conviteIgnoradoChave){
+    caixa.style.display = 'none';
+    conviteMostrado = null;
+    return;
+  }
+  conviteMostrado = c;
+  $('alertaRapidaTexto').textContent = '🔔 ' + c.nome + ' tá procurando jogo — Truco ' +
+    (c.variante === 'paulista' ? 'Paulista' : 'Mineiro') + ' ' + (c.tamanho === 4 ? '2x2' : '1x1');
+  caixa.style.display = 'block';
+}
+
+function iniciarConvitesRapida(){
+  if (!db || !meuDeviceId) return; // sem nuvem, sem alerta (igual à presença)
+  db.ref('mesas/_convites').on('value', snap => {
+    const dados = snap.val() || {};
+    const agora = Date.now();
+    let melhor = null;
+    Object.keys(dados).forEach(dev => {
+      const c = dados[dev] || {};
+      if (agora - (c.ts || 0) > CONVITE_LIXO_MS){
+        db.ref('mesas/_convites/' + dev).remove().catch(function(){}); // faxina do convite preso
+        return;
+      }
+      if (dev === meuDeviceId) return;                    // o meu convite não me alerta
+      if (agora - (c.ts || 0) > CONVITE_VIVO_MS) return;  // heartbeat apagado: quem chamou já saiu
+      const cand = {
+        dev: dev,
+        nome: c.nome || 'Jogador',
+        variante: c.variante === 'paulista' ? 'paulista' : 'mineira',
+        tamanho: c.tamanho === 4 ? 4 : 2,
+        ts: c.ts || 0,
+        desde: c.desde || c.ts || 0
+      };
+      // Um alerta por vez: o MAIS RECENTE (maior `desde`; desempate pelo deviceId — igual em todos os aparelhos)
+      if (!melhor || cand.desde > melhor.desde || (cand.desde === melhor.desde && cand.dev < melhor.dev)) melhor = cand;
+    });
+    conviteCandidato = melhor;
+    avaliarAlertaRapida();
+  });
+}
+iniciarConvitesRapida();
+
+$('btnAlertaEntrar').onclick = () => {
+  const c = conviteMostrado;
+  conviteMostrado = null;
+  $('alertaRapida').style.display = 'none';
+  if (c) entrarNaFilaRapida(c.variante, c.tamanho); // entra na fila de quem chamou — o pareamento casa os dois
+};
+$('btnAlertaIgnorar').onclick = () => {
+  if (conviteMostrado) conviteIgnoradoChave = conviteMostrado.dev + '|' + conviteMostrado.desde; // este convite não volta
+  conviteMostrado = null;
+  $('alertaRapida').style.display = 'none';
+};
 
 function atualizarRelogioFila(){
   if (!fila) return;
