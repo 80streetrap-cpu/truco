@@ -422,9 +422,11 @@
      deles…", o parágrafo de dicas embaixo da mão, o marcador "▶" de
      vez no nome dos jogadores e o selo da aposta durante o jogo.
      Durante a partida só fica: mesa, cartas, fotos+nomes, barrinha
-     do Tento, Encerrar, botões de ação, Zoar/Falar e os efeitos
-     passageiros (balão do truco, splash da zoação, selo "🔊 falou",
-     número vermelho da contagem). */
+     do Tento, Encerrar (SAIR), botões de ação, a coluna de zoação
+     com o Falar e os efeitos passageiros (balão do truco, splash da
+     zoação, selo "🔊 falou", número vermelho da contagem). (A coluna
+     de zoação voltou a pedido do Loy, 2026-12-12 — o botão "Zoar"
+     com painel escondido durou uma rodada.) */
   /* ===== BARRINHA TENTO (modelo do print, refino do Loy 2026-12-12) =====
      A caixinha virou uma BARRINHA fina no canto superior direito:
      faixinha "Tento: {valor da mão}" no topo; embaixo, NÓS no lado
@@ -619,11 +621,14 @@
   .slot-esq   { left:20.3%; top:50%; transform:translate(-50%,-50%); }
   .slot-dir   { left:79.7%; top:50%; transform:translate(-50%,-50%); }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
-  /* Destaque da carta que está GANHANDO a vaza: o brilho dourado mora
-     na própria carta (box-shadow abaixo) — o slot não desenha contorno
-     nenhum, nem no destaque (sem pontilhado, sem borda). */
+  /* Destaque da carta que está GANHANDO a vaza: o brilho mora na
+     própria carta (box-shadow abaixo) — o slot não desenha contorno
+     nenhum, nem no destaque (sem pontilhado, sem borda).
+     BRILHO BRANCO (pedido do Loy, 2026-12-12): o destaque perdeu o
+     amarelo/dourado — virou um brilho branco, combinando com a borda
+     limpa das cartas. */
   .slot.ganhando { border: none; }
-  .slot.ganhando .carta { box-shadow: 0 0 0 3px #ffd94d, 0 0 16px rgba(255,217,77,.8), 0 4px 10px rgba(0,0,0,.45); }
+  .slot.ganhando .carta { box-shadow: 0 0 0 3px #ffffff, 0 0 16px rgba(255,255,255,.85), 0 4px 10px rgba(0,0,0,.45); }
   /* Carta que ACABOU de cair na mesa (jogada manual ou automática do timeout): queda curta e bem visível */
   @keyframes cartaCai { 0% { transform: translateY(-30px) scale(1.14) rotate(-3deg); opacity:.35; } 55% { transform: translateY(2px) scale(.985) rotate(.5deg); opacity:1; } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity:1; } }
   .slot .carta.caiu { animation: cartaCai .3s ease-out; }
@@ -644,7 +649,10 @@
     background-size: 80% auto;
     background-position: center;
     background-repeat: no-repeat;
-    border: 2px solid #c9a227;
+    /* BORDA BRANCA/NEUTRA (pedido do Loy, 2026-12-12): a borda
+       dourada #c9a227 do verso ACABOU — carta com borda limpa,
+       igual às cartas do print do Clube. */
+    border: 2px solid #f5f5f0;
   }
   .carta.mini { width: 24px; height: 26px; border-radius: 4px; border-width: 2px; }
   /* Leque de versos dos outros jogadores: também amarrado à mesa (6% de
@@ -717,12 +725,15 @@
   #minhaMao .carta:nth-child(2) { z-index: 2; }
   #minhaMao .carta:nth-child(3) { z-index: 3; }
   #minhaMao .carta.selecionada, #minhaMao .carta.selCoberta { z-index: 5; }
-  #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffd94d, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
+  /* Anel da carta jogável BRANCO (pedido do Loy, 2026-12-12): sem
+     borda amarela nas cartas — o "pode jogar" continua marcado, mas
+     com o anel branco/neutro. */
+  #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffffff, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
   #minhaMao .carta { touch-action: none; } /* o arrasto da carta não pode brigar com a rolagem da página */
   /* Carta sendo ARRASTADA pelo dedo/mouse: segue o ponteiro, acima de tudo */
   #minhaMao .carta.arrastando {
     transition: none; z-index: 60;
-    box-shadow: 0 16px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(255,217,77,.85);
+    box-shadow: 0 16px 28px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.9);
   }
   /* Balançadinha de "não pode" quando o arrasto termina onde não vale */
   @keyframes balanca { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
@@ -758,7 +769,7 @@
   #centro.alvo { box-shadow: inset 0 0 0 3px rgba(255,217,77,.55), 0 0 14px rgba(255,217,77,.30); }
   #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
-  #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
+  #minhaMao .carta.selecionada { outline: 4px solid #ffffff; transform: translateY(-16px); }
   /* BOTÕES DE AÇÃO NO CANTO INFERIOR DIREITO (pedido do Loy,
      2026-12-12, modelo do print): TRUCO!/Aumentar/Aceitar/Correr
      moram FIXOS embaixo, à DIREITA, ao lado das cartas da mão — como
@@ -771,8 +782,19 @@
      Higiene de toque CRÍTICA: o contêiner é transparente
      (pointer-events:none) e SÓ os botões visíveis recebem toque; em
      paisagem a #maoLinha ganha respiro à direita pra fileira da mão
-     nunca ficar embaixo da barra — a carta da direita segue livre. */
-  #acoesBar { position:fixed; right:10px; bottom:10px; z-index:65; pointer-events:none; }
+     nunca ficar embaixo da barra — a carta da direita segue livre.
+     NA MESMA ALTURA DAS CARTAS (pedido do Loy, 2026-12-12): a barra
+     deixou de ser fixed na viewport e virou ABSOLUTE dentro da
+     #telaJogo, com o bottom igual ao padding-bottom da tela — ou
+     seja, a base dos botões fica na MESMA linha de base da fileira
+     da mão (a #maoLinha é o último elemento do fluxo: a borda de
+     baixo dela é a borda de baixo do conteúdo). Barra e cartas
+     sobem/descem juntas, sempre alinhadas. Aceitar/Aumentar nascem
+     no mesmo #acoes, então acompanham o alinhamento. Exceção:
+     paisagem estreita (≤840px) mantém a barra flutuando acima da
+     faixa da mão (bottom:106px) — lá não há o respiro de 248px e
+     alinhar cobriria a carta da direita. */
+  #acoesBar { position:absolute; right:10px; bottom:18px; z-index:65; pointer-events:none; }
   /* No máximo 2 botões por linha (244px): com 3 botões (Aceitar +
      Correr + Aumentar) a barra quebra pra segunda linha em vez de
      esticar pra esquerda e invadir a zona das cartas da mão. */
@@ -802,19 +824,27 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* ENCERRAR PARTIDA NO CANTO SUPERIOR ESQUERDO (pedido do Loy,
-     2026-12-12, modelo do print): o botão REDONDO só com o 🏁 mora no
-     canto superior ESQUERDO da tela do jogo — a posição do ✕ da foto
-     de referência — SEM legendinha embaixo (tela limpa). Saiu de vez
-     da parte de baixo (onde brigava com as cartas) e de baixo do
-     Tento. O comportamento é o de sempre: abre o modal de
+  /* ENCERRAR PARTIDA PERTO DO TENTO, COM "SAIR" ESCRITO EMBAIXO
+     (pedido do Loy, 2026-12-12): o botão REDONDO com o 🏁 voltou pro
+     canto superior DIREITO, logo ABAIXO da caixinha do Tento
+     (centrado sob ela: a Tento tem 178px em right:6px, então o
+     invólucro de 56px fica em right:67px), com a palavra "SAIR" em
+     letras pequenas embaixo dele. Histórico: ele já morou embaixo do
+     Tento, foi pro canto superior esquerdo na rodada da tela limpa
+     (posição do ✕ do print) e agora volta pra perto do Tento a
+     pedido do Loy. O comportamento é o de sempre: abre o modal de
      confirmação. Higiene de toque: o invólucro é transparente; só o
-     botão recebe. */
+     botão recebe (a palavra SAIR não é botão). */
   #encerrarTopo {
-    position:absolute; top:6px; left:6px; z-index:40;
+    position:absolute; top:64px; right:67px; z-index:40;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
     pointer-events:none;
   }
   #encerrarTopo button { pointer-events:auto; }
+  .sairTxt {
+    font-size:10px; font-weight:800; letter-spacing:1.5px; color:#fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.85); line-height:1; pointer-events:none;
+  }
   .btnEncerrarRedondo {
     flex:0 0 auto; width:56px; height:56px; min-width:56px; min-height:56px;
     border-radius:50%; padding:0; font-size:24px; line-height:1;
@@ -912,7 +942,7 @@
   }
 
   /* ===== SPLASH DE ZOAÇÃO (na frente do monte/BARALHO) =====
-     Quem escolhe uma provocação no painel do Zoar grava `zoacao` no
+     Quem escolhe uma provocação na coluna da esquerda grava `zoacao` no
      estado da mesa; TODAS as telas mostram o emoji em tamanho MÉDIO sobre a pilha
      do baralho (canto inferior esquerdo da mesa), com o rótulo curto
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
@@ -990,13 +1020,18 @@
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
      dentro de #maoLinha — ver a regra #jogBaixo junto de #btnCoberta) */
 
-  /* ===== LATERAL ESQUERDA DO JOGO: Zoar + Falar (modelo do print) =====
-     Só dois botões no canto inferior esquerdo: o "Zoar" (abre/fecha o
-     painel das provocações) logo ACIMA do 🎤 Falar — posição dos dois
-     botões redondos da foto de referência. O antigo trilho de 7
-     botões sempre visível no meio da lateral ACABOU (tela limpa,
-     mesa maior). Higiene de toque: o contêiner é transparente e só
-     os botões visíveis recebem toque. */
+  /* ===== COLUNA LATERAL ESQUERDA DO JOGO: zoação + Falar =====
+     A COLUNA VOLTOU (pedido do Loy, 2026-12-12 — "coloca os emojis
+     na lateral como era antes"): as 6 provocações ficam SEMPRE
+     visíveis, uma embaixo da outra, e o 🎤 Falar fecha a coluna, no
+     fim. O botão "Zoar" e o painel flutuante da rodada da tela limpa
+     ACABARAM. Emojis no tamanho médio de sempre; o splash continua
+     igual. A coluna é estreita (52px em left:6px): na tela do Loy
+     (915×412) a mesa deslocada pra esquerda começa em ~211px e o
+     jogador lateral em ~117px — a coluna (até 58px) não encosta em
+     nada, então o deslocamento da mesa NÃO precisou recuar.
+     Higiene de toque: o contêiner é transparente e só os botões
+     visíveis recebem toque. */
   #lateralJogo {
     position: fixed; left: 6px; bottom: 12px; z-index: 70;
     display: flex; flex-direction: column; gap: 8px; pointer-events: none;
@@ -1008,32 +1043,11 @@
   }
   #lateralJogo .ze { font-size: 20px; line-height: 1; }
   #lateralJogo .zt { font-size: 9px; font-weight: 700; line-height: 1.05; text-align: center; }
-  /* Zoar com o painel ABERTO: aceso em dourado, mostrando o estado */
-  #btnZoar.aberto { background: rgba(201,162,39,.92); color:#2a1500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 4px 10px rgba(0,0,0,.4); }
-
-  /* ===== PAINEL DA ZOAÇÃO (flutuante, escondido atrás do Zoar) =====
-     Grade 2×3 com as 6 provocações, flutuando ao lado do botão Zoar.
-     Nasce FECHADO (só aparece com a classe .aberto); escolher uma
-     dispara a zoação e fecha; tocar no Zoar de novo fecha sem
-     disparar. Contêiner transparente pro toque, botões recebem. */
-  #zoacao {
-    position: fixed; left: 66px; bottom: 12px; z-index: 80;
-    display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px;
-    background: rgba(6,26,14,.94); border: 2px solid #c9a227; border-radius: 14px;
-    box-shadow: 0 12px 26px rgba(0,0,0,.55); pointer-events: none;
-  }
-  #zoacao.aberto { display: grid; }
-  #zoacao button { pointer-events: auto;
-    width: 56px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
-    background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-    display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
-  }
-  #zoacao .ze { font-size: 19px; line-height: 1; }
-  #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
 
   /* ===== FALAR POR ÁUDIO (botão 🎤 na lateral esquerda) =====
-     O microfone mora na #lateralJogo, logo ABAIXO do botão Zoar, no
-     mesmo formato dele (mas SEM data-zoa: ele não é provocação).
+     O microfone mora na #lateralJogo, no FIM da coluna (depois das
+     6 provocações), no mesmo formato delas (mas SEM data-zoa: ele
+     não é provocação).
      Três estados no rótulo: 🎤 "Falar" (desligado), 🔴 "Ao vivo"
      (WebRTC) e 🔴 "Conversando" (reserva em pedacinhos) — quem pinta
      é o módulo de voz (atualizarBotaoVoz). */
@@ -1068,9 +1082,10 @@
   #jogoGrid { display:block; }
 
   /* Paisagem: mesa dominando a tela, mão embaixo dela, barrinha
-     TENTO no canto superior direito e o 🏁 Encerrar no canto superior
-     ESQUERDO; botões de ação fixos no canto inferior direito e
-     Zoar/Falar no inferior esquerdo — nada sobre nada. */
+     TENTO no canto superior direito com o 🏁 Encerrar (SAIR) logo
+     embaixo dela; botões de ação no canto inferior direito,
+     alinhados à fileira da mão; coluna de zoação + Falar na lateral
+     esquerda — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
@@ -1111,10 +1126,15 @@
        192→176px, teto 860→900px (na tela do Loy: ~326→~349px). */
     #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 176px) * 1.4801), calc(100dvw - 40px), 900px); min-width: 176px; margin: 40px auto 108px; left: -3.5vw; }
     /* Respiro à direita da fileira da mão em paisagem: os botões de
-       ação são fixos no canto inferior direito — a fileira (avatar +
+       ação ficam no canto inferior direito — a fileira (avatar +
        ENCOBERTA + cartas) centra no espaço que sobra e a última
        carta nunca fica embaixo deles. */
     #maoLinha { padding-right: 248px; }
+    /* Barra de ações na MESMA linha de base da fileira da mão: em
+       paisagem o padding-bottom da #telaJogo é 6px, então o bottom
+       da barra (absolute) é 6px — base dos botões = base das cartas
+       de baixo. */
+    #acoesBar { bottom: 6px; }
     .contagemVez { font-size: 23px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
@@ -1139,12 +1159,12 @@
     #jogBaixo { align-self: flex-end; }
     #btnCoberta { margin-top: 0; min-height: 30px; font-size: 8.5px; padding: 5px 7px; min-width: 80px; align-self: flex-end; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
-    /* Lateral esquerda compacta em paisagem: Zoar + Falar no canto
-       inferior esquerdo e o painel da zoação abrindo ao lado deles,
-       um pouco mais apertados pra não brigar com a mesa maior */
+    /* Coluna lateral compacta em paisagem: as 7 posições (6
+       provocações + Falar) um pouco mais apertadas pra coluna
+       inteira caber na altura sem brigar com a mesa maior */
     #lateralJogo { gap: 6px; }
-    #zoacao button { padding: 5px 2px; }
-    #zoacao .ze { font-size: 17px; }
+    #lateralJogo button { padding: 5px 2px; }
+    #lateralJogo .ze { font-size: 17px; }
   }
 
   /* Paisagem ESTREITA (≤840px): não cabe o respiro de 248px ao lado
@@ -1270,13 +1290,14 @@
       <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
     </div>
   </div>
-  <!-- 🏁 ENCERRAR no canto superior ESQUERDO (pedido do Loy,
-       2026-12-12, posição do ✕ do print): botão redondo sozinho, sem
-       legenda, longe das cartas da mão. Abre o MESMO modal de
-       confirmação de sempre (fiação junto do encerrarPartida). O
-       invólucro é transparente pro toque. -->
+  <!-- 🏁 ENCERRAR perto do TENTO (pedido do Loy, 2026-12-12): botão
+       redondo logo ABAIXO da caixinha do Tento, no canto superior
+       direito, com a palavra "SAIR" escrita embaixo dele. Abre o
+       MESMO modal de confirmação de sempre (fiação junto do
+       encerrarPartida). O invólucro é transparente pro toque. -->
   <div id="encerrarTopo">
     <button type="button" id="btnEncerrarTopo" class="btn-ghost btnEncerrarRedondo" aria-label="Encerrar partida">🏁</button>
+    <span class="sairTxt">SAIR</span>
   </div>
   <div id="jogoGrid">
     <div id="mesa">
@@ -1304,10 +1325,12 @@
       <div id="centro"></div>
     </div>
   </div>
-  <!-- BOTÕES DE AÇÃO: fixos no canto inferior direito, ao lado das
-       cartas da mão (modelo do print) — Correr amarelo e TRUCO! verde
-       listrado. O contêiner é transparente pro toque; só os botões
-       recebem (a carta da direita da mão continua livre). -->
+  <!-- BOTÕES DE AÇÃO: no canto inferior direito, ao lado das cartas
+       da mão e NA MESMA ALTURA delas (base alinhada com a fileira de
+       baixo — pedido do Loy, 2026-12-12) — Correr amarelo e TRUCO!
+       verde listrado (recortes da foto). O contêiner é transparente
+       pro toque; só os botões recebem (a carta da direita da mão
+       continua livre). -->
   <div id="acoesBar">
     <div id="acoes"></div>
   </div>
@@ -1316,31 +1339,26 @@
     <button type="button" id="btnCoberta" style="display:none">VIRAR</button>
     <div id="minhaMao"></div>
   </div>
-  <!-- LATERAL ESQUERDA DO JOGO (pedido do Loy, 2026-12-12, modelo do
-       print): no canto inferior esquerdo ficam só DOIS botões — o
-       "Zoar" (abre/fecha o painelzinho das provocações) logo ACIMA do
-       🎤 Falar. O trilho de provocações sempre visível ACABOU. -->
+  <!-- COLUNA LATERAL ESQUERDA DO JOGO (de volta a pedido do Loy,
+       2026-12-12 — "coloca os emojis na lateral como era antes"):
+       as 6 provocações SEMPRE visíveis, uma embaixo da outra, e o
+       🎤 Falar no FIM da coluna. Tocar numa provocação dispara na
+       hora (grava `zoacao` no estado da mesa e o emoji aparece em
+       tamanho médio na frente do monte/BARALHO, em todas as telas).
+       O botão "Zoar" com o painel escondido ACABOU. -->
   <div id="lateralJogo">
-    <button type="button" id="btnZoar" aria-expanded="false"><span class="ze">😂</span><span class="zt">Zoar</span></button>
-    <!-- FALAR POR ÁUDIO: um toque ABRE o microfone (ao vivo, com
-         reserva em pedacinhos); outro toque fecha. SEM data-zoa de
-         propósito: a fiação da zoação só liga os [data-zoa] do painel. -->
-    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
-    <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
-  </div>
-
-  <!-- PAINEL DA ZOAÇÃO: flutua ao lado do botão Zoar, ESCONDIDO até
-       tocar nele. Escolher uma provocação dispara (grava `zoacao` no
-       estado da mesa e o emoji aparece em tamanho médio na frente do
-       monte/BARALHO, em todas as telas) e FECHA o painel; tocar no
-       Zoar de novo fecha sem disparar. -->
-  <div id="zoacao">
     <button type="button" data-zoa="😂 Chora!"><span class="ze">😂</span><span class="zt">Chora!</span></button>
     <button type="button" data-zoa="🏃 Corre!"><span class="ze">🏃</span><span class="zt">Corre!</span></button>
     <button type="button" data-zoa="🔥 TRUCO!"><span class="ze">🔥</span><span class="zt">TRUCO!</span></button>
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
+    <!-- FALAR POR ÁUDIO: um toque ABRE o microfone (ao vivo, com
+         reserva em pedacinhos); outro toque fecha. SEM data-zoa de
+         propósito: a fiação da zoação só liga os [data-zoa] da
+         coluna, e o 🎤 não é provocação. -->
+    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
+    <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
   <!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador -->
@@ -2357,8 +2375,9 @@ $('btnCoberta').onclick = () => {
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
    (inclusive no meio de um melhor de 3), com o placar daquele momento.
    Diferente de "sair da mesa", que é individual. */
-/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, canto superior esquerdo):
-   o MESMO modal de confirmação e a MESMA ação de sempre. */
+/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, embaixo do Tento, com
+   "SAIR" escrito): o MESMO modal de confirmação e a MESMA ação de
+   sempre. */
 $('btnEncerrarTopo').onclick = () => {
   abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
 };
@@ -2510,7 +2529,7 @@ function verificarAnuncio(){
 }
 
 /* ============================ ZOAÇÃO (splash no baralho) ============================
-   Escolher uma provocação no painel do Zoar grava `zoacao` no estado da mesa
+   Escolher uma provocação na coluna da esquerda grava `zoacao` no estado da mesa
    (emoji + rótulo curto + assento + ts), pelo mesmo escrever() dos demais
    eventos. TODAS as telas leem esse campo a cada snapshot: se o ts é novo
    (dedupe por ts — re-renderização não repete) e o evento é recente
@@ -2890,9 +2909,6 @@ function mostrarTela(id){
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
   // antes desta chamada, então a reavaliação enxerga a tela nova.
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
-  // O painel da zoação não atravessa telas: saiu do jogo, ele fecha
-  // (e o botão Zoar volta ao estado normal).
-  if (id !== 'telaJogo' && typeof fecharPainelZoacao === 'function') fecharPainelZoacao();
   // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
   // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
   // com a tela já visível e o tampo mensurável.
@@ -3207,7 +3223,7 @@ function renderAcoes(){
     box.appendChild(b);
   };
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
-  // lá em cima no canto superior esquerdo — fiação junto do encerrarPartida.)
+  // lá em cima, embaixo do Tento — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
     return;
@@ -3547,36 +3563,23 @@ function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-/* ===== ZOAÇÃO (painel escondido atrás do botão "Zoar"): as 6
-   provocações moram no painel flutuante #zoacao, que nasce FECHADO.
-   Tocar numa provocação grava o evento `zoacao` no estado da mesa
-   (função zoar, no script principal) e TODAS as telas mostram o
-   splash na frente do monte/BARALHO — o emoji vem do .ze do botão e
-   o rótulo curto do .zt ("Chora!", "Corre!" etc.) — e o painel FECHA
-   sozinho. ATENÇÃO: a fiação é só pros botões [data-zoa] do painel —
-   o 🎤 da voz e o ✖ de cancelar ficam na #lateralJogo, NÃO são
-   zoação e têm os handlers próprios no módulo de voz. ===== */
-function fecharPainelZoacao(){
-  const p = document.getElementById('zoacao'); if (p) p.classList.remove('aberto');
-  const z = document.getElementById('btnZoar');
-  if (z){ z.classList.remove('aberto'); z.setAttribute('aria-expanded', 'false'); }
-}
-document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
+/* ===== ZOAÇÃO (coluna lateral esquerda, como era antes): as 6
+   provocações moram na coluna #lateralJogo, SEMPRE visíveis — o
+   botão "Zoar" e o painel flutuante #zoacao da rodada da tela
+   limpa foram desfeitos a pedido do Loy (2026-12-12). Tocar numa
+   provocação grava o evento `zoacao` no estado da mesa (função
+   zoar, no script principal) e TODAS as telas mostram o splash na
+   frente do monte/BARALHO — o emoji vem do .ze do botão e o rótulo
+   curto do .zt ("Chora!", "Corre!" etc.). ATENÇÃO: a fiação é só
+   pros botões [data-zoa] da coluna — o 🎤 da voz e o ✖ de cancelar
+   moram na mesma coluna, NÃO são zoação e têm os handlers próprios
+   no módulo de voz. ===== */
+document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
   b.onclick = () => {
     const ze = b.querySelector('.ze'), zt = b.querySelector('.zt');
     zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
-    fecharPainelZoacao(); // escolheu: dispara e o painel fecha
   };
 });
-/* Botão "Zoar" (na #lateralJogo, logo acima do 🎤): abre/fecha o
-   painelzinho. Tocar de novo fecha SEM disparar nada. */
-document.getElementById('btnZoar').onclick = () => {
-  const p = document.getElementById('zoacao'); if (!p) return;
-  const aberto = p.classList.toggle('aberto');
-  const z = document.getElementById('btnZoar');
-  z.classList.toggle('aberto', aberto);
-  z.setAttribute('aria-expanded', aberto ? 'true' : 'false');
-};
 </script>
 <script>
 /* ============================ FALAR POR ÁUDIO (modo conversa) ============================
