@@ -485,24 +485,29 @@
      embaixo de cada placar (verde = ganhou a vaza, vermelha = perdeu,
      cinza = empate, apagada = vaza ainda não jogada). Bem mais baixa
      que a caixa antiga (~52px no total) — tela limpa, mesa maior. */
+  /* TENTO MENOR E MAIS PRA CIMA (pedido do Loy, 2026-12-13): a
+     barrinha encolheu (178→150px de largura, fontes e bolinhas um
+     degrau menores, ~44px de altura no total) e encostou mais no
+     topo (top 10→5px, right 10→8px). Vale pro jogo e pro espectador
+     (a classe é a mesma). O SAIR acompanha: ver #encerrarTopo. */
   .tentoBox {
-    position:absolute; top:10px; right:10px; z-index:40; width:178px;
+    position:absolute; top:5px; right:8px; z-index:40; width:150px;
     border-radius:9px; overflow:hidden; border:2px solid #d8c690;
     box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
   }
   .tentoTopo {
     background: linear-gradient(180deg,#f6d67c,#dfae35); color:#3a2700;
-    text-align:center; font-size:12px; line-height:1.25; padding:1px 4px; letter-spacing:.4px;
+    text-align:center; font-size:11px; line-height:1.25; padding:1px 4px; letter-spacing:.4px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
   }
   .tentoCorpo { display:flex; }
-  .tentoLado { flex:1; text-align:center; padding:2px 2px 3px; min-width:0; }
+  .tentoLado { flex:1; text-align:center; padding:1px 2px 2px; min-width:0; }
   .tentoLado.nos { background: linear-gradient(180deg,#2b2b2e,#0e0e10); }
   .tentoLado.eles { background: linear-gradient(180deg,#c0271f,#8f1710); }
-  .tentoLado .tNome { display:inline-block; vertical-align:baseline; max-width:56%; font-size:9.5px; letter-spacing:.6px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tentoLado .tPts { display:inline-block; vertical-align:baseline; font-size:17px; line-height:1; margin-left:4px; }
-  .tentoVazas { display:flex; justify-content:center; gap:3px; margin-top:2px; min-height:8px; }
-  .tVaza { width:8px; height:8px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .tentoLado .tNome { display:inline-block; vertical-align:baseline; max-width:56%; font-size:9px; letter-spacing:.6px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tentoLado .tPts { display:inline-block; vertical-align:baseline; font-size:15px; line-height:1; margin-left:4px; }
+  .tentoVazas { display:flex; justify-content:center; gap:3px; margin-top:1px; min-height:7px; }
+  .tVaza { width:7px; height:7px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.cinza { background:#9a9a94; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
@@ -615,9 +620,13 @@
   }
   #mesaLogo, #espMesaLogo {
     position:absolute; left:50%; top:44.7%; transform:translate(-50%,-50%);
-    width: 22%; max-width: 180px; opacity:.55; pointer-events:none; z-index:0;
-    /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
-    filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
+    width: 22%; max-width: 180px; opacity:.34; pointer-events:none; z-index:0;
+    /* LOGO BEM MAIS ESCURA (pedido do Loy, 2026-12-13, com ênfase —
+       "mais escura"): a marca d'água ficou claramente mais apagada
+       que na rodada anterior: opacity .55→.34, brightness .78→.5 e o
+       brilho branco em volta quase sumiu. Segue no centro do tampo,
+       discreta, sem disputar atenção com as cartas. */
+    filter: brightness(.5) saturate(1.05) drop-shadow(0 1px 1px rgba(90,60,0,.5)) drop-shadow(0 0 7px rgba(255,255,255,.15));
   }
   .jogador { position:absolute; text-align:center; width: 118px; z-index:2; }
   /* CAIXINHA DO NOME ESCURA E NEUTRA (refino do Loy, 2026-12-12,
@@ -637,7 +646,7 @@
   }
   /* (o marcador "▶" de vez no nome saiu — tela limpa: a vez é o anel na foto) */
   .jogador .mini { display:flex; justify-content:center; gap:0; margin-top:5px; min-height:34px; }
-  .jogador .mini .carta { margin: 0 -4px; }
+  .jogador .mini .carta { margin: 0 -7px; }
   .jogador .mini .carta:nth-child(1) { transform: rotate(-13deg) translateY(4px); }
   .jogador .mini .carta:nth-child(2) { transform: rotate(0deg); z-index:1; }
   .jogador .mini .carta:nth-child(3) { transform: rotate(13deg) translateY(4px); }
@@ -654,6 +663,24 @@
      A regra que punha topo/baixo em LINHA (nome do lado da foto)
      ACABOU; vale a .cabeca base (flex-direction:column). */
   .jogador.pos-topo .mini, .jogador.pos-baixo .mini { margin-top:0; }
+  /* LEQUE ATRÁS DO BLOCO E MAIOR (pedido do Loy, 2026-12-13, modelo
+     do print do Clube): as cartas de costas dos OUTROS jogadores
+     ficam ATRÁS da foto+nome — z-order dentro do .jogador (que já é
+     contexto de empilhamento): .mini com z-index 1, .cabeca com
+     z-index 2 — e o leque virou absoluto nos assentos do topo e das
+     laterais: no topo ele espia pela DIREITA do avatar; nas
+     laterais, por CIMA do avatar, encostado na borda da mesa.
+     O tamanho cresceu junto (ver as regras de tamanho do leque:
+     .06→.085 da referência). O assento de BAIXO não entra aqui: no
+     jogo ele é o MEU bloco (sem leque) e no espectador o leque dele
+     segue no fluxo, pendurado sob a mesa, como sempre. */
+  #mesa .jogador .cabeca, #espMesa .jogador .cabeca { position:relative; z-index:2; }
+  #mesa .jogador.pos-topo .mini, #espMesa .jogador.pos-topo .mini,
+  #mesa .jogador.pos-esq .mini, #espMesa .jogador.pos-esq .mini,
+  #mesa .jogador.pos-dir .mini, #espMesa .jogador.pos-dir .mini { position:absolute; z-index:1; margin-top:0; }
+  #mesa .jogador.pos-topo .mini, #espMesa .jogador.pos-topo .mini { top:-2px; left:56%; }
+  #mesa .jogador.pos-esq .mini, #espMesa .jogador.pos-esq .mini { top:-12px; left:42%; }
+  #mesa .jogador.pos-dir .mini, #espMesa .jogador.pos-dir .mini { top:-12px; right:42%; }
   /* Área da vaza: NÃO é mais uma fileira no meio — cada carta jogada fica
      NA FRENTE de quem jogou (pedido do Loy: "a carta ficar na frente do
      nome de cada pessoa que jogou — não na mesma linha"), em volta do
@@ -681,12 +708,12 @@
      escondida a mão inteira; à esquerda ela fica livre em 2P e, em 4P,
      só encosta no cantinho do slot esquerdo — como já acontecia. */
   #viraBox, #espViraBox {
-    position:absolute; left: calc(38% - var(--tampoW) * .142); top: 57%; transform: translateY(-50%);
+    position:absolute; left: calc(39.5% - var(--tampoW) * .155); top: 57%; transform: translateY(-50%);
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
   #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: 1px; }
-  #espViraBox { left: calc(38% - var(--tampoWEsp) * .142); }
+  #espViraBox { left: calc(39.5% - var(--tampoWEsp) * .155); }
   #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: 1px; }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .034); }
@@ -773,11 +800,14 @@
     border: 2px solid #f5f5f0;
   }
   .carta.mini { width: 24px; height: 34px; border-radius: 1px; border-width: 2px; }
-  /* Leque de versos dos outros jogadores: também amarrado à mesa (6% de
-     largura; altura na proporção CLÁSSICA ~0,69: .06/0,69 ≈ .087 —
-     sistema antigo restaurado em 2026-12-12). */
-  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .087); border-radius: 1px; }
-  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .087); border-radius: 1px; }
+  /* Leque de versos dos outros jogadores: amarrado à mesa. Foi 6% de
+     largura no sistema antigo (2026-12-12) e cresceu pra 8,5% em
+     2026-12-13 (pedido do Loy: leque MAIOR, atrás do bloco do
+     jogador — posicionamento no bloco "LEQUE ATRÁS DO BLOCO" junto
+     das posições dos assentos). Altura na proporção CLÁSSICA
+     ~0,69: .085/0,69 ≈ .123. */
+  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .085); height: calc(var(--tampoW) * .123); border-radius: 1px; }
+  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .085); height: calc(var(--tampoWEsp) * .123); border-radius: 1px; }
   #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .09); }
   #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .09); }
   .carta.coberta { transform: rotate(180deg); }
@@ -795,38 +825,32 @@
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
      esta faixa e cobria o botão) e virou item desta linha. Se a tela apertar,
      a linha quebra pra segunda linha centralizada — nunca sobrepõe. */
-  /* A fileira da mão fica ABAIXO da mesa, com folga — nada monta
-     sobre nada (a margem negativa que montava as cartas na borda do
-     tampo saiu nas reorganizações de 2026-12-12; os botões de ação
-     hoje são fixos no canto inferior direito, fora desta fileira). */
+  /* A fileira da mão fica logo abaixo da mesa; em PAISAGEM ela
+     MONTA na borda de baixo da mesa (margem negativa na media query
+     de paisagem — pedido do Loy, 2026-12-13, modelo do Clube: as
+     cartas dele tampam um pedaço do tampo/pernas). Os botões de
+     ação são fixos no canto inferior direito, fora desta fileira. */
   #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:6px; position:relative; z-index:6; pointer-events:none; }
   /* HIGIENE DE TOQUE (bug da carta da direita, 2026-12-12): a caixa da
      #maoLinha tem a largura TODA da tela — ela é transparente pros
-     toques e só os filhos interativos (cartas e ENCOBERTA) os recebem.
+     toques e só os filhos interativos (as cartas da mão) os recebem.
      A causa raiz do bug era o antigo dock de ações (#jogoLado, coluna
      de altura cheia com z 8 e pointer-events normal): a caixa dele
      cobria a ponta direita desta fileira e engolia o toque/arrasto da
      última carta. O dock ACABOU (ações viraram barra no fluxo e o
      Encerrar subiu pra cima) e a regra vale pra todo contêiner de
      botão do jogo: pointer-events:none no contêiner, auto SÓ nos
-     botões visíveis. */
-  #maoLinha #minhaMao, #maoLinha #btnCoberta { pointer-events:auto; }
+     elementos visíveis. */
+  #maoLinha #minhaMao { pointer-events:auto; }
   #jogBaixo {
     position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none;
     flex:0 0 auto; z-index:1;
   }
-  /* VIRAR (ex-ENCOBERTA): botão BEM MENOR e só com o texto "VIRAR"
-     (pedido do Loy, 2026-12-12): padding/fonte/largura ~35–40% menores. */
-  #btnCoberta {
-    flex:0 0 auto; min-height:30px; margin-top:0; padding:6px 8px;
-    font-size:9.5px; font-weight:900; letter-spacing:.5px; border-radius:9px; white-space:nowrap; min-width:88px; text-align:center;
-    border:2px solid #c9a227; background:rgba(0,0,0,.35); color:#ffd94d; cursor:pointer;
-  }
-  #btnCoberta.armado {
-    background:#ff8a3d; border-color:#ffc79a; color:#2a1500;
-    box-shadow:0 0 0 3px rgba(255,138,61,.5), 0 6px 16px rgba(0,0,0,.45);
-  }
-  #btnCoberta.desabilitado { opacity:.45; filter:grayscale(.75); }
+  /* (O botão VIRAR/ENCOBERTA SAIU da tela — pedido do Loy, 2026-12-13:
+     a carta coberta virou GESTO, sem botão: arrastar a carta pro
+     monte, puxar a carta pra baixo ou dar TOQUE DUPLO nela — ver o
+     código do arrasto e o clique da mão. Com o vão do botão livre,
+     o bloco da foto+nome cola nas cartas da mesma fileira.) */
   #minhaMao .carta { width: calc(var(--tampoW) * .17); height: calc(var(--tampoW) * .246); border-radius: 1px; cursor:pointer; transition: transform .12s; }
   #minhaMao .carta .v { font-size: calc(var(--tampoW) * .065); top: calc(var(--tampoW) * .01); left: calc(var(--tampoW) * .016); }
   #minhaMao .carta .n { font-size: calc(var(--tampoW) * .047); top: calc(var(--tampoW) * .074); left: calc(var(--tampoW) * .016); }
@@ -861,27 +885,34 @@
   #minhaMao .carta.balanca { animation: balanca .35s ease; }
 
   /* ===== MONTE (BARALHO) sobre o tampo da FOTO, na QUINA
-     inferior-esquerda do losango (centro em ~(38%,57%) do contêiner —
+     inferior-esquerda do losango (centro em ~(39,5%,57%) do contêiner —
      o ponto mais pra quina em que a pilha inteira cabe SOBRE a
      superfície, sem pendurar pra fora da borda), com a vira colada ao
      lado esquerdo; é o ALVO do arrasto pra jogar COBERTA.
-     A pilha foi a 12% numa rodada e VOLTOU a 9,2% na restauração
-     dos tamanhos antigos (2026-12-12; cartas da pilha .08 × .116,
-     na relação de sempre com a pilha e na proporção clássica).
+     Histórico do tamanho: 9,2% na restauração dos tamanhos antigos
+     (2026-12-12) e MAIOR de novo em 2026-12-13 (pedido do Loy) —
+     ver o bloco "MONTE MAIOR" junto das regras.
      pointer-events:none — o alvo é testado por coordenada no código do
      arrasto, então o monte nunca intercepta clique de ninguém.
      O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
-  #monte, #espMonte { position:absolute; left:38%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
-  .montePilha { position:relative; width: calc(var(--tampoW) * .092); height: calc(var(--tampoW) * .133); margin:0 auto; transition: transform .12s, filter .12s; }
-  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .092); height: calc(var(--tampoWEsp) * .133); }
-  .monteCarta { position:absolute; width: calc(var(--tampoW) * .08); height: calc(var(--tampoW) * .116); border-radius: 1px; }
-  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .08); height: calc(var(--tampoWEsp) * .116); border-radius: 1px; }
+  /* MONTE MAIOR (pedido do Loy, 2026-12-13): a pilha cresceu ~30%
+     (de .092/.133 pra .12/.174 da referência; cartas dela .08/.116
+     → .104/.151, na proporção clássica) e o centro anda um pouco
+     pra direita (38%→39,5%) pra manter a folga da vira (que também
+     recuou: ver #viraBox) e dos slots vizinhos na mesa mais larga.
+     O alvo do arrasto é medido por getBoundingClientRect na hora —
+     acompanha o tamanho novo sozinho. */
+  #monte, #espMonte { position:absolute; left:39.5%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
+  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .174); margin:0 auto; transition: transform .12s, filter .12s; }
+  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .174); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .151); border-radius: 1px; }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .151); border-radius: 1px; }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
   #monteRotulo, #espMonteRotulo {
     position:absolute; left:50%; transform:translateX(-50%); bottom:-7px; z-index:2;
-    font-size:9px; font-weight:800; letter-spacing:1.5px; color:#ffe9a8; white-space:nowrap;
+    font-size:10.5px; font-weight:800; letter-spacing:1.5px; color:#ffe9a8; white-space:nowrap;
     background: rgba(0,0,0,.45); border-radius:6px; padding:1px 5px;
   }
   /* Durante o arrasto, os alvos válidos BRILHAM; o que está sob o dedo brilha mais */
@@ -891,6 +922,11 @@
   #centro.alvo { box-shadow: inset 0 0 0 3px rgba(255,217,77,.55), 0 0 14px rgba(255,217,77,.30); }
   #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
+  /* Arrasto PRA BAIXO além do limiar (gesto da coberta, 2026-12-13):
+     a carta ganha o contorno laranja enquanto o dedo segura ela na
+     zona de baixo — soltando ali, ela sai coberta. O rotate(180deg)
+     entra no transform inline do próprio arrasto. */
+  #minhaMao .carta.vaiCoberta { outline: 4px solid #ff8a3d; }
   #minhaMao .carta.selecionada { outline: 4px solid #ffffff; transform: translateY(-16px); }
   /* BOTÕES DE AÇÃO NO CANTO INFERIOR DIREITO (pedido do Loy,
      2026-12-12, modelo do print): TRUCO!/Aumentar/Aceitar/Correr
@@ -963,8 +999,12 @@
      O comportamento é o de sempre: abre o modal de
      confirmação. Higiene de toque: o invólucro é transparente; só o
      botão recebe (a palavra SAIR não é botão). */
+  /* SAIR ACOMPANHA O TENTO MENOR (2026-12-13): a barrinha subiu e
+     encolheu (fundo em ~49px), então o invólucro desceu de top:68
+     pra top:54 — continua ~5px abaixo dela, sem encostar, alinhado
+     à borda direita dela (right:8). */
   #encerrarTopo {
-    position:absolute; top:68px; right:10px; z-index:40;
+    position:absolute; top:54px; right:8px; z-index:40;
     display:flex; flex-direction:column; align-items:center; gap:2px;
     pointer-events:none;
   }
@@ -1034,7 +1074,7 @@
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:calc(38% - 100px); top:calc(57% - 122px); width:220px; height:128px; z-index:6;
+    position:absolute; left:calc(39.5% - 100px); top:calc(57% - 122px); width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
   #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
@@ -1077,7 +1117,7 @@
      nada escrito), e ele some em ~1,4s. pointer-events:none — nunca
      bloqueia toque nem carta. */
   #zoaSplash, #espZoaSplash {
-    position:absolute; left:calc(38% - 60px); top:calc(57% - 62px); width:120px; z-index:5;
+    position:absolute; left:calc(39.5% - 60px); top:calc(57% - 62px); width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -1101,7 +1141,7 @@
      adversários e no espectador este elemento NUNCA ganha a classe
      .mostrando (nem existe na tela do espectador). */
   #sinalSplash {
-    position:absolute; left:calc(38% - 60px); top:calc(57% - 62px); width:120px; z-index:6;
+    position:absolute; left:calc(39.5% - 60px); top:calc(57% - 62px); width:120px; z-index:6;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #sinalSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -1187,7 +1227,7 @@
   .jogador.da-vez .anel { width:74px; height:74px; }
   .jogador.da-vez .nome { box-shadow: 0 0 0 2px #ffd94d, 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,77,.3); }
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
-     dentro de #maoLinha — ver a regra #jogBaixo junto de #btnCoberta) */
+     dentro de #maoLinha — ver a regra #jogBaixo junto das cartas da mão) */
 
   /* ===== COLUNA LATERAL ESQUERDA DO JOGO: zoação + alto-falante =====
      A COLUNA VOLTOU (pedido do Loy, 2026-12-12 — "coloca os emojis
@@ -1200,10 +1240,11 @@
      O botão "Zoar" e o painel flutuante da rodada da tela limpa
      ACABARAM. Emojis no tamanho médio de sempre; o splash continua
      igual (só o emoji, sem texto). A coluna é estreita (52px em
-     left:6px): na tela do Loy
-     (915×412) a mesa deslocada pra esquerda começa em ~211px e o
-     jogador lateral em ~117px — a coluna (até 58px) não encosta em
-     nada, então o deslocamento da mesa NÃO precisou recuar.
+     left:6px): na tela do Loy (915×412), com a mesa esticada da
+     rodada 2026-12-13, a mesa começa em ~160px e o jogador lateral
+     em ~66px — a coluna (até 58px) segue sem encostar em nada
+     (~8px de folga), então o deslocamento da mesa NÃO precisou
+     recuar. Os tetos de largura da mesa já nascem dessa conta.
      Higiene de toque: o contêiner é transparente e só os botões
      visíveis recebem toque. */
   #lateralJogo {
@@ -1341,7 +1382,30 @@
        ~3,5% da largura da tela pra esquerda via left relativo
        (a caixa é position:relative; o arrasto mede por
        getBoundingClientRect, então acompanha o deslocamento). */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh * 0.68057 - 43.5px) * 1.4801), calc(100dvw - 70px), 680px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
+    /* MESA PUXADA ATÉ A LINHA (pedido do Loy, 2026-12-13, com o
+       print do Clube: "pode puxar minha mesa até aí na linha"): a
+       mesa NÃO amarra mais a largura na proporção da foto — a
+       caixa ESTICA na horizontal (a foto acompanha via
+       background-size:100% 100% do ::before, então TODAS as
+       coordenadas em % de dentro — losango, slots, monte, vira,
+       logo — continuam caindo no tampo) e vai quase de ponta a
+       ponta, como a mesa do Clube. A ALTURA segue a lógica do #50
+       (é o que sobra da tela), com DOIS ajustes da rodada: (1) a
+       fileira da mão agora MONTA na borda de baixo (margem
+       negativa de .09×referência), então a mesa cresce esse tanto
+       a mais: altura = 0,79375×100dvh − 50,9px (era
+       0,68057×100dvh − 43,5px); (2) a largura tem três tetos — o
+       que os jogadores laterais + a coluna de botões deixam livre
+       (0,93×100dvw − 270px: o bloco lateral de 92px pendura pra
+       fora de cada lado sem sair da tela nem encostar na coluna),
+       a sanidade do esticão (2,5× a altura) e 720px. As CARTAS não
+       mudam (a referência virtual larguraVirtualMesa é a mesma) —
+       só o tampo estica em volta delas. Modelos: 915×412 → mesa
+       ~581×276 (era ~351×237), pilha ~410; 890×400 → ~558×267,
+       pilha ~398; 915×345 (Chrome com barra) → ~557×223, pilha
+       ~343 — tudo dentro da tela, sem rolar e sem cortar, com o
+       Tento/SAIR no canto e a coluna de botões livres. */
+    #mesa { aspect-ratio:auto; height: calc(100dvh * 0.79375 - 50.9px); min-height:0; width: min(calc(100dvw * 0.93 - 270px), calc((100dvh * 0.79375 - 50.9px) * 2.5), 720px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
@@ -1353,10 +1417,16 @@
        baixo pendurado ocupa ~95px no pior caso) e a faixa #espTopo
        apertou a margem de baixo (10→6px). Pilha conferida nos
        modelos 915×412 (~402) e 890×400 (~390). */
-    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 234px) * 1.4801), calc(100dvw - 40px), 680px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
+    /* ESPELHO DO ESTICÃO (2026-12-13): a mesa do espectador estica
+       igual à do jogo — a ALTURA é a mesma de antes (100dvh −
+       234px, a pilha não muda) e a largura ganha os mesmos tetos
+       (o que os laterais deixam livre: 100dvw − 196px; sanidade
+       2,5× a altura; 700px). Modelos: 915×412 → ~445×178;
+       890×400 → ~415×166. */
+    #espMesa { aspect-ratio:auto; height: calc(100dvh - 234px); min-height:0; width: min(calc(100dvw - 196px), calc((100dvh - 234px) * 2.5), 700px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
     /* FILEIRA DA MÃO CENTRADA NO ESPAÇO LIVRE (pedido do Loy,
-       2026-12-12): a fileira de baixo (meu avatar+nome + VIRAR +
-       cartas) NÃO encosta mais na esquerda — ela CENTRA na zona
+       2026-12-12): a fileira de baixo (meu avatar+nome + cartas)
+       NÃO encosta mais na esquerda — ela CENTRA na zona
        livre à esquerda da barra de ações. A reserva de 248px à
        direita continua valendo (é o padding-right): com o
        justify-content:center DENTRO dessa caixa, o centro é o da
@@ -1390,7 +1460,18 @@
     #minhaMao { margin-top: 0; gap: 0; }
     /* A fileira da mão fica no fluxo, embaixo da mesa, sem montar em
        nada; avatar e ENCOBERTA alinham na BASE da fileira. */
-    #maoLinha { gap: 10px; align-items: flex-start; }
+    /* FILEIRA MONTADA NA BORDA DA MESA (pedido do Loy, 2026-12-13,
+       modelo do Clube): a fileira INTEIRA (meu bloco foto+nome +
+       cartas) sobe por cima da borda de baixo da mesa — margem
+       negativa de 9% da referência (a altura de uma carta da mão é
+       .246 da referência, então as cartas tampam ~37% da própria
+       altura de mesa/pernas, ~33px na tela do Loy). A mesa cresceu
+       EXATAMENTE esse tanto na fórmula nova (ver a regra #mesa
+       acima), então a pilha continua fechando na tela, sem rolar.
+       A fileira tem z-index 6 (acima da mesa) e as cartas seguem
+       100% tocáveis/arrastáveis; o VIRAR saiu, então o vão entre a
+       foto e as cartas apertou (gap 10→6px): foto colada nas cartas. */
+    #maoLinha { gap: 6px; align-items: flex-start; margin-top: calc(var(--tampoW) * -0.09); }
     #jogBaixo { align-self: flex-end; }
     /* NOME INTEIRO NA FILEIRA DA MÃO (print do Loy, 2026-12-12: a
        caixinha mostrava "Loy 24" em vez de "Loy 244"): o meu bloco
@@ -1401,7 +1482,6 @@
        num nome mais longo que o teto. */
     #jogBaixo { width: auto; min-width: 104px; }
     #jogBaixo .nome { max-width: 180px; }
-    #btnCoberta { margin-top: 0; min-height: 30px; font-size: 8.5px; padding: 5px 7px; min-width: 80px; align-self: flex-end; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
     /* Coluna lateral compacta em paisagem: as 7 posições (6
        provocações + Falar) um pouco mais apertadas pra coluna
@@ -1624,7 +1704,9 @@
   </div>
   <div id="maoLinha">
     <div class="jogador pos-baixo" id="jogBaixo"></div>
-    <button type="button" id="btnCoberta" style="display:none">VIRAR</button>
+    <!-- (Sem botão VIRAR — pedido do Loy, 2026-12-13: a coberta é
+         gesto: arrastar pro monte, puxar pra baixo ou toque duplo.
+         O bloco da foto+nome fica COLADO nas cartas da mão.) -->
     <div id="minhaMao"></div>
   </div>
   <!-- COLUNA LATERAL ESQUERDA DO JOGO (de volta a pedido do Loy,
@@ -1781,7 +1863,7 @@
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
-      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante, botão VIRAR ou arrastar a carta pro monte; vale 1 ponto a menos se ganhar a mão.</p>
+      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; vale 1 ponto a menos se ganhar a mão.</p>
       <p class="ajudaItem"><b>🔥 TRUCO!</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
@@ -2063,7 +2145,8 @@ let refEsp = null;       // ref SOMENTE LEITURA da mesa assistida
 let stEsp = null;        // snapshot da mesa assistida
 let espCodigo = null;    // código da mesa assistida
 let cobertaSel = false;  // próxima carta sai coberta?
-let cobertaArmada = false; // botão ENCOBERTA armado: a próxima carta tocada sai coberta
+let ultimoToqueCarta = { id: null, ts: 0 }; // toque duplo na carta (2ª vaza+): 1º toque seleciona e abre a janela; 2º na mesma carta DENTRO dela = coberta
+const TOQUE_DUPLO_MS = 320; // janela do toque duplo: a jogada comum (2º toque na selecionada) só confirma FORA dela
 let selCard = null;      // carta selecionada (a partir da 2ª vaza: 1º toque seleciona)
 let resolvendo = false;  // trava local pra não resolver a vaza duas vezes
 
@@ -2502,7 +2585,6 @@ function executarJogadaCarta(base, assento, cardId, opts){
   const mao = (base.hands && base.hands[assento]) || [];
   if (!mao.includes(cardId)) return false;
   if ((base.trick || []).some(p => p.seat === assento)) return false; // esse assento já jogou nesta vaza
-  cobertaArmada = false; // jogada concluída (manual, coberta, arrasto ou automática): desarma o botão ENCOBERTA
   const coberta = !!opts.coberta;
   const novaMaoJogador = mao.filter(c => c !== cardId);
   const trick = (base.trick || []).concat([{ seat: assento, id: cardId, covered: coberta }]);
@@ -2541,15 +2623,22 @@ function jogarCarta(cardId, automatica){
 }
 
 /* ============================ ARRASTAR CARTA (mouse/toque) ============================
-   Gesto a MAIS, sem trocar o hábito de quem joga por toque:
+   Gestos a MAIS, sem trocar o hábito de quem joga por toque:
    - arrastar a carta da mão e soltar NO MONTE (quina da mesa) joga ela COBERTA
      (só da 2ª vaza em diante — na 1ª, a regra não deixa);
+   - PUXAR a carta PRA BAIXO além do limiar (ARRASTO_BAIXO) também joga ela
+     COBERTA (2ª vaza em diante): durante o arrasto pra baixo a carta vira
+     (rotate 180 + contorno laranja, classe .vaiCoberta) pra avisar;
    - soltar NO CENTRO da mesa (área da vaza) joga descoberta, normal;
    - soltar em qualquer outro lugar cancela e a carta volta pra mão.
+   A direção separa os gestos sem confusão: pra CIMA/centro cai no centro
+   (normal) ou no monte (coberta); pra BAIXO além do limiar é coberta —
+   os testes de soltar checam centro e monte ANTES do puxão pra baixo.
    Tap (mover menos que o limiar) NÃO é arrasto: o clique segue o fluxo de
    sempre (selecionar/jogar), e o clique que o navegador dispara logo depois
    de um arrasto é engolido pela flag suprimirClickCarta. */
 const ARRASTO_LIMIAR = 10; // px de movimento pra virar arrasto (abaixo disso é toque)
+const ARRASTO_BAIXO = 55; // px pra BAIXO (a partir do ponto do toque) pra valer o gesto da coberta
 let arrasto = null;        // { id, el, x0, y0, ativo, monteRc, centroRc }
 let suprimirClickCarta = false;
 
@@ -2586,7 +2675,11 @@ function moverArrasto(ev){
     }
   }
   if (ev.cancelable) ev.preventDefault();
-  arrasto.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.07)';
+  // Puxou pra BAIXO além do limiar (2ª vaza+): a carta AVISA que vai
+  // sair coberta — vira de cabeça pra baixo e ganha o contorno laranja.
+  const vaiBaixo = !!st && st.trickNum >= 2 && dy >= ARRASTO_BAIXO;
+  arrasto.el.classList.toggle('vaiCoberta', vaiBaixo);
+  arrasto.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.07)' + (vaiBaixo ? ' rotate(180deg)' : '');
   $('centro').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.centroRc));
   $('monte').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.monteRc));
 }
@@ -2605,7 +2698,7 @@ function soltarArrasto(ev){
   if (!a || !a.ativo) return; // foi só um toque: quem manda é o clique
   suprimirClickCarta = true;  // o clique pós-arrasto não pode jogar a carta de novo
   setTimeout(() => { suprimirClickCarta = false; }, 0);
-  a.el.classList.remove('arrastando');
+  a.el.classList.remove('arrastando', 'vaiCoberta');
   a.el.style.transform = '';
   if (ev.type === 'pointercancel' || !podeArrastarJogar()) return;
   const x = ev.clientX, y = ev.clientY;
@@ -2617,6 +2710,11 @@ function soltarArrasto(ev){
   if (st.trickNum >= 2 && pontoDentro(x, y, a.monteRc)){
     selCard = null; cobertaSel = false;
     executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // soltou no monte: COBERTA
+    return;
+  }
+  if (st.trickNum >= 2 && (y - a.y0) >= ARRASTO_BAIXO){
+    selCard = null; cobertaSel = false;
+    executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // puxou pra baixo além do limiar: COBERTA
     return;
   }
   // Soltou onde não vale (inclusive no monte durante a 1ª vaza): balança e fica na mão
@@ -2745,23 +2843,11 @@ function fecharConfirmacao(){ $('modalConfirm').style.display = 'none'; acaoConf
 $('modalBtnNao').onclick = fecharConfirmacao;
 $('modalBtnSim').onclick = () => { const fn = acaoConfirmar; fecharConfirmacao(); if (fn) fn(); };
 
-/* ============================ BOTÃO ENCOBERTA ============================
-   Fixo à ESQUERDA das cartas da mão durante a vez acionável do jogador
-   (substitui o botão antigo das ações, que quase ninguém achava).
-   Funciona nos dois sentidos:
-   (a) carta já selecionada + toque no botão → ela sai coberta;
-   (b) toque no botão primeiro (fica ARMADO, aceso) + toque numa carta →
-       aquela carta sai coberta.
-   Só vale da 2ª vaza em diante: na 1ª o botão aparece acinzentado e tocar
-   nele mostra a dica. Jogou (por qualquer caminho) ou a vez passou, desarma
-   — a desarmação central é em executarJogadaCarta e no renderJogo. */
-$('btnCoberta').onclick = () => {
-  if (!st || st.phase !== 'playing' || st.turn !== meuAssento || (st.bet && st.bet.pending)) return;
-  if (st.trickNum < 2){ return; } // 1ª vaza não tem coberta — o botão já aparece acinzentado (sem letrinha no topo: regra do Loy)
-  if (selCard){ const id = selCard; selCard = null; cobertaSel = true; jogarCarta(id); return; }
-  cobertaArmada = !cobertaArmada;
-  render();
-};
+/* (O botão VIRAR/ENCOBERTA foi REMOVIDO — pedido do Loy, 2026-12-13.
+   A carta coberta agora é só GESTO, da 2ª vaza em diante:
+   (1) arrastar a carta pro monte (BARALHO) — no código do arrasto;
+   (2) TOQUE DUPLO na carta — no clique da mão, em renderJogo;
+   (3) puxar a carta PRA BAIXO além do limiar — no código do arrasto.) */
 
 /* ============================ ENCERRAR PARTIDA ============================
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
@@ -3633,7 +3719,7 @@ function renderJogo(){
   const maoBox = $('minhaMao'); maoBox.innerHTML = '';
   const minha = ((st.hands && st.hands[meuAssento]) || []);
   const minhaVez = st.phase === 'playing' && st.turn === meuAssento && !st.bet.pending;
-  if (!minhaVez) selCard = null;
+  if (!minhaVez){ selCard = null; ultimoToqueCarta = { id: null, ts: 0 }; }
   for (const id of minha){
     const c = elCarta(id);
     if (minhaVez) c.classList.add('jogavel');
@@ -3642,24 +3728,35 @@ function renderJogo(){
     c.onclick = () => {
       if (suprimirClickCarta) return; // esse clique é só o eco de um arrasto
       if (!minhaVez) return;
-      // Botão ENCOBERTA armado: a carta tocada sai coberta direto.
-      if (cobertaArmada && st.trickNum >= 2){ cobertaArmada = false; selCard = null; cobertaSel = true; jogarCarta(id); return; }
-      // Da 2ª vaza em diante: o 1º toque seleciona (aí dá pra jogar coberta pelo botão);
-      // tocar de novo na mesma carta joga ela descoberta. Na 1ª vaza, o toque joga direto.
-      if (st.trickNum >= 2 && selCard !== id){ selCard = id; render(); return; }
+      if (st.trickNum >= 2){
+        // TOQUE DUPLO = COBERTA (pedido do Loy, 2026-12-13 — o botão
+        // VIRAR saiu e a coberta virou gesto): o 1º toque numa carta
+        // SELECIONA ela e abre a janela do toque duplo
+        // (TOQUE_DUPLO_MS); um 2º toque na MESMA carta DENTRO da
+        // janela joga ela COBERTA. A jogada comum nunca dispara no
+        // 1º toque: tocar de novo na carta já selecionada FORA da
+        // janela (toque pensado, sem pressa) joga ela descoberta.
+        // Tocar numa carta DIFERENTE só troca a seleção (e reabre a
+        // janela pra ela). Na 1ª vaza nada disso vale: toque joga
+        // direto, como sempre.
+        const agora = Date.now();
+        if (selCard === id && ultimoToqueCarta.id === id && (agora - ultimoToqueCarta.ts) <= TOQUE_DUPLO_MS){
+          selCard = null; ultimoToqueCarta = { id: null, ts: 0 };
+          executarJogadaCarta(st, meuAssento, id, { coberta: true }); // toque duplo: COBERTA
+          return;
+        }
+        if (selCard === id){
+          selCard = null; ultimoToqueCarta = { id: null, ts: 0 }; cobertaSel = false;
+          jogarCarta(id); // 2º toque fora da janela: jogada normal, descoberta
+          return;
+        }
+        selCard = id; ultimoToqueCarta = { id: id, ts: agora }; render(); return;
+      }
       selCard = null; cobertaSel = false;
       jogarCarta(id);
     };
     maoBox.appendChild(c);
   }
-
-  // Botão ENCOBERTA: visível durante a minha vez acionável; acinzentado na
-  // 1ª vaza; aceso quando ARMADO. Se a vez não é minha, some e desarma.
-  const bc = $('btnCoberta');
-  if (!minhaVez) cobertaArmada = false;
-  bc.style.display = minhaVez ? '' : 'none';
-  bc.classList.toggle('armado', minhaVez && cobertaArmada && st.trickNum >= 2);
-  bc.classList.toggle('desabilitado', minhaVez && st.trickNum < 2);
 
   renderAcoes();
 }
