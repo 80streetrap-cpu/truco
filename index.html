@@ -10,10 +10,12 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
-  /* Escala da MESA: o JS (atualizarEscalaMesa) mede a largura real do tampo
-     e grava aqui; TODOS os tamanhos de carta derivam destas variáveis —
+  /* Escala da MESA: o JS (atualizarEscalaMesa) grava aqui a largura de
+     referência; TODOS os tamanhos de carta derivam destas variáveis —
      carta nunca mais descasa da mesa (foi o bug do print do Loy: cartas
-     gigantes com a mesa pequena). */
+     gigantes com a mesa pequena). ATENÇÃO: a referência é a largura
+     PRÉ-AUMENTO da mesa (fórmula antiga, ver larguraVirtualMesa) — a
+     mesa cresceu, mas as cartas ficam no tamanho absoluto de hoje. */
   :root { --tampoW: 340px; --tampoWEsp: 320px; }
   body {
     font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -44,11 +46,12 @@
       linear-gradient(rgba(3,26,14,.68), rgba(3,26,14,.68)),
       url('fundo-inicial.jpg') center / cover no-repeat;
   }
-  /* Sobre a foto, os painéis do lobby ganham um fundo escuro mais
-     fechado e o bloco do perfil ganha sombra — leitura garantida. */
+  /* O alívio do véu (.44) foi testado e REVERTIDO a pedido do Loy
+     (18:59: "a foto do background pode deixar como tá") — véu de volta
+     a .68 e painéis/sombra nos valores originais abaixo. */
   body.noLobby #lobbyLado { background: rgba(0,0,0,.50); }
   body.noLobby .cardbox { background: rgba(0,0,0,.50); }
-  body.noLobby .btn-comp { background: rgba(0,0,0,.52); }
+  body.noLobby #barraOnline { background: rgba(0,0,0,.38); }
   body.noLobby #lobbyNome { text-shadow: 0 2px 8px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9); }
   body.noLobby #lobbyPerfilTopo .avatar { box-shadow: 0 4px 18px rgba(0,0,0,.6), 0 0 0 3px rgba(255,217,77,.35); }
   button {
@@ -79,10 +82,15 @@
   input::placeholder { color: rgba(255,255,255,.55); }
   select option { color: #111; }
   h1.logo { font-size: 44px; letter-spacing: 3px; text-align: center; color: #ffd94d; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
-  /* Faixa COPO SUJO (imagem enviada pelo Loy, 2026-12-12): substitui o
-     título em texto da inicial — a foto inteira, sem recorte (a placa já
-     vem com a madeira em volta), larga e centralizada no topo do lobby. */
-  .faixaTitulo { display: block; width: 82%; max-width: 470px; height: auto; margin: 4px auto 6px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  /* Faixa COPO SUJO (imagem enviada pelo Loy, 2026-12-12, já recortada
+     só na placa): substitui o título em texto da inicial. Refino do Loy
+     (18:50): a faixa tem a MESMA FINURA das faixas "Criar Mesa"/"Jogo
+     Rápido" (.btn-largo) — altura FIXA de 46px (= a altura que um
+     .btn-largo ocupa: padding 13+13px + linha de texto de ~20px do
+     font-size 17px) e largura AUTOMÁTICA pela proporção da placa
+     (1120×236 → ~218px): uma tirinha fina e comprida, centralizada,
+     imagem inteira sem distorcer nem cortar. */
+  .faixaTitulo { display: block; height: 46px; width: auto; margin: 4px auto 2px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   .sub { text-align: center; opacity: .85; margin-top: 4px; font-size: 15px; }
   .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 30px; }
   .cardbox { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 16px; margin-top: 16px; }
@@ -222,37 +230,39 @@
      ficaram um degrau MENORES (ver .btn-lado). */
   #lobbyLado {
     flex:0 0 130px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
-    background: rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:12px 8px;
+    background: rgba(0,0,0,.28); border:1px solid rgba(201,162,39,.5); border-radius:16px; padding:12px 8px;
   }
   /* Bloco central do perfil, logo embaixo do título COPO SUJO (pedido
      do Loy, 2026-12-12): a foto saiu da barra lateral e mora AQUI, um
      pouco MAIOR (~108px), com o nome do jogador embaixo dela. A barra
      lateral ficou só com os botões do menu. */
-  #lobbyPerfilTopo { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:14px; }
+  #lobbyPerfilTopo { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:2px; }
   #lobbyAvatar { display:flex; justify-content:center; }
   #lobbyPerfilTopo .avatar.grande { width:108px; height:108px; font-size:44px; }
   #lobbyPerfilTopo .avatar-emoji.grande { font-size:62px; }
   #lobbyNome { text-align:center; font-weight:800; font-size:19px; color:#ffe9a8; line-height:1.25; word-break:break-word; }
+  /* Os três botões do menu (Perfil · Ranking · Ajuda) com EXATAMENTE o
+     mesmo tamanho (pedido do Loy, 18:51): agora são BOTÕES-IMAGEM com
+     as fatias da arte dele (ver .btnImg) — a igualdade vem da proporção
+     única 240/174 das fatias (os cartões da arte) na largura do painel. */
   .btn-lado {
-    background: rgba(255,255,255,.10); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
-    border-radius:12px; padding:8px 2px; font-size:18px; line-height:1.1;
-    display:flex; flex-direction:column; align-items:center; gap:3px;
+    border-radius:12px; padding:0; width:100%;
+    aspect-ratio: 240/174; height:auto; flex:0 0 auto;
   }
-  .btn-lado span { font-size:11.5px; font-weight:700; }
-  .btn-lado:active { background: rgba(255,255,255,.22); }
-  /* Escolha do Loy (2026-12-12): os botões da lateral voltaram à altura
-     NATURAL, amontoados no topo (o flex:1 que repartia a altura entre
-     eles foi desfeito a pedido dele) — e o espaço que sobra no painel
-     virou o cartão MEUS NÚMEROS (#cartaoMeusNumeros, flex:1): posição,
-     pontos e vitórias DELE no ranking global, ao vivo. Tocar no cartão
-     abre o modal do Ranking completo. */
+  /* Escolha do Loy (2026-12-12): ordem da lateral = Perfil · Ranking ·
+     cartão MEUS NÚMEROS · Ajuda (o Ajuda foi pro FINAL do painel a
+     pedido dele, 18:52). Os três botões têm o MESMO tamanho (proporção
+     240/174 das fatias, ver .btn-lado) e o cartão MEUS NÚMEROS (flex:1)
+     preenche o espaço do meio: posição, pontos e vitórias DELE no
+     ranking global, ao vivo. Tocar no cartão abre o modal do Ranking
+     completo. */
   #cartaoMeusNumeros {
     flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
+    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
     border:none; border-radius:12px; padding:10px 4px; color:#fff; text-align:center; cursor:pointer;
     font-family:inherit;
   }
-  #cartaoMeusNumeros:active { background: rgba(255,255,255,.18); }
+  #cartaoMeusNumeros:active { background: rgba(0,0,0,.5); }
   #cartaoMeusNumeros .mnTitulo { font-size:10px; font-weight:800; letter-spacing:1.2px; color:#ffe9a8; }
   #cartaoMeusNumeros .mnPos { font-size:27px; font-weight:900; color:#ffd94d; line-height:1.1; text-shadow:0 2px 6px rgba(0,0,0,.5); }
   #cartaoMeusNumeros .mnNums { font-size:12px; opacity:.95; line-height:1.35; }
@@ -308,25 +318,38 @@
     background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00;
     box-shadow: 0 4px 0 #b57f0e; transform: translateY(2px);
   }
-  /* Direita: botão grande das Competições (abre a tela de campeonatos) */
-  #lobbyDir { flex:0 0 98px; display:flex; }
-  .btn-comp {
-    flex:1; background: rgba(0,0,0,.35); color:#fff; box-shadow: inset 0 0 0 2px #c9a227;
-    border-radius:16px; padding:12px 2px; font-size:27px; line-height:1.15;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  /* ===== BOTÕES-IMAGEM DA INICIAL (fatias da arte que o Loy mandou,
+     2026-12-12): cada botão do lobby vira a fatia recortada da arte
+     (a imagem cobre o botão; sem padding/fundo/borda próprios). Os
+     handlers continuam os mesmos, por ID. ===== */
+  .btnImg {
+    padding:0; background:none; box-shadow:none; border:none;
+    border-radius:12px; overflow:hidden; line-height:0; cursor:pointer;
+    text-decoration:none; -webkit-tap-highlight-color: transparent;
   }
-  .btn-comp span { font-size:12.5px; font-weight:800; }
-  .btn-comp:active { background: rgba(0,0,0,.5); }
-  /* Retrato estreito: lateral + centro na primeira linha e o botão de
-     Competições em faixa cheia embaixo (o layout de 3 colunas é pra
-     telas mais largas/paisagem) */
+  .btnImg img { width:100%; height:100%; display:block; object-fit:cover; }
+  .btnImg:active { transform: translateY(1px); }
+  /* Largos do centro: fatias de 620px (proporções 3,6–4,1:1) exibidas
+     a 5,2:1 com object-fit:cover — o corte come só o brilho das bordas
+     de cima/baixo; ícone e texto ficam inteiros (simulado e conferido
+     nas fatias antes de aplicar). */
+  .btnImgLargo { width:100%; aspect-ratio: 5.2; display:block; }
+  /* Entrar: fatia quase quadrada (192x214) ao lado do CÓDIGO; a linha
+     inteira ganha a altura da arte (92px) e o campo acompanha. */
+  #btnEntrar { flex:0 0 auto; height:92px; aspect-ratio: 192/214; }
+  #telaLobby #inpCodigo { height:92px; background: rgba(0,0,0,.55); border:2px solid rgba(201,162,39,.65); font-size:19px; }
+  /* Competições: a faixa da arte em largura total sob o grid, na
+     proporção natural da fatia (956x174) — sem corte. */
+  .btnCompImg { display:block; width:100%; margin-top:12px; aspect-ratio: 956/174; }
+
+  /* Retrato estreito: lateral + centro na primeira linha (a faixa de
+     Competições já é largura total, embaixo do grid, em qualquer
+     orientação) */
   @media (max-width: 600px) {
     #lobbyGrid { flex-wrap:wrap; }
     /* Em retrato a barra lateral afrouxa pra 112px (mais larga que os
        98px antigos, sem apertar a coluna central) */
-    #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; } #lobbyDir { order:3; flex:1 1 100%; }
-    .btn-comp { flex-direction:row; padding:13px 8px; font-size:22px; }
-    .btn-comp span { font-size:15px; }
+    #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; }
   }
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
@@ -666,6 +689,18 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
+  /* ENCERRAR PARTIDA no dock (pedido do Loy, 2026-12-12): saiu a pill
+     larga do canto inferior direito (as cartas da mão cobriam um pedaço
+     dela) e entrou um BOTÃO REDONDO só com o 🏁, centralizado na coluna
+     do dock, com a legendinha "Encerrar" embaixo. O comportamento é o
+     de sempre: abre o modal de confirmação. */
+  .encerrarWrap { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; margin-top:10px; }
+  #acoes .btnEncerrarRedondo {
+    flex:0 0 auto; width:56px; height:56px; min-width:56px; min-height:56px;
+    border-radius:50%; padding:0; font-size:24px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .encerrarLegenda { font-size:10.5px; font-weight:700; letter-spacing:.4px; opacity:.8; text-align:center; }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -868,9 +903,13 @@
     pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.5);
   }
 
-  /* ===== AVISO "VIRE O CELULAR" (retrato durante a partida) ===== */
+  /* ===== AVISO "VIRE O CELULAR" — véu GLOBAL do app =====
+     Paisagem é OBRIGATÓRIA no app inteiro: em retrato (altura >
+     largura) este véu cobre TODAS as telas e modais e nada é
+     utilizável em pé. z-index 3000 = acima de tudo (modais 1000,
+     balão do truco 1200). Em paisagem ele NUNCA aparece. */
   #avisoVirar {
-    position:fixed; inset:0; z-index:999; background: rgba(4,30,16,.94);
+    position:fixed; inset:0; z-index:3000; background: rgba(4,30,16,.97);
     align-items:center; justify-content:center; text-align:center; padding:24px;
   }
   .virarFone { font-size:64px; animation: virarAnim 1.6s ease-in-out infinite; }
@@ -899,22 +938,35 @@
        do adversário, que pendura acima da borda superior.
        Desconto de largura = MÍNIMO REAL das colunas: 58px do trilho de
        zoação (padding esquerdo) + 10px de gap + 168px do dock de ações
-       + 8px de padding direito = 244px. Teto solto pra 760px: quem
-       segura a mesa em celular paisagem é o termo da altura, não o teto. */
-    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 118px) * 1.2576), calc(100dvw - 244px), 760px); min-width: 176px; margin: 36px auto 0; }
+       + 8px de padding direito = 244px. MESA MAIOR (pedido do Loy):
+       teto 760→840px e margens afrouxadas em 12px (largura −232,
+       altura −106) = ~+5% em celular paisagem (quem segura é o termo
+       da altura) e até ~+10% onde teto/largura mandam. Os 12px de
+       folga na largura são absorvidos pelo flex-shrink do #mesa
+       (flex:0 1) nas telas estreitas — nada estoura pro dock. */
+    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 106px) * 1.2576), calc(100dvw - 232px), 840px); min-width: 176px; margin: 36px auto 0; }
     /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
        quase toda; a altura desconta o respiro de baixo (jogador
-       pendurado sob a mesa) pra caber sem rolagem. */
-    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.2576), calc(100dvw - 70px), 640px); min-width: 176px; margin: 40px auto 108px; }
+       pendurado sob a mesa) pra caber sem rolagem. Mesmo aumento da
+       mesa do jogador (~+10%): teto 640→704px, margens −12px. */
+    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 203px) * 1.2576), calc(100dvw - 58px), 704px); min-width: 176px; margin: 40px auto 108px; }
     /* Coluna da direita vira o DOCK das ações: botões ancorados no CANTO
        INFERIOR DIREITO (justify-content:flex-end), tamanho médio.
        position+z-index: os botões pintam SEMPRE acima das plaquinhas
        laterais (jogEsq/jogDir) que penduram pra fora da mesa. */
     #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; padding-top:6px; position:relative; z-index:8; }
     #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
-    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:42px; padding: 8px 6px; font-size: 14.5px; }
-    #acoes .btn-truco { font-size: 16.5px; letter-spacing: .5px; }
+    /* Botões do dock ~17% menores (pedido do Loy, 2026-12-12): altura
+       42→35px, fonte 14.5→13px, TRUCO!/Aumentar 16.5→14.5px. Vale pra
+       todos os estados (Aceitar/Correr/Aumentar/Próxima mão). */
+    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:35px; padding: 6px 5px; font-size: 13px; }
+    #acoes .btn-truco { font-size: 14.5px; letter-spacing: .5px; }
     #acoes .btnDiscreto { min-height: 30px; padding: 5px; font-size: 12px; }
+    /* O redondo do Encerrar NÃO segue a largura/altura dos demais:
+       56px fixos, centralizado na coluna e com respiro embaixo pra
+       ficar SUBIDO, longe da quina da tela e da fileira da mão. */
+    #acoes .btnEncerrarRedondo { width:56px; height:56px; min-width:56px; min-height:56px; }
+    .encerrarWrap { margin-bottom: 14px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
     .avatarWrap { width: 40px; height: 40px; }
@@ -980,37 +1032,40 @@
   <div id="lobbyGrid">
     <!-- Coluna lateral esquerda: só o menu, começando do topo -->
     <div id="lobbyLado">
-      <button id="btnAbrirPerfil" type="button" class="btn-lado">👤<span>Perfil</span></button>
-      <button id="btnRanking" type="button" class="btn-lado">🏆<span>Ranking</span></button>
-      <button id="btnAjuda" type="button" class="btn-lado">❓<span>Ajuda</span></button>
-      <!-- Cartão MEUS NÚMEROS (escolha do Loy, 2026-12-12): ocupa o espaço
-           que sobra na lateral com a posição/pontos/vitórias DELE no
-           ranking global, ao vivo. Conteúdo renderizado por
-           renderMeusNumeros(); tocar abre o modal do Ranking. -->
+      <button id="btnAbrirPerfil" type="button" class="btn-lado btnImg"><img src="btn-img-perfil.jpg" alt="Perfil"></button>
+      <button id="btnRanking" type="button" class="btn-lado btnImg"><img src="btn-img-ranking.jpg" alt="Ranking"></button>
+      <!-- Cartão MEUS NÚMEROS (escolha do Loy, 2026-12-12): fica no MEIO
+           da lateral (flex:1, entre o Ranking e o Ajuda) com a
+           posição/pontos/vitórias DELE no ranking global, ao vivo.
+           Conteúdo renderizado por renderMeusNumeros(); tocar abre o
+           modal do Ranking. -->
       <button id="cartaoMeusNumeros" type="button"></button>
+      <!-- Ajuda POR ÚLTIMO, encostado no fim do painel (pedido do Loy, 18:52) -->
+      <button id="btnAjuda" type="button" class="btn-lado btnImg"><img src="btn-img-ajuda.jpg" alt="Ajuda"></button>
     </div>
 
     <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
     <div id="lobbyMain">
-      <button id="btnAbrirCriar" type="button" class="btn-gold btn-largo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar Mesa</button>
-      <button id="btnAbrirRapida" type="button" class="btn-green btn-largo">⚡ Jogo Rápido</button>
-      <a id="btnGrupoWhats" class="btn-largo btn-whats" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener">💬 Grupo do WhatsApp</a>
+      <button id="btnAbrirCriar" type="button" class="btn-largo btnImg btnImgLargo"><img src="btn-img-criar.jpg" alt="Criar Mesa"></button>
+      <button id="btnAbrirRapida" type="button" class="btn-largo btnImg btnImgLargo"><img src="btn-img-rapido.jpg" alt="Jogo Rápido"></button>
+      <a id="btnGrupoWhats" class="btn-largo btnImg btnImgLargo" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener"><img src="btn-img-whats.jpg" alt="Grupo do WhatsApp"></a>
       <div class="cardbox">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
         <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
         <div class="row">
           <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
-          <button id="btnEntrar" class="btn-green">Entrar</button>
+          <button id="btnEntrar" class="btnImg"><img src="btn-img-entrar.jpg" alt="Entrar"></button>
         </div>
       </div>
     </div>
 
-    <!-- Direita: Competições (abre a tela de campeonatos) -->
-    <div id="lobbyDir">
-      <button id="btnCampeonato" type="button" class="btn-comp">🏆<span>Competições</span></button>
-    </div>
   </div>
+
+  <!-- Competições: FAIXA LARGA embaixo do grid, como na arte do Loy
+       (2026-12-12) — a fatia da arte vira o botão; abre a tela de
+       campeonatos pelo mesmo handler de sempre (#btnCampeonato). -->
+  <button id="btnCampeonato" type="button" class="btnImg btnCompImg"><img src="btn-img-competicoes.jpg" alt="Competições"></button>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -2591,6 +2646,9 @@ function mostrarTela(id){
   // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
   // nas outras telas a foto some (espera/fim no verde, jogo no cinza)
   document.body.classList.toggle('noLobby', id === 'telaLobby');
+  // Véu global de paisagem: toda troca de tela reavalia (em retrato ele
+  // cobre qualquer tela; em paisagem nunca aparece).
+  if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
   // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
   // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
   // com a tela já visível e o tampo mensurável.
@@ -2622,14 +2680,30 @@ function aplicarCorMesa(el, cor){
   }
 }
 
+/* CARTAS NÃO CRESCEM COM A MESA (correção do Loy: "as cartas estão no
+   tamanho bom já"). A mesa aumentou (~+5% no celular, até ~+10% onde o
+   teto manda), mas TODOS os tamanhos de carta derivam do --tampoW em
+   frações fixas (mão .17, jogadas .14, monte .092, vira .082, leques
+   .06...). Em vez de reescrever ~20 frações por um fator aproximado,
+   o --tampoW publica a largura que a mesa TERIA pela fórmula ANTIGA
+   (a de antes do aumento) — matematicamente igual a dividir cada
+   fração pelo fator de crescimento EXATO daquela tela: os px das
+   cartas ficam idênticos aos de hoje em qualquer aparelho. A MESA em
+   si (elemento) cresce de verdade, e a LOGO, que é 22% do elemento,
+   cresce junto com ela. */
+function larguraVirtualMesa(esp){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if (esp) return Math.max(176, Math.min((vh - 215) * 1.2576, vw - 70, 640)); // fórmula antiga do espectador
+  return Math.max(176, Math.min((vh - 118) * 1.2576, vw - 244, 760)); // fórmula antiga do jogador
+}
 let escalaRetry = 0; // tentativas seguidas de medir o tampo ainda oculto
 function atualizarEscalaMesa(){
   const m = $('mesa');
   const e = $('espMesa');
   let faltou = false;
-  if (m && m.clientWidth) document.documentElement.style.setProperty('--tampoW', m.clientWidth + 'px');
+  if (m && m.clientWidth) document.documentElement.style.setProperty('--tampoW', larguraVirtualMesa(false) + 'px');
   else if ($('telaJogo').style.display !== 'none') faltou = true; // tela aberta mas tampo sem largura ainda
-  if (e && e.clientWidth) document.documentElement.style.setProperty('--tampoWEsp', e.clientWidth + 'px');
+  if (e && e.clientWidth) document.documentElement.style.setProperty('--tampoWEsp', larguraVirtualMesa(true) + 'px');
   else if ($('telaEspectador').style.display !== 'none') faltou = true;
   // Mediu 0 com a tela aberta (elemento recém-exibido, layout pendente):
   // NÃO grava escala errada — tenta de novo no próximo frame (até ~15x).
@@ -2896,10 +2970,24 @@ function renderAcoes(){
     b.textContent = txt; b.className = cls; b.onclick = fn; b.disabled = !!dis;
     box.appendChild(b);
   };
-  // Encerrar a partida (pra todos) — discreto, no fim das ações, com confirmação
-  const addEncerrar = () => addBtn('🏁 Encerrar partida', 'btn-ghost btnDiscreto', () => {
-    abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
-  }, false);
+  // Encerrar a partida (pra todos) — no fim do dock, com confirmação.
+  // Formato novo (Loy, 2026-12-12): botão REDONDO só com o 🏁 +
+  // legendinha "Encerrar", centralizado na coluna do dock — longe das
+  // cartas da mão (a pill larga antiga ficava sob o 4♣ no canto).
+  const addEncerrar = () => {
+    const wrap = document.createElement('div');
+    wrap.className = 'encerrarWrap';
+    const b = document.createElement('button');
+    b.textContent = '🏁'; b.className = 'btn-ghost btnEncerrarRedondo';
+    b.setAttribute('aria-label', 'Encerrar partida');
+    b.onclick = () => {
+      abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
+    };
+    const leg = document.createElement('div');
+    leg.className = 'encerrarLegenda'; leg.textContent = 'Encerrar';
+    wrap.appendChild(b); wrap.appendChild(leg);
+    box.appendChild(wrap);
+  };
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
     addEncerrar();
@@ -5124,21 +5212,32 @@ $('inpFoto').addEventListener('change', e => {
 renderEmojiRow();
 renderPerfilPreview();
 
-/* ============================ PAISAGEM: o jogo é com o celular deitado ============================
+/* ============================ PAISAGEM OBRIGATÓRIA no app inteiro ============================
+   Pedido do Loy: o app só funciona com o celular DEITADO, em TODAS as
+   telas (lobby, espera, jogo, espectador, fim e modais). Três camadas:
    1) o manifest já pede landscape (app instalado abre deitado);
-   2) UMA tentativa de travar a orientação por entrada na mesa (o toque no
-      botão de entrar/criar já é o gesto que o Android pede), protegida
-      pela flag paisagemTentada — que reseta ao sair da mesa. Toque nenhum
-      durante o jogo chama fullscreen/orientação: repetir a chamada a cada
+   2) TRAVA NO PRIMEIRO TOQUE: numa aba de navegador o Android não deixa
+      travar a rotação sem um gesto do usuário — então no PRIMEIRO
+      pointerdown da abertura do app (flag em memória, UMA vez só, NÃO
+      por toque) tentamos fullscreen + orientation.lock('landscape').
+      Onde o navegador permite, o celular deita sozinho nesse toque.
+      Falha (desktop, iOS, sem suporte) é silenciosa: nada trava o toque.
+      A tentativa clássica ao entrar na mesa continua existindo
+      (paisagemTentada, por mesa) e divide o mesmo núcleo — sem conflito
+      e sem disparo duplo: quem roda primeiro marca as duas flags.
+      NUNCA voltar ao handler por-toque antigo: repetir a chamada a cada
       toque fazia o Chrome Android pular o layout, mostrar avisos do
       sistema e derrubar a trava (era o bug dos botões de zoação);
-   3) em retrato durante a partida, o aviso "vire o celular" cobre a mesa. */
+   3) VÉU GLOBAL: enquanto a geometria for retrato (altura > largura),
+      o #avisoVirar (z-index 3000, acima de modais e de tudo) cobre o
+      app inteiro mostrando só "📱 Vire o celular pra jogar" — nada é
+      utilizável em pé, em nenhuma tela. Deitou → some na hora. */
 let paisagemTentada = false; // já tentou travar a paisagem nesta sessão de mesa?
-function tentarTravarPaisagem(){
-  if (paisagemTentada) return; // uma vez por mesa — nunca por toque ou render
+let paisagemGlobalTentada = false; // já tentou travar nesta ABERTURA do app? (só memória — nunca reseta)
+function executarTravaPaisagem(){
+  // Núcleo único da tentativa: fullscreen (se ainda não estiver) +
+  // orientation.lock('landscape'). TODA falha é ignorada em silêncio.
   try {
-    if (!('ontouchstart' in window)) return; // foco em celular/tablet
-    paisagemTentada = true;
     const el = document.documentElement;
     if (el.requestFullscreen && !document.fullscreenElement){
       const p = el.requestFullscreen();
@@ -5148,19 +5247,44 @@ function tentarTravarPaisagem(){
       const q = screen.orientation.lock('landscape');
       if (q && q.catch) q.catch(function(){});
     }
-  } catch(e) { /* navegador não permitiu: vale o aviso de virar o celular */ }
+  } catch(e) { /* navegador não permitiu: vale o véu de virar o celular */ }
 }
+function tentarTravarPaisagem(){
+  // Sem disparo duplo: se a trava da abertura (primeiro toque) já rodou,
+  // esta NÃO chama a API de novo — e vice-versa. Quem roda primeiro
+  // marca as duas flags: no total é UMA tentativa por abertura do app.
+  if (paisagemTentada || paisagemGlobalTentada) return; // nunca por toque ou render
+  try {
+    if (!('ontouchstart' in window)) return; // foco em celular/tablet
+    paisagemTentada = true;
+    paisagemGlobalTentada = true; // a tentativa da mesa também é a da abertura
+    executarTravaPaisagem();
+  } catch(e) { /* idem */ }
+}
+function tentarTravarPaisagemGlobal(){
+  if (paisagemGlobalTentada || paisagemTentada) return; // UMA vez por abertura do app
+  try {
+    if (!('ontouchstart' in window)) return; // foco em celular/tablet
+    paisagemGlobalTentada = true;
+    paisagemTentada = true; // idem: quem roda primeiro marca as duas
+    executarTravaPaisagem();
+  } catch(e) { /* idem */ }
+}
+// O primeiro toque em QUALQUER tela (inclusive no próprio véu, que é
+// quem recebe o toque em retrato) dispara a tentativa — uma vez só.
+window.addEventListener('pointerdown', tentarTravarPaisagemGlobal);
 function atualizarAvisoVirar(){
   const el = $('avisoVirar'); if (!el) return;
-  const emMesa = !!((st && meuAssento !== null && meuAssento !== undefined) || modoEsp);
   // Retrato de VERDADE, pela geometria da janela: em paisagem (largura >
-  // altura) o aviso NUNCA cobre a tela. O matchMedia de orientação pode
-  // demorar a virar em alguns Androids e deixava o véu (z 999) por cima
-  // dos botões mesmo com o celular deitado — geometria não mente.
+  // altura) o véu NUNCA cobre a tela. O matchMedia de orientação pode
+  // demorar a virar em alguns Androids e deixava o véu por cima dos
+  // botões mesmo com o celular deitado — geometria não mente.
+  // GLOBAL: sem condição de tela/mesa — em pé, o véu cobre TUDO.
   const retrato = window.innerHeight > window.innerWidth;
-  el.style.display = (emMesa && retrato) ? 'flex' : 'none';
+  el.style.display = retrato ? 'flex' : 'none';
 }
 window.addEventListener('resize', atualizarAvisoVirar);
+window.addEventListener('orientationchange', () => setTimeout(atualizarAvisoVirar, 60));
 if (window.matchMedia){
   const mqVirar = window.matchMedia('(orientation: portrait)');
   if (mqVirar.addEventListener) mqVirar.addEventListener('change', atualizarAvisoVirar);
