@@ -2262,6 +2262,8 @@ const CARENCIA_REDUNDANTE = 1500; // carência curta pra OUTRO cliente executar 
 const AVANCO_MAO_MS = 4000;  // mão terminou: o resultado fica ~4s na tela e a próxima mão começa SOZINHA
 const AVANCO_JOGO_MS = 6000; // jogo do melhor de 3 terminou (partida continua): ~6s de resultado e o próximo jogo começa sozinho
 const AVANCO_GRACA_MS = 2000; // avanço automático: o anfitrião avança no prazo; qualquer outro cliente, só depois desta carência
+const INICIO_AUTO_ESPERA_MS = 400; // mesa por link cheia: o cliente do anfitrião começa a partida sozinho após esta respirada (antes, confere o estado fresco)
+const INICIO_AUTO_GRACA_MS = 2000; // mesa por link cheia e anfitrião sumiu: outro cliente sentado começa depois desta carência (+ escalonamento por assento)
 const NOME_APOSTA = { 3:'TRUCO', 6:'SEIS', 9:'NOVE', 12:'DOZE' };
 
 function novaCarta(v, s){ return v + '|' + s; }
@@ -2682,7 +2684,7 @@ function entrarNaMesa(codigo){
 
 function assinarMesa(){
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); render(); });
   if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
@@ -2740,11 +2742,25 @@ function sairDaMesa(){
   render();
 }
 
+/* A rotina de início da partida É esta — o botão "Começar o jogo" do
+   anfitrião e o início automático da mesa cheia (verificarInicioAutomatico)
+   chamam exatamente o mesmo caminho: mesmas escritas, mesma transição
+   de fase, mesmo sorteio de cartas via novaMao. A guarda de fase mora
+   aqui dentro: início só existe a partir da sala de espera ("lobby") —
+   se a fase já andou, a chamada não escreve nada. É isso que torna um
+   segundo início impossível (clique dobrado, corrida entre clientes):
+   quem começa muda a fase, e toda chamada seguinte aborta na guarda. */
+function iniciarPartida(base){
+  if (!base || base.phase !== 'lobby') return false;
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, corMesa: sortearCorMesa() };
+  escrever(patch);
+  setTimeout(() => novaMao(Object.assign({}, base, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
+  return true;
+}
+
 $('btnIniciar').onclick = () => {
   if (!st || meuAssento !== st.hostSeat) return;
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, corMesa: sortearCorMesa() };
-  escrever(patch);
-  setTimeout(() => novaMao(Object.assign({}, st, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
+  iniciarPartida(st);
 };
 
 $('btnRevanche').onclick = () => {
@@ -7087,6 +7103,73 @@ function verificarInicioRapido(){
   $('btnIniciar').click();
 }
 setInterval(verificarInicioRapido, 700);
+
+/* ---------- mesa por link começa SOZINHA quando enche ----------
+   Pedido do Loy: "coloca o jogo pra iniciar automaticamente assim
+   que completar o número de jogadores". Nas mesas criadas por link
+   (Criar Mesa) e nas mesas de confronto do campeonato — que são
+   mesas comuns, sem a flag rapida — ninguém mais precisa apertar
+   "Começar o jogo": encheu o último assento, a partida começa pela
+   MESMA rotina do botão (iniciarPartida). O botão continua na sala
+   de espera, funcionando como reserva.
+   Mesas rápidas (rapida:true) ficam FORA daqui: elas já têm o vigia
+   próprio acima (verificarInicioRapido) — este vigia as ignora pra
+   nunca haver início dobrado; mesas de treino com bot são rápidas,
+   então o comportamento dos bots não muda em nada.
+   UM começo só, no mesmo desenho da redundância do timeout e do
+   avanço automático:
+   - o starter designado é o cliente do ANFITRIÃO (o mesmo que
+     apertaria o botão), após a respirada INICIO_AUTO_ESPERA_MS;
+   - se o anfitrião sumiu (app fechado, aba congelada) com a mesa
+     cheia, outro cliente sentado começa depois da carência
+     INICIO_AUTO_GRACA_MS, escalonada por assento — o menor assento
+     vai primeiro e os demais desistem na releitura;
+   - quem vai começar RELÊ a mesa antes de escrever e só começa se
+     ela CONTINUAR em "lobby" e cheia naquele instante: se alguém
+     já começou (a fase virou "playing"), se um assento vagou, ou
+     se a fase já é de fim de jogo/revanche, aborta em silêncio.
+     E iniciarPartida repete a guarda de fase por dentro, então
+     nem uma corrida no mesmo instante reparte a mão duas vezes.
+   O gatilho é a corrente de snapshots da assinarMesa (a cada
+   mudança de estado da mesa), não um relógio: a chave do
+   enchimento (código + conjunto de assentos ocupados) faz cada
+   enchimento ser tratado uma única vez por cliente; se a mesa
+   esvaziar antes de começar, o timer é cancelado e a chave zera —
+   um novo enchimento volta a valer do zero. */
+let inicioAutoChave = '';    // assinatura do enchimento já tratado por ESTE cliente
+let inicioAutoTimer = null;  // timer do começo agendado (anfitrião: respiro curto; redundância: carência escalonada)
+function mesaCheiaNaEspera(base){
+  if (!base || base.phase !== 'lobby' || base.rapida) return false;
+  const ocupados = base.seats ? Object.keys(base.seats).length : 0;
+  return ocupados >= base.mode;
+}
+function verificarInicioAutomatico(){
+  if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (!mesaCheiaNaEspera(st)){
+    inicioAutoChave = '';
+    if (inicioAutoTimer){ clearTimeout(inicioAutoTimer); inicioAutoTimer = null; }
+    return;
+  }
+  const chave = (meuCodigo || '') + '|' + Object.keys(st.seats).sort().join(',');
+  if (chave === inicioAutoChave) return; // este enchimento já foi tratado por este cliente
+  inicioAutoChave = chave;
+  if (inicioAutoTimer) clearTimeout(inicioAutoTimer);
+  const espera = meuAssento === st.hostSeat
+    ? INICIO_AUTO_ESPERA_MS
+    : INICIO_AUTO_GRACA_MS + meuAssento * 600; // escalonado: o menor assento redundante vai primeiro
+  inicioAutoTimer = setTimeout(executarInicioAutomatico, espera);
+}
+function executarInicioAutomatico(){
+  inicioAutoTimer = null;
+  if (!refMesa) return;
+  refMesa.once('value').then(snap => {
+    const atual = snap.val();
+    if (!atual || !mesaCheiaNaEspera(atual)) return; // já começou (fase saiu de "lobby"), a mesa esvaziou ou a fase já andou
+    st = atual;
+    // Anfitrião ainda parado na tela do código cai direto no jogo
+    if (iniciarPartida(atual) && typeof encerrarTelaCodigo === 'function') encerrarTelaCodigo();
+  }).catch(() => {});
+}
 
 /* ============================ O MOTORISTA DOS BOTS ============================
    Só existe em mesa treinoBot, e só no aparelho do ANFITRIÃO da mesa
