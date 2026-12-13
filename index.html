@@ -131,6 +131,15 @@
   .ajudaLista { text-align:left; }
   .ajudaItem { margin-top:9px; font-size:14px; line-height:1.4; opacity:.95; }
   .ajudaItem b { color:#ffd94d; }
+  /* Instalar (botão "Instalar" do lobby): mesmo padrão visual dos
+     outros modais; duas seções (iPhone e Android) com o passo a
+     passo de colocar o Copo Sujo na tela inicial. */
+  #modalInstalar {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .instSecao { margin-top:16px; font-size:15px; font-weight:800; color:#ffd94d; text-align:left; }
+  .instSecao:first-child { margin-top:4px; }
   /* ===== CAMPEONATO MATA-MATA (botão 🏆 Campeonato do lobby, painel próprio) =====
      z-index 950: fica abaixo do modal de confirmação (1000), que é usado
      pra desistir de confronto e apagar o campeonato a partir do painel. */
@@ -1165,7 +1174,27 @@
        mão caiu pra ~94px; a folga voltou pra mesa no mesmo passo:
        desconto de altura 192→178px (mesa ~346×234 no 915×412,
        pilha ~407; ~329×222 no 890×400, pilha ~391) — o maior
-       tamanho que cabe com tudo dentro da tela, sem rolagem. */
+       tamanho que cabe com tudo dentro da tela, sem rolagem.
+       MESA — RODADA "DESCE A FILEIRA" (2026-12-12, print do Loy:
+       "a mesa agora tá muito pequena e tem um espaço sem nada
+       embaixo — desce mais as cartas com a foto e cresce a mesa;
+       o tamanho das cartas ficou bom"): a altura da mesa NÃO é
+       mais um desconto fixo (178px). A causa do espaço morto: a
+       fileira da mão ENCOLHE quando a altura da tela cai (a altura
+       dela é 0,254 × --tampoW, e o --tampoW cai com a tela), mas o
+       desconto fixo não devolvia essa diferença pra mesa — num
+       viewport de ~345px (Chrome com a barra de endereço visível)
+       sobravam ~20px mortos embaixo da fileira. Agora a altura da
+       mesa é o que SOBRA da tela: 100dvh − 79px fixos (barra
+       online ~27 + padding 4 + margem do topo 36 + margem da
+       fileira 6 + padding de baixo 6) − a altura da fileira
+       (0,254 × 1,2576 × (100dvh − 118) ≈ 0,31943 × (100dvh − 118))
+       − folga ~2px, ou seja: altura = 0,68057 × 100dvh − 43,5px,
+       e a largura = altura × 1,4801 (a proporção da foto). Nos
+       modelos: 915×412 → mesa ~351×237, pilha ~410 (fileira a
+       ~7–8px da borda de baixo); 890×400 → ~339×229, pilha ~398.
+       As CARTAS não mudam (a referência virtual é a mesma) — a
+       mesa cresce EM VOLTA delas e empurra a fileira pra baixo. */
     /* CENTRO UM POUCO PRA ESQUERDA (pedido do Loy, 2026-12-12): o
        lado direito concentra Tento + botões de ação e o centro
        parecia deslocado pra direita — a mesa (e tudo dentro dela:
@@ -1173,7 +1202,7 @@
        ~3,5% da largura da tela pra esquerda via left relativo
        (a caixa é position:relative; o arrasto mede por
        getBoundingClientRect, então acompanha o deslocamento). */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 178px) * 1.4801), calc(100dvw - 70px), 680px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh * 0.68057 - 43.5px) * 1.4801), calc(100dvw - 70px), 680px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
@@ -1224,6 +1253,15 @@
        nada; avatar e ENCOBERTA alinham na BASE da fileira. */
     #maoLinha { gap: 10px; align-items: flex-start; }
     #jogBaixo { align-self: flex-end; }
+    /* NOME INTEIRO NA FILEIRA DA MÃO (print do Loy, 2026-12-12: a
+       caixinha mostrava "Loy 24" em vez de "Loy 244"): o meu bloco
+       NÃO usa a largura fixa de .jogador (104px) — ele cresce com o
+       conteúdo (flex:0 0 auto já impedia o encolhimento) e a
+       caixinha do nome ganha teto largo (180px): qualquer nome do
+       cadastro (máx. 14 caracteres) aparece INTEIRO; reticências só
+       num nome mais longo que o teto. */
+    #jogBaixo { width: auto; min-width: 104px; }
+    #jogBaixo .nome { max-width: 180px; }
     #btnCoberta { margin-top: 0; min-height: 30px; font-size: 8.5px; padding: 5px 7px; min-width: 80px; align-self: flex-end; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
     /* Coluna lateral compacta em paisagem: as 7 posições (6
@@ -1320,6 +1358,13 @@
        (2026-12-12) — a fatia da arte vira o botão; abre a tela de
        campeonatos pelo mesmo handler de sempre (#btnCampeonato). -->
   <button id="btnCampeonato" type="button" class="btnImg btnCompImg"><img src="btn-img-competicoes.jpg" alt="Competições"></button>
+
+  <!-- Instalar: botão DISCRETO embaixo de tudo (pedido do Loy,
+       2026-12-12) — o texto é só "Instalar"; abre o modal com o
+       passo a passo de iPhone e Android. -->
+  <div class="center" style="margin-top:10px">
+    <button id="btnInstalar" type="button" class="btn-ghost" style="font-size:13px; padding:7px 20px">Instalar</button>
+  </div>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -1547,8 +1592,35 @@
       <p class="ajudaItem"><b>👀 Assistir</b> — você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>🏁 Encerrar</b> — qualquer um pode encerrar a partida (pede confirmação).</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
+      <p class="ajudaItem"><b>📱 Instalar</b> — o botão "Instalar" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= INSTALAR (abre pelo botão "Instalar" do lobby) =================
+     Passo a passo de colocar o Copo Sujo na tela inicial — iPhone e
+     Android no mesmo modal (pedido do Loy, 2026-12-12). -->
+<div id="modalInstalar" style="display:none">
+  <div class="modalCard ajudaCard">
+    <div class="modalTitulo">Instalar o Copo Sujo</div>
+    <div class="ajudaLista">
+      <p class="instSecao">No iPhone</p>
+      <p class="ajudaItem">1. Abra o Safari (tem que ser o Safari, não o Chrome)</p>
+      <p class="ajudaItem">2. Digite o endereço do jogo: <b>80streetrap-cpu.github.io/truco</b> e abra a página</p>
+      <p class="ajudaItem">3. Toque no botão Compartilhar — o quadradinho com uma seta pra cima, na barra de baixo</p>
+      <p class="ajudaItem">4. Na lista que abre, role pra baixo e toque em "Adicionar à Tela de Início"</p>
+      <p class="ajudaItem">5. Confirme o nome Copo Sujo e toque em Adicionar (canto superior direito)</p>
+      <p class="ajudaItem">6. Pronto: o ícone do Copo Sujo fica na tela inicial — é só abrir por ele, em tela cheia, sem a barra do Safari</p>
+      <p class="ajudaItem"><i>Obs.: a tela inicial abre em pé ou deitado; na hora de jogar, vire o celular de lado que a mesa pede a tela deitada.</i></p>
+      <p class="instSecao">No Android</p>
+      <p class="ajudaItem">1. Abra o Chrome e entre no endereço do jogo: <b>80streetrap-cpu.github.io/truco</b></p>
+      <p class="ajudaItem">2. Toque nos três pontinhos (⋮) no canto superior direito</p>
+      <p class="ajudaItem">3. Toque em "Instalar app" (se aparecer "Adicionar à tela inicial", é essa opção)</p>
+      <p class="ajudaItem">4. Toque em Instalar/Confirmar</p>
+      <p class="ajudaItem">5. Pronto: o ícone do Copo Sujo fica na tela inicial, em tela cheia, sem a barra do navegador</p>
+    </div>
+    <button id="btnFecharInstalar" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
 </div>
 
@@ -3587,6 +3659,9 @@ $('modalRanking').addEventListener('click', e => { if (e.target === $('modalRank
 $('btnAjuda').onclick = () => { $('modalAjuda').style.display = 'flex'; };
 $('btnFecharAjuda').onclick = () => { $('modalAjuda').style.display = 'none'; };
 $('modalAjuda').addEventListener('click', e => { if (e.target === $('modalAjuda')) $('modalAjuda').style.display = 'none'; });
+$('btnInstalar').onclick = () => { $('modalInstalar').style.display = 'flex'; };
+$('btnFecharInstalar').onclick = () => { $('modalInstalar').style.display = 'none'; };
+$('modalInstalar').addEventListener('click', e => { if (e.target === $('modalInstalar')) $('modalInstalar').style.display = 'none'; });
 
 function verificarRanking(){
   if (!st || !db || !refMesa) return;
