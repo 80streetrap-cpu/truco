@@ -522,18 +522,20 @@
     filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
   }
   .jogador { position:absolute; text-align:center; width: 118px; z-index:2; }
+  /* CAIXINHA DO NOME ESCURA E NEUTRA (refino do Loy, 2026-12-12,
+     "igual este" — a do "loy244" no print do Clube): fundo escuro
+     neutro (preto/cinza semitransparente), SEM cor de time — nada
+     de vermelho nos adversários nem dourado no meu/parceiro: TODOS
+     os nomes no mesmo quadradinho escuro, texto branco. */
   .jogador .nome {
     display:inline-block; max-width:116px; font-size: 14px; font-weight: 700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    background: linear-gradient(180deg,#3a2412,#1f1204); color:#ffe9a8;
-    border: 1px solid #c9a227; border-radius: 999px; padding: 3px 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,77,.3);
+    background: rgba(28,28,28,.8); color:#fff;
+    border: none; border-radius: 10px; padding: 3px 10px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
   }
-  /* Adversário: pill VERMELHA de nome (modelo do print); eu e o parceiro
-     seguem na pill escura acima. */
   .jogador .nome.adv {
-    background: linear-gradient(180deg,#e0342c,#b31b12); color:#fff;
-    border-color: rgba(255,154,138,.8);
-    box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35);
+    background: rgba(28,28,28,.8); color:#fff;
+    border: none;
   }
   /* (o marcador "▶" de vez no nome saiu — tela limpa: a vez é o anel na foto) */
   .jogador .mini { display:flex; justify-content:center; gap:0; margin-top:5px; min-height:34px; }
@@ -548,7 +550,11 @@
   .pos-dir    { left: calc(100% + 4px); right: auto; top: 47%; transform: translateY(-50%); }
   /* Acima/abaixo da mesa o jogador vira uma tirinha horizontal (avatar + nome + leque lado a lado) */
   .jogador.pos-topo, .jogador.pos-baixo { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; }
-  .jogador.pos-topo .cabeca, .jogador.pos-baixo .cabeca { flex-direction:row; align-items:center; gap:6px; }
+  /* NOME EMBAIXO DA FOTO em TODOS os assentos (correção do Loy,
+     2026-12-12, modelo do print do Clube): a .cabeca é coluna pra
+     todo mundo — foto em cima, pílula do nome embaixo, centrada.
+     A regra que punha topo/baixo em LINHA (nome do lado da foto)
+     ACABOU; vale a .cabeca base (flex-direction:column). */
   .jogador.pos-topo .mini, .jogador.pos-baixo .mini { margin-top:0; }
   /* Área da vaza: NÃO é mais uma fileira no meio — cada carta jogada fica
      NA FRENTE de quem jogou (pedido do Loy: "a carta ficar na frente do
@@ -671,9 +677,11 @@
     position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none;
     flex:0 0 auto; z-index:1;
   }
+  /* VIRAR (ex-ENCOBERTA): botão BEM MENOR e só com o texto "VIRAR"
+     (pedido do Loy, 2026-12-12): padding/fonte/largura ~35–40% menores. */
   #btnCoberta {
-    flex:0 0 auto; min-height:48px; margin-top:0; padding:10px 13px;
-    font-size:15px; font-weight:900; letter-spacing:.5px; border-radius:12px; white-space:nowrap; min-width:142px; text-align:center;
+    flex:0 0 auto; min-height:30px; margin-top:0; padding:6px 8px;
+    font-size:9.5px; font-weight:900; letter-spacing:.5px; border-radius:9px; white-space:nowrap; min-width:88px; text-align:center;
     border:2px solid #c9a227; background:rgba(0,0,0,.35); color:#ffd94d; cursor:pointer;
   }
   #btnCoberta.armado {
@@ -731,9 +739,11 @@
      2026-12-12, modelo do print): TRUCO!/Aumentar/Aceitar/Correr
      moram FIXOS embaixo, à DIREITA, ao lado das cartas da mão — como
      na foto de referência (Correr amarelo à esquerda do TRUCO! verde
-     listrado). Chunky: ~48px de altura, cantos bem arredondados, o
-     visual é o das classes .btn-truco (verde listrado) e .btn-correr
-     (amarelo). A barra SAIU do fluxo (a mesa ganhou a altura dela).
+     listrado). Chunky: ~48px de altura, cantos bem arredondados.
+     (Atualização 2026-12-12: o Correr e o TRUCO! agora usam os
+     RECORTES DA FOTO como face — ver .btnFoto; as classes .btn-truco
+     e .btn-correr seguem valendo pro Aumentar e de reserva.)
+     A barra SAIU do fluxo (a mesa ganhou a altura dela).
      Higiene de toque CRÍTICA: o contêiner é transparente
      (pointer-events:none) e SÓ os botões visíveis recebem toque; em
      paisagem a #maoLinha ganha respiro à direita pra fileira da mão
@@ -746,6 +756,22 @@
   #acoes button { pointer-events:auto; flex:0 0 auto; min-width:108px; min-height:48px; padding:10px 16px; font-size:15px; border-radius:14px; }
   #acoes .btn-truco { font-size:19px; letter-spacing:.5px; }
   #acoes .btnDiscreto { min-height:38px; padding:7px 12px; font-size:12.5px; }
+  /* CORRER e TRUCO! com a CARA DA FOTO (pedido do Loy, 2026-12-12):
+     recortes apertados do print do Clube — btn-foto-correr.jpg
+     (145×138) e btn-foto-truco.jpg (293×138) — como a FACE dos
+     botões reais (mesmos handlers; o nome vai no aria-label, sem
+     texto visível). O aspect-ratio é o da própria fatia, então a
+     imagem preenche 100%×100% SEM distorcer; os dois na MESMA
+     altura (54px), lado a lado, como na foto (Correr estreito e
+     alto, TRUCO! largo). Aceitar/Aumentar — que não estão na
+     foto — seguem nos botões CSS da mesma família. */
+  #acoes button.btnFoto {
+    background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%;
+    border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.45);
+    padding: 0; min-width: 0; min-height: 0; height: 54px;
+  }
+  #acoes button.btnFotoCorrer { background-image: url('btn-foto-correr.jpg'); aspect-ratio: 145 / 138; }
+  #acoes button.btnFotoTruco { background-image: url('btn-foto-truco.jpg'); aspect-ratio: 293 / 138; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
@@ -1041,12 +1067,19 @@
        de altura 138→104px e teto 920→1000px.
        As CARTAS NÃO crescem: o --tampoW continua saindo da fórmula
        ANTIGA (larguraVirtualMesa) — tamanhos de carta idênticos. */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 104px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; }
+    /* CENTRO UM POUCO PRA ESQUERDA (pedido do Loy, 2026-12-12): o
+       lado direito concentra Tento + botões de ação e o centro
+       parecia deslocado pra direita — a mesa (e tudo dentro dela:
+       logo, cartas jogadas, monte, jogadores pendurados) anda
+       ~3,5% da largura da tela pra esquerda via left relativo
+       (a caixa é position:relative; o arrasto mede por
+       getBoundingClientRect, então acompanha o deslocamento). */
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 104px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
        desconto 215→192px, teto 780→860px. */
-    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 192px) * 1.4801), calc(100dvw - 40px), 860px); min-width: 176px; margin: 40px auto 108px; }
+    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 192px) * 1.4801), calc(100dvw - 40px), 860px); min-width: 176px; margin: 40px auto 108px; left: -3.5vw; }
     /* Respiro à direita da fileira da mão em paisagem: os botões de
        ação são fixos no canto inferior direito — a fileira (avatar +
        ENCOBERTA + cartas) centra no espaço que sobra e a última
@@ -1074,7 +1107,7 @@
        nada; avatar e ENCOBERTA alinham na BASE da fileira. */
     #maoLinha { gap: 10px; align-items: flex-start; }
     #jogBaixo { align-self: flex-end; }
-    #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; align-self: flex-end; }
+    #btnCoberta { margin-top: 0; min-height: 30px; font-size: 8.5px; padding: 5px 7px; min-width: 80px; align-self: flex-end; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
     /* Lateral esquerda compacta em paisagem: Zoar + Falar no canto
        inferior esquerdo e o painel da zoação abrindo ao lado deles,
@@ -1096,6 +1129,7 @@
     #acoes { flex-wrap: nowrap; max-width: none; }
     #acoes button { min-width: 92px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
     #acoes .btn-truco { font-size: 16px; }
+    #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
   }
 </style>
 </head>
@@ -1249,7 +1283,7 @@
   </div>
   <div id="maoLinha">
     <div class="jogador pos-baixo" id="jogBaixo"></div>
-    <button type="button" id="btnCoberta" style="display:none">↩ ENCOBERTA</button>
+    <button type="button" id="btnCoberta" style="display:none">VIRAR</button>
     <div id="minhaMao"></div>
   </div>
   <!-- LATERAL ESQUERDA DO JOGO (pedido do Loy, 2026-12-12, modelo do
@@ -1381,7 +1415,7 @@
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
-      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante, botão ↩ ENCOBERTA ou arrastar a carta pro monte; vale 1 ponto a menos se ganhar a mão.</p>
+      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante, botão VIRAR ou arrastar a carta pro monte; vale 1 ponto a menos se ganhar a mão.</p>
       <p class="ajudaItem"><b>🔥 TRUCO!</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
@@ -3132,6 +3166,14 @@ function renderAcoes(){
     b.textContent = txt; b.className = cls; b.onclick = fn; b.disabled = !!dis;
     box.appendChild(b);
   };
+  // Correr e TRUCO! com a CARA DA FOTO (recortes do print do Clube):
+  // botão sem texto visível — a fatia é a face e o nome vai no
+  // aria-label. Os handlers são os mesmos de sempre.
+  const addBtnFoto = (cls, fn, rotulo) => {
+    const b = document.createElement('button');
+    b.className = cls; b.onclick = fn; b.setAttribute('aria-label', rotulo);
+    box.appendChild(b);
+  };
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
   // lá em cima no canto superior esquerdo — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
@@ -3143,7 +3185,7 @@ function renderAcoes(){
   if (pend){
     if (timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento)){
       addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
-      addBtn('🏃 Correr', 'btn-correr', () => responderAposta('correr'), false);
+      addBtnFoto('btn-correr btnFoto btnFotoCorrer', () => responderAposta('correr'), 'Correr');
       if (pend.level < 12) addBtn('🔥 Aumentar pra ' + proximoDegrau(pend.level), 'btn-truco', () => responderAposta('aumentar'), false);
     }
     // (Quem pediu a aposta espera SEM letrinha nenhuma: o antigo
@@ -3155,13 +3197,13 @@ function renderAcoes(){
   // Ordem do print de referência: Correr (amarelo) à ESQUERDA, TRUCO! (verde) à DIREITA.
   const pendMesa = acaoPendenteDaMesa(st);
   if (pendMesa && pendMesa.tipo === 'carta' && pendMesa.assento === meuAssento){
-    addBtn('🏃 Correr', 'btn-correr', () => {
+    addBtnFoto('btn-correr btnFoto btnFotoCorrer', () => {
       abrirConfirmacao('Correr dessa mão?', 'Sua dupla desiste desta mão e a dupla adversária marca ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.', 'Correr', 'Continuar jogando', correrDaMao);
-    }, false);
+    }, 'Correr');
   }
   if (podePedirTruco()){
     const nivel = proximoDegrau(st.bet.value);
-    addBtn('🔥 ' + NOME_APOSTA[nivel] + '!', 'btn-truco', pedirTruco, false);
+    addBtnFoto('btn-truco btnFoto btnFotoTruco', pedirTruco, NOME_APOSTA[nivel] + '!');
   }
   // (Sem o texto "Sua vez de jogar 👇": tela limpa — quem está na vez
   // é o anel verde na foto, e nos últimos 5s o número vermelho nela.)
