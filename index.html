@@ -408,47 +408,53 @@
 
   /* ===== MESA DE JOGO ===== */
   #telaJogo, #telaEspectador { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; position:relative; }
-  /* SEM LETRINHAS NO TOPO (pedido do Loy, 2026-12-12): as linhas de
+  /* SEM LETRINHAS (pedido do Loy, 2026-12-12): as linhas de
      texto "Mão X • variante • código", a barra da partida (melhor de
      3), a linha de evento ("Dj sai jogando") e o texto do cronômetro
      ("⏱ Vez de … — Xs") FORAM REMOVIDAS da tela do jogo e do
      espectador — em momento nenhum da partida. Quem mostra placar é a
-     caixinha TENTO; o tempo aparece SÓ como o anel no avatar e, nos
+     barrinha TENTO; o tempo aparece SÓ como o anel no avatar e, nos
      últimos 5s, o número vermelho contando sobre a foto de quem joga
-     (.contagemVez). */
-  /* ===== CAIXINHA TENTO (modelo do print) =====
-     Canto superior direito da mesa: no topo, "Tento: {valor da mão}";
-     embaixo, NÓS no lado PRETO (esquerda) × ELES no lado VERMELHO
-     (direita), cada lado com os pontos e as 3 BOLINHAS das vazas
-     (verde = ganhou a vaza, vermelha = perdeu, cinza = empate,
-     apagada = vaza ainda não jogada). */
+     (.contagemVez). NA RODADA DA TELA LIMPA (modelo do print) saíram
+     também: o "Sua vez de jogar 👇", o "⏳ Aguardando a resposta
+     deles…", o parágrafo de dicas embaixo da mão, o marcador "▶" de
+     vez no nome dos jogadores e o selo da aposta durante o jogo.
+     Durante a partida só fica: mesa, cartas, fotos+nomes, barrinha
+     do Tento, Encerrar, botões de ação, Zoar/Falar e os efeitos
+     passageiros (balão do truco, splash da zoação, selo "🔊 falou",
+     número vermelho da contagem). */
+  /* ===== BARRINHA TENTO (modelo do print, refino do Loy 2026-12-12) =====
+     A caixinha virou uma BARRINHA fina no canto superior direito:
+     faixinha "Tento: {valor da mão}" no topo; embaixo, NÓS no lado
+     PRETO (esquerda) × ELES no lado VERMELHO (direita) com nome e
+     pontos NA MESMA LINHA, e as 3 BOLINHAS das vazas numa fileira
+     embaixo de cada placar (verde = ganhou a vaza, vermelha = perdeu,
+     cinza = empate, apagada = vaza ainda não jogada). Bem mais baixa
+     que a caixa antiga (~52px no total) — tela limpa, mesa maior. */
   .tentoBox {
-    position:absolute; top:6px; right:6px; z-index:40; width:150px;
-    border-radius:10px; overflow:hidden; border:2px solid #d8c690;
+    position:absolute; top:6px; right:6px; z-index:40; width:178px;
+    border-radius:9px; overflow:hidden; border:2px solid #d8c690;
     box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
   }
   .tentoTopo {
     background: linear-gradient(180deg,#f6d67c,#dfae35); color:#3a2700;
-    text-align:center; font-size:14px; padding:3px 4px; letter-spacing:.4px;
+    text-align:center; font-size:12px; line-height:1.25; padding:1px 4px; letter-spacing:.4px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
   }
   .tentoCorpo { display:flex; }
-  .tentoLado { flex:1; text-align:center; padding:4px 2px 6px; min-width:0; }
+  .tentoLado { flex:1; text-align:center; padding:2px 2px 3px; min-width:0; }
   .tentoLado.nos { background: linear-gradient(180deg,#2b2b2e,#0e0e10); }
   .tentoLado.eles { background: linear-gradient(180deg,#c0271f,#8f1710); }
-  .tentoLado .tNome { font-size:10.5px; letter-spacing:1px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tentoLado .tPts { font-size:22px; line-height:1.1; }
-  .tentoVazas { display:flex; justify-content:center; gap:4px; margin-top:3px; min-height:11px; }
-  .tVaza { width:11px; height:11px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .tentoLado .tNome { display:inline-block; vertical-align:baseline; max-width:56%; font-size:9.5px; letter-spacing:.6px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tentoLado .tPts { display:inline-block; vertical-align:baseline; font-size:17px; line-height:1; margin-left:4px; }
+  .tentoVazas { display:flex; justify-content:center; gap:3px; margin-top:2px; min-height:8px; }
+  .tVaza { width:8px; height:8px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.cinza { background:#9a9a94; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
-  /* Aposta simbólica: selo discreto durante o jogo (vale + acumulado curto) */
-  #apostaBar {
-    display:none; text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8;
-    background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
-    padding: 6px 10px; margin-top: 6px;
-  }
+  /* (O selo da aposta DURANTE o jogo saiu nesta rodada — tela limpa a
+     pedido do Loy: a aposta aparece no aviso de entrada/espera e no
+     acerto da tela de fim, não mais como letrinha sobre a mesa.) */
   /* Aviso da aposta "💰 Essa partida vale R$ X": banner dourado destacado,
      texto escuro e grande — aparece em DOIS momentos: ao ENTRAR na mesa
      (junto do botão Entrar, antes de confirmar) e na SALA DE ESPERA. */
@@ -529,7 +535,7 @@
     border-color: rgba(255,154,138,.8);
     box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .jogador .nome .vez { color:#ffd94d; }
+  /* (o marcador "▶" de vez no nome saiu — tela limpa: a vez é o anel na foto) */
   .jogador .mini { display:flex; justify-content:center; gap:0; margin-top:5px; min-height:34px; }
   .jogador .mini .carta { margin: 0 -4px; }
   .jogador .mini .carta:nth-child(1) { transform: rotate(-13deg) translateY(4px); }
@@ -645,10 +651,10 @@
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
      esta faixa e cobria o botão) e virou item desta linha. Se a tela apertar,
      a linha quebra pra segunda linha centralizada — nunca sobrepõe. */
-  /* A fileira da mão fica ABAIXO da barra de ações, com folga — nada
-     monta sobre nada (a margem negativa que montava as cartas na borda
-     do tampo saiu junto com a reorganização de 2026-12-12: barra de
-     ações embaixo da mesa, mão embaixo da barra, Encerrar lá em cima). */
+  /* A fileira da mão fica ABAIXO da mesa, com folga — nada monta
+     sobre nada (a margem negativa que montava as cartas na borda do
+     tampo saiu nas reorganizações de 2026-12-12; os botões de ação
+     hoje são fixos no canto inferior direito, fora desta fileira). */
   #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:6px; position:relative; z-index:6; pointer-events:none; }
   /* HIGIENE DE TOQUE (bug da carta da direita, 2026-12-12): a caixa da
      #maoLinha tem a largura TODA da tela — ela é transparente pros
@@ -721,34 +727,41 @@
   #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
-  /* BARRA DE AÇÕES (pedido do Loy, 2026-12-12): TRUCO!/Aumentar/
-     Aceitar/Correr saíram da coluna da direita e viraram uma barra
-     HORIZONTAL no fluxo, embaixo da mesa e ACIMA da linha da mão, com
-     folga dos dois lados — perto das cartas, sem encostar nem cobrir
-     nada. Tamanhos dos botões = os do antigo dock (35px de altura,
-     TRUCO! 14,5px). Higiene de toque: a barra é transparente e só os
-     botões recebem toque. */
-  #acoesBar { margin-top:8px; }
-  #acoes { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:0; pointer-events:none; }
-  #acoes button { pointer-events:auto; flex:0 1 auto; min-width:104px; min-height:35px; padding:6px 12px; font-size:13px; }
-  #acoes .btn-truco { font-size:14.5px; letter-spacing:.5px; }
-  #acoes .btnDiscreto { min-height:30px; padding:5px 10px; font-size:12px; }
+  /* BOTÕES DE AÇÃO NO CANTO INFERIOR DIREITO (pedido do Loy,
+     2026-12-12, modelo do print): TRUCO!/Aumentar/Aceitar/Correr
+     moram FIXOS embaixo, à DIREITA, ao lado das cartas da mão — como
+     na foto de referência (Correr amarelo à esquerda do TRUCO! verde
+     listrado). Chunky: ~48px de altura, cantos bem arredondados, o
+     visual é o das classes .btn-truco (verde listrado) e .btn-correr
+     (amarelo). A barra SAIU do fluxo (a mesa ganhou a altura dela).
+     Higiene de toque CRÍTICA: o contêiner é transparente
+     (pointer-events:none) e SÓ os botões visíveis recebem toque; em
+     paisagem a #maoLinha ganha respiro à direita pra fileira da mão
+     nunca ficar embaixo da barra — a carta da direita segue livre. */
+  #acoesBar { position:fixed; right:10px; bottom:10px; z-index:65; pointer-events:none; }
+  /* No máximo 2 botões por linha (244px): com 3 botões (Aceitar +
+     Correr + Aumentar) a barra quebra pra segunda linha em vez de
+     esticar pra esquerda e invadir a zona das cartas da mão. */
+  #acoes { display:flex; flex-wrap:wrap; max-width:244px; gap:8px; justify-content:flex-end; align-items:center; pointer-events:none; }
+  #acoes button { pointer-events:auto; flex:0 0 auto; min-width:108px; min-height:48px; padding:10px 16px; font-size:15px; border-radius:14px; }
+  #acoes .btn-truco { font-size:19px; letter-spacing:.5px; }
+  #acoes .btnDiscreto { min-height:38px; padding:7px 12px; font-size:12.5px; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* ENCERRAR PARTIDA LÁ EM CIMA (pedido do Loy, 2026-12-12): o botão
-     REDONDO só com o 🏁 + legendinha "Encerrar" saiu de vez da parte de
-     baixo (onde brigava com as cartas da mão) e mora embaixo da
-     caixinha TENTO, no canto superior direito, centralizado na mesma
-     largura dela (150px), sem cobrir o Tento nem a mesa. O
-     comportamento é o de sempre: abre o modal de confirmação.
-     Higiene de toque: o invólucro é transparente; só o botão recebe. */
+  /* ENCERRAR PARTIDA NO CANTO SUPERIOR ESQUERDO (pedido do Loy,
+     2026-12-12, modelo do print): o botão REDONDO só com o 🏁 mora no
+     canto superior ESQUERDO da tela do jogo — a posição do ✕ da foto
+     de referência — SEM legendinha embaixo (tela limpa). Saiu de vez
+     da parte de baixo (onde brigava com as cartas) e de baixo do
+     Tento. O comportamento é o de sempre: abre o modal de
+     confirmação. Higiene de toque: o invólucro é transparente; só o
+     botão recebe. */
   #encerrarTopo {
-    position:absolute; top:94px; right:6px; width:150px; z-index:40;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
+    position:absolute; top:6px; left:6px; z-index:40;
     pointer-events:none;
   }
   #encerrarTopo button { pointer-events:auto; }
@@ -757,7 +770,6 @@
     border-radius:50%; padding:0; font-size:24px; line-height:1;
     display:flex; align-items:center; justify-content:center;
   }
-  .encerrarLegenda { font-size:10.5px; font-weight:700; letter-spacing:.4px; opacity:.8; text-align:center; }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -850,8 +862,8 @@
   }
 
   /* ===== SPLASH DE ZOAÇÃO (na frente do monte/BARALHO) =====
-     Quem toca num ícone do trilho da esquerda grava `zoacao` no estado da
-     mesa; TODAS as telas mostram o emoji em tamanho MÉDIO sobre a pilha
+     Quem escolhe uma provocação no painel do Zoar grava `zoacao` no
+     estado da mesa; TODAS as telas mostram o emoji em tamanho MÉDIO sobre a pilha
      do baralho (canto inferior esquerdo da mesa), com o rótulo curto
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
@@ -928,24 +940,53 @@
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
      dentro de #maoLinha — ver a regra #jogBaixo junto de #btnCoberta) */
 
-  /* ===== ZOAÇÃO RÁPIDA (lateral esquerda) + BALÃOZINHO ===== */
-  #zoacao {
-    position: fixed; left: 4px; top: 50%; transform: translateY(-50%); z-index: 70;
-    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  /* ===== LATERAL ESQUERDA DO JOGO: Zoar + Falar (modelo do print) =====
+     Só dois botões no canto inferior esquerdo: o "Zoar" (abre/fecha o
+     painel das provocações) logo ACIMA do 🎤 Falar — posição dos dois
+     botões redondos da foto de referência. O antigo trilho de 7
+     botões sempre visível no meio da lateral ACABOU (tela limpa,
+     mesa maior). Higiene de toque: o contêiner é transparente e só
+     os botões visíveis recebem toque. */
+  #lateralJogo {
+    position: fixed; left: 6px; bottom: 12px; z-index: 70;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
   }
+  #lateralJogo button { pointer-events: auto;
+    width: 52px; padding: 7px 2px; border-radius: 14px; cursor: pointer;
+    background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+    display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
+  }
+  #lateralJogo .ze { font-size: 20px; line-height: 1; }
+  #lateralJogo .zt { font-size: 9px; font-weight: 700; line-height: 1.05; text-align: center; }
+  /* Zoar com o painel ABERTO: aceso em dourado, mostrando o estado */
+  #btnZoar.aberto { background: rgba(201,162,39,.92); color:#2a1500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 4px 10px rgba(0,0,0,.4); }
+
+  /* ===== PAINEL DA ZOAÇÃO (flutuante, escondido atrás do Zoar) =====
+     Grade 2×3 com as 6 provocações, flutuando ao lado do botão Zoar.
+     Nasce FECHADO (só aparece com a classe .aberto); escolher uma
+     dispara a zoação e fecha; tocar no Zoar de novo fecha sem
+     disparar. Contêiner transparente pro toque, botões recebem. */
+  #zoacao {
+    position: fixed; left: 66px; bottom: 12px; z-index: 80;
+    display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px;
+    background: rgba(6,26,14,.94); border: 2px solid #c9a227; border-radius: 14px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.55); pointer-events: none;
+  }
+  #zoacao.aberto { display: grid; }
   #zoacao button { pointer-events: auto;
-    width: 48px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    width: 56px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
     display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
   }
   #zoacao .ze { font-size: 19px; line-height: 1; }
   #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
 
-  /* ===== FALAR POR ÁUDIO (botão 🎤 no trilho, modo conversa) =====
-     O microfone mora no fim do trilho da esquerda, no mesmo formato
-     dos botões de zoação (mas SEM data-zoa: ele não é provocação).
-     Modo conversa LIGADO: botão VERMELHO pulsante com 🔴 "Conversando";
-     desligado: 🎤 "Falar". */
+  /* ===== FALAR POR ÁUDIO (botão 🎤 na lateral esquerda) =====
+     O microfone mora na #lateralJogo, logo ABAIXO do botão Zoar, no
+     mesmo formato dele (mas SEM data-zoa: ele não é provocação).
+     Três estados no rótulo: 🎤 "Falar" (desligado), 🔴 "Ao vivo"
+     (WebRTC) e 🔴 "Conversando" (reserva em pedacinhos) — quem pinta
+     é o módulo de voz (atualizarBotaoVoz). */
   #btnVozCancela { background: rgba(140,16,16,.7); }
   #btnVoz.gravando { background: rgba(198,24,24,.92); animation: vozPulsa 1s ease-in-out infinite; }
   @keyframes vozPulsa {
@@ -976,14 +1017,13 @@
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
 
-  /* Paisagem: mesa dominando a tela, barra de ações embaixo dela, mão
-     embaixo da barra e a caixinha TENTO no canto superior direito (com
-     o 🏁 Encerrar logo embaixo dela) — nada sobre nada. */
+  /* Paisagem: mesa dominando a tela, mão embaixo dela, barrinha
+     TENTO no canto superior direito e o 🏁 Encerrar no canto superior
+     ESQUERDO; botões de ação fixos no canto inferior direito e
+     Zoar/Falar no inferior esquerdo — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
-    /* O selo da aposta para antes da caixinha TENTO (150px no canto) */
-    #apostaBar { margin-right: 160px; }
     #jogoGrid { display:block; }
     /* FOTO dominante: a caixa da mesa (proporção da foto RECORTADA,
        1079/729 ≈ 1.4801, da regra base) usa praticamente toda a altura
@@ -991,21 +1031,27 @@
        do adversário, que pendura acima da borda superior.
        MESA MAIOR DE NOVO (pedido do Loy, 2026-12-12): com as pernas
        encurtadas o tampo rende mais — teto 840→920px, o desconto de
-       largura caiu de 232 pra 70px (o dock da direita ACABOU: as ações
-       viraram a barra embaixo; sobra só o trilho de zoação, 58px, e os
-       paddings) e o termo da altura usa a nova proporção (1.4801) já
-       descontando a barra de ações e a fileira da mão no fluxo.
+       largura caiu de 232 pra 70px (o dock da direita ACABOU) e o
+       termo da altura usa a nova proporção (1.4801) já descontando a
+       barra de ações e a fileira da mão no fluxo.
+       MESA MAIOR — RODADA DA TELA LIMPA (2026-12-12, modelo do
+       print): os botões de ação SAÍRAM do fluxo (fixos no canto
+       inferior direito) e a zoação virou dois botõezinhos no canto
+       inferior esquerdo — a altura liberada entrou na mesa: desconto
+       de altura 138→104px e teto 920→1000px.
        As CARTAS NÃO crescem: o --tampoW continua saindo da fórmula
        ANTIGA (larguraVirtualMesa) — tamanhos de carta idênticos. */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 138px) * 1.4801), calc(100dvw - 70px), 920px); min-width: 176px; margin: 36px auto 0; }
-    /* Espectador: sem trilho nem barra — a mesa usa a largura quase
-       toda; a altura desconta o respiro de baixo (jogador pendurado
-       sob a mesa) pra caber sem rolagem. Mesmo passo de aumento:
-       teto 704→780px e nova proporção das pernas curtas. */
-    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.4801), calc(100dvw - 46px), 780px); min-width: 176px; margin: 40px auto 108px; }
-    /* A barra de ações em paisagem: uma linha só quando cabe, com os
-       mesmos tamanhos do antigo dock (regra base do #acoes). */
-    #acoesBar { margin-top: 6px; }
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 104px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; }
+    /* Espectador: a mesa usa a largura quase toda; a altura desconta
+       o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
+       rolagem. Mesmo passo de aumento da rodada da tela limpa:
+       desconto 215→192px, teto 780→860px. */
+    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 192px) * 1.4801), calc(100dvw - 40px), 860px); min-width: 176px; margin: 40px auto 108px; }
+    /* Respiro à direita da fileira da mão em paisagem: os botões de
+       ação são fixos no canto inferior direito — a fileira (avatar +
+       ENCOBERTA + cartas) centra no espaço que sobra e a última
+       carta nunca fica embaixo deles. */
+    #maoLinha { padding-right: 248px; }
     .contagemVez { font-size: 23px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
@@ -1020,22 +1066,36 @@
        faixa das minhas cartas (#maoLinha, no fluxo, à esquerda do ENCOBERTA) */
     .pos-esq { right: calc(100% + 2px); left: auto; } .pos-dir { left: calc(100% + 2px); right: auto; }
     /* Laterais um pouco mais estreitas em paisagem: penduram pra fora da mesa
-       sem alcançar a barra de ações nem o trilho de zoação */
+       sem alcançar os botões de ação (canto inferior direito) */
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
     #minhaMao { margin-top: 0; gap: 10px; }
-    /* A fileira da mão fica no fluxo, embaixo da barra de ações, sem
-       montar em nada; avatar e ENCOBERTA alinham na BASE da fileira. */
+    /* A fileira da mão fica no fluxo, embaixo da mesa, sem montar em
+       nada; avatar e ENCOBERTA alinham na BASE da fileira. */
     #maoLinha { gap: 10px; align-items: flex-start; }
     #jogBaixo { align-self: flex-end; }
     #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; align-self: flex-end; }
-    #dicaCartas { display: none; }
-    /* Trilho da esquerda um pouco mais compacto em paisagem: com o
-       botão 🎤 no fim, são 7 botões — apertando padding/ícone eles
-       cabem nos ~360px de altura sem vazar nem cobrir a mesa */
-    #zoacao { gap: 4px; }
-    #zoacao button { padding: 4px 2px; }
+    /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
+    /* Lateral esquerda compacta em paisagem: Zoar + Falar no canto
+       inferior esquerdo e o painel da zoação abrindo ao lado deles,
+       um pouco mais apertados pra não brigar com a mesa maior */
+    #lateralJogo { gap: 6px; }
+    #zoacao button { padding: 5px 2px; }
     #zoacao .ze { font-size: 17px; }
+  }
+
+  /* Paisagem ESTREITA (≤840px): não cabe o respiro de 248px ao lado
+     da mão sem quebrar a fileira — então a barra de ações SOBE pra
+     cima da faixa da mão (bottom:106px), flutuando sobre o canto
+     inferior direito da mesa (só perna/feltro vazio na foto, nenhum
+     elemento de jogo ali), com os botões um pouco menores e os 3
+     numa linha só. A fileira da mão fica livre, sem reserva. */
+  @media (orientation: landscape) and (max-width: 840px) {
+    #maoLinha { padding-right: 0; }
+    #acoesBar { bottom: 106px; }
+    #acoes { flex-wrap: nowrap; max-width: none; }
+    #acoes button { min-width: 92px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
+    #acoes .btn-truco { font-size: 16px; }
   }
 </style>
 </head>
@@ -1146,15 +1206,14 @@
       <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
     </div>
   </div>
-  <!-- 🏁 ENCERRAR no topo (pedido do Loy, 2026-12-12): botão redondo
-       logo embaixo da caixinha TENTO, longe das cartas da mão. Abre o
-       MESMO modal de confirmação de sempre (fiação junto do
-       encerrarPartida). O invólucro é transparente pro toque. -->
+  <!-- 🏁 ENCERRAR no canto superior ESQUERDO (pedido do Loy,
+       2026-12-12, posição do ✕ do print): botão redondo sozinho, sem
+       legenda, longe das cartas da mão. Abre o MESMO modal de
+       confirmação de sempre (fiação junto do encerrarPartida). O
+       invólucro é transparente pro toque. -->
   <div id="encerrarTopo">
     <button type="button" id="btnEncerrarTopo" class="btn-ghost btnEncerrarRedondo" aria-label="Encerrar partida">🏁</button>
-    <div class="encerrarLegenda">Encerrar</div>
   </div>
-  <div id="apostaBar"></div>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -1181,9 +1240,10 @@
       <div id="centro"></div>
     </div>
   </div>
-  <!-- BARRA DE AÇÕES: embaixo da mesa, acima da linha da mão, com folga
-       dos dois lados (o antigo dock da direita acabou — era ele que
-       cobria a carta da direita da mão). -->
+  <!-- BOTÕES DE AÇÃO: fixos no canto inferior direito, ao lado das
+       cartas da mão (modelo do print) — Correr amarelo e TRUCO! verde
+       listrado. O contêiner é transparente pro toque; só os botões
+       recebem (a carta da direita da mão continua livre). -->
   <div id="acoesBar">
     <div id="acoes"></div>
   </div>
@@ -1192,10 +1252,24 @@
     <button type="button" id="btnCoberta" style="display:none">↩ ENCOBERTA</button>
     <div id="minhaMao"></div>
   </div>
-  <p id="dicaCartas" class="center pequeno" style="margin-top:10px">Na 1ª vaza, toque na carta pra jogar. Da 2ª em diante: toque pra <b>selecionar</b>, toque de novo pra jogar — ou toque em <b>↩ ENCOBERTA</b> (ao lado das cartas) e depois na carta, ou <b>arraste a carta até o monte</b> 🙈 pra jogar <b>coberta</b> (soltar no meio da mesa joga normal).</p>
+  <!-- LATERAL ESQUERDA DO JOGO (pedido do Loy, 2026-12-12, modelo do
+       print): no canto inferior esquerdo ficam só DOIS botões — o
+       "Zoar" (abre/fecha o painelzinho das provocações) logo ACIMA do
+       🎤 Falar. O trilho de provocações sempre visível ACABOU. -->
+  <div id="lateralJogo">
+    <button type="button" id="btnZoar" aria-expanded="false"><span class="ze">😂</span><span class="zt">Zoar</span></button>
+    <!-- FALAR POR ÁUDIO: um toque ABRE o microfone (ao vivo, com
+         reserva em pedacinhos); outro toque fecha. SEM data-zoa de
+         propósito: a fiação da zoação só liga os [data-zoa] do painel. -->
+    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
+    <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
+  </div>
 
-  <!-- Zoação rápida: atalho na lateral esquerda (grava o evento no estado da
-       mesa e o emoji aparece em tamanho médio na frente do monte/BARALHO, em todas as telas) -->
+  <!-- PAINEL DA ZOAÇÃO: flutua ao lado do botão Zoar, ESCONDIDO até
+       tocar nele. Escolher uma provocação dispara (grava `zoacao` no
+       estado da mesa e o emoji aparece em tamanho médio na frente do
+       monte/BARALHO, em todas as telas) e FECHA o painel; tocar no
+       Zoar de novo fecha sem disparar. -->
   <div id="zoacao">
     <button type="button" data-zoa="😂 Chora!"><span class="ze">😂</span><span class="zt">Chora!</span></button>
     <button type="button" data-zoa="🏃 Corre!"><span class="ze">🏃</span><span class="zt">Corre!</span></button>
@@ -1203,12 +1277,6 @@
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
-    <!-- FALAR POR ÁUDIO (modo conversa): um toque ABRE o microfone e
-         ele fica aberto, enviando trechos de ~2s sozinho; outro toque
-         fecha. SEM data-zoa de propósito: a fiação da zoação só liga
-         os botões [data-zoa] do trilho. -->
-    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
-    <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
   <!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador -->
@@ -2225,7 +2293,7 @@ $('btnCoberta').onclick = () => {
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
    (inclusive no meio de um melhor de 3), com o placar daquele momento.
    Diferente de "sair da mesa", que é individual. */
-/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, embaixo da caixinha TENTO):
+/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, canto superior esquerdo):
    o MESMO modal de confirmação e a MESMA ação de sempre. */
 $('btnEncerrarTopo').onclick = () => {
   abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
@@ -2378,7 +2446,7 @@ function verificarAnuncio(){
 }
 
 /* ============================ ZOAÇÃO (splash no baralho) ============================
-   Tocar num ícone do trilho da esquerda grava `zoacao` no estado da mesa
+   Escolher uma provocação no painel do Zoar grava `zoacao` no estado da mesa
    (emoji + rótulo curto + assento + ts), pelo mesmo escrever() dos demais
    eventos. TODAS as telas leem esse campo a cada snapshot: se o ts é novo
    (dedupe por ts — re-renderização não repete) e o evento é recente
@@ -2435,27 +2503,8 @@ function fmtReais(v){
   if (v < 0) return '−R$ ' + Math.abs(v);
   return 'R$ 0';
 }
-function fmtSaldoCurto(v){
-  v = v || 0;
-  if (v > 0) return '+' + v;
-  if (v < 0) return '−' + Math.abs(v);
-  return '0';
-}
-/* Resumo curto pro selo durante o jogo: "Loy +10 · Dalton −10" (na ordem
-   dos assentos). Vazio quando ninguém tem saldo ainda. */
-function resumoApostaCurto(){
-  if (!st) return '';
-  const saldo = st.apostaSaldo || {};
-  const partes = [];
-  let algum = false;
-  for (let s = 0; s < st.mode; s++){
-    const nome = nomeJogador(st, s);
-    const v = saldo[nome] || 0;
-    if (v !== 0) algum = true;
-    partes.push(escHtml(nome) + ' ' + fmtSaldoCurto(v));
-  }
-  return algum ? partes.join(' · ') : '';
-}
+/* (resumoApostaCurto/fmtSaldoCurto saíram junto do selo da aposta durante o jogo —
+   o acerto completo continua na tela de fim, em renderApostaFim.) */
 /* Quem está na frente numa partida encerrada na mão: primeiro os jogos da
    partida (melhor de 3), depois os pontos do jogo atual. Empate → null. */
 function timeNaFrente(base){
@@ -2777,6 +2826,9 @@ function mostrarTela(id){
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
   // antes desta chamada, então a reavaliação enxerga a tela nova.
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  // O painel da zoação não atravessa telas: saiu do jogo, ele fecha
+  // (e o botão Zoar volta ao estado normal).
+  if (id !== 'telaJogo' && typeof fecharPainelZoacao === 'function') fecharPainelZoacao();
   // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
   // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
   // com a tela já visível e o tampo mensurável.
@@ -2951,7 +3003,6 @@ function avatarHtml(j, cls){
 function cabecaJogador(assento){
   const j = st.seats && st.seats[assento];
   const ativo = assentosDaVez().indexOf(assento) >= 0;
-  const vez = st.turn === assento && st.phase === 'playing';
   const parceiro = assento !== meuAssento && st.mode === 4 && timeDoAssento(assento) === timeDoAssento(meuAssento);
   return '<div class="cabeca">' +
     '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
@@ -2959,7 +3010,7 @@ function cabecaJogador(assento){
       avatarHtml(j) +
       (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
-    '<div class="nome' + (timeDoAssento(assento) !== timeDoAssento(meuAssento) ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
+    '<div class="nome' + (timeDoAssento(assento) !== timeDoAssento(meuAssento) ? ' adv' : '') + '">' + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
   '</div>';
 }
 
@@ -2978,15 +3029,8 @@ function renderJogo(){
   bolinhasTento($('tentoVazasNos'), $('tentoVazasEles'), st.trickWinners, timeDoAssento(meuAssento));
   // (Sem linhas de texto no topo: "Mão X • …" e a barra da partida
   // saíram a pedido do Loy — o placar mora na caixinha TENTO.)
-  // Selo da aposta (só quando a mesa tem aposta): valor da partida + acumulado curto
-  const ab = $('apostaBar');
-  if (st.apostaValor){
-    const resumo = resumoApostaCurto();
-    ab.style.display = 'block';
-    ab.innerHTML = '💰 Vale R$ ' + st.apostaValor + ' por partida' + (resumo ? '<br>Aposta: ' + resumo : '');
-  } else {
-    ab.style.display = 'none';
-  }
+  // (Sem selo da aposta durante o jogo: tela limpa — a aposta mora no
+  // aviso de entrada/espera e no acerto da tela de fim.)
   // (A linha de evento/status também saiu: nada de letrinhas no topo.)
 
   // Vira (só paulista)
@@ -3089,7 +3133,7 @@ function renderAcoes(){
     box.appendChild(b);
   };
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
-  // lá em cima embaixo da caixinha TENTO — fiação junto do encerrarPartida.)
+  // lá em cima no canto superior esquerdo — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
     return;
@@ -3101,31 +3145,26 @@ function renderAcoes(){
       addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
       addBtn('🏃 Correr', 'btn-correr', () => responderAposta('correr'), false);
       if (pend.level < 12) addBtn('🔥 Aumentar pra ' + proximoDegrau(pend.level), 'btn-truco', () => responderAposta('aumentar'), false);
-    } else {
-      const d = document.createElement('div');
-      d.className = 'center'; d.style.width = '100%';
-      d.textContent = '⏳ Aguardando a resposta deles ao ' + NOME_APOSTA[pend.level] + '…';
-      box.appendChild(d);
     }
+    // (Quem pediu a aposta espera SEM letrinha nenhuma: o antigo
+    // "⏳ Aguardando a resposta deles…" saiu — tela limpa a pedido do
+    // Loy. A resposta aparece como botões no aparelho de quem responde.)
     return;
   }
-  if (podePedirTruco()){
-    const nivel = proximoDegrau(st.bet.value);
-    addBtn('🔥 ' + NOME_APOSTA[nivel] + '!', 'btn-truco', pedirTruco, false);
-  }
-  // Correr DA MÃO na própria vez (sem aposta pendente — com pendência, vale o Correr da resposta)
+  // Correr DA MÃO na própria vez (sem aposta pendente — com pendência, vale o Correr da resposta).
+  // Ordem do print de referência: Correr (amarelo) à ESQUERDA, TRUCO! (verde) à DIREITA.
   const pendMesa = acaoPendenteDaMesa(st);
   if (pendMesa && pendMesa.tipo === 'carta' && pendMesa.assento === meuAssento){
     addBtn('🏃 Correr', 'btn-correr', () => {
       abrirConfirmacao('Correr dessa mão?', 'Sua dupla desiste desta mão e a dupla adversária marca ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.', 'Correr', 'Continuar jogando', correrDaMao);
     }, false);
   }
-  if (st.turn === meuAssento){
-    const d = document.createElement('div');
-    d.className = 'center pequeno'; d.style.width = '100%';
-    d.textContent = 'Sua vez de jogar 👇';
-    box.appendChild(d);
+  if (podePedirTruco()){
+    const nivel = proximoDegrau(st.bet.value);
+    addBtn('🔥 ' + NOME_APOSTA[nivel] + '!', 'btn-truco', pedirTruco, false);
   }
+  // (Sem o texto "Sua vez de jogar 👇": tela limpa — quem está na vez
+  // é o anel verde na foto, e nos últimos 5s o número vermelho nela.)
 }
 
 function renderFim(){
@@ -3434,27 +3473,44 @@ function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-/* ===== ZOAÇÃO RÁPIDA (trilho da esquerda): tocar num ícone grava o evento
-   `zoacao` no estado da mesa (função zoar, no script principal) e TODAS as
-   telas mostram o splash gigante na frente do monte/BARALHO — o emoji vem
-   do .ze do botão e o rótulo curto do .zt ("Chora!", "Corre!" etc.).
-   ATENÇÃO: a fiação é só pros botões [data-zoa] — o trilho também
-   guarda o 🎤 da voz e o ✖ de cancelar a gravação, que NÃO são zoação
-   e têm os handlers próprios no módulo de voz. ===== */
+/* ===== ZOAÇÃO (painel escondido atrás do botão "Zoar"): as 6
+   provocações moram no painel flutuante #zoacao, que nasce FECHADO.
+   Tocar numa provocação grava o evento `zoacao` no estado da mesa
+   (função zoar, no script principal) e TODAS as telas mostram o
+   splash na frente do monte/BARALHO — o emoji vem do .ze do botão e
+   o rótulo curto do .zt ("Chora!", "Corre!" etc.) — e o painel FECHA
+   sozinho. ATENÇÃO: a fiação é só pros botões [data-zoa] do painel —
+   o 🎤 da voz e o ✖ de cancelar ficam na #lateralJogo, NÃO são
+   zoação e têm os handlers próprios no módulo de voz. ===== */
+function fecharPainelZoacao(){
+  const p = document.getElementById('zoacao'); if (p) p.classList.remove('aberto');
+  const z = document.getElementById('btnZoar');
+  if (z){ z.classList.remove('aberto'); z.setAttribute('aria-expanded', 'false'); }
+}
 document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
   b.onclick = () => {
     const ze = b.querySelector('.ze'), zt = b.querySelector('.zt');
     zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
+    fecharPainelZoacao(); // escolheu: dispara e o painel fecha
   };
 });
+/* Botão "Zoar" (na #lateralJogo, logo acima do 🎤): abre/fecha o
+   painelzinho. Tocar de novo fecha SEM disparar nada. */
+document.getElementById('btnZoar').onclick = () => {
+  const p = document.getElementById('zoacao'); if (!p) return;
+  const aberto = p.classList.toggle('aberto');
+  const z = document.getElementById('btnZoar');
+  z.classList.toggle('aberto', aberto);
+  z.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+};
 </script>
 <script>
 /* ============================ FALAR POR ÁUDIO (modo conversa) ============================
    Pedido do Loy (com o print do microfone do Clube do Truco): botão 🎤
-   na tela de jogo pra conversar com a mesa por ÁUDIO. Chamada de voz
-   ao vivo não cabe nesta arquitetura — o que cabe é o MODO CONVERSA:
-   UM toque no 🎤 ABRE o microfone e ele fica aberto; outro toque
-   FECHA. Aberto, o app grava em CICLOS curtos automáticos (~2s):
+   na tela de jogo pra conversar com a mesa por ÁUDIO. Este módulo é o
+   MODO CONVERSA (pedacinhos): UM toque no 🎤 ABRE o microfone e ele
+   fica aberto; outro toque FECHA. Aberto, o app grava em CICLOS
+   curtos automáticos (~2s):
    grava → envia o trecho → já começa o próximo ciclo, sem o jogador
    tocar em nada. O stream do microfone fica aberto o modo inteiro
    (um MediaRecorder NOVO por ciclo). O botão mostra o estado: ligado
@@ -3548,15 +3604,18 @@ function pararTrilhasVoz(){
   if (vozStream){ vozStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); vozStream = null; }
 }
 
-/* Botão 🎤 conforme o modo conversa: ligado = 🔴 "Conversando" (vermelho
-   pulsante, title "toque pra parar"); desligado = 🎤 "Falar". O ✖ não
-   aparece no modo conversa: quem para é o próprio 🎤. */
+/* Botão 🎤 conforme o estado da voz: AO VIVO (WebRTC) = 🔴 "Ao vivo";
+   pedacinhos (reserva ou navegador sem WebRTC) = 🔴 "Conversando" —
+   os dois vermelhos pulsantes; desligado = 🎤 "Falar". O ✖ não aparece:
+   quem para é o próprio 🎤. */
 function atualizarBotaoVoz(){
   const b = $('btnVoz'); if (!b) return;
-  b.classList.toggle('gravando', vozConversa);
-  b.title = vozConversa ? 'Microfone aberto — toque pra parar' : '';
-  const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozConversa ? '🔴' : '🎤';
-  const txt = $('btnVozTxt'); if (txt) txt.textContent = vozConversa ? 'Conversando' : 'Falar';
+  const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
+  const ativo = aoVivo || vozConversa;
+  b.classList.toggle('gravando', ativo);
+  b.title = aoVivo ? 'Voz ao vivo ligada — toque pra desligar' : (vozConversa ? 'Microfone aberto — toque pra parar' : '');
+  const ze = b.querySelector('.ze'); if (ze) ze.textContent = ativo ? '🔴' : '🎤';
+  const txt = $('btnVozTxt'); if (txt) txt.textContent = aoVivo ? 'Ao vivo' : (vozConversa ? 'Conversando' : 'Falar');
   const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
 }
 
@@ -3609,6 +3668,7 @@ function desligarConversaVoz(){
 /* Desligamento FORÇADO (sair da mesa, fim da partida, ✖): para tudo
    SEM enviar — modo conversa, ciclo atual e microfone. Idempotente. */
 function cancelarGravacaoVoz(){
+  if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
   vozConversa = false;
   if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
   vozChunks = [];
@@ -3619,12 +3679,25 @@ function cancelarGravacaoVoz(){
   atualizarBotaoVoz();
 }
 
-/* 🎤 Falar: um toque LIGA o modo conversa (microfone aberto); outro
-   toque DESLIGA. Ligado, os ciclos de ~4s rodam sozinhos. */
+/* 🎤 Falar: um toque LIGA a voz — primeiro tenta o AO VIVO (WebRTC,
+   seção abaixo); sem WebRTC neste navegador, vai direto pros
+   pedacinhos. Outro toque DESLIGA tudo (ao vivo ou pedacinhos). */
 async function alternarGravacaoVoz(){
+  if (typeof vozLiveAtivo !== 'undefined' && vozLiveAtivo){ sairVozLive(); return; }
   if (vozConversa){ desligarConversaVoz(); return; }
   if (!refMesa || meuAssento === null || meuAssento === undefined) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
+  }
+  if (typeof construtorRTC === 'function' && construtorRTC()){ entrarVozLive(); return; }
+  iniciarPedacinhosDireto();
+}
+
+/* Pedacinhos DIRETO (fluxo original do 🎤): usado quando o navegador
+   não tem WebRTC. A reserva automática do ao vivo NÃO passa por aqui —
+   ela reaproveita o microfone já aberto (cairParaPedacinhosLive). */
+async function iniciarPedacinhosDireto(){
+  if (typeof MediaRecorder === 'undefined'){
     alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
   }
   let stream;
@@ -3673,6 +3746,438 @@ function podarVoz(){
 
 $('btnVoz').onclick = () => { alternarGravacaoVoz(); };
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
+
+/* ============================ VOZ AO VIVO (WebRTC) ============================
+   Pedido do Loy (2026-12-12, 20:00): conversa AO VIVO estilo ligação
+   (atraso alvo < 0,5s) no lugar de esperar os pedacinhos. O 🎤 tenta
+   PRIMEIRO o ao vivo; o modo conversa de pedacinhos (seção anterior)
+   continua existindo como RESERVA AUTOMÁTICA: se não houver par
+   possível ou TODOS os pares caírem, o botão cai pros pedacinhos
+   sozinho, sem o jogador precisar fazer nada — e com pelo menos um
+   par ao vivo, fica ao vivo.
+
+   TOPOLOGIA: malha (mesh) entre os jogadores HUMANOS SENTADOS que
+   entraram na sala de voz — 2P: 1 conexão; 4P: cada um se conecta
+   aos outros 3 (RTCPeerConnection direto entre os aparelhos). Bot
+   não entra (não tem aparelho nem aperta o 🎤); espectador continua
+   sem voz (não tem botão nem listener).
+
+   SALA E SINALIZAÇÃO — tudo DENTRO do nó da mesa (as regras do RTDB
+   só abrem /mesas/{codigo}; config do Firebase intocada):
+   - Presença: /mesas/{codigo}/vozLive/{deviceId} =
+     { nome, assento, ts }, com heartbeat de 10s e onDisconnect
+     removendo. Quem está na sala é quem aparece nesse nó (os
+     assentos da mesa NÃO guardam deviceId — a sala é a fonte).
+   - Sinalização por par: /mesas/{codigo}/rtc/{chaveDoPar}, onde
+     chaveDoPar = os dois deviceIds ORDENADOS unidos por '_':
+       oferta:   { de, sdp, ts, sessao }
+       resposta: { de, sdp, ts, sessao }
+       restart:  ts (pedido de ICE restart feito pelo NÃO-iniciador)
+       cand/{pushId}: { de, c: { candidate, sdpMid, sdpMLineIndex } }
+   - INICIADOR DETERMINÍSTICO: no par, quem tem o MENOR deviceId faz
+     a oferta; o outro só responde. Papéis fixos = sem colisão de
+     ofertas (perfect negotiation simplificado). A oferta carrega uma
+     `sessao` nova por negociação e a resposta só vale se repetir a
+     mesma sessao (resposta velha, de outra negociação, é ignorada).
+
+   ICE: STUN público do Google + TURN da Metered (conta do Loy, app
+   "copo-sujo", plano grátis) — TURN_SERVERS preenchida logo abaixo;
+   a config de cada par é LIVE_STUN.concat(TURN_SERVERS).
+
+   FALHA DE UM PAR: iceConnectionState 'failed', 'disconnected' por
+   ~8s ou ~20s sem conectar → UM ICE restart (o iniciador reoferta
+   com iceRestart; se quem notou a falha foi o outro lado, ele pede
+   pelo campo `restart`). Conectou de novo → o contador de restart
+   zera. Falhou outra vez → o par fecha e fica marcado como falho.
+
+   ÁUDIO: getUserMedia UMA vez ao entrar, com cancelamento de eco,
+   supressão de ruído e ganho automático. Cada par tem seu <audio>
+   próprio pras trilhas remotas (o desbloqueio de som no primeiro
+   toque já existe no app). Minha voz NUNCA toca no meu aparelho:
+   só adiciono minhas trilhas às conexões; quem toca é o <audio>
+   de quem me ouve, no aparelho dele.
+
+   LIMPEZA: desligar no 🎤, sair da mesa ou fim da partida (tudo via
+   sairVozLive/cancelarGravacaoVoz) fecha todas as conexões, para as
+   trilhas, apaga minha presença e minhas sinalizações e desliga
+   todos os listeners — sem ouvinte vazado ao trocar de mesa. */
+/* TURN PREENCHIDO (2026-12-12): conta Metered do Loy, app "copo-sujo",
+   plano grátis de 500 MB/mês — servidor de apoio pras redes móveis que
+   bloqueiam a conexão direta. A config de ICE junta STUN + TURN:
+   iceServers = LIVE_STUN.concat(TURN_SERVERS), na criação de cada par. */
+const TURN_SERVERS = [
+  { urls: "turn:global.relay.metered.ca:80", username: "4efd3e2894374a9b39d0a5cc", credential: "b7UGY+GxXave8KPV" },
+  { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "4efd3e2894374a9b39d0a5cc", credential: "b7UGY+GxXave8KPV" },
+  { urls: "turn:global.relay.metered.ca:443", username: "4efd3e2894374a9b39d0a5cc", credential: "b7UGY+GxXave8KPV" },
+  { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "4efd3e2894374a9b39d0a5cc", credential: "b7UGY+GxXave8KPV" }
+];
+const LIVE_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+const LIVE_HEARTBEAT_MS = 10000;      // de quanto em quanto tempo renovo minha presença na sala
+const LIVE_PRESENCA_VALIDADE_MS = 60000; // presença mais velha que isso = a pessoa saiu (onDisconnect falhou)
+const LIVE_DISC_MS = 8000;            // 'disconnected' por mais que isso = falha do par
+const LIVE_CONECTA_MS = 20000;        // par que não conecta em ~20s = falha do par
+let vozLiveAtivo = false;             // estou na sala de voz ao vivo?
+let liveStream = null;                // microfone do ao vivo (na reserva automática, ele vira o vozStream dos pedacinhos)
+let livePresRef = null;               // minha presença em /vozLive/{meuDeviceId}
+let liveSalaRef = null;               // nó /vozLive da mesa (a sala)
+let liveSalaOuvinte = null;           // listener 'value' da sala
+let liveHeartbeatId = null;           // intervalo do heartbeat da presença
+let livePares = {};                   // deviceId remoto -> par (ver criarParLive)
+
+function construtorRTC(){ return window.RTCPeerConnection || window.webkitRTCPeerConnection || null; }
+
+/* Tem OUTRO humano sentado na mesa? (assento ocupado e sem a marca de
+   robô). Sem outro humano, par ao vivo é impossível — adversário é
+   robô ou o assento está vazio. */
+function temOutroHumanoSentadoLive(){
+  if (!st || !st.seats) return false;
+  const total = st.mode || 2;
+  for (let s = 0; s < total; s++){
+    if (s === meuAssento) continue;
+    const j = st.seats[s];
+    if (j && !j.bot) return true;
+  }
+  return false;
+}
+
+/* Entrar na sala de voz ao vivo: abre o microfone (uma vez, com os
+   tratamentos de áudio), publica minha presença e passa a escutar a
+   sala — os pares nascem da reconciliação com quem estiver nela. */
+async function entrarVozLive(){
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch(e){ alert('Permita o microfone pra falar 🎤'); return; }
+  /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
+     nesse caso não abre nada e libera o microfone na hora. */
+  if (!refMesa || meuAssento === null || meuAssento === undefined){
+    stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
+  }
+  liveStream = stream;
+  vozLiveAtivo = true;
+  livePresRef = refMesa.child('vozLive/' + meuDeviceId);
+  try { livePresRef.onDisconnect().remove(); } catch(e){}
+  livePresRef.set({ nome: meuNome || 'Jogador', assento: meuAssento, ts: Date.now() }).catch(function(){});
+  if (liveHeartbeatId) clearInterval(liveHeartbeatId);
+  liveHeartbeatId = setInterval(() => {
+    if (livePresRef) livePresRef.update({ ts: Date.now() }).catch(function(){});
+  }, LIVE_HEARTBEAT_MS);
+  liveSalaRef = refMesa.child('vozLive');
+  liveSalaOuvinte = snap => { reconciliarParesLive(snap ? snap.val() : null); };
+  liveSalaRef.on('value', liveSalaOuvinte);
+  atualizarBotaoVoz();
+  /* Sem NENHUM outro humano sentado, par ao vivo é impossível:
+     cai direto pros pedacinhos (o microfone segue aberto). */
+  if (st && !temOutroHumanoSentadoLive()) cairParaPedacinhosLive();
+}
+
+/* A sala mudou: quem entrou ganha um par; quem saiu tem o par fechado. */
+function reconciliarParesLive(sala){
+  if (!vozLiveAtivo) return;
+  const agora = Date.now();
+  const presentes = Object.keys(sala || {}).filter(dev => {
+    if (dev === meuDeviceId) return false;
+    const p = sala[dev];
+    return !p || !p.ts || (agora - p.ts) < LIVE_PRESENCA_VALIDADE_MS;
+  });
+  Object.keys(livePares).forEach(dev => {
+    if (presentes.indexOf(dev) < 0){ fecharParLive(livePares[dev], false); delete livePares[dev]; }
+  });
+  presentes.forEach(dev => { if (!livePares[dev]) criarParLive(dev); });
+  avaliarReservaLive();
+}
+
+/* Cria a conexão com um jogador da sala e liga a sinalização do par. */
+function criarParLive(dev){
+  const chave = [meuDeviceId, dev].sort().join('_');
+  const par = {
+    dev: dev, chave: chave, pc: null, audioEl: null,
+    souIniciador: meuDeviceId < dev,       // MENOR deviceId do par faz a oferta
+    estado: 'conectando',                  // conectando | conectado | falhou
+    restarts: 0, fechado: false,
+    sessao: null, ultOfertaTs: 0, ultRespostaTs: 0, ultRestartTs: 0,
+    temRemote: false, candidatosPendentes: [],
+    discTimer: null, connTimer: null,
+    refSinal: refMesa ? refMesa.child('rtc/' + chave) : null,
+    ouvinteValor: null, ouvinteCand: null
+  };
+  livePares[dev] = par;
+  const RTC = construtorRTC();
+  if (!RTC || !par.refSinal){ par.estado = 'falhou'; avaliarReservaLive(); return par; }
+  let pc;
+  try { pc = new RTC({ iceServers: LIVE_STUN.concat(TURN_SERVERS) }); }
+  catch(e){ par.estado = 'falhou'; avaliarReservaLive(); return par; }
+  par.pc = pc;
+  if (liveStream) liveStream.getTracks().forEach(t => { try { pc.addTrack(t, liveStream); } catch(e){} });
+  pc.onicecandidate = ev => {
+    if (ev && ev.candidate && par.refSinal && !par.fechado){
+      const c = ev.candidate;
+      try {
+        par.refSinal.child('cand').push({ de: meuDeviceId, c: { candidate: c.candidate, sdpMid: (c.sdpMid === undefined ? null : c.sdpMid), sdpMLineIndex: (c.sdpMLineIndex === undefined ? null : c.sdpMLineIndex) } });
+      } catch(e){}
+    }
+  };
+  pc.ontrack = ev => {
+    if (par.fechado) return;
+    if (!par.audioEl){
+      par.audioEl = document.createElement('audio');
+      par.audioEl.autoplay = true;
+      par.audioEl.style.display = 'none';
+      document.body.appendChild(par.audioEl);
+    }
+    if (ev.streams && ev.streams[0]) par.audioEl.srcObject = ev.streams[0];
+    else if (ev.track){
+      try { const ms = new MediaStream(); ms.addTrack(ev.track); par.audioEl.srcObject = ms; } catch(e){}
+    }
+    const p = par.audioEl.play(); if (p && p.catch) p.catch(function(){});
+  };
+  pc.oniceconnectionstatechange = () => { tratarIceParLive(par); };
+  par.ouvinteValor = snap => { tratarSinalParLive(par, snap ? snap.val() : null); };
+  par.refSinal.on('value', par.ouvinteValor);
+  par.ouvinteCand = snap => {
+    const v = snap ? snap.val() : null;
+    if (v && v.de && v.de !== meuDeviceId) receberCandidatoParLive(par, v.c);
+  };
+  par.refSinal.child('cand').on('child_added', par.ouvinteCand);
+  armarWatchdogParLive(par);
+  if (par.souIniciador){
+    try { par.refSinal.onDisconnect().remove(); } catch(e){}
+    try { par.refSinal.remove(); } catch(e){} // sinalização velha fora: a negociação começa do zero
+    negociarParLive(par);
+  }
+  return par;
+}
+
+/* (Re)arma o prazo de conexão do par: ~20s sem conectar = falha. */
+function armarWatchdogParLive(par){
+  if (par.connTimer) clearTimeout(par.connTimer);
+  par.estado = 'conectando';
+  par.connTimer = setTimeout(() => {
+    par.connTimer = null;
+    if (!par.fechado && par.estado !== 'conectado') falhaDoParLive(par);
+  }, LIVE_CONECTA_MS);
+}
+
+/* O INICIADOR faz a oferta (na criação do par). */
+async function negociarParLive(par){
+  if (!par || par.fechado || !par.souIniciador || !par.pc) return;
+  try {
+    const oferta = await par.pc.createOffer();
+    if (par.fechado || !par.pc) return;
+    await par.pc.setLocalDescription(oferta);
+    if (par.fechado || !par.refSinal) return;
+    par.sessao = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    par.refSinal.child('oferta').set({ de: meuDeviceId, sdp: oferta.sdp, ts: Date.now(), sessao: par.sessao }).catch(function(){});
+  } catch(e){}
+}
+
+/* UM ICE restart por episódio de falha: o iniciador reoferta com
+   iceRestart; o outro lado pede pelo campo `restart` do nó do par. */
+async function reiniciarIceParLive(par){
+  if (!par || par.fechado || !par.pc) return;
+  armarWatchdogParLive(par);
+  if (!par.souIniciador){
+    if (par.refSinal) par.refSinal.child('restart').set(Date.now()).catch(function(){});
+    return;
+  }
+  try {
+    const oferta = await par.pc.createOffer({ iceRestart: true });
+    if (par.fechado || !par.pc) return;
+    await par.pc.setLocalDescription(oferta);
+    if (par.fechado || !par.refSinal) return;
+    par.sessao = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    par.refSinal.child('oferta').set({ de: meuDeviceId, sdp: oferta.sdp, ts: Date.now(), sessao: par.sessao }).catch(function(){});
+  } catch(e){}
+}
+
+/* O nó de sinalização do par mudou: oferta (pro respondedor),
+   resposta e pedido de restart (pro iniciador). */
+function tratarSinalParLive(par, v){
+  if (!v || par.fechado || !vozLiveAtivo) return;
+  if (par.souIniciador){
+    if (v.resposta && v.resposta.de === par.dev && v.resposta.ts && v.resposta.ts !== par.ultRespostaTs && v.resposta.sessao === par.sessao){
+      par.ultRespostaTs = v.resposta.ts;
+      aceitarRespostaParLive(par, v.resposta);
+    }
+    if (v.restart && v.restart !== par.ultRestartTs){
+      par.ultRestartTs = v.restart;
+      reiniciarIceParLive(par);
+    }
+  } else {
+    if (v.oferta && v.oferta.de === par.dev && v.oferta.ts && v.oferta.ts !== par.ultOfertaTs){
+      par.ultOfertaTs = v.oferta.ts;
+      par.sessao = v.oferta.sessao || null;
+      responderOfertaParLive(par, v.oferta);
+    }
+  }
+}
+
+/* O RESPONDEDOR recebe a oferta, responde e publica a resposta. */
+async function responderOfertaParLive(par, oferta){
+  if (!par.pc || par.fechado) return;
+  try {
+    await par.pc.setRemoteDescription({ type: 'offer', sdp: oferta.sdp });
+    if (par.fechado || !par.pc) return;
+    par.temRemote = true;
+    despejarCandidatosParLive(par);
+    const resp = await par.pc.createAnswer();
+    if (par.fechado || !par.pc) return;
+    await par.pc.setLocalDescription(resp);
+    if (par.fechado || !par.refSinal) return;
+    par.refSinal.child('resposta').set({ de: meuDeviceId, sdp: resp.sdp, ts: Date.now(), sessao: par.sessao }).catch(function(){});
+  } catch(e){}
+}
+
+/* O INICIADOR recebe a resposta da sua oferta. */
+async function aceitarRespostaParLive(par, resposta){
+  if (!par.pc || par.fechado) return;
+  try {
+    await par.pc.setRemoteDescription({ type: 'answer', sdp: resposta.sdp });
+    if (par.fechado) return;
+    par.temRemote = true;
+    despejarCandidatosParLive(par);
+  } catch(e){}
+}
+
+/* Candidato ICE do outro lado: se a descrição remota ainda não entrou,
+   ele espera na fila do par (nunca se perde candidato por corrida). */
+function receberCandidatoParLive(par, c){
+  if (!c || !c.candidate || par.fechado) return;
+  const cand = { candidate: c.candidate, sdpMid: (c.sdpMid === undefined ? null : c.sdpMid), sdpMLineIndex: (c.sdpMLineIndex === undefined ? null : c.sdpMLineIndex) };
+  if (par.temRemote && par.pc){
+    try { const p = par.pc.addIceCandidate(cand); if (p && p.catch) p.catch(function(){}); } catch(e){}
+  } else {
+    par.candidatosPendentes.push(cand);
+  }
+}
+
+function despejarCandidatosParLive(par){
+  if (!par.pc) return;
+  const pend = par.candidatosPendentes.splice(0);
+  pend.forEach(c => {
+    try { const p = par.pc.addIceCandidate(c); if (p && p.catch) p.catch(function(){}); } catch(e){}
+  });
+}
+
+/* Estado ICE do par: conectou (zera o contador de restart), caiu por
+   ~8s (falha) ou falhou de vez (falha). */
+function tratarIceParLive(par){
+  if (!par.pc || par.fechado) return;
+  const estado = par.pc.iceConnectionState;
+  if (estado === 'connected' || estado === 'completed'){
+    par.estado = 'conectado';
+    par.restarts = 0; // conectou: o próximo episódio de falha ganha um restart novo
+    if (par.discTimer){ clearTimeout(par.discTimer); par.discTimer = null; }
+    if (par.connTimer){ clearTimeout(par.connTimer); par.connTimer = null; }
+  } else if (estado === 'disconnected'){
+    if (!par.discTimer){
+      par.discTimer = setTimeout(() => {
+        par.discTimer = null;
+        if (!par.fechado && par.pc && par.pc.iceConnectionState === 'disconnected') falhaDoParLive(par);
+      }, LIVE_DISC_MS);
+    }
+  } else if (estado === 'failed'){
+    falhaDoParLive(par);
+  }
+}
+
+/* Falha de um par: um ICE restart; falhando de novo, o par fecha e
+   fica marcado — e a reserva automática reavalia a sala. */
+function falhaDoParLive(par){
+  if (!par || par.fechado || par.estado === 'falhou') return;
+  if (par.discTimer){ clearTimeout(par.discTimer); par.discTimer = null; }
+  if (par.restarts < 1){
+    par.restarts++;
+    reiniciarIceParLive(par);
+    return;
+  }
+  par.estado = 'falhou';
+  fecharParLive(par, false);
+  avaliarReservaLive();
+}
+
+/* Reserva automática: TODOS os pares falharam (e existe pelo menos um
+   par) → cai pros pedacinhos. Sala vazia = continuo ao vivo esperando;
+   algum par vivo ou tentando = continuo ao vivo. */
+function avaliarReservaLive(){
+  if (!vozLiveAtivo) return;
+  const devs = Object.keys(livePares);
+  if (!devs.length) return;
+  const algumNaoFalho = devs.some(dev => livePares[dev].estado !== 'falhou');
+  if (!algumNaoFalho) cairParaPedacinhosLive();
+}
+
+/* Fecha um par: timers, listeners, <audio> e a conexão. O registro
+   fica em livePares quando o par morreu de falha (estado 'falhou');
+   quem decide apagar o registro é a reconciliação/saída. */
+function fecharParLive(par, apagarSinal){
+  if (!par || par.fechado) return;
+  par.fechado = true;
+  if (par.discTimer){ clearTimeout(par.discTimer); par.discTimer = null; }
+  if (par.connTimer){ clearTimeout(par.connTimer); par.connTimer = null; }
+  if (par.refSinal){
+    if (par.ouvinteValor) par.refSinal.off('value', par.ouvinteValor);
+    if (par.ouvinteCand) par.refSinal.child('cand').off('child_added', par.ouvinteCand);
+    if (par.souIniciador){ try { par.refSinal.onDisconnect().cancel(); } catch(e){} }
+    if (apagarSinal){ try { const p = par.refSinal.remove(); if (p && p.catch) p.catch(function(){}); } catch(e){} }
+  }
+  if (par.audioEl){
+    try { par.audioEl.pause(); par.audioEl.srcObject = null; if (par.audioEl.remove) par.audioEl.remove(); } catch(e){}
+    par.audioEl = null;
+  }
+  if (par.pc){
+    try { par.pc.oniceconnectionstatechange = null; par.pc.ontrack = null; par.pc.onicecandidate = null; par.pc.close(); } catch(e){}
+    par.pc = null;
+  }
+}
+
+/* Derruba a ESTRUTURA do ao vivo (sala, pares, presença) — sem tocar
+   nas trilhas do microfone: quem chama decide o destino do stream. */
+function encerrarEstruturasLive(apagarSinais){
+  if (liveHeartbeatId){ clearInterval(liveHeartbeatId); liveHeartbeatId = null; }
+  if (liveSalaRef && liveSalaOuvinte) liveSalaRef.off('value', liveSalaOuvinte);
+  liveSalaRef = null; liveSalaOuvinte = null;
+  Object.keys(livePares).forEach(dev => { fecharParLive(livePares[dev], apagarSinais); });
+  livePares = {};
+  if (livePresRef){
+    try { livePresRef.onDisconnect().cancel(); } catch(e){}
+    try { const p = livePresRef.remove(); if (p && p.catch) p.catch(function(){}); } catch(e){}
+    livePresRef = null;
+  }
+}
+
+/* Sair da voz ao vivo (🎤, sair da mesa, fim da partida): fecha TUDO
+   e libera o microfone. Idempotente. */
+function sairVozLive(){
+  vozLiveAtivo = false;
+  encerrarEstruturasLive(true);
+  if (liveStream){
+    liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+    liveStream = null;
+  }
+  atualizarBotaoVoz();
+}
+
+/* RESERVA AUTOMÁTICA: o ao vivo não deu (todos os pares falharam ou
+   não havia par possível) — o MESMO microfone segue aberto, agora no
+   modo conversa de pedacinhos, sem o jogador tocar em nada. */
+function cairParaPedacinhosLive(){
+  if (!vozLiveAtivo) return;
+  vozLiveAtivo = false;
+  encerrarEstruturasLive(true);
+  const stream = liveStream; liveStream = null;
+  if (stream && typeof MediaRecorder !== 'undefined'){
+    vozStream = stream;
+    vozConversa = true;
+    atualizarBotaoVoz();
+    iniciarCicloConversa();
+  } else {
+    if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+    atualizarBotaoVoz();
+  }
+}
 
 /* Se a página recarregou já sentado numa mesa, o assinarMesa do script
    principal pode ter rodado ANTES deste módulo carregar — liga a
@@ -4663,14 +5168,13 @@ function cabecaJogadorEsp(assento){
   const base = stEsp;
   const j = base.seats && base.seats[assento];
   const ativo = assentosDaVezEsp(base).indexOf(assento) >= 0;
-  const vez = base.turn === assento && base.phase === 'playing';
   return '<div class="cabeca">' +
     '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProgEsp" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
       (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
-    '<div class="nome' + (assento % 2 === 1 ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(base, assento)) + '</div>' +
+    '<div class="nome' + (assento % 2 === 1 ? ' adv' : '') + '">' + escHtml(nomeJogador(base, assento)) + '</div>' +
   '</div>';
 }
 
