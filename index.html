@@ -1236,6 +1236,10 @@
   .avatar-emoji.pq { font-size:18px; }
   .avatar-emoji.grande { font-size:38px; }
   .jogador.da-vez .avatar-emoji { font-size:32px; }
+  /* Avatar por INICIAL do nome (sem foto e sem emoji): letra maiúscula
+     em negrito (o .avatar já é 800) com sombrinha pra ler bem em
+     qualquer cor de fundo sorteada. */
+  .avatar-letra { text-shadow: 0 1px 3px rgba(0,0,0,.6); letter-spacing:.01em; }
   /* Seletor de emojis do perfil */
   .emojiRow { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .emojiBtn { width:42px; height:42px; border-radius:50%; border:2px solid rgba(255,255,255,.18); background:rgba(0,0,0,.25); font-size:22px; line-height:1; cursor:pointer; padding:0; }
@@ -3717,6 +3721,17 @@ function corDoNome(nome){
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return CORES_AVATAR[h % CORES_AVATAR.length];
 }
+/* Primeira LETRA de verdade do nome: ignora emoji/símbolo no começo
+   (ex.: "🤖 Bot" → "B", "🎧 DJ Dalton" → "D") — o charAt(0) antigo
+   pegava metade do emoji e desenhava um glifo quebrado no círculo.
+   Nome sem nenhuma letra (só emoji/símbolo) cai pro '?'. */
+function inicialDoNome(nome){
+  const s = String(nome || '');
+  for (const ch of s){
+    if (/\p{L}/u.test(ch)) return ch.toUpperCase();
+  }
+  return '?';
+}
 /* Avatar de um assento: o EMOJI escolhido no perfil, a FOTO da pessoa ou
    um círculo colorido com a inicial do nome (foto e emoji são exclusivos:
    escolher um limpa o outro no perfil) */
@@ -3725,7 +3740,7 @@ function avatarHtml(j, cls){
   if (j && j.emoji) return '<div class="avatar avatar-emoji' + cls + '">' + escHtml(j.emoji) + '</div>';
   if (j && j.photo) return '<img class="avatar' + cls + '" src="' + j.photo + '" alt="">';
   const nome = (j && j.name) || '?';
-  const letra = nome.trim().charAt(0).toUpperCase() || '?';
+  const letra = inicialDoNome(nome);
   return '<div class="avatar avatar-letra' + cls + '" style="background:' + corDoNome(nome) + '">' + escHtml(letra) + '</div>';
 }
 /* Cabeça do jogador na mesa: avatar (com o ANEL de tempo quando ele deve agir) + plaquinha de nome */
@@ -6324,7 +6339,9 @@ renderCampeonato();
    quando todos os assentos enchem (ver verificarInicioRapido).
 
    OS BOTS: mesa comum com treinoBot:true e os assentos vagos ocupados
-   por { name:'🤖 Bot', bot:true }. Os bots sentam nos assentos de cima
+   por robôs de nome e emoji sorteados ({ name, emoji, bot:true } — ver
+   identidadesBots: o nome nunca é o de um humano da mesa). Os bots
+   sentam nos assentos de cima
    (quem entra ocupa o livre mais baixo) — e na de 4 com 2 humanos,
    sentam no 1 e no 3, pra os humanos caírem no 0 e no 2 e jogarem como
    DUPLA. Quem dirige TODOS os bots é o cliente do ANFITRIÃO da mesa
@@ -6622,6 +6639,44 @@ function assentosDosBots(tamanho, humanos){
   return bots;
 }
 
+/* Identidade dos bots (pedido do Loy, 2026-12-13): cada robô nasce com
+   um apelido de mesa de truco e um emoji de avatar SORTEADOS — nada de
+   todo mundo "🤖 Bot" com o placeholder. O nome sorteado NUNCA é o de
+   quem está no jogo: ficam de fora os nomes dos humanos da mesa
+   (comparação sem acento e sem caixa, e também pelo PRIMEIRO nome —
+   humano "Chico Silva" tira o "Chico" do sorteio) e sem repetir entre
+   os robôs da mesma mesa; o emoji também sai sem repetir entre eles.
+   Nome e emoji vão GRAVADOS no assento ({ name, emoji, bot:true }), por
+   isso são iguais em todos os aparelhos e fixos a partida inteira. A
+   identificação do robô segue sendo o campo bot — nunca o nome. */
+const NOMES_BOT = ['Zé','Tonho','Chico','Bento','Roque','Nego','Baiano','Mineiro','Gaúcho','Carioca','Ceará','Dito','Lauro','Osmar','Valdo','Tito','Juca','Mané','Tião','Zeca','Pedrão','Russo','Alemão','Neném','Cabo','Véio','Nilo','Rui','Beto','Gildo'];
+function chaveNomeSimples(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function embaralharLista(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function identidadesBots(nomesHumanos, qtd){
+  const proibidos = new Set();
+  (nomesHumanos || []).forEach(n => {
+    const c = chaveNomeSimples(n);
+    if (!c) return;
+    proibidos.add(c);                    // nome completo ("chico silva")
+    const prim = c.split(' ')[0];
+    if (prim) proibidos.add(prim);       // e o primeiro nome ("chico")
+  });
+  let nomes = embaralharLista(NOMES_BOT).filter(n => !proibidos.has(chaveNomeSimples(n)));
+  // Lista com 30 apelidos e no máximo 3 robôs: nunca falta. Se um dia
+  // faltar, completa com os demais apelidos (sem repetir entre robôs).
+  if (nomes.length < qtd) nomes = nomes.concat(embaralharLista(NOMES_BOT).filter(n => nomes.indexOf(n) < 0));
+  const emojis = embaralharLista(EMOJIS_AVATAR);
+  const out = [];
+  for (let i = 0; i < qtd; i++) out.push({ nome: nomes[i % nomes.length], emoji: emojis[i % emojis.length] });
+  return out;
+}
+
 /* Monta a mesa rápida: participantes = os primeiros da fila (o primeiro
    sou eu, o montador). comBots = true → os assentos que faltam são dos
    bots e a mesa vira treino (treinoBot, fora do ranking). */
@@ -6648,7 +6703,9 @@ function montarMesaRapida(participantes, comBots){
     let mesa;
     if (comBots){
       mesa = mesaRapidaBase(variante, 'Ninguém mais apareceu — o 🤖 Bot completou a mesa. Bom treino!', tamanho);
-      assentosDosBots(tamanho, participantes.length).forEach(s => { mesa.seats[s] = { name: '🤖 Bot', bot: true }; });
+      const lugaresBots = assentosDosBots(tamanho, participantes.length);
+      const identBots = identidadesBots(participantes.map(p => p.nome), lugaresBots.length);
+      lugaresBots.forEach((s, i) => { mesa.seats[s] = { name: identBots[i].nome, emoji: identBots[i].emoji, bot: true }; });
       mesa.treinoBot = true; // treino: NÃO conta pro ranking, sem aposta
     } else {
       mesa = mesaRapidaBase(variante, '⚡ Partida rápida: ' + participantes.map(p => p.nome).join(' × ') + '!', tamanho);
