@@ -912,7 +912,9 @@
      ver o bloco "MONTE MAIOR" junto das regras.
      pointer-events:none — o alvo é testado por coordenada no código do
      arrasto, então o monte nunca intercepta clique de ninguém.
-     O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
+     O rótulo BARALHO é uma plaquinha logo ABAIXO da pilha, com um
+     respiro de 4px — não encosta nela nem em linha nenhuma (antes ele
+     montava na borda de baixo da pilha e no quadrado do centro). */
   /* MONTE MAIOR (pedido do Loy, 2026-12-13): a pilha cresceu ~30%
      (de .092/.133 pra .12/.174 da referência; cartas dela .08/.116
      → .104/.151, na proporção clássica) e o centro anda um pouco
@@ -929,16 +931,18 @@
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
   #monteRotulo, #espMonteRotulo {
-    position:absolute; left:50%; transform:translateX(-50%); bottom:-7px; z-index:2;
+    position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 4px); z-index:2;
     font-size:10.5px; font-weight:800; letter-spacing:1.5px; color:#ffe9a8; white-space:nowrap;
     background: rgba(0,0,0,.45); border-radius:6px; padding:1px 5px;
   }
-  /* Durante o arrasto, os alvos válidos BRILHAM; o que está sob o dedo brilha mais */
+  /* Durante o arrasto, SÓ O MONTE brilha (é o alvo da coberta); sob o
+     dedo ele brilha mais. O CENTRO NÃO DESENHA NADA: a caixa dourada que
+     as classes .alvo/.sobre pintavam no tampo inteiro foi REMOVIDA a
+     pedido do Loy (2026-12-13) — ele lia aquilo como uma "linha
+     imaginária" sobre a mesa e achava que a carta não podia entrar nela. */
   #monte.alvo .montePilha { filter: drop-shadow(0 0 6px rgba(255,217,77,.9)); }
   #monte.sobre .montePilha { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,217,77,1)) drop-shadow(0 0 3px rgba(255,255,255,.9)); }
   #monte.sobre #monteRotulo { background: rgba(90,60,0,.8); }
-  #centro.alvo { box-shadow: inset 0 0 0 3px rgba(255,217,77,.55), 0 0 14px rgba(255,217,77,.30); }
-  #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   /* Arrasto PRA BAIXO além do limiar (gesto da coberta, 2026-12-13):
      a carta ganha o contorno laranja enquanto o dedo segura ela na
@@ -1305,15 +1309,17 @@
      Volume LADO A LADO — a linha tem a mesma altura de quando era
      só o alto-falante, então o cartão de assentos NÃO cresce (a
      sala continua cabendo sem rolar nas telas baixas). */
-  #espVozLinha { display: flex; gap: 8px; margin-top: 8px; }
+  #espVozLinha { display: flex; gap: 8px; margin-top: 8px; position: relative; }
   #espVozLinha #btnVozEspera, #espVozLinha #btnVolumeEspera { flex: 1 1 0; width: auto; margin-top: 0; }
   /* Painelzinho do volume: slider horizontal + a porcentagem, no
      mesmo padrão visual do painel de sinais (fundo escuro, borda
-     dourada). No JOGO ele encosta na coluna lateral (left:66px,
-     como o dos sinais); na ESPERA ele flutua centrado embaixo —
-     nos dois casos é position:fixed DENTRO da própria tela, então
-     some junto com ela ao trocar de tela, sem ocupar espaço no
-     layout de nenhuma das duas. */
+     dourada). COLADO NOS BOTÕES DE VOZ (pedido do Loy, 2026-12-13):
+     no JOGO ele encosta na coluna lateral (left:66px, bottom:12px,
+     como o dos sinais — a coluna termina nos botões Som/Volume);
+     na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
+     (a linha é position:relative e o painel é filho absoluto dela:
+     fora do fluxo, não empurra nada), cobrindo só a pontinha da
+     lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
     position: fixed; left: 66px; bottom: 12px; z-index: 85;
     align-items: center; gap: 10px;
@@ -1322,7 +1328,7 @@
   }
   .volumePainel input[type="range"] { width: 170px; accent-color: #ffd21a; cursor: pointer; }
   .volumePainel .volumePct { font-size: 13px; font-weight: 800; color: #ffe9a8; min-width: 42px; text-align: right; }
-  #volumePainelEspera { left: 50%; transform: translateX(-50%); bottom: 16px; }
+  #volumePainelEspera { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% + 6px); transform: none; }
   /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
   #vozSelo {
     position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
@@ -1663,6 +1669,15 @@
       <div id="espVozLinha">
         <button id="btnVozEspera" class="btn-ghost" type="button"><span class="ze">🔊</span> <span id="btnVozEsperaTxt">Som</span><span class="vozPonto"></span></button>
         <button id="btnVolumeEspera" class="btn-ghost" type="button">🎚️ Volume</button>
+        <!-- Painelzinho do VOLUME da espera: filho absoluto desta
+             linha — abre COLADO nela, logo acima dos botões 🔊/🎚️,
+             sem ocupar espaço no layout da sala; o slider é gêmeo
+             do slider do jogo (os dois movem o MESMO volume salvo)
+             e o painel se fecha sozinho ~0,9s depois do ajuste. -->
+        <div id="volumePainelEspera" class="volumePainel" style="display:none">
+          <input type="range" id="vozVolumeSliderEspera" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
+          <span class="volumePct" id="vozVolumePctEspera">100%</span>
+        </div>
       </div>
     </div>
     <div id="espAcoes">
@@ -1672,14 +1687,6 @@
       <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
     </div>
-  </div>
-  <!-- Painelzinho do VOLUME na espera (botão 🎚️ da linha de voz):
-       slider + porcentagem; flutua (fixed) sem mexer no layout da
-       sala; o slider é gêmeo do slider do jogo — os dois movem o
-       MESMO volume salvo. -->
-  <div id="volumePainelEspera" class="volumePainel" style="display:none">
-    <input type="range" id="vozVolumeSliderEspera" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
-    <span class="volumePct" id="vozVolumePctEspera">100%</span>
   </div>
 </div>
 
@@ -2716,9 +2723,11 @@ function jogarCarta(cardId, automatica){
      (rotate 180 + contorno laranja, classe .vaiCoberta) pra avisar;
    - soltar NO CENTRO da mesa (área da vaza) joga descoberta, normal;
    - soltar em qualquer outro lugar cancela e a carta volta pra mão.
-   A direção separa os gestos sem confusão: pra CIMA/centro cai no centro
-   (normal) ou no monte (coberta); pra BAIXO além do limiar é coberta —
-   os testes de soltar checam centro e monte ANTES do puxão pra baixo.
+   A direção separa os gestos sem confusão: pra CIMA/centro cai no monte
+   (coberta) ou no centro (normal); pra BAIXO além do limiar é coberta —
+   os testes de soltar checam o MONTE primeiro (ele fica DENTRO da área
+   do centro: se o centro fosse testado antes, engolia toda soltura no
+   monte), depois o centro, e só então o puxão pra baixo.
    Tap (mover menos que o limiar) NÃO é arrasto: o clique segue o fluxo de
    sempre (selecionar/jogar), e o clique que o navegador dispara logo depois
    de um arrasto é engolido pela flag suprimirClickCarta. */
@@ -2732,6 +2741,10 @@ function podeArrastarJogar(){
 }
 function retanguloDe(el){ const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }
 function pontoDentro(x, y, rc){ return !!rc && x >= rc.l && x <= rc.r && y >= rc.t && y <= rc.b; }
+/* Como o pontoDentro, mas com uma MARGEM em volta do retângulo: o alvo
+   do monte ganha uma folga pro dedo não precisar acertar a pilha em cheio. */
+const ARRASTO_MONTE_FOLGA = 12; // px de margem em volta do monte (brilho e soltura)
+function pontoDentroFolga(x, y, rc, folga){ return !!rc && x >= rc.l - folga && x <= rc.r + folga && y >= rc.t - folga && y <= rc.b + folga; }
 
 function iniciarArrasto(ev, id, el){
   if (arrasto) return;
@@ -2748,11 +2761,11 @@ function moverArrasto(ev){
     if (Math.hypot(dx, dy) < ARRASTO_LIMIAR) return; // ainda é toque
     arrasto.ativo = true;
     arrasto.el.classList.add('arrastando');
-    // Os alvos válidos acendem: centro sempre que dá pra jogar;
-    // o monte só da 2ª vaza em diante (antes disso, coberta não vale).
+    // Os retângulos dos alvos são medidos aqui pra checagem da soltura.
+    // Só o MONTE acende (o centro não desenha nada — ver o CSS), e só
+    // da 2ª vaza em diante (antes disso, coberta não vale).
     if (podeArrastarJogar()){
       arrasto.centroRc = retanguloDe($('centro'));
-      $('centro').classList.add('alvo');
       if (st.trickNum >= 2){
         arrasto.monteRc = retanguloDe($('monte'));
         $('monte').classList.add('alvo');
@@ -2765,8 +2778,7 @@ function moverArrasto(ev){
   const vaiBaixo = !!st && st.trickNum >= 2 && dy >= ARRASTO_BAIXO;
   arrasto.el.classList.toggle('vaiCoberta', vaiBaixo);
   arrasto.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.07)' + (vaiBaixo ? ' rotate(180deg)' : '');
-  $('centro').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.centroRc));
-  $('monte').classList.toggle('sobre', pontoDentro(ev.clientX, ev.clientY, arrasto.monteRc));
+  $('monte').classList.toggle('sobre', pontoDentroFolga(ev.clientX, ev.clientY, arrasto.monteRc, ARRASTO_MONTE_FOLGA));
 }
 function limparAlvosArrasto(){
   for (const id of ['monte', 'centro']){
@@ -2787,14 +2799,19 @@ function soltarArrasto(ev){
   a.el.style.transform = '';
   if (ev.type === 'pointercancel' || !podeArrastarJogar()) return;
   const x = ev.clientX, y = ev.clientY;
+  // O MONTE É TESTADO PRIMEIRO: ele fica DENTRO da área do #centro —
+  // quando o centro era testado antes, TODA soltura no monte caía na
+  // jogada normal e a coberta pelo monte nunca acontecia (defeito
+  // relatado pelo Loy em 2026-12-13: "não consigo jogar a carta no
+  // monte"). A folga em volta da pilha deixa o alvo generoso pro dedo.
+  if (st.trickNum >= 2 && pontoDentroFolga(x, y, a.monteRc, ARRASTO_MONTE_FOLGA)){
+    selCard = null; cobertaSel = false;
+    executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // soltou no monte: COBERTA
+    return;
+  }
   if (pontoDentro(x, y, a.centroRc)){
     selCard = null; cobertaSel = false;
     jogarCarta(a.id); // soltou no meio da mesa: jogada normal, descoberta
-    return;
-  }
-  if (st.trickNum >= 2 && pontoDentro(x, y, a.monteRc)){
-    selCard = null; cobertaSel = false;
-    executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // soltou no monte: COBERTA
     return;
   }
   if (st.trickNum >= 2 && (y - a.y0) >= ARRASTO_BAIXO){
@@ -2802,7 +2819,9 @@ function soltarArrasto(ev){
     executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // puxou pra baixo além do limiar: COBERTA
     return;
   }
-  // Soltou onde não vale (inclusive no monte durante a 1ª vaza): balança e fica na mão
+  // Soltou onde não vale: balança e fica na mão. (Na 1ª vaza, soltar
+  // sobre o monte cai na jogada normal do centro — o monte mora dentro
+  // da área dele e coberta ainda não vale.)
   a.el.classList.remove('balanca'); void a.el.offsetWidth; a.el.classList.add('balanca');
   setTimeout(() => { if (a.el) a.el.classList.remove('balanca'); }, 400);
 }
@@ -4651,8 +4670,23 @@ $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
 /* Volume da conversa: os botões 🎚️ (jogo e espera) abrem/fecham o
    painelzinho do slider da PRÓPRIA tela e fecham o da outra (e o
    de sinais, que divide o canto com o do jogo); arrastar qualquer
-   slider muda o volume na hora e salva (definirVolumeVoz). */
+   slider muda o volume na hora e salva (definirVolumeVoz).
+   FECHA SOZINHO (pedido do Loy, 2026-12-13): 0,9s depois da ÚLTIMA
+   mexida no slider, os dois painéis se fecham — cada nova mexida
+   reinicia a contagem, pra nunca fechar no meio do ajuste. Abrir ou
+   fechar pelo botão cancela a contagem pendente. */
+let volumeFechaTimer = null;
+function agendarFecharPainelVolume(){
+  if (volumeFechaTimer) clearTimeout(volumeFechaTimer);
+  volumeFechaTimer = setTimeout(() => {
+    volumeFechaTimer = null;
+    for (const id of ['volumePainel', 'volumePainelEspera']){
+      const p = $(id); if (p) p.style.display = 'none';
+    }
+  }, 900);
+}
 function alternarPainelVolume(painelId, outroId){
+  if (volumeFechaTimer){ clearTimeout(volumeFechaTimer); volumeFechaTimer = null; }
   const p = $(painelId); if (!p) return;
   const aberto = p.style.display !== 'none' && p.style.display !== '';
   p.style.display = aberto ? 'none' : 'flex';
@@ -4663,8 +4697,10 @@ function alternarPainelVolume(painelId, outroId){
 }
 $('btnVolume').onclick = () => { alternarPainelVolume('volumePainel', 'volumePainelEspera'); };
 $('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', 'volumePainel'); };
-$('vozVolumeSlider').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); };
-$('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); };
+$('vozVolumeSlider').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
+$('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
+$('vozVolumeSlider').onchange = () => { agendarFecharPainelVolume(); }; // soltou o slider: a contagem corre da soltura
+$('vozVolumeSliderEspera').onchange = () => { agendarFecharPainelVolume(); };
 try { sincronizarVolumeVoz(); } catch(e) {} // sliders já nascem na preferência salva
 try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava lembrado, o botão já abre 🔇
 
