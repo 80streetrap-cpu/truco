@@ -1013,6 +1013,51 @@
     color: #fff; text-transform: uppercase; white-space: nowrap;
     text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
   }
+
+  /* ===== SINAL SECRETO DA DUPLA (só remetente + parceiro veem) =====
+     Mesmo formato/posição do splash de zoação (tamanho médio na frente
+     do monte, ~1,4s, mesma animação zoaPop), mas com o selo discreto
+     "🤫 só pra dupla" embaixo do rótulo. A PRIVACIDADE não é visual:
+     quem decide desenhar é verificarSinal() — nos clientes dos
+     adversários e no espectador este elemento NUNCA ganha a classe
+     .mostrando (nem existe na tela do espectador). */
+  #sinalSplash {
+    position:absolute; left:calc(38% - 60px); top:calc(57% - 62px); width:120px; z-index:6;
+    text-align:center; pointer-events:none; opacity:0; visibility:hidden;
+  }
+  #sinalSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
+  #sinalEmoji {
+    font-size: clamp(60px, 20dvh, 76px); line-height: 1;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.5));
+  }
+  #sinalTexto {
+    margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: .5px;
+    color: #fff; text-transform: uppercase; white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
+  }
+  #sinalSelo {
+    display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(0,0,0,.65); border: 1px solid rgba(255,217,77,.6);
+    font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #ffe9a8;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  /* Painelzinho dos sinais: abre pelo botão 🤫 da coluna lateral,
+     encostado nela (a coluna vai até ~58px). Grade 2×3, fundo escuro
+     com borda dourada — mesmo padrão visual dos demais painéis. */
+  #sinalPainel {
+    position: fixed; left: 66px; bottom: 12px; z-index: 80;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
+    border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+  }
+  #sinalPainel button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    min-width: 74px; padding: 7px 4px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  #sinalPainel .se { font-size: 22px; line-height: 1; }
+  #sinalPainel .st2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; }
   /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
      Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
      IDs esp*), mas SÓ LEITURA. Diferenças: o assento 0 fica embaixo,
@@ -1439,6 +1484,11 @@
       </div>
       <!-- Splash de zoação: emoji médio na frente do monte quando alguém zoa -->
       <div id="zoaSplash"><div id="zoaEmoji"></div><div id="zoaTexto"></div></div>
+      <!-- Splash do SINAL SECRETO da dupla: mesmo lugar/formato do de
+           zoação, com o selo "🤫 só pra dupla". Só ganha vida nos
+           clientes do remetente e do parceiro dele (verificarSinal);
+           adversários e espectador nunca veem. -->
+      <div id="sinalSplash"><div id="sinalEmoji"></div><div id="sinalTexto"></div><div><span id="sinalSelo">🤫 só pra dupla</span></div></div>
       <!-- Correu!: bonequinho correndo por cima do monte + nome de quem correu -->
       <div id="correSplash"><div id="correTexto"><span id="correNome"></span><span id="correAcao">CORREU!</span></div><div id="correBonequinho">🏃</div></div>
       <div class="jogador pos-topo" id="jogTopo"></div>
@@ -1475,6 +1525,14 @@
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
+    <!-- SINAIS SECRETOS DA DUPLA (pedido do Loy, 2026-12-12): botão
+         🤫 "Sinais" — só aparece em mesa de 4 (duplas); em mesa de 2
+         nem existe na tela (quem liga/desliga é o renderJogo). Tocar
+         abre o #sinalPainel ao lado da coluna; escolher um sinal
+         grava `sinal` no estado e ele só aparece na tela de quem
+         mandou e do PARCEIRO dele. SEM data-zoa de propósito: sinal
+         não é provocação pública. -->
+    <button type="button" id="btnSinal" style="display:none"><span class="ze">🤫</span><span class="zt">Sinais</span></button>
     <!-- VOZ AUTOMÁTICA: a conversa liga SOZINHA em mesa com 2+
          humanos (ao vivo WebRTC, com reserva em pedacinhos); este
          botão é o ALTO-FALANTE que corta som + microfone (🔊/🔇),
@@ -1487,6 +1545,18 @@
 
   <!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador -->
   <div id="vozSelo" style="display:none"></div>
+
+  <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão 🤫 "Sinais" da
+       coluna; escolher um sinal manda e fecha. Mora dentro da
+       #telaJogo, então some junto com ela ao trocar de tela. -->
+  <div id="sinalPainel" style="display:none">
+    <button type="button" data-sinal="👍|Mão boa"><span class="se">👍</span><span class="st2">Mão boa</span></button>
+    <button type="button" data-sinal="👎|Mão ruim"><span class="se">👎</span><span class="st2">Mão ruim</span></button>
+    <button type="button" data-sinal="🃏|Tenho manilha"><span class="se">🃏</span><span class="st2">Tenho manilha</span></button>
+    <button type="button" data-sinal="🔥|Mão forte"><span class="se">🔥</span><span class="st2">Mão forte</span></button>
+    <button type="button" data-sinal="⬆️|Pode trucar"><span class="se">⬆️</span><span class="st2">Pode trucar</span></button>
+    <button type="button" data-sinal="✋|Segura"><span class="se">✋</span><span class="st2">Segura</span></button>
+  </div>
 
 </div>
 
@@ -1593,6 +1663,7 @@
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha; o botão do alto-falante na lateral corta o som e o seu microfone.</p>
       <p class="ajudaItem"><b>😂 Botões da esquerda</b> — provocações pros outros jogadores.</p>
+      <p class="ajudaItem"><b>🤫 Sinais</b> — nas mesas de dupla, o botão 🤫 manda sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
@@ -2140,7 +2211,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); render(); });
   if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
@@ -2706,6 +2777,49 @@ function zoar(emoji, texto){
   escrever({ zoacao: { emoji: emoji, texto: texto, assento: meuAssento, ts: Date.now() } });
 }
 
+/* ===================== SINAIS SECRETOS DA DUPLA (🤫) =====================
+   Pedido do Loy (2026-12-12): em mesa de 4 (duplas), o botão 🤫
+   "Sinais" da coluna abre um painelzinho com sinais rápidos pro
+   PARCEIRO (👍 Mão boa · 👎 Mão ruim · 🃏 Tenho manilha · 🔥 Mão
+   forte · ⬆️ Pode trucar · ✋ Segura). Escolher um grava `sinal` no
+   estado da mesa, pelo mesmo escrever() dos demais eventos, marcado
+   com o assento de quem mandou.
+
+   PRIVACIDADE (o coração da função): o evento viaja no estado como
+   qualquer outro, mas a EXIBIÇÃO é filtrada em cada cliente —
+   verificarSinal só desenha o splash se quem está vendo for da MESMA
+   DUPLA de quem mandou (timeDoAssento igual: cobre o próprio
+   remetente e o parceiro). No cliente dos adversários o evento é
+   marcado como visto (dedupe por ts) e NUNCA é desenhado: nem
+   flash, nem nome, nem rastro. O ESPECTADOR nem tem verificarSinal
+   (o caminho dele é outro, com stEsp) — nunca vê. Parceiro robô não
+   muda nada: o splash só depende do assento de quem vê; robô não
+   manda sinal e não "vê" nada. Em mesa de 2 não há parceiro:
+   enviarSinal nem grava e o botão nem aparece (renderJogo).
+
+   Exibição: mesmo splash da zoação (tamanho médio na frente do
+   monte, rótulo embaixo, ~1,4s) + o selo discreto "🤫 só pra dupla". */
+let ultimoSinalTs = 0;
+function verificarSinal(){
+  const s = st && st.sinal;
+  if (!s || !s.ts || s.ts === ultimoSinalTs) return;
+  ultimoSinalTs = s.ts; // marca como visto ANTES de qualquer filtro: adversário nunca reexibe depois
+  if (Date.now() - s.ts > 5000) return; // evento velho (ex.: reconectou): não reexibe
+  if (!st || st.mode !== 4) return; // sinal só existe em mesa de dupla
+  if (meuAssento === null || meuAssento === undefined) return; // quem não está sentado não vê
+  if (timeDoAssento(s.assento) !== timeDoAssento(meuAssento)) return; // ← adversário: NUNCA desenha
+  $('sinalEmoji').textContent = s.emoji || '';
+  $('sinalTexto').textContent = s.texto || '';
+  const box = $('sinalSplash');
+  box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
+  box.classList.add('mostrando');
+}
+function enviarSinal(emoji, texto){
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (!st || st.mode !== 4) return; // sem parceiro, sem sinal
+  escrever({ sinal: { emoji: emoji, texto: texto, assento: meuAssento, ts: Date.now() } });
+}
+
 /* ============================ APOSTA SIMBÓLICA ACUMULATIVA ============================
    Ideia do DJ Dalton, decisão do Loy: a turma joga apostando um valor
    pequeno, mas o jogo NÃO movimenta dinheiro — só registra o valor
@@ -3260,6 +3374,11 @@ function cabecaJogador(assento){
 
 function renderJogo(){
   mostrarTela('telaJogo');
+  // Botão 🤫 "Sinais": só existe em mesa de 4 (duplas) — em mesa de 2
+  // não há parceiro, então o botão some e o painel fecha junto.
+  const ehDupla = st && st.mode === 4;
+  $('btnSinal').style.display = ehDupla ? '' : 'none';
+  if (!ehDupla) $('sinalPainel').style.display = 'none';
   aplicarCorMesa($('mesa'), st && st.corMesa); // foto da mesa na cor da partida (estado)
   atualizarEscalaMesa();
   requestAnimationFrame(atualizarEscalaMesa);
@@ -3743,6 +3862,23 @@ document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
   b.onclick = () => {
     const ze = b.querySelector('.ze'), zt = b.querySelector('.zt');
     zoar(ze ? ze.textContent.trim() : '', zt ? zt.textContent.trim() : '');
+  };
+});
+
+/* ===== SINAIS SECRETOS (botão 🤫 "Sinais" + painelzinho): tocar no
+   🤫 abre/fecha o painel; tocar num sinal envia (enviarSinal, no
+   script principal — ele mesmo barra mesa de 2) e fecha o painel.
+   O botão NÃO tem data-zoa de propósito: sinal não é provocação e
+   não pode cair na fiação acima. ===== */
+$('btnSinal').onclick = () => {
+  const p = $('sinalPainel');
+  p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
+};
+document.querySelectorAll('#sinalPainel button[data-sinal]').forEach(b => {
+  b.onclick = () => {
+    const partes = (b.getAttribute('data-sinal') || '').split('|');
+    enviarSinal(partes[0] || '', partes[1] || '');
+    $('sinalPainel').style.display = 'none';
   };
 });
 </script>
