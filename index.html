@@ -351,6 +351,23 @@
        98px antigos, sem apertar a coluna central) */
     #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; }
   }
+  /* RETRATO do lobby (pedido do Loy, 19:18): a inicial agora é LIVRE em
+     pé (sem véu de virar) — então ela tem de funcionar inteira em pé,
+     numa largura de 360–412px. Estes ajustes valem SÓ no retrato: o
+     deitado fica exatamente como está. A lateral encolhe um pouco pra
+     dar ar ao centro; os botões largos ficam um pouco mais altos
+     (proporção 4.2 — mais perto da nativa das fatias, 3,6–4,1:1, logo
+     com MENOS corte e a arte mais legível); a linha do código fica
+     menos alta; e o cartão Meus Números ganha altura mínima pra não
+     achatar. Nada é cortado: o que não couber rola a página. */
+  @media (orientation: portrait) and (max-width: 600px) {
+    #lobbyGrid { gap:8px; }
+    #lobbyLado { flex-basis:104px; padding:10px 6px; }
+    .btnImgLargo { aspect-ratio: 4.2; }
+    #btnEntrar { height:76px; }
+    #telaLobby #inpCodigo { height:76px; }
+    #cartaoMeusNumeros { min-height:64px; }
+  }
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
      moram aqui dentro, com os MESMOS campos/IDs de antes */
@@ -2646,8 +2663,10 @@ function mostrarTela(id){
   // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
   // nas outras telas a foto some (espera/fim no verde, jogo no cinza)
   document.body.classList.toggle('noLobby', id === 'telaLobby');
-  // Véu global de paisagem: toda troca de tela reavalia (em retrato ele
-  // cobre qualquer tela; em paisagem nunca aparece).
+  // Véu global de paisagem: toda troca de tela reavalia na hora (em
+  // retrato cobre qualquer tela FORA do lobby — a inicial é livre;
+  // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
+  // antes desta chamada, então a reavaliação enxerga a tela nova.
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
   // Acabou de MOSTRAR a mesa — inclusive no caminho de RESTAURAR a sessão
   // salva (o que o Loy mais usa): recalcula a escala no próximo frame,
@@ -5231,7 +5250,10 @@ renderPerfilPreview();
    3) VÉU GLOBAL: enquanto a geometria for retrato (altura > largura),
       o #avisoVirar (z-index 3000, acima de modais e de tudo) cobre o
       app inteiro mostrando só "📱 Vire o celular pra jogar" — nada é
-      utilizável em pé, em nenhuma tela. Deitou → some na hora. */
+      utilizável em pé. Deitou → some na hora. EXCEÇÃO (2026-12-12,
+      19:18): o LOBBY é livre — sem véu e sem trava de rotação, pra ele
+      mexer na inicial em pé ou deitado; o véu e a trava valem só fora
+      do lobby (ver atualizarAvisoVirar/tentarTravarPaisagemGlobal). */
 let paisagemTentada = false; // já tentou travar a paisagem nesta sessão de mesa?
 let paisagemGlobalTentada = false; // já tentou travar nesta ABERTURA do app? (só memória — nunca reseta)
 function executarTravaPaisagem(){
@@ -5263,6 +5285,11 @@ function tentarTravarPaisagem(){
 }
 function tentarTravarPaisagemGlobal(){
   if (paisagemGlobalTentada || paisagemTentada) return; // UMA vez por abertura do app
+  // NO LOBBY NÃO TRAVA (pedido do Loy, 19:18): a inicial é livre — em pé
+  // ou deitado. Um toque no lobby NÃO conta como a tentativa da abertura:
+  // as flags ficam intactas e a tentativa acontece no primeiro toque
+  // FORA do lobby (espera/jogo/etc.).
+  if (document.body.classList.contains('noLobby')) return;
   try {
     if (!('ontouchstart' in window)) return; // foco em celular/tablet
     paisagemGlobalTentada = true;
@@ -5270,8 +5297,9 @@ function tentarTravarPaisagemGlobal(){
     executarTravaPaisagem();
   } catch(e) { /* idem */ }
 }
-// O primeiro toque em QUALQUER tela (inclusive no próprio véu, que é
-// quem recebe o toque em retrato) dispara a tentativa — uma vez só.
+// O primeiro toque FORA DO LOBBY (inclusive no próprio véu, que é quem
+// recebe o toque em retrato) dispara a tentativa — uma vez só. Toques
+// no lobby são ignorados (a inicial é livre, em pé ou deitado).
 window.addEventListener('pointerdown', tentarTravarPaisagemGlobal);
 function atualizarAvisoVirar(){
   const el = $('avisoVirar'); if (!el) return;
@@ -5279,9 +5307,15 @@ function atualizarAvisoVirar(){
   // altura) o véu NUNCA cobre a tela. O matchMedia de orientação pode
   // demorar a virar em alguns Androids e deixava o véu por cima dos
   // botões mesmo com o celular deitado — geometria não mente.
-  // GLOBAL: sem condição de tela/mesa — em pé, o véu cobre TUDO.
+  // EXCEÇÃO DO LOBBY (pedido do Loy, 19:18): na tela inicial o giro NÃO
+  // é obrigatório — ele quer mexer na inicial em pé ou deitado (deitado
+  // some muita coisa por causa da rolagem). A classe noLobby do <body>
+  // marca o lobby (ligada pelo mostrarTela e presente no HTML inicial):
+  // no lobby o véu NUNCA aparece. Nas outras telas (espera, jogo,
+  // espectador, fim, fila) o véu global continua valendo em retrato.
   const retrato = window.innerHeight > window.innerWidth;
-  el.style.display = retrato ? 'flex' : 'none';
+  const noLobby = document.body.classList.contains('noLobby');
+  el.style.display = (retrato && !noLobby) ? 'flex' : 'none';
 }
 window.addEventListener('resize', atualizarAvisoVirar);
 window.addEventListener('orientationchange', () => setTimeout(atualizarAvisoVirar, 60));
