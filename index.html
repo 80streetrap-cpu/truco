@@ -4011,9 +4011,7 @@ function renderAcoes(){
   // Ordem do print de referência: Correr (amarelo) à ESQUERDA, TRUCO! (verde) à DIREITA.
   const pendMesa = acaoPendenteDaMesa(st);
   if (pendMesa && pendMesa.tipo === 'carta' && pendMesa.assento === meuAssento){
-    addBtnFoto('btn-correr btnFoto btnFotoCorrer', () => {
-      abrirConfirmacao('Correr dessa mão?', 'Sua dupla desiste desta mão e a dupla adversária marca ' + st.bet.value + ' ponto' + (st.bet.value > 1 ? 's' : '') + '.', 'Correr', 'Continuar jogando', correrDaMao);
-    }, 'Correr');
+    addBtnFoto('btn-correr btnFoto btnFotoCorrer', correrDaMao, 'Correr');
   }
   if (podePedirTruco()){
     const nivel = proximoDegrau(st.bet.value);
