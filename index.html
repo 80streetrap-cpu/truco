@@ -273,9 +273,11 @@
      a pedido dele, 22:55). Os botões têm o MESMO tamanho (proporção
      240/174 das fatias, ver .btn-lado). O cartão MEUS NÚMEROS também
      virou tamanho padrão (pedido do Loy, 23:04): saiu o flex:1 que o
-     esticava — ele mostra posição, pontos e vitórias DELE no ranking
-     global, ao vivo, compactados no mesmo tamanho dos vizinhos; tocar
-     no cartão abre o modal do Ranking completo. O espaço que sobra na
+     esticava — ele mostra SÓ o essencial (simplificação do Loy,
+     23:17): título, posição e "X pts"; vitórias e partidas ficaram
+     só no modal do Ranking. Com 3 linhas o conteúdo cabe inteiro no
+     mesmo tamanho dos vizinhos, em retrato e paisagem; tocar no
+     cartão abre o modal do Ranking completo. O espaço que sobra na
      lateral fica vazio entre o Instalar e o Ajuda, que segue ancorado
      no fim do painel (margin-top:auto, ver a regra do #btnAjuda). */
   #cartaoMeusNumeros {
@@ -290,7 +292,6 @@
   #cartaoMeusNumeros .mnPos { font-size:20px; font-weight:900; color:#ffd94d; line-height:1.05; text-shadow:0 2px 6px rgba(0,0,0,.5); }
   #cartaoMeusNumeros .mnNums { font-size:11.5px; opacity:.95; line-height:1.3; }
   #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:12.5px; }
-  #cartaoMeusNumeros .mnPart { font-size:10px; opacity:.7; }
   #cartaoMeusNumeros .mnEstreia { font-size:11px; line-height:1.35; opacity:.92; padding:0 2px; }
   /* Ajuda ancorado no FIM do painel (pedido do Loy, 18:52): com o
      cartão em tamanho padrão, quem segura o Ajuda embaixo é este
@@ -406,13 +407,18 @@
     .btnImgLargo { aspect-ratio: 4.2; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
-    /* Cartão Meus Números em pé: a lateral é mais estreita, então o
-       cartão padrão (240/174) fica mais baixo (~65px) — a posição
-       encolhe um degrau e a linha discreta de partidas some (o modal
-       do Ranking mostra tudo); posição, pontos e vitórias ficam. */
+    /* Cartão Meus Números em pé: a lateral estreita (104px) deixa o
+       cartão com ~90px de largura × ~65px de altura. Ele só tem 3
+       linhas (título · posição · pontos — simplificação do Loy,
+       23:17) e elas cabem INTEIRAS, com folga: o título encolhe um
+       degrau, perde o letter-spacing e NÃO quebra (nowrap) — era ele
+       quebrando em "🏆 MEUS / NÚMEROS" que bagunçava o cartão
+       (print das 23:15). Matemática contra a altura útil (~57px):
+       título ~10 + gap 1 + posição ~18 + gap 1 + pontos ~15 ≈ 45px. */
+    #cartaoMeusNumeros { gap:1px; }
+    #cartaoMeusNumeros .mnTitulo { font-size:8.5px; letter-spacing:0; white-space:nowrap; }
     #cartaoMeusNumeros .mnPos { font-size:17px; }
-    #cartaoMeusNumeros .mnPart { display:none; }
-    #cartaoMeusNumeros .mnEstreia { font-size:10.5px; line-height:1.3; }
+    #cartaoMeusNumeros .mnEstreia { font-size:10px; line-height:1.25; }
   }
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
@@ -518,6 +524,12 @@
      pra cá, pra compactação por altura (abaixo) poder reduzi-lo sem
      precisar de !important. */
   #telaEspera h1.logo { font-size: 32px; }
+  /* TELA DO CÓDIGO (pedido do Loy, 23:11): a intermediária do
+     anfitrião entre criar a mesa e a sala de espera — o código vai
+     BEM GRANDE (bem maior que o .codigo de 34px), com o Copiar e a
+     contagem de 10s visível embaixo. */
+  #telaCodigo .codigo { font-size: 60px; letter-spacing: 12px; margin: 14px 0 6px; }
+  #codContagem { font-weight: 700; opacity: .9; }
   /* SALA DE ESPERA SEM ROLAGEM (pedido do Loy, 23:03, com print da sala
      real dele cortando o "Sair da mesa"): em telas BAIXAS — a paisagem
      do celular (412 e 400px) e os ~345px úteis do Chrome dele com a
@@ -1216,14 +1228,18 @@
      (.vozPonto) aparece discreto no canto do botão quando a conversa
      está AO VIVO de verdade — quem pinta é o módulo de voz
      (atualizarBotaoVoz). Sem textos novos na tela de jogo. */
-  #btnVoz { position: relative; }
-  #btnVoz .vozPonto {
+  #btnVoz, #btnVozEspera { position: relative; }
+  #btnVoz .vozPonto, #btnVozEspera .vozPonto {
     position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
     border-radius: 50%; background: #ff3b30; display: none;
     box-shadow: 0 0 0 2px rgba(0,0,0,.45);
   }
-  #btnVoz.aoVivo .vozPonto { display: block; }
-  #btnVoz.cortado { opacity: .55; }
+  #btnVoz.aoVivo .vozPonto, #btnVozEspera.aoVivo .vozPonto { display: block; }
+  #btnVoz.cortado, #btnVozEspera.cortado { opacity: .55; }
+  /* Alto-falante da SALA DE ESPERA (pedido do Loy, 23:13): gêmeo do
+     🔊 do jogo — mesmo corte, mesma preferência salva, mesmo
+     pontinho; mora no fim do cartão de assentos da espera. */
+  #btnVozEspera { width: 100%; margin-top: 8px; }
   #btnVozCancela { background: rgba(140,16,16,.7); }
   /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
   #vozSelo {
@@ -1501,6 +1517,12 @@
   <div id="espColunas">
     <div class="cardbox" id="espCardAssentos">
       <div id="espAssentos"></div>
+      <!-- Alto-falante da conversa NA SALA DE ESPERA (pedido do Loy,
+           23:13): a conversa automática vale aqui também, então o
+           controle mora aqui — botão gêmeo do 🔊 do jogo (mesmo corte,
+           mesma preferência salva, mesmo pontinho vermelho); quem
+           pinta os dois é o atualizarBotaoVoz. -->
+      <button id="btnVozEspera" class="btn-ghost" type="button"><span class="ze">🔊</span> <span id="btnVozEsperaTxt">Som</span><span class="vozPonto"></span></button>
     </div>
     <div id="espAcoes">
       <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
@@ -1510,6 +1532,21 @@
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
     </div>
   </div>
+</div>
+
+<!-- ================= CÓDIGO DA MESA (tela intermediária do anfitrião) =================
+     Pedido do Loy (23:11): criou a mesa, ANTES da sala de espera aparece
+     esta tela com o código BEM GRANDE, o botão Copiar do lado e uma
+     contagem de 10s visível — tempo de copiar com calma; acabando a
+     contagem (ou tocando em Entrar agora) vai sozinha pra sala. Só o
+     anfitrião vê; quem entra por código/link vai direto pra sala. -->
+<div id="telaCodigo" class="wrap" style="display:none">
+  <h1 class="logo">MESA CRIADA!</h1>
+  <p class="center">Manda o código pros amigos entrarem:</p>
+  <div class="codigo" id="codGrande">----</div>
+  <button id="btnCopiarCodigo" class="btn-gold mt" style="width:100%">📋 Copiar código</button>
+  <p class="center mt" id="codContagem">Entrando na sala em 10s…</p>
+  <button id="btnEntrarAgora" class="btn-green mt" style="width:100%">Entrar agora ▶</button>
 </div>
 
 <!-- ================= FILA DA PARTIDA RÁPIDA ================= -->
@@ -1628,9 +1665,6 @@
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
-  <!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador -->
-  <div id="vozSelo" style="display:none"></div>
-
   <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão 🤫 "Sinais" da
        coluna; escolher um sinal manda e fecha. Mora dentro da
        #telaJogo, então some junto com ela ao trocar de tela. -->
@@ -1644,6 +1678,11 @@
   </div>
 
 </div>
+
+<!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador: mora
+     FORA da #telaJogo (ele é position:fixed) pra aparecer também na
+     SALA DE ESPERA, onde a conversa automática também vale (23:13). -->
+<div id="vozSelo" style="display:none"></div>
 
 <!-- ================= ESPECTADOR (▶ Assistir ao vivo — só leitura) =================
      Mesma mesa do jogo, mas de público: sem assento, sem mão própria e sem
@@ -1738,7 +1777,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e manda o código pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas, melhor de 3 e aposta.</p>
+      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas, melhor de 3 e aposta.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
@@ -1746,7 +1785,7 @@
       <p class="ajudaItem"><b>🔥 TRUCO!</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
-      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha; o botão do alto-falante na lateral corta o som e o seu microfone.</p>
+      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone.</p>
       <p class="ajudaItem"><b>😂 Botões da esquerda</b> — provocações só com emoji: 😂 chora · 🏃 corre · 🐸 sapo · 🔥 chama · 🐢 tartaruga · 🤡 palhaço · 💪 braço forte.</p>
       <p class="ajudaItem"><b>🤫 Sinais</b> — nas mesas de dupla, o botão 🤫 manda sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
@@ -2008,6 +2047,15 @@ if (!meuDeviceId){
 }
 let refMesa = null;      // referência da mesa no Firebase
 let st = null;           // estado atual da mesa (snapshot)
+/* TELA DO CÓDIGO (pedido do Loy, 23:11): tela intermediária SÓ do
+   anfitrião, entre o criar mesa e a sala de espera — código grande,
+   botão Copiar e 10s de contagem pra dar tempo de copiar. Enquanto
+   ela está ativa, quem manda na tela é ela (o render respeita a flag,
+   no mesmo espírito da fila rápida). Quem entra por código/link NÃO
+   passa por ela: vai direto pra sala, como sempre. */
+let codigoTelaAtiva = false;
+let codigoTelaTimerId = null;
+let codigoTelaRestam = 0;
 /* ESPECTADOR (▶ Assistir ao vivo): estado 100% separado do jogador —
    o espectador tem ref/snapshot próprios e NUNCA toca em refMesa, st,
    meuCodigo ou meuAssento (não ocupa assento nem entra nos watchdogs). */
@@ -2126,6 +2174,41 @@ document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(ch => {
   };
 });
 
+/* ================= TELA DO CÓDIGO (anfitrião) =================
+   Mostra o código BEM GRANDE com o botão Copiar e segura a tela por
+   10s (contagem visível) antes de ir sozinha pra sala de espera — o
+   botão "Entrar agora ▶" pula a espera na hora. Só o fluxo de CRIAR
+   mesa passa por aqui (btnCriar); entrar por código/link e restaurar
+   sessão vão direto pra sala. */
+function ativarTelaCodigo(){
+  codigoTelaAtiva = true;
+  codigoTelaRestam = 10;
+  $('codGrande').textContent = meuCodigo;
+  $('codContagem').textContent = 'Entrando na sala em 10s…';
+  mostrarTela('telaCodigo');
+  if (codigoTelaTimerId) clearInterval(codigoTelaTimerId);
+  codigoTelaTimerId = setInterval(() => {
+    codigoTelaRestam--;
+    if (codigoTelaRestam <= 0){ encerrarTelaCodigo(); return; }
+    $('codContagem').textContent = 'Entrando na sala em ' + codigoTelaRestam + 's…';
+  }, 1000);
+}
+function encerrarTelaCodigo(){
+  if (codigoTelaTimerId){ clearInterval(codigoTelaTimerId); codigoTelaTimerId = null; }
+  if (!codigoTelaAtiva) return;
+  codigoTelaAtiva = false;
+  render(); // sem a flag, o render cai na sala de espera (fase lobby)
+}
+$('btnEntrarAgora').onclick = () => { encerrarTelaCodigo(); };
+$('btnCopiarCodigo').onclick = () => {
+  const btn = $('btnCopiarCodigo');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(meuCodigo).then(
+      () => feedbackBotaoPix(btn, 'Copiado! ✅'),
+      () => prompt('Copia o código da mesa:', meuCodigo));
+  } else prompt('Copia o código da mesa:', meuCodigo);
+};
+
 $('btnCriar').onclick = () => {
   if (!exigirNome()){ fecharPainelCriar(); abrirPainelPerfil(); return; } // o nome mora no painel do Perfil
   if (!exigirDb()) return;
@@ -2151,7 +2234,7 @@ $('btnCriar').onclick = () => {
     handResult: '', winner: null
   };
   refMesa = db.ref('mesas/' + meuCodigo);
-  refMesa.set(mesa).then(() => { fecharPainelCriar(); salvarSessao(); assinarMesa(); });
+  refMesa.set(mesa).then(() => { fecharPainelCriar(); salvarSessao(); ativarTelaCodigo(); assinarMesa(); });
 };
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
@@ -2340,6 +2423,9 @@ $('btnCopiar').onclick = () => {
 $('btnSairEspera').onclick = sairDaMesa;
 $('btnSairFim').onclick = sairDaMesa;
 function sairDaMesa(){
+  // Se a tela do código estiver contando (anfitrião saiu no meio), para tudo
+  if (codigoTelaTimerId){ clearInterval(codigoTelaTimerId); codigoTelaTimerId = null; }
+  codigoTelaAtiva = false;
   if (refMesa && meuAssento !== null && st && st.phase === 'lobby'){
     refMesa.child('seats/' + meuAssento).remove();
   }
@@ -3250,7 +3336,7 @@ function elCarta(id, extra){
 function elVerso(mini){ const d = document.createElement('div'); d.className = 'carta verso' + (mini ? ' mini' : ''); return d; }
 
 function mostrarTela(id){
-  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador']) $(t).style.display = (t === id ? 'block' : 'none');
+  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador','telaCodigo']) $(t).style.display = (t === id ? 'block' : 'none');
   // Na mesa (jogando ou assistindo), o fundo da página vira o cinza concreto
   document.body.classList.toggle('naMesa', id === 'telaJogo' || id === 'telaEspectador');
   // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
@@ -3368,6 +3454,10 @@ function render(){
   // Na fila da partida rápida, quem manda na tela é a fila (a flag é uma
   // propriedade de window porque o bloco da fila carrega depois deste script)
   if (window.filaTelaAtiva){ mostrarTela('telaFila'); return; }
+  // Tela do CÓDIGO (anfitrião acabou de criar a mesa): enquanto a
+  // contagem de 10s não acaba — ou ele não toca em Entrar agora —
+  // quem manda na tela é ela, não a sala de espera.
+  if (codigoTelaAtiva){ mostrarTela('telaCodigo'); return; }
   // Modo espectador: a tela é a do público — o render do jogador (que
   // depende de meuAssento) nunca roda pra mesa assistida.
   if (modoEsp){ mostrarTela('telaEspectador'); return; }
@@ -3830,8 +3920,10 @@ function renderRanking(){
 }
 
 /* Cartão MEUS NÚMEROS na lateral do lobby (escolha do Loy, 2026-12-12):
-   mostra a posição/pontos/vitórias do jogador logado no ranking global.
-   A chave é o NOME atual do perfil (mesmo critério do ranking), e a
+   mostra SÓ o essencial do jogador logado no ranking global
+   (simplificação dele, 23:17): título, posição grande e "X pts" —
+   vitórias e partidas NÃO entram no cartão (o modal do Ranking
+   mostra tudo). A chave é o NOME atual do perfil (mesmo critério do ranking), e a
    ordenação é EXATAMENTE a do modal: pontos ↓, vitórias ↓, menos
    partidas — a posição é o índice dele na lista completa ordenada (não
    só no top 10). Sem registro (ou sem partidas contadas), o cartão
@@ -3855,12 +3947,9 @@ function renderMeusNumeros(){
   }
   const eu = lista[idx];
   const posTxt = (idx < 3 ? MEDALHAS_RANKING[idx] + ' ' : '') + (idx + 1) + 'º';
-  const vit = eu.vitorias === 1 ? '1 vitória' : eu.vitorias + ' vitórias';
-  const part = eu.partidas === 1 ? '1 partida' : eu.partidas + ' partidas';
   cartao.innerHTML = '<span class="mnTitulo">🏆 MEUS NÚMEROS</span>' +
     '<span class="mnPos">' + posTxt + '</span>' +
-    '<span class="mnNums"><b>' + eu.pontos + ' pts</b> · ' + vit + '</span>' +
-    '<span class="mnPart">' + part + '</span>';
+    '<span class="mnNums"><b>' + eu.pontos + ' pts</b></span>';
 }
 
 $('btnRanking').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
@@ -4105,21 +4194,25 @@ function pararTrilhasVoz(){
   if (vozStream){ vozStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); vozStream = null; }
 }
 
-/* Botão do ALTO-FALANTE conforme o estado: 🔊 "Som" = som ligado
+/* Botões do ALTO-FALANTE conforme o estado: 🔊 "Som" = som ligado
    (padrão); 🔇 "Cortado" = corte ativo (o botão fica apagado). O
    pontinho vermelho (.aoVivo) aparece quando a conversa está DE
    VERDADE no ar (ao vivo WebRTC ou pedacinhos) e o som está ligado.
-   O ✖ (btnVozCancela) não aparece nunca: quem corta/religa é o
-   próprio alto-falante. */
+   São DOIS botões gêmeos com o MESMO estado: o do jogo (#btnVoz, na
+   coluna lateral) e o da SALA DE ESPERA (#btnVozEspera, no cartão de
+   assentos) — esta função pinta os dois. O ✖ (btnVozCancela) não
+   aparece nunca: quem corta/religa é o próprio alto-falante. */
 function atualizarBotaoVoz(){
-  const b = $('btnVoz'); if (!b) return;
   const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
   const ativo = aoVivo || vozConversa;
-  b.classList.toggle('aoVivo', ativo && !vozCortada);
-  b.classList.toggle('cortado', vozCortada);
-  b.title = vozCortada ? 'Som cortado — toque pra religar a conversa' : 'Conversa ligada — toque pra cortar o som e seu microfone';
-  const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozCortada ? '🔇' : '🔊';
-  const txt = $('btnVozTxt'); if (txt) txt.textContent = vozCortada ? 'Cortado' : 'Som';
+  [['btnVoz', 'btnVozTxt'], ['btnVozEspera', 'btnVozEsperaTxt']].forEach(par => {
+    const b = $(par[0]); if (!b) return;
+    b.classList.toggle('aoVivo', ativo && !vozCortada);
+    b.classList.toggle('cortado', vozCortada);
+    b.title = vozCortada ? 'Som cortado — toque pra religar a conversa' : 'Conversa ligada — toque pra cortar o som e seu microfone';
+    const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozCortada ? '🔇' : '🔊';
+    const txt = $(par[1]); if (txt) txt.textContent = vozCortada ? 'Cortado' : 'Som';
+  });
   const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
 }
 
@@ -4151,6 +4244,12 @@ function aplicarCorteVoz(){
    pelo menos mais um HUMANO sentado (mesa só com robô = nem tenta,
    nem pede microfone), o som NÃO está cortado pelo alto-falante e o
    microfone não foi negado numa tentativa automática anterior.
+   Vale em QUALQUER fase — inclusive na SALA DE ESPERA (fase lobby;
+   pedido do Loy, 23:13): 2+ humanos sentados na sala e a conversa já
+   liga lá; quando a partida começa, NADA é desmontado (mesma mesa,
+   mesma sala de voz) — a conversa atravessa a transição espera→jogo
+   sem cair. Quem desliga é sair da mesa ou o fim da partida, como
+   sempre.
    A máquina é a de sempre: ao vivo (WebRTC) primeiro, pedacinhos de
    reserva — só mudou o gatilho. */
 function verificarVozAutomatica(){
@@ -4319,6 +4418,7 @@ function podarVoz(){
 }
 
 $('btnVoz').onclick = () => { alternarCorteVoz(); };
+$('btnVozEspera').onclick = () => { alternarCorteVoz(); }; // gêmeo da sala de espera: mesmo corte/preferência
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
 try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava lembrado, o botão já abre 🔇
 
