@@ -125,7 +125,7 @@
   }
   .ajudaCard { max-width:400px; max-height:88vh; overflow-y:auto; }
   .ajudaLista { text-align:left; }
-  .ajudaItem { margin-top:11px; font-size:14.5px; line-height:1.45; opacity:.95; }
+  .ajudaItem { margin-top:9px; font-size:14px; line-height:1.4; opacity:.95; }
   .ajudaItem b { color:#ffd94d; }
   /* ===== CAMPEONATO MATA-MATA (botão 🏆 Campeonato do lobby, painel próprio) =====
      z-index 950: fica abaixo do modal de confirmação (1000), que é usado
@@ -408,12 +408,14 @@
 
   /* ===== MESA DE JOGO ===== */
   #telaJogo, #telaEspectador { display:none; max-width:560px; margin:0 auto; padding:8px 8px 18px; position:relative; }
-  /* Linha discreta da mão (Mão X • variante • código), no lugar da antiga
-     barra de placar — quem mostra placar agora é a caixinha TENTO. */
-  #placarInfo, #espInfoMao {
-    font-size: 13px; font-weight: 700; color:#fff; line-height:1.35;
-    text-shadow: 0 1px 3px rgba(0,0,0,.6); margin: 2px 0 0 2px; min-height: 18px;
-  }
+  /* SEM LETRINHAS NO TOPO (pedido do Loy, 2026-12-12): as linhas de
+     texto "Mão X • variante • código", a barra da partida (melhor de
+     3), a linha de evento ("Dj sai jogando") e o texto do cronômetro
+     ("⏱ Vez de … — Xs") FORAM REMOVIDAS da tela do jogo e do
+     espectador — em momento nenhum da partida. Quem mostra placar é a
+     caixinha TENTO; o tempo aparece SÓ como o anel no avatar e, nos
+     últimos 5s, o número vermelho contando sobre a foto de quem joga
+     (.contagemVez). */
   /* ===== CAIXINHA TENTO (modelo do print) =====
      Canto superior direito da mesa: no topo, "Tento: {valor da mão}";
      embaixo, NÓS no lado PRETO (esquerda) × ELES no lado VERMELHO
@@ -441,11 +443,6 @@
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.cinza { background:#9a9a94; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
-  #partidaBar, #espPartidaBar {
-    display:none; text-align:center; font-weight:700; font-size:14px; color:#ffe9a8;
-    background: rgba(0,0,0,.35); border: 1px solid rgba(201,162,39,.55); border-radius: 10px;
-    padding: 6px 10px; margin-top: 6px;
-  }
   /* Aposta simbólica: selo discreto durante o jogo (vale + acumulado curto) */
   #apostaBar {
     display:none; text-align:center; font-weight:700; font-size:13.5px; color:#ffe9a8;
@@ -475,29 +472,35 @@
   /* Botão "Nome — Copiar Pix": usa a MESMA classe dos botões da tela final
      (btn-gold, largura total) — mesmo tamanho/estilo de "Revanche"/"Encerrar".
      Só nasce na caixinha do acerto, só pra quem tem saldo positivo. */
-  #evento, #espEvento {
-    min-height: 24px; text-align:center; font-weight:700; color:#ffffff;
-    margin: 8px 0 2px; font-size: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.45);
+  /* Contagem regressiva dos últimos 5s SOBRE a foto de quem joga
+     (pedido do Loy, 2026-12-12): número grande VERMELHO dentro do
+     círculo do avatar (o mesmo que tem o anel do tempo), com um véu
+     escuro atrás pra ler bem sobre qualquer foto. Fora da janela de
+     5s, NADA aparece. Quem pinta é pintarContagem (200ms). */
+  .contagemVez {
+    position:absolute; inset:0; z-index:3; display:none;
+    align-items:center; justify-content:center; border-radius:50%;
+    background: rgba(0,0,0,.48); color:#ff2d20; pointer-events:none;
+    font-size:27px; font-weight:900; line-height:1;
+    text-shadow: 0 0 3px rgba(0,0,0,.9), 0 2px 5px rgba(0,0,0,.9);
   }
-  /* Cronômetro da vez (15s): o ANEL no avatar é a estrela; aqui fica só o texto com os segundos */
-  #turnTimer, #espTimer {
-    display:none; text-align:center; margin: 6px 0 0;
-    font-size: 13.5px; font-weight: 800; color:#fff; letter-spacing:.3px;
-    text-shadow: 0 1px 3px rgba(0,0,0,.75);
-  }
-  #turnTimer.urgente, #espTimer.urgente { color:#ff9a8a; }
   /* Mesa = A FOTO que o Loy mandou, RECORTADA (só tampo + pernas, sem
      o chão cinza — inclusive o chão entre/atrás das pernas): os arquivos
-     mesa-recorte-{amarela,azul,branca}.webp têm transparência real na
-     MESMA tela 1079×858 da foto, então nenhuma coordenada % se move.
+     mesa-recorte-{amarela,azul,branca}.webp têm transparência real.
+     PERNAS ENCURTADAS (pedido do Loy, 2026-12-12): a tela cortou de
+     1079×858 pra 1079×729 (−15% de altura, só perna — o tampo está
+     intacto) pra o tampo aparecer MAIOR; todas as coordenadas verticais
+     em % foram remapeadas pelo fator 858/729 ≈ 1,177 (losango externo:
+     vértices em (50,6%,7,3%) / (4,9%,47,1%) / (96,4%,47,1%) /
+     (50,6%,92,9%) da nova tela).
      A imagem vai no ::before pra sombra ser SÓ da silhueta da mesa
      (drop-shadow segue o alfa do recorte; no contêiner, o filtro
      pegaria as cartas e os avatares junto). A COR vem do estado da
      partida (corMesa) via aplicarCorMesa, que troca a variável
      --fotoMesa; o default do CSS é a amarela. GRANDE: a caixa domina
-     a área de jogo. No centro do tampo (~50%,38%), a NOSSA logo. */
+     a área de jogo. No centro do tampo (~50%,44,7%), a NOSSA logo. */
   #mesa, #espMesa {
-    position: relative; aspect-ratio: 1079 / 858; width: calc(100% - 8px);
+    position: relative; aspect-ratio: 1079 / 729; width: calc(100% - 8px);
     margin: 54px auto 8px;
   }
   #mesa::before, #espMesa::before {
@@ -507,7 +510,7 @@
     filter: drop-shadow(0 20px 18px rgba(0,0,0,.55));
   }
   #mesaLogo, #espMesaLogo {
-    position:absolute; left:50%; top:38%; transform:translate(-50%,-50%);
+    position:absolute; left:50%; top:44.7%; transform:translate(-50%,-50%);
     width: 22%; max-width: 180px; opacity:.55; pointer-events:none; z-index:0;
     /* dourado sobre amarelo some: escurece um pouco e ganha contorno pra continuar visível */
     filter: brightness(.78) saturate(1.3) drop-shadow(0 1px 1px rgba(90,60,0,.65)) drop-shadow(0 0 7px rgba(255,255,255,.30));
@@ -535,8 +538,8 @@
   /* Nome e avatar FORA do tampo (do lado de fora das bordas): em cima do
      feltro só ficam as cartas da vaza, a vira e o logo no centro. */
   .pos-topo   { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
-  .pos-esq    { right: calc(100% + 4px); left: auto; top: 50%; transform: translateY(-50%); }
-  .pos-dir    { left: calc(100% + 4px); right: auto; top: 50%; transform: translateY(-50%); }
+  .pos-esq    { right: calc(100% + 4px); left: auto; top: 47%; transform: translateY(-50%); }
+  .pos-dir    { left: calc(100% + 4px); right: auto; top: 47%; transform: translateY(-50%); }
   /* Acima/abaixo da mesa o jogador vira uma tirinha horizontal (avatar + nome + leque lado a lado) */
   .jogador.pos-topo, .jogador.pos-baixo { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; }
   .jogador.pos-topo .cabeca, .jogador.pos-baixo .cabeca { flex-direction:row; align-items:center; gap:6px; }
@@ -548,32 +551,41 @@
      área central da mesa (também é o alvo do arrastar) e cada .slot tem
      sua posição pelo assento: baixo/topo/esq/dir. */
   /* Na FOTO, a área da vaza é o LOSANGO INTERNO do tampo: vértices em
-     ~(50%,14%) / (82%,38%) / (50%,62%) / (18%,38%) do contêiner. O
-     #centro cobre exatamente essa caixa (left:18%, top:14%, 64%×48%)
-     e os slots são posicionados DENTRO dele de modo que o CENTRO de
-     cada carta caia na frente do seu jogador, já sobre o tampo:
-     minha (50%,54%), adversário (50%,22%), esq (31%,38%), dir (69%,38%). */
+     ~(50%,16,5%) / (82%,44,7%) / (50%,73%) / (18%,44,7%) do contêiner
+     (remapeado das coordenadas da foto original pelo corte das pernas,
+     fator 858/729). O #centro cobre exatamente essa caixa (left:18%,
+     top:16,5%, 64%×56,5%) e os slots são posicionados DENTRO dele de
+     modo que o CENTRO de cada carta caia na frente do seu jogador, já
+     sobre o tampo: minha (50%,63,6%), adversário (50%,25,9%),
+     esq (31%,44,7%), dir (69%,44,7%). */
   #centro, #espCentro {
-    position:absolute; left:18%; top:14%; z-index:1;
-    width: 64%; height: 48%;
+    position:absolute; left:18%; top:16.5%; z-index:1;
+    width: 64%; height: 56.5%;
     border-radius: 18px;
   }
   /* A VIRA mora colada no monte (como na mesa de verdade: vira do lado do
-     baralho), sobre o tampo, no canto inferior esquerdo, junto do monte. */
+     baralho), sobre o tampo, na quina inferior-esquerda, junto do monte.
+     Lado ESQUERDO do monte (mudança desta rodada): com o monte maior e
+     mais pra quina, a vira à direita cairia bem embaixo do slot da
+     MINHA carta jogada (que cobre o centro-baixo do tampo) e ficaria
+     escondida a mão inteira; à esquerda ela fica livre em 2P e, em 4P,
+     só encosta no cantinho do slot esquerdo — como já acontecia. */
   #viraBox, #espViraBox {
-    position:absolute; left: calc(26% + var(--tampoW) * .078); top: 50%; transform: translateY(-50%);
+    position:absolute; left: calc(38% - var(--tampoW) * .157); top: 57%; transform: translateY(-50%);
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
   #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: calc(var(--tampoW) * .016); }
-  #espViraBox { left: calc(26% + var(--tampoWEsp) * .078); }
+  #espViraBox { left: calc(38% - var(--tampoWEsp) * .157); }
   #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: calc(var(--tampoWEsp) * .016); }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
   #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .046); }
   #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .05); }
   /* Carta JOGADA amarrada à mesa: 14% da largura do tampo (regra do Loy:
-     ~13–15%). A carta preenche o slot; as fontes acompanham a escala. */
-  .slot { position:absolute; width: calc(var(--tampoW) * .14); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: 2px dashed rgba(122,82,0,.40); display:flex; align-items:center; justify-content:center; }
+     ~13–15%). A carta preenche o slot; as fontes acompanham a escala.
+     SEM PONTILHADO (pedido do Loy, 2026-12-12): o espaço vazio não
+     desenha NADA — a carta jogada aparece direto sobre o tampo. */
+  .slot { position:absolute; width: calc(var(--tampoW) * .14); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: none; display:flex; align-items:center; justify-content:center; }
   #espCentro .slot { width: calc(var(--tampoWEsp) * .14); height: calc(var(--tampoWEsp) * .203); border-radius: calc(var(--tampoWEsp) * .02); }
   .slot .carta { width: 100%; height: 100%; }
   #centro .carta .v { font-size: calc(var(--tampoW) * .052); top: calc(var(--tampoW) * .01); left: calc(var(--tampoW) * .014); }
@@ -584,14 +596,17 @@
   #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .086); right: calc(var(--tampoWEsp) * .012); }
   /* Posições DENTRO do #centro (a caixa do losango interno): os % são
      calculados pra o centro da carta cair nas coordenadas do tampo da
-     foto — baixo (50%,54%), topo (50%,22%), esq (31%,38%), dir (69%,38%). */
+     foto — baixo (50%,63,6%), topo (50%,25,9%), esq (31%,44,7%),
+     dir (69%,44,7%) na tela recortada. */
   .slot-baixo { left:50%; top:83.3%; transform:translate(-50%,-50%); }
   .slot-topo  { left:50%; top:16.7%; transform:translate(-50%,-50%); }
   .slot-esq   { left:20.3%; top:50%; transform:translate(-50%,-50%); }
   .slot-dir   { left:79.7%; top:50%; transform:translate(-50%,-50%); }
   .slot:empty { } .slot .carta { box-shadow: 0 4px 10px rgba(0,0,0,.45); }
-  /* Destaque da carta que está GANHANDO a vaza: anel dourado no slot dela */
-  .slot.ganhando { border: 2px solid rgba(255,217,77,.95); }
+  /* Destaque da carta que está GANHANDO a vaza: o brilho dourado mora
+     na própria carta (box-shadow abaixo) — o slot não desenha contorno
+     nenhum, nem no destaque (sem pontilhado, sem borda). */
+  .slot.ganhando { border: none; }
   .slot.ganhando .carta { box-shadow: 0 0 0 3px #ffd94d, 0 0 16px rgba(255,217,77,.8), 0 4px 10px rgba(0,0,0,.45); }
   /* Carta que ACABOU de cair na mesa (jogada manual ou automática do timeout): queda curta e bem visível */
   @keyframes cartaCai { 0% { transform: translateY(-30px) scale(1.14) rotate(-3deg); opacity:.35; } 55% { transform: translateY(2px) scale(.985) rotate(.5deg); opacity:1; } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity:1; } }
@@ -630,17 +645,21 @@
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
      esta faixa e cobria o botão) e virou item desta linha. Se a tela apertar,
      a linha quebra pra segunda linha centralizada — nunca sobrepõe. */
-  /* A fileira da mão MONTA na borda inferior do tampo:
-     a margem negativa é fração da mesa — encolhe junto com ela. Só as
-     CARTAS encostam no tampo; avatar/nome e o ENCOBERTA alinham na base
-     da fileira e ficam inteiros abaixo da borda. */
-  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top: calc(var(--tampoW) * -.13); position:relative; z-index:6; pointer-events:none; }
-  /* A caixa da #maoLinha tem a largura TODA da tela e monta sobre a base
-     da grade do jogo — em paisagem ela ficava POR CIMA do fim do dock de
-     ações (z 6 > z do dock) e ENGOLIA o toque bem no 🏁 Encerrar partida,
-     que é o último botão do dock: foi o bug do Loy ("o Encerrar não
-     funciona" com o celular deitado). Por isso a fileira é transparente
-     pros toques e só os filhos interativos (cartas e ENCOBERTA) os recebem. */
+  /* A fileira da mão fica ABAIXO da barra de ações, com folga — nada
+     monta sobre nada (a margem negativa que montava as cartas na borda
+     do tampo saiu junto com a reorganização de 2026-12-12: barra de
+     ações embaixo da mesa, mão embaixo da barra, Encerrar lá em cima). */
+  #maoLinha { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:6px; position:relative; z-index:6; pointer-events:none; }
+  /* HIGIENE DE TOQUE (bug da carta da direita, 2026-12-12): a caixa da
+     #maoLinha tem a largura TODA da tela — ela é transparente pros
+     toques e só os filhos interativos (cartas e ENCOBERTA) os recebem.
+     A causa raiz do bug era o antigo dock de ações (#jogoLado, coluna
+     de altura cheia com z 8 e pointer-events normal): a caixa dele
+     cobria a ponta direita desta fileira e engolia o toque/arrasto da
+     última carta. O dock ACABOU (ações viraram barra no fluxo e o
+     Encerrar subiu pra cima) e a regra vale pra todo contêiner de
+     botão do jogo: pointer-events:none no contêiner, auto SÓ nos
+     botões visíveis. */
   #maoLinha #minhaMao, #maoLinha #btnCoberta { pointer-events:auto; }
   #jogBaixo {
     position:relative; top:auto; left:auto; right:auto; bottom:auto; transform:none;
@@ -671,17 +690,21 @@
   @keyframes balanca { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
   #minhaMao .carta.balanca { animation: balanca .35s ease; }
 
-  /* ===== MONTE (BARALHO) sobre o tampo da FOTO, na área esquerda-baixa
-     do losango (centro em ~(26%,50%) do contêiner), com a vira colada ao
-     lado direito; é o ALVO do arrasto pra jogar COBERTA.
+  /* ===== MONTE (BARALHO) sobre o tampo da FOTO, na QUINA
+     inferior-esquerda do losango (centro em ~(38%,57%) do contêiner —
+     o ponto mais pra quina em que a pilha inteira cabe SOBRE a
+     superfície, sem pendurar pra fora da borda), com a vira colada ao
+     lado esquerdo; é o ALVO do arrasto pra jogar COBERTA.
+     MAIOR (pedido do Loy, 2026-12-12): a pilha foi de 9,2% pra 12% da
+     largura virtual do tampo (cartas da pilha na mesma proporção).
      pointer-events:none — o alvo é testado por coordenada no código do
      arrasto, então o monte nunca intercepta clique de ninguém.
      O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
-  #monte, #espMonte { position:absolute; left:26%; top:50%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
-  .montePilha { position:relative; width: calc(var(--tampoW) * .092); height: calc(var(--tampoW) * .131); margin:0 auto; transition: transform .12s, filter .12s; }
-  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .092); height: calc(var(--tampoWEsp) * .131); }
-  .monteCarta { position:absolute; width: calc(var(--tampoW) * .08); height: calc(var(--tampoW) * .116); border-radius: calc(var(--tampoW) * .014); }
-  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .08); height: calc(var(--tampoWEsp) * .116); border-radius: calc(var(--tampoWEsp) * .014); }
+  #monte, #espMonte { position:absolute; left:38%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
+  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .171); margin:0 auto; transition: transform .12s, filter .12s; }
+  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .171); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .151); border-radius: calc(var(--tampoW) * .018); }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .151); border-radius: calc(var(--tampoWEsp) * .018); }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
@@ -698,21 +721,38 @@
   #centro.sobre { box-shadow: inset 0 0 0 3px rgba(255,217,77,.95), 0 0 20px rgba(255,217,77,.5); background: radial-gradient(ellipse at center, rgba(255,217,77,.22) 0%, rgba(122,82,0,0) 72%); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   #minhaMao .carta.selecionada { outline: 4px solid #ffd94d; transform: translateY(-16px); }
-  #acoes { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
-  #acoes button { flex: 1 1 30%; min-width: 104px; }
+  /* BARRA DE AÇÕES (pedido do Loy, 2026-12-12): TRUCO!/Aumentar/
+     Aceitar/Correr saíram da coluna da direita e viraram uma barra
+     HORIZONTAL no fluxo, embaixo da mesa e ACIMA da linha da mão, com
+     folga dos dois lados — perto das cartas, sem encostar nem cobrir
+     nada. Tamanhos dos botões = os do antigo dock (35px de altura,
+     TRUCO! 14,5px). Higiene de toque: a barra é transparente e só os
+     botões recebem toque. */
+  #acoesBar { margin-top:8px; }
+  #acoes { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:0; pointer-events:none; }
+  #acoes button { pointer-events:auto; flex:0 1 auto; min-width:104px; min-height:35px; padding:6px 12px; font-size:13px; }
+  #acoes .btn-truco { font-size:14.5px; letter-spacing:.5px; }
+  #acoes .btnDiscreto { min-height:30px; padding:5px 10px; font-size:12px; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* ENCERRAR PARTIDA no dock (pedido do Loy, 2026-12-12): saiu a pill
-     larga do canto inferior direito (as cartas da mão cobriam um pedaço
-     dela) e entrou um BOTÃO REDONDO só com o 🏁, centralizado na coluna
-     do dock, com a legendinha "Encerrar" embaixo. O comportamento é o
-     de sempre: abre o modal de confirmação. */
-  .encerrarWrap { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; margin-top:10px; }
-  #acoes .btnEncerrarRedondo {
+  /* ENCERRAR PARTIDA LÁ EM CIMA (pedido do Loy, 2026-12-12): o botão
+     REDONDO só com o 🏁 + legendinha "Encerrar" saiu de vez da parte de
+     baixo (onde brigava com as cartas da mão) e mora embaixo da
+     caixinha TENTO, no canto superior direito, centralizado na mesma
+     largura dela (150px), sem cobrir o Tento nem a mesa. O
+     comportamento é o de sempre: abre o modal de confirmação.
+     Higiene de toque: o invólucro é transparente; só o botão recebe. */
+  #encerrarTopo {
+    position:absolute; top:94px; right:6px; width:150px; z-index:40;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    pointer-events:none;
+  }
+  #encerrarTopo button { pointer-events:auto; }
+  .btnEncerrarRedondo {
     flex:0 0 auto; width:56px; height:56px; min-width:56px; min-height:56px;
     border-radius:50%; padding:0; font-size:24px; line-height:1;
     display:flex; align-items:center; justify-content:center;
@@ -774,7 +814,7 @@
      com o nome de quem correu + "CORREU!" logo acima do monte.
      Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:calc(26% - 100px); top:calc(50% - 122px); width:220px; height:128px; z-index:6;
+    position:absolute; left:calc(38% - 100px); top:calc(57% - 122px); width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
   }
   #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
@@ -816,7 +856,7 @@
      embaixo, e ele some em ~1,4s. pointer-events:none — nunca bloqueia
      toque nem carta. */
   #zoaSplash, #espZoaSplash {
-    position:absolute; left:calc(26% - 60px); top:calc(50% - 62px); width:120px; z-index:5;
+    position:absolute; left:calc(38% - 60px); top:calc(57% - 62px); width:120px; z-index:5;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #zoaSplash.mostrando, #espZoaSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -891,9 +931,9 @@
   /* ===== ZOAÇÃO RÁPIDA (lateral esquerda) + BALÃOZINHO ===== */
   #zoacao {
     position: fixed; left: 4px; top: 50%; transform: translateY(-50%); z-index: 70;
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
-  #zoacao button {
+  #zoacao button { pointer-events: auto;
     width: 48px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
     display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
@@ -935,55 +975,38 @@
 
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
-  #jogoLado { display:block; }
 
-  /* Paisagem: mesa QUADRADA dominando a tela, mão embaixo montada na
-     borda inferior do tampo, ações ancoradas no canto inferior direito
-     e a caixinha TENTO no canto superior direito — tudo sem rolagem. */
+  /* Paisagem: mesa dominando a tela, barra de ações embaixo dela, mão
+     embaixo da barra e a caixinha TENTO no canto superior direito (com
+     o 🏁 Encerrar logo embaixo dela) — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
-    /* As faixas do topo param antes da caixinha TENTO (150px no canto) */
-    #partidaBar, #espPartidaBar { margin-top: 4px; padding: 3px 8px; font-size: 12px; margin-right: 160px; }
+    /* O selo da aposta para antes da caixinha TENTO (150px no canto) */
     #apostaBar { margin-right: 160px; }
-    #evento, #espEvento { min-height: 19px; font-size: 14px; margin: 3px 0 0; padding-right: 160px; }
-    #turnTimer, #espTimer { margin: 2px 0 0; font-size: 12.5px; padding-right: 160px; }
-    #jogoGrid { display:flex; gap:10px; align-items:stretch; }
-    /* FOTO dominante: a caixa da mesa (proporção real da foto,
-       1079/858 ≈ 1.2576, da regra base) usa praticamente toda a altura
+    #jogoGrid { display:block; }
+    /* FOTO dominante: a caixa da mesa (proporção da foto RECORTADA,
+       1079/729 ≈ 1.4801, da regra base) usa praticamente toda a altura
        útil e o que couber da largura. A folga do topo (36px) é o lugar
        do adversário, que pendura acima da borda superior.
-       Desconto de largura = MÍNIMO REAL das colunas: 58px do trilho de
-       zoação (padding esquerdo) + 10px de gap + 168px do dock de ações
-       + 8px de padding direito = 244px. MESA MAIOR (pedido do Loy):
-       teto 760→840px e margens afrouxadas em 12px (largura −232,
-       altura −106) = ~+5% em celular paisagem (quem segura é o termo
-       da altura) e até ~+10% onde teto/largura mandam. Os 12px de
-       folga na largura são absorvidos pelo flex-shrink do #mesa
-       (flex:0 1) nas telas estreitas — nada estoura pro dock. */
-    #mesa { flex:0 1 auto; height:auto; min-height:0; width: min(calc((100dvh - 106px) * 1.2576), calc(100dvw - 232px), 840px); min-width: 176px; margin: 36px auto 0; }
-    /* Espectador: sem coluna lateral nem trilho — a mesa usa a largura
-       quase toda; a altura desconta o respiro de baixo (jogador
-       pendurado sob a mesa) pra caber sem rolagem. Mesmo aumento da
-       mesa do jogador (~+10%): teto 640→704px, margens −12px. */
-    #espMesa { flex:0 0 auto; height:auto; min-height:0; width: min(calc((100dvh - 203px) * 1.2576), calc(100dvw - 58px), 704px); min-width: 176px; margin: 40px auto 108px; }
-    /* Coluna da direita vira o DOCK das ações: botões ancorados no CANTO
-       INFERIOR DIREITO (justify-content:flex-end), tamanho médio.
-       position+z-index: os botões pintam SEMPRE acima das plaquinhas
-       laterais (jogEsq/jogDir) que penduram pra fora da mesa. */
-    #jogoLado { flex:0 0 168px; max-width:190px; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; padding-top:6px; position:relative; z-index:8; }
-    #acoes { margin-top: 0; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
-    /* Botões do dock ~17% menores (pedido do Loy, 2026-12-12): altura
-       42→35px, fonte 14.5→13px, TRUCO!/Aumentar 16.5→14.5px. Vale pra
-       todos os estados (Aceitar/Correr/Aumentar/Próxima mão). */
-    #acoes button { flex:0 0 auto; width:100%; min-width:0; min-height:35px; padding: 6px 5px; font-size: 13px; }
-    #acoes .btn-truco { font-size: 14.5px; letter-spacing: .5px; }
-    #acoes .btnDiscreto { min-height: 30px; padding: 5px; font-size: 12px; }
-    /* O redondo do Encerrar NÃO segue a largura/altura dos demais:
-       56px fixos, centralizado na coluna e com respiro embaixo pra
-       ficar SUBIDO, longe da quina da tela e da fileira da mão. */
-    #acoes .btnEncerrarRedondo { width:56px; height:56px; min-width:56px; min-height:56px; }
-    .encerrarWrap { margin-bottom: 14px; }
+       MESA MAIOR DE NOVO (pedido do Loy, 2026-12-12): com as pernas
+       encurtadas o tampo rende mais — teto 840→920px, o desconto de
+       largura caiu de 232 pra 70px (o dock da direita ACABOU: as ações
+       viraram a barra embaixo; sobra só o trilho de zoação, 58px, e os
+       paddings) e o termo da altura usa a nova proporção (1.4801) já
+       descontando a barra de ações e a fileira da mão no fluxo.
+       As CARTAS NÃO crescem: o --tampoW continua saindo da fórmula
+       ANTIGA (larguraVirtualMesa) — tamanhos de carta idênticos. */
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 138px) * 1.4801), calc(100dvw - 70px), 920px); min-width: 176px; margin: 36px auto 0; }
+    /* Espectador: sem trilho nem barra — a mesa usa a largura quase
+       toda; a altura desconta o respiro de baixo (jogador pendurado
+       sob a mesa) pra caber sem rolagem. Mesmo passo de aumento:
+       teto 704→780px e nova proporção das pernas curtas. */
+    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 215px) * 1.4801), calc(100dvw - 46px), 780px); min-width: 176px; margin: 40px auto 108px; }
+    /* A barra de ações em paisagem: uma linha só quando cabe, com os
+       mesmos tamanhos do antigo dock (regra base do #acoes). */
+    #acoesBar { margin-top: 6px; }
+    .contagemVez { font-size: 23px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
     .avatarWrap { width: 40px; height: 40px; }
@@ -997,13 +1020,12 @@
        faixa das minhas cartas (#maoLinha, no fluxo, à esquerda do ENCOBERTA) */
     .pos-esq { right: calc(100% + 2px); left: auto; } .pos-dir { left: calc(100% + 2px); right: auto; }
     /* Laterais um pouco mais estreitas em paisagem: penduram pra fora da mesa
-       sem alcançar a coluna de ações nem o trilho de zoação */
+       sem alcançar a barra de ações nem o trilho de zoação */
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
     #minhaMao { margin-top: 0; gap: 10px; }
-    /* A fileira da mão monta na borda inferior do tampo (margem
-       negativa na regra base, fração da mesa); avatar e ENCOBERTA
-       alinham na BASE da fileira, inteiros abaixo da borda do tampo. */
+    /* A fileira da mão fica no fluxo, embaixo da barra de ações, sem
+       montar em nada; avatar e ENCOBERTA alinham na BASE da fileira. */
     #maoLinha { gap: 10px; align-items: flex-start; }
     #jogBaixo { align-self: flex-end; }
     #btnCoberta { margin-top: 0; min-height: 48px; font-size: 13.5px; padding: 8px 10px; min-width: 128px; align-self: flex-end; }
@@ -1115,7 +1137,6 @@
 
 <!-- ================= JOGO ================= -->
 <div id="telaJogo">
-  <div id="placarInfo"></div>
   <!-- Caixinha TENTO (modelo do print): valor da mão no topo, NÓS preto ×
        ELES vermelho, bolinhas das vazas embaixo de cada placar -->
   <div class="tentoBox" id="tentoBox">
@@ -1125,10 +1146,15 @@
       <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
     </div>
   </div>
-  <div id="partidaBar"></div>
+  <!-- 🏁 ENCERRAR no topo (pedido do Loy, 2026-12-12): botão redondo
+       logo embaixo da caixinha TENTO, longe das cartas da mão. Abre o
+       MESMO modal de confirmação de sempre (fiação junto do
+       encerrarPartida). O invólucro é transparente pro toque. -->
+  <div id="encerrarTopo">
+    <button type="button" id="btnEncerrarTopo" class="btn-ghost btnEncerrarRedondo" aria-label="Encerrar partida">🏁</button>
+    <div class="encerrarLegenda">Encerrar</div>
+  </div>
   <div id="apostaBar"></div>
-  <div id="evento"></div>
-  <div id="turnTimer"><span id="turnTimerTxt"></span></div>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -1154,9 +1180,12 @@
       <div class="jogador pos-dir" id="jogDir"></div>
       <div id="centro"></div>
     </div>
-    <div id="jogoLado">
-      <div id="acoes"></div>
-    </div>
+  </div>
+  <!-- BARRA DE AÇÕES: embaixo da mesa, acima da linha da mão, com folga
+       dos dois lados (o antigo dock da direita acabou — era ele que
+       cobria a carta da direita da mão). -->
+  <div id="acoesBar">
+    <div id="acoes"></div>
   </div>
   <div id="maoLinha">
     <div class="jogador pos-baixo" id="jogBaixo"></div>
@@ -1175,7 +1204,7 @@
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
     <!-- FALAR POR ÁUDIO (modo conversa): um toque ABRE o microfone e
-         ele fica aberto, enviando trechos de ~4s sozinho; outro toque
+         ele fica aberto, enviando trechos de ~2s sozinho; outro toque
          fecha. SEM data-zoa de propósito: a fiação da zoação só liga
          os botões [data-zoa] do trilho. -->
     <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
@@ -1196,7 +1225,6 @@
     <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
     <div id="espSelo">👀 Assistindo</div>
   </div>
-  <p id="espInfoMao"></p>
   <!-- Caixinha TENTO do público: mesmo modelo do jogo (dupla A no preto,
        dupla B no vermelho, bolinhas das vazas) -->
   <div class="tentoBox" id="espTentoBox">
@@ -1206,9 +1234,6 @@
       <div class="tentoLado eles"><div class="tNome" id="espNomeB"></div><div class="tPts" id="espPtsB">0</div><div class="tentoVazas" id="espTentoVazasB"></div></div>
     </div>
   </div>
-  <div id="espPartidaBar"></div>
-  <div id="espEvento"></div>
-  <div id="espTimer"><span id="espTimerTxt"></span></div>
   <div id="espMesa">
     <!-- Mesa = A FOTO do Loy (mesmo fundo do jogo, cor do estado) com a logo no centro do tampo -->
     <img id="espMesaLogo" src="mesa-logo.png" alt="">
@@ -1284,14 +1309,23 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>👤 Cadastro</b> — Pra jogar, todo mundo faz um cadastro rapidinho no 👤 Perfil: <b>nome e foto</b> são obrigatórios (a foto pode ser um emoji 😀). A chave Pix é <b>opcional</b> — só facilita o acerto das apostas.</p>
-      <p class="ajudaItem"><b>⚡ Partida rápida</b> — Na tela inicial, toca em <b>⚡ Jogo Rápido</b> e escolhe Mineiro ou Paulista, <b>1x1</b> ou <b>2x2</b>: você entra na fila na hora e o jogo junta você com quem também está esperando. Se em 1 minuto não aparecer ninguém, o 🤖 Bot joga com você — e partida com bot é só treino.</p>
-      <p class="ajudaItem"><b><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</b> — Você cria a mesa e manda o código (ou o link) pros amigos entrarem. Dá pra escolher a variante, 2 ou 4 jogadores, e até jogar com aposta combinada.</p>
-      <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — Digita o código de 4 letras que te passaram e toca em Entrar. Se a mesa valer dinheiro, o valor da aposta aparece em destaque antes de você confirmar.</p>
-      <p class="ajudaItem"><b>💰 Aposta e Pix</b> — O dinheiro NUNCA entra no app: o jogo só anota quem ganhou e quem perdeu. No fim da partida, quem perdeu paga o Pix direto pra quem ganhou.</p>
-      <p class="ajudaItem"><b>🏆 Ranking</b> — Cada partida vencida vale 3 pontos. Toca em 🏆 Ranking pra ver quem está na frente (partida contra o bot não conta).</p>
-      <p class="ajudaItem"><b>🏆 Campeonato</b> — Pode ter vários campeonatos ao mesmo tempo: você escolhe em qual entrar (dá pra entrar em mais de um). É mata-mata, perdeu tá fora — e se tiver aposta, o campeão leva o bolão. E dá pra assistir aos jogos ao vivo sem jogar, pelo botão ▶ Assistir ao vivo.</p>
-      <p class="ajudaItem"><b>🙈 Carta coberta</b> — Só vale da 2ª vaza em diante: toca em ↩ ENCOBERTA e depois na carta, ou arrasta a carta até o monte BARALHO.</p>
+      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e manda o código pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas, melhor de 3 e aposta.</p>
+      <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
+      <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
+      <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
+      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante, botão ↩ ENCOBERTA ou arrastar a carta pro monte; vale 1 ponto a menos se ganhar a mão.</p>
+      <p class="ajudaItem"><b>🔥 TRUCO!</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
+      <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
+      <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
+      <p class="ajudaItem"><b>🎤 Conversa</b> — toque no Falar e o microfone fica aberto pra conversar; toque de novo pra fechar.</p>
+      <p class="ajudaItem"><b>😂 Botões da esquerda</b> — provocações pros outros jogadores.</p>
+      <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
+      <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
+      <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
+      <p class="ajudaItem"><b>👀 Assistir</b> — você vê a mesa sem ver a mão de ninguém.</p>
+      <p class="ajudaItem"><b>🏁 Encerrar</b> — qualquer um pode encerrar a partida (pede confirmação).</p>
+      <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -2181,7 +2215,7 @@ $('modalBtnSim').onclick = () => { const fn = acaoConfirmar; fecharConfirmacao()
    — a desarmação central é em executarJogadaCarta e no renderJogo. */
 $('btnCoberta').onclick = () => {
   if (!st || st.phase !== 'playing' || st.turn !== meuAssento || (st.bet && st.bet.pending)) return;
-  if (st.trickNum < 2){ $('evento').textContent = '🙈 Carta coberta só da 2ª vaza 😉'; return; }
+  if (st.trickNum < 2){ return; } // 1ª vaza não tem coberta — o botão já aparece acinzentado (sem letrinha no topo: regra do Loy)
   if (selCard){ const id = selCard; selCard = null; cobertaSel = true; jogarCarta(id); return; }
   cobertaArmada = !cobertaArmada;
   render();
@@ -2191,6 +2225,12 @@ $('btnCoberta').onclick = () => {
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
    (inclusive no meio de um melhor de 3), com o placar daquele momento.
    Diferente de "sair da mesa", que é individual. */
+/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, embaixo da caixinha TENTO):
+   o MESMO modal de confirmação e a MESMA ação de sempre. */
+$('btnEncerrarTopo').onclick = () => {
+  abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
+};
+
 function encerrarPartida(){
   if (!st || (st.phase !== 'playing' && st.phase !== 'handEnd')) return;
   const quem = meuNome || nomeJogador(st, meuAssento);
@@ -2666,29 +2706,45 @@ function verificarTicTac(){
   tocarCliqueTicTac(seg % 2 === 1);
 }
 
-/* Contagem regressiva — calculada do turnDeadline do estado (igual pra todos).
-   O texto fica em #turnTimer; a estrela é o ANEL VERDE em volta do avatar
-   de quem deve agir, que vai se esvaziando (verde → amarelo → vermelho). */
+/* Contagem regressiva dos últimos 5s SOBRE A FOTO de quem joga
+   (pedido do Loy, 2026-12-12): nada de texto no topo — quando faltam
+   5s ou menos na vez de alguém (a mesma janela do tic-tac), o número
+   contando pra baixo (5,4,3,2,1) aparece em VERMELHO dentro do círculo
+   do avatar de quem deve agir (o .contagemVez que cabecaJogador monta
+   junto do anel). Fora dessa janela: nada, em momento nenhum.
+   raiz = '#telaJogo' ou '#telaEspectador'; assentos = quem deve agir. */
+function pintarContagem(raiz, base, assentos){
+  let seg = 0;
+  if (base && base.phase === 'playing' && base.turnDeadline){
+    const pend = base.bet && base.bet.pending;
+    const vazaCompleta = !pend && (base.trick || []).length >= (base.mode || 0);
+    if (!vazaCompleta){
+      const restante = base.turnDeadline - Date.now();
+      if (restante > 0 && restante <= 5000) seg = Math.ceil(restante / 1000); // 5,4,3,2,1
+    }
+  }
+  document.querySelectorAll(raiz + ' .contagemVez').forEach(el => {
+    const s = Number(el.getAttribute('data-assento'));
+    if (seg && (assentos || []).indexOf(s) >= 0){
+      el.textContent = seg;
+      el.style.display = 'flex';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+/* Relógio da vez — calculado do turnDeadline do estado (igual pra todos).
+   Sem NENHUM texto: só o ANEL VERDE em volta do avatar de quem deve agir
+   (vai se esvaziando: verde → amarelo → vermelho) e, nos últimos 5s, o
+   número vermelho sobre a foto (pintarContagem). */
 function atualizarTimerUI(){
   verificarTicTac(); // tic-tac dos últimos 5s — só na minha vez, só neste aparelho
-  const box = $('turnTimer'); if (!box) return;
-  if (!st || st.phase !== 'playing' || !st.turnDeadline){ box.style.display = 'none'; return; }
-  const restante = Math.max(0, st.turnDeadline - Date.now());
-  const seg = Math.ceil(restante / 1000);
-  box.style.display = 'block';
-  box.classList.toggle('urgente', restante <= 5000);
+  if (!st || st.phase !== 'playing' || !st.turnDeadline){ pintarContagem('#telaJogo', null, []); return; }
   const pend = st.bet && st.bet.pending;
-  if (!pend && (st.trick || []).length >= (st.mode || 0)){ box.style.display = 'none'; return; } // vaza completa: só aguardando a resolução — nada de relógio em 0s
-  if (pend){
-    const minhaDuplaResponde = timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento);
-    $('turnTimerTxt').textContent = minhaDuplaResponde
-      ? '⏱️ ' + seg + 's pra responder ao ' + NOME_APOSTA[pend.level] + '!'
-      : '⏱️ Eles têm ' + seg + 's pra responder ao ' + NOME_APOSTA[pend.level] + '…';
-  } else {
-    $('turnTimerTxt').textContent = st.turn === meuAssento
-      ? '⏱️ Sua vez — ' + seg + 's'
-      : '⏱️ Vez de ' + nomeJogador(st, st.turn) + ' — ' + seg + 's';
-  }
+  if (!pend && (st.trick || []).length >= (st.mode || 0)){ pintarContagem('#telaJogo', null, []); return; } // vaza completa: só aguardando a resolução — nada de relógio
+  pintarContagem('#telaJogo', st, assentosDaVez());
+  const restante = Math.max(0, st.turnDeadline - Date.now());
   // Anel de tempo: stroke-dashoffset a partir da fração restante (C = 2π×21 ≈ 132)
   const C = 132;
   const off = (C * (1 - restante / TEMPO_JOGADA)).toFixed(1);
@@ -2901,6 +2957,7 @@ function cabecaJogador(assento){
     '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProg" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
+      (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
     '<div class="nome' + (timeDoAssento(assento) !== timeDoAssento(meuAssento) ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
   '</div>';
@@ -2919,19 +2976,8 @@ function renderJogo(){
   // embaixo de cada placar (verde/vermelha/cinza, relativas a mim)
   $('tentoValor').textContent = st.bet.value;
   bolinhasTento($('tentoVazasNos'), $('tentoVazasEles'), st.trickWinners, timeDoAssento(meuAssento));
-  $('placarInfo').textContent =
-    'Mão ' + st.handNum + ' • ' + (st.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • ' + meuCodigo;
-  // Placar da partida (melhor de 3): jogos vencidos por dupla, relativos a mim
-  const pb = $('partidaBar');
-  if ((st.bestOf || 1) === 3){
-    const mt = st.match || { A: 0, B: 0 };
-    const meuT = timeDoAssento(meuAssento);
-    pb.style.display = 'block';
-    pb.textContent = '🏆 Partida — melhor de 3 • Jogos: NÓS ' + (meuT === 'A' ? (mt.A || 0) : (mt.B || 0)) +
-      ' × ' + (meuT === 'A' ? (mt.B || 0) : (mt.A || 0)) + ' ELES';
-  } else {
-    pb.style.display = 'none';
-  }
+  // (Sem linhas de texto no topo: "Mão X • …" e a barra da partida
+  // saíram a pedido do Loy — o placar mora na caixinha TENTO.)
   // Selo da aposta (só quando a mesa tem aposta): valor da partida + acumulado curto
   const ab = $('apostaBar');
   if (st.apostaValor){
@@ -2941,7 +2987,7 @@ function renderJogo(){
   } else {
     ab.style.display = 'none';
   }
-  $('evento').textContent = st.phase === 'handEnd' ? (st.handResult || '') : (st.lastEvent || '');
+  // (A linha de evento/status também saiu: nada de letrinhas no topo.)
 
   // Vira (só paulista)
   const vb = $('viraBox');
@@ -3042,27 +3088,10 @@ function renderAcoes(){
     b.textContent = txt; b.className = cls; b.onclick = fn; b.disabled = !!dis;
     box.appendChild(b);
   };
-  // Encerrar a partida (pra todos) — no fim do dock, com confirmação.
-  // Formato novo (Loy, 2026-12-12): botão REDONDO só com o 🏁 +
-  // legendinha "Encerrar", centralizado na coluna do dock — longe das
-  // cartas da mão (a pill larga antiga ficava sob o 4♣ no canto).
-  const addEncerrar = () => {
-    const wrap = document.createElement('div');
-    wrap.className = 'encerrarWrap';
-    const b = document.createElement('button');
-    b.textContent = '🏁'; b.className = 'btn-ghost btnEncerrarRedondo';
-    b.setAttribute('aria-label', 'Encerrar partida');
-    b.onclick = () => {
-      abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
-    };
-    const leg = document.createElement('div');
-    leg.className = 'encerrarLegenda'; leg.textContent = 'Encerrar';
-    wrap.appendChild(b); wrap.appendChild(leg);
-    box.appendChild(wrap);
-  };
+  // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
+  // lá em cima embaixo da caixinha TENTO — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
-    addEncerrar();
     return;
   }
   if (st.phase !== 'playing') return;
@@ -3078,7 +3107,6 @@ function renderAcoes(){
       d.textContent = '⏳ Aguardando a resposta deles ao ' + NOME_APOSTA[pend.level] + '…';
       box.appendChild(d);
     }
-    addEncerrar();
     return;
   }
   if (podePedirTruco()){
@@ -3098,7 +3126,6 @@ function renderAcoes(){
     d.textContent = 'Sua vez de jogar 👇';
     box.appendChild(d);
   }
-  addEncerrar();
 }
 
 function renderFim(){
@@ -3427,7 +3454,7 @@ document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
    na tela de jogo pra conversar com a mesa por ÁUDIO. Chamada de voz
    ao vivo não cabe nesta arquitetura — o que cabe é o MODO CONVERSA:
    UM toque no 🎤 ABRE o microfone e ele fica aberto; outro toque
-   FECHA. Aberto, o app grava em CICLOS curtos automáticos (~4s):
+   FECHA. Aberto, o app grava em CICLOS curtos automáticos (~2s):
    grava → envia o trecho → já começa o próximo ciclo, sem o jogador
    tocar em nada. O stream do microfone fica aberto o modo inteiro
    (um MediaRecorder NOVO por ciclo). O botão mostra o estado: ligado
@@ -3442,7 +3469,7 @@ document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
    DENTRO da mesa, então as regras atuais do RTDB já cobrem (config do
    Firebase intocada). Só os últimos 5 áudios ficam: quem envia apaga
    os mais antigos. Base64 acima de ~400 KB é descartado com aviso
-   (4s de opus passa longe disso — é trava de segurança).
+   (2s de opus passa longe disso — é trava de segurança).
 
    RECEBER: listener child_added no nó voz da mesa (ligado no
    assinarMesa, desligado no sairDaMesa). Ignora: os MEUS áudios (ts
@@ -3452,7 +3479,7 @@ document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
    criado no primeiro toque na tela (política do navegador: som só
    depois de um gesto). Microfone negado/sem suporte: aviso amigável
    e o jogo segue. Espectador NÃO tem botão nem listener (tela inerte). */
-const VOZ_CICLO_MS = 4000;        // ~4 segundos por trecho do modo conversa
+const VOZ_CICLO_MS = 2000;        // ~2 segundos por trecho do modo conversa (era 4s: o Loy achou o atraso grande — trecho mais curto = voz chega ~2x mais rápido)
 const VOZ_MAX_BASE64 = 400 * 1024; // trava de tamanho do registro
 const VOZ_MANTER = 5;              // só os últimos 5 áudios ficam na mesa
 let vozRec = null;            // MediaRecorder do ciclo atual
@@ -3460,7 +3487,7 @@ let vozStream = null;         // stream do microfone — ABERTO enquanto o modo 
 let vozChunks = [];           // pedaços do ciclo atual
 let vozGravando = false;      // um ciclo está gravando agora
 let vozConversa = false;      // MODO CONVERSA ligado (microfone aberto)
-let vozCicloTimerId = null;   // timer que fecha o ciclo atual (~4s)
+let vozCicloTimerId = null;   // timer que fecha o ciclo atual (~2s)
 let vozRef = null;            // ref do nó voz da mesa atual
 let vozOuvinte = null;        // listener child_added atual
 let vozUltimoTs = 0;          // dedupe: maior ts já tratado
@@ -4641,6 +4668,7 @@ function cabecaJogadorEsp(assento){
     '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProgEsp" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
+      (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
     '<div class="nome' + (assento % 2 === 1 ? ' adv' : '') + '">' + (vez ? '<span class="vez">▶ </span>' : '') + escHtml(nomeJogador(base, assento)) + '</div>' +
   '</div>';
@@ -4652,7 +4680,7 @@ function renderEspectador(){
   atualizarEscalaMesa();
   requestAnimationFrame(atualizarEscalaMesa);
   const base = stEsp;
-  if (!base){ $('espEvento').textContent = 'Carregando a mesa…'; return; }
+  if (!base){ return; }
   const n = base.mode;
 
   // Placar por TIMES (o público não tem lado): dupla A à esquerda, B à direita
@@ -4663,22 +4691,9 @@ function renderEspectador(){
   // Caixinha TENTO do público: valor da mão + bolinhas (A no preto, B no vermelho)
   $('espTentoValor').textContent = base.bet.value;
   bolinhasTento($('espTentoVazasA'), $('espTentoVazasB'), base.trickWinners, 'A');
-  $('espInfoMao').textContent =
-    'Mão ' + base.handNum + ' • ' + (base.variant === 'paulista' ? 'Paulista' : 'Mineiro') + ' • Mesa ' + espCodigo;
-  const pb = $('espPartidaBar');
-  if ((base.bestOf || 1) === 3){
-    const mt = base.match || { A: 0, B: 0 };
-    pb.style.display = 'block';
-    pb.textContent = '🏆 Partida — melhor de 3 • Jogos: ' + nomeTime(base, 'A') + ' ' + (mt.A || 0) + ' × ' + (mt.B || 0) + ' ' + nomeTime(base, 'B');
-  } else {
-    pb.style.display = 'none';
-  }
-
-  // Linha de evento: fim de partida e encerramento manual têm texto próprio
-  if (base.encerradaManual) $('espEvento').textContent = '🏁 Partida encerrada por ' + (base.encerradaPor || 'um jogador');
-  else if (base.phase === 'gameEnd' && base.matchOver && base.winner) $('espEvento').textContent = '🏆 ' + nomeTime(base, base.winner) + ' venceu a partida!';
-  else if (base.phase === 'handEnd' || base.phase === 'gameEnd') $('espEvento').textContent = base.handResult || base.lastEvent || '';
-  else $('espEvento').textContent = base.lastEvent || '';
+  // (Sem linhas de texto no topo do espectador também: "Mão X • …", a
+  // barra da partida e a linha de evento/status saíram — o público vê
+  // a mesa, a caixinha TENTO, o anel e a contagem vermelha.)
 
   // Vira (só paulista)
   const vb = $('espViraBox');
@@ -4731,24 +4746,17 @@ function renderEspectador(){
   atualizarTimerEsp();
 }
 
-/* Relógio da vez do espectador: SÓ escreve no DOM (texto + anel
-   .anelProgEsp dentro da #telaEspectador) — nenhuma escrita no Firebase. */
+/* Relógio da vez do espectador: SÓ escreve no DOM (anel .anelProgEsp
+   dentro da #telaEspectador + o número vermelho dos últimos 5s sobre
+   a foto de quem joga, via pintarContagem) — nenhuma escrita no
+   Firebase e NENHUM texto no topo, igual ao jogo. */
 function atualizarTimerEsp(){
-  const box = $('espTimer'); if (!box) return;
   const base = stEsp;
-  if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ box.style.display = 'none'; return; }
+  if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ pintarContagem('#telaEspectador', null, []); return; }
   const pend = base.bet && base.bet.pending;
-  if (!pend && (base.trick || []).length >= (base.mode || 0)){ box.style.display = 'none'; return; } // vaza completa: aguardando a resolução
+  if (!pend && (base.trick || []).length >= (base.mode || 0)){ pintarContagem('#telaEspectador', null, []); return; } // vaza completa: aguardando a resolução
+  pintarContagem('#telaEspectador', base, assentosDaVezEsp(base));
   const restante = Math.max(0, base.turnDeadline - Date.now());
-  const seg = Math.ceil(restante / 1000);
-  box.style.display = 'block';
-  box.classList.toggle('urgente', restante <= 5000);
-  if (pend){
-    const quemResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
-    $('espTimerTxt').textContent = '⏱️ ' + seg + 's pra ' + nomeTime(base, quemResponde) + ' responder ao ' + NOME_APOSTA[pend.level] + '!';
-  } else {
-    $('espTimerTxt').textContent = '⏱️ Vez de ' + nomeJogador(base, base.turn) + ' — ' + seg + 's';
-  }
   const C = 132;
   const off = (C * (1 - restante / TEMPO_JOGADA)).toFixed(1);
   const frac = restante / TEMPO_JOGADA;
