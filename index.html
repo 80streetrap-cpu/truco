@@ -609,6 +609,13 @@
     #telaEspera .assento .avatar-emoji.pq { font-size: 15px; }
     #telaEspera button { padding: 10px 12px; font-size: 15px; }
     #apostaAvisoEspera { padding: 8px 10px; font-size: 16px; }
+    /* Mini-player da música encolhendo junto nas telas baixas:
+       faixa mais fina, botões menores — a sala continua sem rolar. */
+    #telaEspera .musPlayer { margin-top: 6px; }
+    #telaEspera .musFaixa { height: 19px; }
+    #telaEspera .musLetreiro { font-size: 12px; line-height: 19px; }
+    #telaEspera .musControles { margin-top: 4px; }
+    #telaEspera .musBtn { padding: 3px 8px; font-size: 13px; }
   }
   /* Caixinha do acerto na tela de fim de partida */
   .apostaJogador { border-bottom:1px solid rgba(255,255,255,.12); padding:5px 0 9px; }
@@ -1398,6 +1405,37 @@
   .volumePainel input[type="range"] { width: 170px; accent-color: #ffd21a; cursor: pointer; }
   .volumePainel .volumePct { font-size: 13px; font-weight: 800; color: #ffe9a8; min-width: 42px; text-align: right; }
   #volumePainelEspera { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% + 6px); transform: none; }
+  /* ===== MINI-PLAYER DA MÚSICA DA ESPERA (pedido do Loy, 2026-12-13) =====
+     Caixinha VERDE FLUORESCENTE (neon) no topo das telas de espera
+     (sala de espera + fila rápida) com o nome da faixa PASSANDO
+     (letreiro) e, embaixo, a fileira de controles: ⏮ ⏸/▶ ⏹ ⏭,
+     o mute SÓ da música e o slider do volume SÓ da música. Tudo
+     compacto: a sala de espera NÃO rola — na media de telas baixas
+     o player encolhe junto (ver a media max-height:520px). O player
+     mora DENTRO de cada tela de espera, então some sozinho quando
+     a partida começa (quem troca as telas é o mostrarTela). */
+  .musPlayer { margin-top: 10px; }
+  .musFaixa {
+    height: 24px; overflow: hidden; border-radius: 8px;
+    background: #021207; border: 1px solid #2bff62;
+    box-shadow: 0 0 10px rgba(43,255,98,.55), inset 0 0 12px rgba(43,255,98,.22);
+  }
+  .musLetreiro {
+    display: inline-block; white-space: nowrap; line-height: 24px;
+    font-size: 13px; font-weight: 800; letter-spacing: .4px; color: #4dff7d;
+    text-shadow: 0 0 6px rgba(77,255,125,.9), 0 0 14px rgba(77,255,125,.5);
+    padding-left: 100%; animation: musRolando 10s linear infinite; will-change: transform;
+  }
+  @keyframes musRolando { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  .musPlayer.musOff .musLetreiro { animation-play-state: paused; }
+  .musControles { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .musBtn {
+    flex: 0 0 auto; padding: 5px 10px; font-size: 15px; line-height: 1.2; cursor: pointer;
+    color: #fff; background: rgba(255,255,255,.14); border: none; border-radius: 9px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); font-family: inherit;
+  }
+  .musBtn.musMutada { opacity: .55; }
+  .musSlider { flex: 1 1 auto; min-width: 56px; max-width: 150px; margin-left: auto; accent-color: #2bff62; cursor: pointer; }
   /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
   #vozSelo {
     position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
@@ -1731,6 +1769,22 @@
   <h1 class="logo">MESA</h1>
   <div class="codigo" id="espCodigo">----</div>
   <p class="center pequeno" id="espInfo"></p>
+  <!-- MINI-PLAYER DA MÚSICA DA ESPERA (pedido do Loy, 2026-12-13):
+       caixinha neon com o nome da faixa do Street Rap passando +
+       controles (⏮ ⏸/▶ ⏹ ⏭ · mute · volume da música). Gêmeo do
+       player da fila rápida — quem pinta e comanda os dois é o
+       módulo de música. Some sozinho quando a partida começa. -->
+  <div class="musPlayer musOff" id="musPlayerEspera">
+    <div class="musFaixa"><span class="musLetreiro" id="musLetreiroEspera">🎵 Música da espera — Street Rap</span></div>
+    <div class="musControles">
+      <button class="musBtn" id="musAntEspera" type="button" aria-label="Faixa anterior">⏮</button>
+      <button class="musBtn" id="musPlayEspera" type="button" aria-label="Pausar ou tocar a música">⏸</button>
+      <button class="musBtn" id="musStopEspera" type="button" aria-label="Parar a música">⏹</button>
+      <button class="musBtn" id="musProxEspera" type="button" aria-label="Próxima faixa">⏭</button>
+      <button class="musBtn" id="musMuteEspera" type="button" aria-label="Silenciar a música">🎵</button>
+      <input type="range" class="musSlider" id="musVolEspera" min="0" max="100" step="1" value="70" aria-label="Volume da música">
+    </div>
+  </div>
   <!-- Invólucros das DUAS COLUNAS em telas baixas (ver a media query
        da sala de espera no CSS): #espCardAssentos à esquerda,
        #espAcoes (Copiar · aposta · Iniciar · Sair) à direita. Em
@@ -1788,6 +1842,19 @@
 <!-- ================= FILA DA PARTIDA RÁPIDA ================= -->
 <div id="telaFila" class="wrap" style="display:none">
   <h1 class="logo" style="font-size:32px">PARTIDA RÁPIDA</h1>
+  <!-- MINI-PLAYER DA MÚSICA DA ESPERA (gêmeo do da sala de espera):
+       mesma caixinha neon, mesmos controles — um player só pros dois. -->
+  <div class="musPlayer musOff" id="musPlayerFila">
+    <div class="musFaixa"><span class="musLetreiro" id="musLetreiroFila">🎵 Música da espera — Street Rap</span></div>
+    <div class="musControles">
+      <button class="musBtn" id="musAntFila" type="button" aria-label="Faixa anterior">⏮</button>
+      <button class="musBtn" id="musPlayFila" type="button" aria-label="Pausar ou tocar a música">⏸</button>
+      <button class="musBtn" id="musStopFila" type="button" aria-label="Parar a música">⏹</button>
+      <button class="musBtn" id="musProxFila" type="button" aria-label="Próxima faixa">⏭</button>
+      <button class="musBtn" id="musMuteFila" type="button" aria-label="Silenciar a música">🎵</button>
+      <input type="range" class="musSlider" id="musVolFila" min="0" max="100" step="1" value="70" aria-label="Volume da música">
+    </div>
+  </div>
   <div class="cardbox center">
     <p id="filaStatus" style="font-size:18px; font-weight:700">🔍 Procurando jogadores…</p>
     <p class="pequeno mt" id="filaVariante"></p>
@@ -3628,6 +3695,11 @@ function mostrarTela(id){
   // reaparece se o convite ainda estiver vivo (bloco dos convites
   // carrega depois; o typeof protege as primeiras chamadas).
   if (typeof avaliarAlertaRapida === 'function') avaliarAlertaRapida();
+  // Música da espera: toda troca de tela reavalia — entrou na sala
+  // de espera ou na fila, a música toca; começou a partida (ou saiu
+  // das esperas), ela para com fade. O módulo da música carrega
+  // depois; o typeof protege as primeiras chamadas.
+  if (typeof avaliarMusicaEspera === 'function') avaliarMusicaEspera();
   // Véu global de paisagem: toda troca de tela reavalia na hora (em
   // retrato cobre qualquer tela FORA do lobby — a inicial é livre;
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
@@ -4596,6 +4668,789 @@ function sincronizarVolumeVoz(){
     const t = $(par[1]); if (t) t.textContent = pct + '%';
   });
 }
+
+/* ===== MÚSICA DA ESPERA — MINI-PLAYER (pedido do Loy, 2026-12-13) =====
+   Playlist de 40 faixas em rotação misturada e embaralhada a cada
+   entrada numa tela de espera:
+   - 12 faixas DELE (Street Rap), arquivos MP3 na pasta musicas/;
+   - 14 instrumentais ORIGINAIS de pop rock brasileiro, gerados na
+     hora via WebAudio (guitarra/baixo/bateria sintetizados);
+   - 14 instrumentais ORIGINAIS de trap americano, idem (808 grave,
+     hi-hat com viradas, melodia escura de sino/piano em menor).
+   NENHUMA gravação de artista entra (direitos autorais) — os
+   instrumentais são composições procedurais no estilo, cada um com
+   semente própria: tom, andamento, progressão, padrões de bateria/
+   baixo e melodia diferentes de faixa pra faixa.
+
+   CADEIAS 100% SEPARADAS (regra explícita do Loy): a música tem o
+   PRÓPRIO AudioContext e a PRÓPRIA cadeia de ganhos —
+   fonte → musGanhoFade → musGanhoDuck → musGanhoBase → saída.
+   O slider, o mute e o ducking da música mexem SÓ nesses três
+   ganhos. NADA aqui toca no volume do microfone, no volume dos
+   áudios dos pares (livePares/vozPlayer), no vozVolume nem no 🎚️
+   da conversa — e o botão 🔊 Som fica exatamente como estava.
+   Os analisadores de voz do ducking só LEEM os fluxos (ligados num
+   ganho ZERO, mudo): não mudam ganho de voz nenhum.
+
+   Toca SÓ nas telas de espera (sala de espera + fila rápida); ao
+   começar a partida, para com fade curto (o gancho é o mostrarTela).
+   Autoplay: se o navegador bloquear o áudio, o primeiro toque na
+   tela destrava e a música começa (mesmo gesto que destrava a voz). */
+const MUS_ARQUIVOS = [
+  { arq: 'musicas/mente-fria.mp3',           titulo: 'Mente Fria' },
+  { arq: 'musicas/virtude.mp3',              titulo: 'Virtude' },
+  { arq: 'musicas/adeus-digital.mp3',        titulo: 'Adeus Digital' },
+  { arq: 'musicas/deixa-girar.mp3',          titulo: 'Deixa Girar' },
+  { arq: 'musicas/lei-da-selva.mp3',         titulo: 'Lei da Selva' },
+  { arq: 'musicas/mundo-pesado.mp3',         titulo: 'Mundo Pesado' },
+  { arq: 'musicas/monstro-lirico.mp3',       titulo: 'Monstro Lírico' },
+  { arq: 'musicas/reflexos.mp3',             titulo: 'Reflexos' },
+  { arq: 'musicas/respeita-o-moleque.mp3',   titulo: 'Respeita o Moleque' },
+  { arq: 'musicas/essa-dona.mp3',            titulo: 'Essa Dona' },
+  { arq: 'musicas/valores-nao-se-compram.mp3', titulo: 'Valores Não Se Compram' },
+  { arq: 'musicas/ultimo-delito.mp3',        titulo: 'Último Delito' }
+];
+const MUS_PLAYLIST = [];
+MUS_ARQUIVOS.forEach(f => MUS_PLAYLIST.push({ tipo: 'arquivo', arq: f.arq, titulo: f.titulo, letreiro: '🎵 ' + f.titulo + ' — Street Rap', def: null }));
+for (let i = 1; i <= 14; i++) MUS_PLAYLIST.push({ tipo: 'rock', num: i, letreiro: '🎵 Pop Rock Instrumental ' + i + ' — Copo Sujo', def: null });
+for (let i = 1; i <= 14; i++) MUS_PLAYLIST.push({ tipo: 'trap', num: i, letreiro: '🎵 Trap Instrumental ' + i + ' — Copo Sujo', def: null });
+
+const MUS_TETO = 0.9;   // quanto o slider em 100% entrega de verdade
+const MUS_DUCK = 0.25;  // fator do ducking: falando = música a ~25%
+let musMutada = false;
+try { musMutada = localStorage.getItem('truco_musica_mutada') === '1'; } catch(e) {}
+let musVolume = 0.7;
+try { const mv = parseFloat(localStorage.getItem('truco_musica_volume')); if (!isNaN(mv)) musVolume = Math.min(1, Math.max(0, mv)); } catch(e) {}
+
+let musCtx = null;          // AudioContext SÓ da música
+let musFonte = null;        // barramento onde as fontes (arquivo e procedural) entram
+let musFonteEl = null;      // MediaElementSource do <audio> dos arquivos
+let musGanhoFade = null;    // fade de entrada/saída/troca (só o motor mexe)
+let musGanhoDuck = null;    // ducking da conversa (só o laço do ducking mexe)
+let musGanhoBase = null;    // volume do slider (só o slider mexe)
+let musGanhoZero = null;    // ganho mudo que mantém vivos os analisadores de voz
+let musGuitBus = null;      // barramento da guitarra (distorção compartilhada)
+let musEcoBus = null;       // barramento do eco (melodias)
+let musNoiseBuf = null;     // ruído branco compartilhado (caixa/chimbal/clap)
+let musAudio = null;        // <audio> das faixas em arquivo
+let musEstado = 'parada';   // parada | tocando | pausada
+let musOrdem = MUS_PLAYLIST.map((_, i) => i);
+let musPos = 0;
+let musGeracao = 0;         // invalida timeouts de fade de comandos antigos
+let musPausadaManual = false;
+let musParadaManual = false;
+let musPendenteInicio = false;  // quer tocar, mas o AudioContext ainda está suspenso
+let musEstavaEmEspera = false;
+let musErros = 0;           // erros seguidos de arquivo (proteção contra laço)
+let musProc = null;         // estado do motor procedural {def, passo, proxTempo, timer}
+let musDuckTimer = null;
+let musUltimaVozTs = 0;
+let musDuckAlvo = 1;
+let musMedirBuf = null;
+const musAnalisadores = new Map(); // fluxo de voz -> {src, an} (só LEITURA, pro ducking)
+
+function musAtual(){ return MUS_PLAYLIST[musOrdem[musPos]]; }
+function musFreq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+function musEmTelaDeEspera(){
+  const e = $('telaEspera'), f = $('telaFila');
+  return !!((e && e.style.display === 'block') || (f && f.style.display === 'block'));
+}
+function musEmbaralhar(){
+  const anterior = musOrdem[musPos];
+  const arr = MUS_PLAYLIST.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  if (arr.length > 1 && arr[0] === anterior){ const t = arr[0]; arr[0] = arr[1]; arr[1] = t; }
+  musOrdem = arr; musPos = 0;
+}
+
+/* ---------- motor de áudio (criado uma vez, sob demanda) ---------- */
+function musCurvaDistorcao(){
+  const n = 256, curva = new Float32Array(n);
+  for (let i = 0; i < n; i++){ const x = (i * 2) / n - 1; curva[i] = Math.tanh(2.2 * x); }
+  return curva;
+}
+function musGarantirMotor(){
+  if (musAudio) return true;
+  try { musCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  catch(e){ return false; }
+  musFonte = musCtx.createGain();
+  musGanhoFade = musCtx.createGain(); musGanhoFade.gain.value = 0;
+  musGanhoDuck = musCtx.createGain(); musGanhoDuck.gain.value = 1;
+  musGanhoBase = musCtx.createGain(); musGanhoBase.gain.value = musVolume * MUS_TETO;
+  musFonte.connect(musGanhoFade);
+  musGanhoFade.connect(musGanhoDuck);
+  musGanhoDuck.connect(musGanhoBase);
+  musGanhoBase.connect(musCtx.destination);
+  // Guitarra: barramento com distorção + passa-baixas compartilhados
+  musGuitBus = musCtx.createGain(); musGuitBus.gain.value = 0.55;
+  const shp = musCtx.createWaveShaper(); shp.curve = musCurvaDistorcao();
+  const lpG = musCtx.createBiquadFilter(); lpG.type = 'lowpass'; lpG.frequency.value = 3200;
+  musGuitBus.connect(shp); shp.connect(lpG); lpG.connect(musFonte);
+  // Eco compartilhado das melodias (lead do rock, sino/piano do trap)
+  musEcoBus = musCtx.createGain();
+  const dl = musCtx.createDelay(1); dl.delayTime.value = 0.27;
+  const fb = musCtx.createGain(); fb.gain.value = 0.25;
+  const wet = musCtx.createGain(); wet.gain.value = 0.35;
+  musEcoBus.connect(musFonte);
+  musEcoBus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musFonte);
+  // Ganho ZERO: os analisadores do ducking ligam aqui só pra manter o
+  // grafo vivo — ganho 0 = silêncio total, nenhum som de voz passa.
+  musGanhoZero = musCtx.createGain(); musGanhoZero.gain.value = 0;
+  musGanhoZero.connect(musCtx.destination);
+  // Elemento dos arquivos: nasce UMA vez e é roteado pra cadeia da música
+  musAudio = new Audio();
+  musAudio.preload = 'auto';
+  musAudio.volume = 1; // quem manda no volume é a cadeia de ganhos
+  try { musFonteEl = musCtx.createMediaElementSource(musAudio); musFonteEl.connect(musFonte); }
+  catch(e){ musFonteEl = null; } // reserva rara: o duck tick controla o .volume direto
+  musAudio.addEventListener('ended', () => { if (musEstado === 'tocando') musProxima(false); });
+  musAudio.addEventListener('playing', () => { musErros = 0; });
+  musAudio.addEventListener('error', () => {
+    if (musEstado !== 'tocando') return;
+    musErros++;
+    if (musErros > MUS_PLAYLIST.length) musParar();
+    else musProxima(false);
+  });
+  musCtx.onstatechange = () => {
+    if (musCtx.state === 'running' && musPendenteInicio){
+      musPendenteInicio = false;
+      avaliarMusicaEspera();
+    }
+  };
+  return true;
+}
+function musNoiseBufGarantir(){
+  if (musNoiseBuf) return musNoiseBuf;
+  const len = musCtx.sampleRate;
+  musNoiseBuf = musCtx.createBuffer(1, len, musCtx.sampleRate);
+  const d = musNoiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return musNoiseBuf;
+}
+
+/* ---------- instrumentos sintetizados (pop rock + trap) ---------- */
+function musKick(t){
+  const o = musCtx.createOscillator(), g = musCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(130, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.09);
+  g.gain.setValueAtTime(0.85, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+  o.connect(g); g.connect(musFonte);
+  o.start(t); o.stop(t + 0.24);
+}
+function mus808(t, freq, dur){
+  // 808 pesado e profundo: senóide com queda de afinação rápida e corpo longo
+  const o = musCtx.createOscillator(), g = musCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq * 2, t);
+  o.frequency.exponentialRampToValueAtTime(freq, t + 0.045);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(1.05, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(musFonte);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function musSnare(t, vel){
+  const n = musCtx.createBufferSource(); n.buffer = musNoiseBufGarantir();
+  const f = musCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
+  const g = musCtx.createGain();
+  g.gain.setValueAtTime(0.5 * vel, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  n.connect(f); f.connect(g); g.connect(musFonte);
+  n.start(t, Math.random() * 0.4); n.stop(t + 0.14);
+  const o = musCtx.createOscillator(), g2 = musCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = 190;
+  g2.gain.setValueAtTime(0.35 * vel, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(g2); g2.connect(musFonte);
+  o.start(t); o.stop(t + 0.1);
+}
+function musClap(t, vel){
+  for (let k = 0; k < 3; k++){
+    const tt = t + k * 0.012;
+    const n = musCtx.createBufferSource(); n.buffer = musNoiseBufGarantir();
+    const f = musCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 1.4;
+    const g = musCtx.createGain();
+    g.gain.setValueAtTime(vel * (k === 2 ? 1 : 0.6), tt);
+    g.gain.exponentialRampToValueAtTime(0.001, tt + (k === 2 ? 0.18 : 0.03));
+    n.connect(f); f.connect(g); g.connect(musFonte);
+    n.start(tt, Math.random() * 0.4); n.stop(tt + 0.2);
+  }
+}
+function musHat(t, aberto, vel){
+  const n = musCtx.createBufferSource(); n.buffer = musNoiseBufGarantir();
+  const f = musCtx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7800;
+  const g = musCtx.createGain();
+  const dur = aberto ? 0.28 : 0.05;
+  g.gain.setValueAtTime(vel, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  n.connect(f); f.connect(g); g.connect(musFonte);
+  n.start(t, Math.random() * 0.4); n.stop(t + dur + 0.02);
+}
+function musBaixo(t, freq, dur, vel){
+  const o = musCtx.createOscillator(), f = musCtx.createBiquadFilter(), g = musCtx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = freq;
+  f.type = 'lowpass'; f.frequency.value = 420;
+  g.gain.setValueAtTime(vel, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(f); f.connect(g); g.connect(musFonte);
+  o.start(t); o.stop(t + dur + 0.05);
+  const s = musCtx.createOscillator(), g2 = musCtx.createGain();
+  s.type = 'sine'; s.frequency.value = freq;
+  g2.gain.setValueAtTime(vel * 0.7, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(g2); g2.connect(musFonte);
+  s.start(t); s.stop(t + dur + 0.05);
+}
+function musGuitarraNota(t, freq, dur, vel){
+  [0, 3].forEach((det, k) => {
+    const o = musCtx.createOscillator(), g = musCtx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = det - 1.5;
+    g.gain.setValueAtTime(vel * (k ? 0.5 : 1), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(musGuitBus);
+    o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function musAcordeGuitarra(t, raizMidi, qual, dur, vel, mutado){
+  const tons = qual === 'm' ? [0, 3, 7, 12] : [0, 4, 7, 12];
+  tons.forEach((desl, i) => {
+    musGuitarraNota(t + i * 0.009, musFreq(raizMidi + 12 + desl), mutado ? dur * 0.45 : dur, vel);
+  });
+}
+function musLeadNota(t, freq, dur, vel){
+  const o = musCtx.createOscillator(), f = musCtx.createBiquadFilter(), g = musCtx.createGain();
+  o.type = 'square'; o.frequency.value = freq;
+  f.type = 'lowpass'; f.frequency.value = 2600;
+  g.gain.setValueAtTime(vel, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(f); f.connect(g); g.connect(musFonte);
+  const e = musCtx.createGain(); e.gain.value = 0.5;
+  g.connect(e); e.connect(musEcoBus);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function musSino(t, freq, dur){
+  [[1, 0.42], [2.76, 0.16], [5.4, 0.05]].forEach(par => {
+    const o = musCtx.createOscillator(), g = musCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq * par[0];
+    g.gain.setValueAtTime(par[1], t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(musFonte);
+    const e = musCtx.createGain(); e.gain.value = 0.4;
+    g.connect(e); e.connect(musEcoBus);
+    o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function musPianoTrap(t, freq, dur){
+  const o = musCtx.createOscillator(), o2 = musCtx.createOscillator(), f = musCtx.createBiquadFilter(), g = musCtx.createGain(), g2 = musCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  o2.type = 'sine'; o2.frequency.value = freq * 2;
+  f.type = 'lowpass'; f.frequency.value = 1700;
+  g2.gain.value = 0.25;
+  g.gain.setValueAtTime(0.4, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(musFonte);
+  const e = musCtx.createGain(); e.gain.value = 0.4;
+  g.connect(e); e.connect(musEcoBus);
+  o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+}
+/* ---------- geradores procedurais (semente própria por faixa) ---------- */
+function musRnd(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const MUS_PROG_ROCK = [
+  [[0,'M'],[7,'M'],[9,'m'],[5,'M']],   // I–V–vi–IV
+  [[9,'m'],[5,'M'],[0,'M'],[7,'M']],   // vi–IV–I–V
+  [[0,'M'],[9,'m'],[5,'M'],[7,'M']],   // I–vi–IV–V
+  [[0,'m'],[8,'M'],[3,'M'],[10,'M']],  // i–VI–III–VII
+  [[0,'M'],[5,'M'],[7,'M'],[5,'M']],   // I–IV–V–IV
+  [[0,'M'],[7,'M'],[5,'M'],[7,'M']]    // I–V–IV–V
+];
+const MUS_PROG_TRAP = [
+  [[0,'m'],[8,'M']],                   // i–VI (2 compassos cada)
+  [[0,'m'],[5,'m']],                   // i–iv (2 compassos cada)
+  [[0,'m'],[10,'M'],[8,'M'],[10,'M']], // i–VII–VI–VII
+  [[0,'m'],[8,'M'],[3,'M'],[10,'M']],  // i–VI–III–VII
+  [[0,'m'],[3,'M'],[8,'M'],[5,'m']]    // i–III–VI–iv
+];
+function musDefRock(num){
+  const rnd = musRnd(1000 + num * 977);
+  const bpms   = [96, 100, 104, 108, 112, 116, 120, 124, 128, 132, 102, 110, 118, 126];
+  const raizes = [45, 47, 48, 50, 52, 43, 41, 45, 48, 50, 52, 43, 47, 41];
+  const escala = [0, 3, 5, 7, 10, 12, 15, 12]; // pentatônica (serve p/ maior e menor no rock)
+  const riff = [];
+  for (let p = 0; p < 32; p += 2){
+    if (rnd() < 0.55) riff.push({ passo: p, desl: escala[Math.floor(rnd() * escala.length)], dur: rnd() < 0.3 ? 4 : 2 });
+  }
+  if (!riff.length) riff.push({ passo: 0, desl: 12, dur: 2 });
+  return {
+    genero: 'rock', lento: false,
+    bpm: bpms[(num - 1) % bpms.length],
+    raiz: raizes[(num - 1) % raizes.length],
+    prog: MUS_PROG_ROCK[Math.floor(rnd() * MUS_PROG_ROCK.length)],
+    batEstilo: Math.floor(rnd() * 4),
+    baixoEstilo: Math.floor(rnd() * 3),
+    guitEstilo: Math.floor(rnd() * 3),
+    riff: riff, totalPassos: 16 * 16
+  };
+}
+function musDefTrap(num){
+  const rnd = musRnd(5000 + num * 613);
+  const bpms   = [130, 132, 135, 138, 140, 142, 145, 133, 137, 141, 144, 131, 139, 143];
+  const raizes = [41, 43, 45, 46, 48, 39, 44, 41, 45, 43, 48, 46, 39, 44];
+  const prog = MUS_PROG_TRAP[Math.floor(rnd() * MUS_PROG_TRAP.length)];
+  const padroes808 = [[0,10],[0,7,10],[0,6,11],[0,3,8,11],[0,8,14],[0,5,10]];
+  const escalaMenor = [0, 2, 3, 5, 7, 8, 10, 12, 15, 19];
+  const melodia = [];
+  for (let p = 0; p < 32; p += 2){
+    if (rnd() < 0.34) melodia.push({ passo: p, desl: escalaMenor[Math.floor(rnd() * escalaMenor.length)], dur: rnd() < 0.4 ? 4 : 2 });
+  }
+  if (!melodia.length) melodia.push({ passo: 0, desl: 12, dur: 4 });
+  const rolls = [];
+  for (let b = 0; b < 4; b++) if (rnd() < 0.6) rolls.push({ compasso: b, passo: [8, 12, 14][Math.floor(rnd() * 3)] });
+  return {
+    genero: 'trap', lento: prog.length === 2,
+    bpm: bpms[(num - 1) % bpms.length],
+    raiz: raizes[(num - 1) % raizes.length],
+    prog: prog,
+    pad808: padroes808[Math.floor(rnd() * padroes808.length)],
+    melodia: melodia, melodiaDesde: rnd() < 0.5 ? 0 : 2,
+    rolls: rolls,
+    timbre: rnd() < 0.5 ? 'sino' : 'piano',
+    clap: rnd() < 0.5, hat16: rnd() < 0.5, hatAberto: rnd() < 0.5,
+    totalPassos: 16 * 16
+  };
+}
+function musAcordeDoPasso(def, compasso){
+  const idx = def.lento ? Math.floor(compasso / 2) % def.prog.length : compasso % def.prog.length;
+  return { raiz: def.raiz + def.prog[idx][0], qual: def.prog[idx][1] };
+}
+function musPassoRock(def, passo, t){
+  const compasso = Math.floor(passo / 16), p = passo % 16;
+  const ac = musAcordeDoPasso(def, compasso);
+  const passoDur = 60 / def.bpm / 4;
+  let bumbo = false;
+  if (def.batEstilo === 0) bumbo = (p === 0 || p === 8 || (p === 10 && compasso % 2 === 1));
+  else if (def.batEstilo === 1) bumbo = (p % 4 === 0);
+  else if (def.batEstilo === 2) bumbo = (p === 0 || p === 8);
+  else bumbo = (p === 0 || p === 7 || p === 8);
+  if (bumbo) musKick(t);
+  if (p === 4 || p === 12) musSnare(t, 0.9);
+  if (compasso === 15 && (p === 13 || p === 15)) musSnare(t, 0.5); // viradinha no último compasso
+  if (def.batEstilo === 2){ if (p % 2 === 0) musHat(t, p === 14, p % 4 === 0 ? 0.16 : 0.1); }
+  else if (p % 2 === 0) musHat(t, def.batEstilo === 3 && p === 12 && compasso % 4 === 3, p % 4 === 0 ? 0.2 : 0.13);
+  if (p % 2 === 0){ // baixo em colcheias
+    let desl = null;
+    if (def.baixoEstilo === 0) desl = (p === 14 && compasso % 2 === 1) ? 7 : 0;
+    else if (def.baixoEstilo === 1){ const mapa = { 0: 0, 4: 0, 8: 12, 12: 7 }; if (p in mapa) desl = mapa[p]; }
+    else { const mapa = { 0: 0, 2: 12, 4: 7, 6: 12, 8: 0, 10: 12, 12: 7, 14: 12 }; if (p in mapa) desl = mapa[p]; }
+    if (desl !== null) musBaixo(t, musFreq(ac.raiz + desl), passoDur * 1.8, 0.5);
+  }
+  if (def.guitEstilo === 2){ // arpejo
+    if (p % 2 === 0){
+      const tons = ac.qual === 'm' ? [0, 3, 7, 12] : [0, 4, 7, 12];
+      musGuitarraNota(t, musFreq(ac.raiz + 12 + tons[(p / 2) % 4]), passoDur * 1.7, 0.3);
+    }
+  } else if (p % 2 === 0){ // levada aberta ou palm-mute
+    const mutado = def.guitEstilo === 1 && p % 4 !== 0;
+    musAcordeGuitarra(t, ac.raiz, ac.qual, passoDur * (mutado ? 1.2 : 2.1), p % 4 === 0 ? 0.34 : 0.26, mutado);
+  }
+  if (compasso >= 4){ // riff entra no 5º compasso
+    const pp = passo % 32;
+    for (const nota of def.riff){
+      if (nota.passo === pp) musLeadNota(t, musFreq(ac.raiz + 24 + nota.desl), passoDur * nota.dur * 0.95, 0.15);
+    }
+  }
+}
+function musPassoTrap(def, passo, t){
+  const compasso = Math.floor(passo / 16), p = passo % 16;
+  const ac = musAcordeDoPasso(def, compasso);
+  const passoDur = 60 / def.bpm / 4;
+  if (def.pad808.indexOf(p) >= 0){ // o 808 É o bumbo do trap — segue a raiz do acorde
+    let desl = 0;
+    if (compasso % 4 === 3 && p === def.pad808[def.pad808.length - 1]) desl = 10; // ♭7 no fim do ciclo
+    mus808(t, musFreq(ac.raiz + desl), passoDur * 5.5);
+  }
+  if (p === 8){ musSnare(t, 0.8); if (def.clap) musClap(t, 0.5); } // caixa no 3º tempo (meio-tempo)
+  if (p % 2 === 0) musHat(t, false, p % 4 === 0 ? 0.17 : 0.11);
+  else if (def.hat16) musHat(t, false, 0.06);
+  if (p === 14 && def.hatAberto) musHat(t, true, 0.12);
+  for (const roll of def.rolls){
+    if (roll.compasso === compasso % 4 && roll.passo === p){
+      for (let k = 1; k <= 3; k++) musHat(t + (passoDur / 4) * k, false, 0.13); // virada do hi-hat
+    }
+  }
+  if (compasso >= def.melodiaDesde){ // melodia escura, na tonalidade, esparsa
+    const pp = passo % 32;
+    for (const nota of def.melodia){
+      if (nota.passo === pp){
+        const fq = musFreq(def.raiz + 24 + nota.desl);
+        if (def.timbre === 'sino') musSino(t, fq, passoDur * nota.dur * 1.6);
+        else musPianoTrap(t, fq, passoDur * nota.dur * 1.3);
+      }
+    }
+  }
+}
+
+/* ---------- motor procedural (agendador com lookahead) ---------- */
+function musProcIniciar(def){
+  musProcParar();
+  musProc = { def: def, passo: 0, proxTempo: musCtx.currentTime + 0.08, timer: null };
+  musProc.timer = setInterval(musProcAgendar, 40);
+  musProcAgendar();
+}
+function musProcAgendar(){
+  if (!musProc || musEstado !== 'tocando' || !musCtx) return;
+  const passoDur = 60 / musProc.def.bpm / 4;
+  while (musProc.proxTempo < musCtx.currentTime + 0.16){
+    if (musProc.passo >= musProc.def.totalPassos){
+      const timer = musProc.timer;
+      musProc = null;
+      if (timer) clearInterval(timer);
+      musProxima(false); // acabou o instrumental: a rotação segue sozinha
+      return;
+    }
+    if (musProc.def.genero === 'rock') musPassoRock(musProc.def, musProc.passo, musProc.proxTempo);
+    else musPassoTrap(musProc.def, musProc.passo, musProc.proxTempo);
+    musProc.passo++;
+    musProc.proxTempo += passoDur;
+  }
+}
+function musProcParar(){
+  if (musProc){ if (musProc.timer) clearInterval(musProc.timer); musProc = null; }
+}
+function musProcPausar(){
+  if (musProc && musProc.timer){ clearInterval(musProc.timer); musProc.timer = null; }
+}
+function musProcRetomar(){
+  if (musProc && !musProc.timer){
+    musProc.proxTempo = musCtx.currentTime + 0.06;
+    musProc.timer = setInterval(musProcAgendar, 40);
+    musProcAgendar();
+  }
+}
+
+/* ---------- fontes unificadas: arquivo e procedural no mesmo motor ---------- */
+function musIniciarFonte(){
+  const tr = musAtual();
+  if (tr.tipo === 'arquivo'){
+    if (musAudio.getAttribute('src') !== tr.arq) musAudio.src = tr.arq;
+    const p = musAudio.play();
+    if (p && p.catch) p.catch(function(){});
+  } else {
+    if (!tr.def) tr.def = tr.tipo === 'rock' ? musDefRock(tr.num) : musDefTrap(tr.num);
+    musProcIniciar(tr.def);
+  }
+}
+function musPararFonte(reiniciar){
+  if (musAudio){ try { musAudio.pause(); } catch(e){} if (reiniciar){ try { musAudio.currentTime = 0; } catch(e){} } }
+  if (reiniciar) musProcParar();
+  else musProcPausar();
+}
+function musTocarAtual(){
+  if (musMutada) return; // mutada: nem tenta
+  if (!musGarantirMotor()) return;
+  if (musCtx.state !== 'running'){
+    musPendenteInicio = true;
+    const p = musCtx.resume();
+    if (p && p.catch) p.catch(function(){});
+    atualizarPlayerMusica();
+    return;
+  }
+  musGeracao++;
+  musEstado = 'tocando';
+  musPausadaManual = false;
+  musParadaManual = false;
+  musGanhoFade.gain.cancelScheduledValues(musCtx.currentTime);
+  musGanhoFade.gain.setTargetAtTime(1, musCtx.currentTime, 0.25); // fade de entrada
+  musIniciarFonte();
+  musIniciarDuck();
+  atualizarPlayerMusica();
+}
+function musPausar(){
+  if (musEstado !== 'tocando') return;
+  musEstado = 'pausada';
+  musPausadaManual = true;
+  const gen = ++musGeracao;
+  if (musGanhoFade && musCtx) musGanhoFade.gain.setTargetAtTime(0, musCtx.currentTime, 0.06);
+  setTimeout(() => { if (gen === musGeracao && musEstado === 'pausada') musPararFonte(false); }, 180);
+  musPararDuck();
+  atualizarPlayerMusica();
+}
+function musRetomar(){
+  if (musEstado !== 'pausada') return;
+  if (musCtx && musCtx.state !== 'running'){
+    musPendenteInicio = true;
+    const p = musCtx.resume();
+    if (p && p.catch) p.catch(function(){});
+    return;
+  }
+  musGeracao++;
+  musEstado = 'tocando';
+  musPausadaManual = false;
+  const tr = musAtual();
+  if (tr.tipo === 'arquivo'){
+    const p = musAudio.play();
+    if (p && p.catch) p.catch(function(){});
+  } else musProcRetomar();
+  if (musGanhoFade && musCtx) musGanhoFade.gain.setTargetAtTime(1, musCtx.currentTime, 0.15);
+  musIniciarDuck();
+  atualizarPlayerMusica();
+}
+function musParar(){
+  musPendenteInicio = false;
+  musPausadaManual = false;
+  musParadaManual = true;
+  if (!musCtx || musEstado === 'parada'){ musEstado = 'parada'; atualizarPlayerMusica(); return; }
+  musEstado = 'parada';
+  const gen = ++musGeracao;
+  if (musGanhoFade) musGanhoFade.gain.setTargetAtTime(0, musCtx.currentTime, 0.06);
+  setTimeout(() => { if (gen === musGeracao && musEstado === 'parada') musPararFonte(true); }, 180);
+  musPararDuck();
+  atualizarPlayerMusica();
+}
+function musAlternarPlay(){
+  if (musEstado === 'tocando') musPausar();
+  else if (musEstado === 'pausada') musRetomar();
+  else { musParadaManual = false; musTocarAtual(); }
+}
+function musTrocar(delta){
+  musPos = (musPos + delta + musOrdem.length) % musOrdem.length;
+  musPausadaManual = false;
+  musParadaManual = false;
+  if (musMutada){ musPararFonte(true); musEstado = 'parada'; atualizarPlayerMusica(); return; }
+  const gen = ++musGeracao;
+  if (musCtx && musGanhoFade) musGanhoFade.gain.setTargetAtTime(0, musCtx.currentTime, 0.04); // mergulhinho rápido na troca
+  setTimeout(() => {
+    if (gen !== musGeracao) return;
+    musPararFonte(true);
+    musEstado = 'parada';
+    musTocarAtual();
+  }, 130);
+  atualizarPlayerMusica();
+}
+function musProxima(manual){ musTrocar(1); }
+function musAnterior(){
+  const tr = musAtual();
+  // Clássico: faixa de arquivo tocando há mais de 3s, o ⏮ só recomeça ela
+  if (tr.tipo === 'arquivo' && musEstado === 'tocando' && musAudio && musAudio.currentTime > 3){
+    try { musAudio.currentTime = 0; } catch(e){}
+    return;
+  }
+  musTrocar(-1);
+}
+function musPararAoSair(){
+  musPausadaManual = false;
+  musParadaManual = false;
+  musPendenteInicio = false;
+  if (!musCtx){ musEstado = 'parada'; return; }
+  musEstado = 'parada';
+  const gen = ++musGeracao;
+  if (musGanhoFade) musGanhoFade.gain.setTargetAtTime(0, musCtx.currentTime, 0.1); // fade curto ao começar a partida
+  setTimeout(() => { if (gen === musGeracao && musEstado === 'parada') musPararFonte(true); }, 380);
+  musPararDuck();
+}
+
+/* ---------- volume e mute SÓ da música (lembrados no aparelho) ---------- */
+function definirVolumeMusica(pct){
+  musVolume = Math.min(1, Math.max(0, pct / 100));
+  try { localStorage.setItem('truco_musica_volume', String(musVolume)); } catch(e) {}
+  if (musGanhoBase && musCtx) musGanhoBase.gain.setTargetAtTime(musVolume * MUS_TETO, musCtx.currentTime, 0.03);
+  if (!musFonteEl && musAudio) musAudio.volume = Math.max(0, Math.min(1, MUS_TETO * musVolume * musDuckAlvo));
+  ['musVolEspera', 'musVolFila'].forEach(id => {
+    const s = $(id);
+    if (s && document.activeElement !== s) s.value = Math.round(musVolume * 100);
+  });
+}
+function alternarMuteMusica(){
+  musMutada = !musMutada;
+  try { localStorage.setItem('truco_musica_mutada', musMutada ? '1' : '0'); } catch(e) {}
+  if (musMutada){
+    musPendenteInicio = false;
+    musPausadaManual = false;
+    musParadaManual = false;
+    if (musEstado !== 'parada'){
+      musEstado = 'parada';
+      const gen = ++musGeracao;
+      if (musGanhoFade && musCtx) musGanhoFade.gain.setTargetAtTime(0, musCtx.currentTime, 0.05);
+      setTimeout(() => { if (gen === musGeracao && musMutada) musPararFonte(true); }, 160);
+      musPararDuck();
+    }
+  } else if (musEmTelaDeEspera()){
+    musTocarAtual(); // desmutou na espera: volta a tocar
+  }
+  atualizarPlayerMusica();
+}
+
+/* ---------- DUCKING: alguém falando, a música abaixa sozinha ----------
+   Fontes de atividade de voz (só LEITURA): os fluxos dos pares do ao
+   vivo, o meu microfone (ao vivo ou pedacinhos) via analisador, e o
+   player dos pedacinhos tocando. Os analisadores ligam os fluxos num
+   ganho ZERO (mudo) — não alteram NENHUM ganho de voz. Falou → o
+   ganho de ducking da MÚSICA cai pra 25% com rampa suave; silêncio
+   de ~1s → volta com rampa suave. O 🎚️ da voz nem sabe que isso
+   existe: cadeias separadas. */
+function musColetarFluxosVoz(){
+  const fluxos = [];
+  if (typeof liveStream !== 'undefined' && liveStream) fluxos.push(liveStream);
+  if (typeof vozStream !== 'undefined' && vozStream) fluxos.push(vozStream);
+  if (typeof livePares !== 'undefined' && livePares){
+    Object.keys(livePares).forEach(dev => {
+      const par = livePares[dev];
+      if (par && par.audioEl && par.audioEl.srcObject) fluxos.push(par.audioEl.srcObject);
+    });
+  }
+  return fluxos;
+}
+function musMedirVoz(){
+  const fluxos = musColetarFluxosVoz();
+  const vistos = new Set();
+  let ativa = false;
+  if (!musMedirBuf) musMedirBuf = new Uint8Array(256);
+  for (const st of fluxos){
+    if (!st || !st.getAudioTracks) continue;
+    if (!st.getAudioTracks().some(t => t.readyState === 'live')) continue;
+    vistos.add(st);
+    let reg = musAnalisadores.get(st);
+    if (!reg){
+      try {
+        const src = musCtx.createMediaStreamSource(st);
+        const an = musCtx.createAnalyser();
+        an.fftSize = 512;
+        src.connect(an);
+        an.connect(musGanhoZero); // ganho 0: só mantém o grafo vivo, sem som nenhum
+        reg = { src: src, an: an };
+        musAnalisadores.set(st, reg);
+      } catch(e){ continue; }
+    }
+    try {
+      reg.an.getByteTimeDomainData(musMedirBuf);
+      let soma = 0;
+      for (let i = 0; i < musMedirBuf.length; i++){ const v = (musMedirBuf[i] - 128) / 128; soma += v * v; }
+      if (Math.sqrt(soma / musMedirBuf.length) > 0.05) ativa = true;
+    } catch(e){}
+  }
+  musAnalisadores.forEach((reg, st) => {
+    if (!vistos.has(st)){
+      try { reg.src.disconnect(); } catch(e){}
+      try { reg.an.disconnect(); } catch(e){}
+      musAnalisadores.delete(st);
+    }
+  });
+  return ativa;
+}
+function musIniciarDuck(){
+  if (musDuckTimer) return;
+  musDuckTimer = setInterval(musTickDuck, 150);
+}
+function musPararDuck(){
+  if (musDuckTimer){ clearInterval(musDuckTimer); musDuckTimer = null; }
+  musDuckAlvo = 1;
+  if (musGanhoDuck && musCtx) musGanhoDuck.gain.setTargetAtTime(1, musCtx.currentTime, 0.1);
+}
+function musTickDuck(){
+  if (musEstado !== 'tocando' || !musCtx) return;
+  let ativa = false;
+  if (!vozCortada){ // conversa cortada no 🔊: ninguém está audível, nada de ducking
+    if (typeof vozPlayer !== 'undefined' && vozPlayer && !vozPlayer.paused && vozPlayer.src && !vozPlayer.ended) ativa = true;
+    if (!ativa && musCtx.state === 'running') ativa = musMedirVoz();
+  }
+  if (ativa) musUltimaVozTs = Date.now();
+  const alvo = (Date.now() - musUltimaVozTs < 1000) ? MUS_DUCK : 1;
+  if (alvo !== musDuckAlvo){
+    musDuckAlvo = alvo;
+    if (musGanhoDuck) musGanhoDuck.gain.setTargetAtTime(alvo, musCtx.currentTime, alvo < 1 ? 0.07 : 0.3);
+    if (!musFonteEl && musAudio) musAudio.volume = Math.max(0, Math.min(1, MUS_TETO * musVolume * alvo));
+  }
+}
+
+/* ---------- pintura dos DOIS players (espera + fila são gêmeos) ---------- */
+let musUltimoLetreiro = '';
+function atualizarPlayerMusica(){
+  const tr = musAtual();
+  let texto;
+  if (musMutada) texto = '🔇 Música desligada — toque no 🎵 pra voltar o som';
+  else if (musEstado === 'tocando') texto = tr.letreiro + '  •  ' + tr.letreiro;
+  else if (musEstado === 'pausada') texto = '⏸ Pausada: ' + tr.letreiro.replace('🎵 ', '');
+  else texto = '🎵 Música da espera — Street Rap • Pop Rock • Trap';
+  [['musPlayerEspera', 'musLetreiroEspera', 'musPlayEspera', 'musMuteEspera'],
+   ['musPlayerFila', 'musLetreiroFila', 'musPlayFila', 'musMuteFila']].forEach(ids => {
+    const box = $(ids[0]); if (!box) return;
+    box.classList.toggle('musOff', musEstado !== 'tocando');
+    const letreiroEl = $(ids[1]);
+    if (letreiroEl && texto !== musUltimoLetreiro){
+      letreiroEl.textContent = texto;
+      letreiroEl.style.animation = 'none';
+      void letreiroEl.offsetWidth; // reinicia o letreiro do começo
+      letreiroEl.style.animation = '';
+      letreiroEl.style.animationDuration = Math.max(8, texto.length * 0.30) + 's';
+    }
+    const bp = $(ids[2]); if (bp) bp.textContent = musEstado === 'tocando' ? '⏸' : '▶';
+    const bm = $(ids[3]);
+    if (bm){
+      bm.textContent = musMutada ? '🔇' : '🎵';
+      bm.classList.toggle('musMutada', musMutada);
+      bm.title = musMutada ? 'Música desligada — toque pra ligar' : 'Música ligada — toque pra desligar';
+    }
+  });
+  musUltimoLetreiro = texto;
+  ['musVolEspera', 'musVolFila'].forEach(id => {
+    const s = $(id);
+    if (s && document.activeElement !== s) s.value = Math.round(musVolume * 100);
+  });
+}
+
+/* ---------- gatilho: entrou na espera toca, saiu para (via mostrarTela) ---------- */
+function avaliarMusicaEspera(){
+  if (!musEmTelaDeEspera()){
+    musEstavaEmEspera = false;
+    if (musEstado !== 'parada') musPararAoSair();
+    return;
+  }
+  if (!musEstavaEmEspera){
+    musEstavaEmEspera = true;
+    musEmbaralhar(); // ordem nova a cada entrada na espera: varia de verdade
+  }
+  if (musMutada){ atualizarPlayerMusica(); return; }
+  if (musEstado === 'tocando'){ atualizarPlayerMusica(); return; }
+  if (musPausadaManual || musParadaManual){ atualizarPlayerMusica(); return; } // quem pausou/parou foi ele: respeita
+  musTocarAtual();
+}
+
+/* Desbloqueio: o primeiro toque na tela destrava o AudioContext da
+   música (política de autoplay) — o mesmo gesto que já destrava a
+   voz e o tic-tac. Se a entrada estava pendente, ela acontece aqui. */
+document.addEventListener('pointerdown', function(){
+  if (musCtx && musCtx.state === 'suspended'){
+    const p = musCtx.resume();
+    if (p && p.catch) p.catch(function(){});
+  }
+  if (musPendenteInicio){
+    musPendenteInicio = false;
+    avaliarMusicaEspera();
+  }
+});
+
+/* Botões e sliders dos dois players: mesmos comandos pros gêmeos */
+['Espera', 'Fila'].forEach(suf => {
+  const a = $('musAnt' + suf);  if (a) a.onclick = () => musAnterior();
+  const p = $('musPlay' + suf); if (p) p.onclick = () => musAlternarPlay();
+  const s = $('musStop' + suf); if (s) s.onclick = () => musParar();
+  const n = $('musProx' + suf); if (n) n.onclick = () => musProxima(true);
+  const m = $('musMute' + suf); if (m) m.onclick = () => alternarMuteMusica();
+  const v = $('musVol' + suf);  if (v) v.oninput = ev => definirVolumeMusica(Number(ev.target.value));
+});
+atualizarPlayerMusica();
 
 /* ===== GATILHO AUTOMÁTICO DA CONVERSA =====
    Chamado a cada mudança de estado da mesa (listener do assinarMesa)
