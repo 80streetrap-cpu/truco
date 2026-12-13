@@ -140,6 +140,11 @@
   }
   .instSecao { margin-top:16px; font-size:15px; font-weight:800; color:#ffd94d; text-align:left; }
   .instSecao:first-child { margin-top:4px; }
+  /* Endereço do jogo dentro dos passos do Instalar: LINK DE VERDADE
+     (pedido do Loy, 23:07) — tocável, abre em nova aba pra não fechar
+     as instruções de quem está lendo, com cara de link (azul claro +
+     sublinhado) pra pessoa saber que pode tocar. */
+  .instLink { color:#7fd4ff; font-weight:800; text-decoration:underline; text-underline-offset:2px; word-break:break-all; }
   /* ===== CAMPEONATO MATA-MATA (botão 🏆 Campeonato do lobby, painel próprio) =====
      z-index 950: fica abaixo do modal de confirmação (1000), que é usado
      pra desistir de confronto e apagar o campeonato a partir do painel. */
@@ -266,23 +271,31 @@
      cartão MEUS NÚMEROS · Instalar · Ajuda (o Ajuda foi pro FINAL do
      painel a pedido dele, 18:52; o Instalar entrou logo ACIMA do Ajuda
      a pedido dele, 22:55). Os botões têm o MESMO tamanho (proporção
-     240/174 das fatias, ver .btn-lado) e o cartão MEUS NÚMEROS (flex:1)
-     preenche o espaço do meio: posição, pontos e vitórias DELE no
-     ranking global, ao vivo. Tocar no cartão abre o modal do Ranking
-     completo. */
+     240/174 das fatias, ver .btn-lado). O cartão MEUS NÚMEROS também
+     virou tamanho padrão (pedido do Loy, 23:04): saiu o flex:1 que o
+     esticava — ele mostra posição, pontos e vitórias DELE no ranking
+     global, ao vivo, compactados no mesmo tamanho dos vizinhos; tocar
+     no cartão abre o modal do Ranking completo. O espaço que sobra na
+     lateral fica vazio entre o Instalar e o Ajuda, que segue ancorado
+     no fim do painel (margin-top:auto, ver a regra do #btnAjuda). */
   #cartaoMeusNumeros {
-    flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    flex:0 0 auto; width:100%; aspect-ratio: 240/174; height:auto;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    border:none; border-radius:12px; padding:10px 4px; color:#fff; text-align:center; cursor:pointer;
-    font-family:inherit;
+    border:none; border-radius:12px; padding:4px; color:#fff; text-align:center; cursor:pointer;
+    font-family:inherit; overflow:hidden;
   }
   #cartaoMeusNumeros:active { background: rgba(0,0,0,.5); }
-  #cartaoMeusNumeros .mnTitulo { font-size:10px; font-weight:800; letter-spacing:1.2px; color:#ffe9a8; }
-  #cartaoMeusNumeros .mnPos { font-size:27px; font-weight:900; color:#ffd94d; line-height:1.1; text-shadow:0 2px 6px rgba(0,0,0,.5); }
-  #cartaoMeusNumeros .mnNums { font-size:12px; opacity:.95; line-height:1.35; }
-  #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:13px; }
-  #cartaoMeusNumeros .mnPart { font-size:11px; opacity:.7; }
-  #cartaoMeusNumeros .mnEstreia { font-size:12px; line-height:1.45; opacity:.92; padding:0 2px; }
+  #cartaoMeusNumeros .mnTitulo { font-size:9.5px; font-weight:800; letter-spacing:1px; color:#ffe9a8; }
+  #cartaoMeusNumeros .mnPos { font-size:20px; font-weight:900; color:#ffd94d; line-height:1.05; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+  #cartaoMeusNumeros .mnNums { font-size:11.5px; opacity:.95; line-height:1.3; }
+  #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:12.5px; }
+  #cartaoMeusNumeros .mnPart { font-size:10px; opacity:.7; }
+  #cartaoMeusNumeros .mnEstreia { font-size:11px; line-height:1.35; opacity:.92; padding:0 2px; }
+  /* Ajuda ancorado no FIM do painel (pedido do Loy, 18:52): com o
+     cartão em tamanho padrão, quem segura o Ajuda embaixo é este
+     margin-top:auto — o espaço vazio da lateral fica acima dele. */
+  #btnAjuda { margin-top:auto; }
   /* Instalar na LATERAL (pedido do Loy, 22:55): mora entre o cartão
      Meus Números e o Ajuda, com o MESMO tamanho dos outros botões da
      lateral (.btn-lado, proporção 240/174). Não tem fatia de arte —
@@ -384,15 +397,22 @@
      dar ar ao centro; os botões largos ficam um pouco mais altos
      (proporção 4.2 — mais perto da nativa das fatias, 3,6–4,1:1, logo
      com MENOS corte e a arte mais legível); a linha do código fica
-     menos alta; e o cartão Meus Números ganha altura mínima pra não
-     achatar. Nada é cortado: o que não couber rola a página. */
+     menos alta; e o cartão Meus Números (tamanho padrão desde as
+     23:04) compacta a fonte pra caber na lateral mais estreita.
+     Nada é cortado: o que não couber rola a página. */
   @media (orientation: portrait) and (max-width: 600px) {
     #lobbyGrid { gap:8px; }
     #lobbyLado { flex-basis:104px; padding:10px 6px; }
     .btnImgLargo { aspect-ratio: 4.2; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
-    #cartaoMeusNumeros { min-height:64px; }
+    /* Cartão Meus Números em pé: a lateral é mais estreita, então o
+       cartão padrão (240/174) fica mais baixo (~65px) — a posição
+       encolhe um degrau e a linha discreta de partidas some (o modal
+       do Ranking mostra tudo); posição, pontos e vitórias ficam. */
+    #cartaoMeusNumeros .mnPos { font-size:17px; }
+    #cartaoMeusNumeros .mnPart { display:none; }
+    #cartaoMeusNumeros .mnEstreia { font-size:10.5px; line-height:1.3; }
   }
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
@@ -494,6 +514,44 @@
   }
   #apostaAvisoEspera { margin-top: 16px; }
   #apostaAvisoEntrada { margin-bottom: 12px; }
+  /* Título da sala de espera: o tamanho morava inline no HTML e passou
+     pra cá, pra compactação por altura (abaixo) poder reduzi-lo sem
+     precisar de !important. */
+  #telaEspera h1.logo { font-size: 32px; }
+  /* SALA DE ESPERA SEM ROLAGEM (pedido do Loy, 23:03, com print da sala
+     real dele cortando o "Sair da mesa"): em telas BAIXAS — a paisagem
+     do celular (412 e 400px) e os ~345px úteis do Chrome dele com a
+     barra de endereço visível — a sala reorganiza em DUAS COLUNAS
+     (permissão dele, 23:05): assentos à esquerda, ações à direita
+     (Copiar link · banner da aposta · Iniciar/Aguardando · Sair), com
+     tudo um degrau mais compacto, pra caber INTEIRA sem rolar. Em
+     telas altas a sala segue empilhada como sempre (os invólucros
+     #espColunas/#espAcoes são blocos comuns fora desta media query).
+     Estimativa do pior caso (anfitrião, 4 assentos, COM o banner da
+     aposta, info em 2 linhas): barra online ~28 + respiros do .wrap
+     18 + título 29 + código 31 + info 34 + coluna mais alta (ações:
+     39+8+36+8+39+8+39 = 177) ≈ 317px ≤ 345. A rolagem interna
+     (max-height + overflow-y) é só o último recurso, pra alturas
+     menores que ~345px. */
+  @media (max-height: 520px) {
+    #telaEspera {
+      max-width: 780px; padding: 8px 14px 10px;
+      max-height: calc(100vh - 30px); max-height: calc(100dvh - 30px);
+      overflow-y: auto;
+    }
+    #telaEspera h1.logo { font-size: 24px; }
+    #telaEspera .codigo { font-size: 26px; letter-spacing: 6px; }
+    #espInfo { margin-top: 2px; line-height: 1.3; }
+    #espColunas { display: flex; gap: 12px; align-items: stretch; margin-top: 8px; }
+    #espCardAssentos { flex: 1; min-width: 0; margin-top: 0; padding: 8px 10px; }
+    #espAcoes { flex: 0 0 264px; display: flex; flex-direction: column; gap: 8px; }
+    #espAcoes .mt, #espAcoes #apostaAvisoEspera { margin-top: 0; }
+    #telaEspera .assento { padding: 5px 2px; font-size: 15px; }
+    #telaEspera .assento .avatar.pq { width: 26px; height: 26px; font-size: 12px; }
+    #telaEspera .assento .avatar-emoji.pq { font-size: 15px; }
+    #telaEspera button { padding: 10px 12px; font-size: 15px; }
+    #apostaAvisoEspera { padding: 8px 10px; font-size: 16px; }
+  }
   /* Caixinha do acerto na tela de fim de partida */
   .apostaJogador { border-bottom:1px solid rgba(255,255,255,.12); padding:5px 0 9px; }
   .apostaJogador:last-child { border-bottom:none; }
@@ -1392,10 +1450,10 @@
       <button id="btnAbrirPerfil" type="button" class="btn-lado btnImg"><img src="btn-img-perfil.jpg" alt="Perfil"></button>
       <button id="btnRanking" type="button" class="btn-lado btnImg"><img src="btn-img-ranking.jpg" alt="Ranking"></button>
       <!-- Cartão MEUS NÚMEROS (escolha do Loy, 2026-12-12): fica no MEIO
-           da lateral (flex:1, entre o Ranking e o Instalar) com a
-           posição/pontos/vitórias DELE no ranking global, ao vivo.
-           Conteúdo renderizado por renderMeusNumeros(); tocar abre o
-           modal do Ranking. -->
+           da lateral, no TAMANHO PADRÃO dos outros botões (pedido dele,
+           23:04 — saiu o flex:1 que o esticava), com a posição/pontos/
+           vitórias DELE no ranking global, ao vivo. Conteúdo renderizado
+           por renderMeusNumeros(); tocar abre o modal do Ranking. -->
       <button id="cartaoMeusNumeros" type="button"></button>
       <!-- Instalar: na LATERAL, logo ACIMA do Ajuda (pedido do Loy,
            22:55) — mesmo tamanho dos outros botões da lateral; o texto
@@ -1433,17 +1491,25 @@
 
 <!-- ================= SALA DE ESPERA ================= -->
 <div id="telaEspera" class="wrap" style="display:none">
-  <h1 class="logo" style="font-size:32px">MESA</h1>
+  <h1 class="logo">MESA</h1>
   <div class="codigo" id="espCodigo">----</div>
   <p class="center pequeno" id="espInfo"></p>
-  <div class="cardbox">
-    <div id="espAssentos"></div>
+  <!-- Invólucros das DUAS COLUNAS em telas baixas (ver a media query
+       da sala de espera no CSS): #espCardAssentos à esquerda,
+       #espAcoes (Copiar · aposta · Iniciar · Sair) à direita. Em
+       telas altas são blocos comuns e tudo empilha como sempre. -->
+  <div id="espColunas">
+    <div class="cardbox" id="espCardAssentos">
+      <div id="espAssentos"></div>
+    </div>
+    <div id="espAcoes">
+      <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
+      <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
+      <div id="apostaAvisoEspera" class="apostaAviso" style="display:none"></div>
+      <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
+      <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
+    </div>
   </div>
-  <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
-  <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
-  <div id="apostaAvisoEspera" class="apostaAviso" style="display:none"></div>
-  <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
-  <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
 
 <!-- ================= FILA DA PARTIDA RÁPIDA ================= -->
@@ -1705,14 +1771,14 @@
     <div class="ajudaLista">
       <p class="instSecao">No iPhone</p>
       <p class="ajudaItem">1. Abra o Safari (tem que ser o Safari, não o Chrome)</p>
-      <p class="ajudaItem">2. Digite o endereço do jogo: <b>80streetrap-cpu.github.io/truco</b> e abra a página</p>
+      <p class="ajudaItem">2. Digite o endereço do jogo: <a class="instLink" href="https://80streetrap-cpu.github.io/truco/" target="_blank" rel="noopener">80streetrap-cpu.github.io/truco</a> e abra a página</p>
       <p class="ajudaItem">3. Toque no botão Compartilhar — o quadradinho com uma seta pra cima, na barra de baixo</p>
       <p class="ajudaItem">4. Na lista que abre, role pra baixo e toque em "Adicionar à Tela de Início"</p>
       <p class="ajudaItem">5. Confirme o nome Copo Sujo e toque em Adicionar (canto superior direito)</p>
       <p class="ajudaItem">6. Pronto: o ícone do Copo Sujo fica na tela inicial — é só abrir por ele, em tela cheia, sem a barra do Safari</p>
       <p class="ajudaItem"><i>Obs.: a tela inicial abre em pé ou deitado; na hora de jogar, vire o celular de lado que a mesa pede a tela deitada.</i></p>
       <p class="instSecao">No Android</p>
-      <p class="ajudaItem">1. Abra o Chrome e entre no endereço do jogo: <b>80streetrap-cpu.github.io/truco</b></p>
+      <p class="ajudaItem">1. Abra o Chrome e entre no endereço do jogo: <a class="instLink" href="https://80streetrap-cpu.github.io/truco/" target="_blank" rel="noopener">80streetrap-cpu.github.io/truco</a></p>
       <p class="ajudaItem">2. Toque nos três pontinhos (⋮) no canto superior direito</p>
       <p class="ajudaItem">3. Toque em "Instalar app" (se aparecer "Adicionar à tela inicial", é essa opção)</p>
       <p class="ajudaItem">4. Toque em Instalar/Confirmar</p>
