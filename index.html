@@ -355,6 +355,27 @@
     background: linear-gradient(180deg,#2fe07a,#1eb85a); box-shadow: 0 3px 0 #128c4a;
   }
   .btn-whats:active { transform: translateY(2px); box-shadow: 0 1px 0 #128c4a; }
+  /* Bloco 👀 AO VIVO da inicial (pedido do Loy, 2026-12-13): mora na
+     coluna central, LOGO ABAIXO do botão do grupo do WhatsApp, e só
+     aparece quando tem mesa rolando (quem liga/desliga é o
+     renderAoVivo; sem mesa ao vivo fica display:none e a inicial fica
+     exatamente como sempre foi). Um botão ▶ Assistir ao vivo por mesa
+     (numerado: Mesa 1, 2, 3…) e, embaixo de cada um, quem está
+     jogando + a variante, em letra menor. */
+  #blocoAoVivo {
+    background: rgba(0,0,0,.50); border: 2px solid rgba(201,162,39,.65);
+    border-radius: 14px; padding: 12px; text-align: center;
+  }
+  #blocoAoVivo .aoVivoTitulo { color:#ffd94d; font-size:17px; font-weight:800; letter-spacing:.4px; margin-bottom:10px; }
+  .aoVivoItem { margin-top:12px; }
+  .aoVivoItem:first-child { margin-top:0; }
+  .btn-aoVivo {
+    width:100%; padding:12px 10px; font-size:16px; font-weight:800; letter-spacing:.3px;
+    border-radius:12px; color:#fff; cursor:pointer; font-family:inherit; border:none;
+    background: linear-gradient(180deg,#39d353,#1f9d43); box-shadow: 0 3px 0 #14662c;
+  }
+  .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
+  .aoVivoQuem { margin-top:5px; font-size:13px; color:#e8e2d0; line-height:1.35; }
   /* Título de cada grupo do painel do Jogo Rápido dentro de uma
      BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
      botões, cantos arredondados, texto branco em negrito centralizado */
@@ -1744,6 +1765,15 @@
       <button id="btnAbrirCriar" type="button" class="btn-largo btnImg btnImgLargo"><img src="btn-img-criar.jpg" alt="Criar Mesa"></button>
       <button id="btnAbrirRapida" type="button" class="btn-largo btnImg btnImgLargo"><img src="btn-img-rapido.jpg" alt="Jogo Rápido"></button>
       <a id="btnGrupoWhats" class="btn-largo btnImg btnImgLargo" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener"><img src="btn-img-whats.jpg" alt="Grupo do WhatsApp"></a>
+      <!-- 👀 AO VIVO (pedido do Loy, 2026-12-13): "coloca embaixo de
+           grupo do WhatsApp" — bloco na coluna central, LOGO ABAIXO do
+           botão do grupo. Escondido por padrão; aparece SÓ quando tem
+           mesa rolando, com um botão ▶ Assistir ao vivo por mesa
+           (renderAoVivo pinta a lista em #aoVivoLista). -->
+      <div id="blocoAoVivo" style="display:none">
+        <div class="aoVivoTitulo">👀 AO VIVO</div>
+        <div id="aoVivoLista"></div>
+      </div>
       <div class="cardbox">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
@@ -2125,7 +2155,7 @@
       <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
-      <p class="ajudaItem"><b>👀 Assistir</b> — você vê a mesa sem ver a mão de ninguém.</p>
+      <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>🏁 Encerrar</b> — qualquer um pode encerrar a partida (pede confirmação).</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "Instalar" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
@@ -2395,6 +2425,7 @@ let modoEsp = false;     // estou assistindo a uma mesa de campeonato?
 let refEsp = null;       // ref SOMENTE LEITURA da mesa assistida
 let stEsp = null;        // snapshot da mesa assistida
 let espCodigo = null;    // código da mesa assistida
+let espOrigem = 'campeonato'; // de onde o espectador abriu: 'campeonato' = volta pro painel do campeonato; 'lobby' = volta pra tela inicial (bloco 👀 AO VIVO)
 let cobertaSel = false;  // próxima carta sai coberta?
 let ultimoToqueCarta = { id: null, ts: 0 }; // toque duplo na carta (2ª vaza+): 1º toque seleciona e abre a janela; 2º na mesma carta DENTRO dela = coberta
 const TOQUE_DUPLO_MS = 320; // janela do toque duplo: a jogada comum (2º toque na selecionada) só confirma FORA dela
@@ -2712,7 +2743,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); render(); });
   if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
@@ -2756,6 +2787,7 @@ $('btnCopiar').onclick = () => {
 $('btnSairEspera').onclick = sairDaMesa;
 $('btnSairFim').onclick = sairDaMesa;
 function sairDaMesa(){
+  if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo(); // saí da mesa: ela sai do 👀 AO VIVO do lobby na hora
   // Se a tela do código estiver contando (anfitrião saiu no meio), para tudo
   if (codigoTelaTimerId){ clearInterval(codigoTelaTimerId); codigoTelaTimerId = null; }
   codigoTelaAtiva = false;
@@ -4255,6 +4287,139 @@ function iniciarPresenca(){
     });
   });
 }
+
+/* ============================ AO VIVO (mesas rolando na inicial) ============================
+   Pedido do Loy (2026-12-13): "coloca uma opção na tela inicial para
+   assistir quem está jogando no momento; se tiver mais de uma mesa
+   rodando, coloca a opção assistir mesa um, dois, três, quatro ou o
+   tanto de mesa que estiver" — e o bloco vai "embaixo de grupo do
+   WhatsApp". O bloco 👀 AO VIVO (#blocoAoVivo) mora na coluna central
+   do lobby, logo abaixo do botão do grupo, e SÓ aparece quando tem
+   mesa rolando: um botão "▶ Assistir ao vivo · Mesa N" por mesa, com
+   quem está jogando + a variante embaixo de cada botão.
+
+   DADOS — nó reservado /mesas/_aovivo/{codigo} (mesmo truque do
+   _online/_ranking/_convites: as regras só liberam /mesas/{codigo}):
+   { variante:'mineiro'|'paulista', nomes:[nomes dos assentos, na
+   ordem], treinoBot, ts }.
+
+   QUEM ESCREVE: só jogador SENTADO e humano, a partir do fluxo da
+   própria mesa — verificarRegistroAoVivo roda na mesma corrente de
+   verificar* da assinarMesa. Com a partida ao vivo (phase em
+   playing|handEnd|gameEnd), grava quando os campos mudam ou a cada
+   +10s; onDisconnect().remove() apaga sozinho se o app fechar. A
+   fase saiu do conjunto ao vivo, a mesa sumiu ou o jogador saiu da
+   mesa (sairDaMesa) → o registro é apagado na hora. Mesa rápida só
+   com bots TAMBÉM registra (é mesa rolando de verdade; o treinoBot
+   deixa o lobby rotular "· treino").
+
+   QUEM LÊ: o lobby (iniciarAoVivo, assinado uma vez ao abrir a
+   página, igual à presença). Entrada com ts mais velho que 90s é
+   mesa morta: ignorada e apagada por quem vê (faxina, igual à do
+   _convites). A numeração Mesa 1, 2, 3… segue a ordem dos códigos
+   (ordenação estável — igual em todo aparelho).
+
+   O ESPECTADOR NUNCA ESCREVE AQUI: quem assiste não está sentado,
+   assinarMesa não é dele e verificarRegistroAoVivo nunca roda pra
+   ele — assistir não registra nada. */
+const AOVIVO_JANELA_MS = 90000;  // ts dentro de 90s = mesa viva pro lobby; mais velho = faxina
+const AOVIVO_MIN_MS = 10000;     // sem mudança nos campos, re-grava no máximo a cada 10s
+let aoVivoRegCodigo = '';        // código da mesa que ESTE aparelho está registrando ('' = nenhuma)
+let aoVivoRegChave = '';         // assinatura do último registro gravado (variante|nomes|treino)
+let aoVivoRegTs = 0;             // instante da última gravação deste aparelho
+let aoVivoMesas = [];            // mesas vivas pro bloco do lobby, já ordenadas por código
+
+function faseAoVivo(fase){ return fase === 'playing' || fase === 'handEnd' || fase === 'gameEnd'; }
+
+function removerRegistroAoVivo(){
+  if (!db || !aoVivoRegCodigo) return;
+  const cod = aoVivoRegCodigo;
+  aoVivoRegCodigo = ''; aoVivoRegChave = ''; aoVivoRegTs = 0;
+  db.ref('mesas/_aovivo/' + cod).remove().catch(() => {});
+}
+
+/* Mantém o registro da MINHA mesa em /mesas/_aovivo enquanto a
+   partida está ao vivo e eu estou sentado. Chamado a cada snapshot
+   da mesa, na corrente da assinarMesa. */
+function verificarRegistroAoVivo(){
+  if (!db) return;
+  const sentado = refMesa && meuCodigo && meuAssento !== null && meuAssento !== undefined;
+  if (!sentado || !st || !faseAoVivo(st.phase)){ removerRegistroAoVivo(); return; }
+  const nomes = [];
+  for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0');
+  if (meuCodigo === aoVivoRegCodigo && chave === aoVivoRegChave && Date.now() - aoVivoRegTs < AOVIVO_MIN_MS) return; // nada mudou e o registro está fresco: não escreve
+  aoVivoRegCodigo = meuCodigo; aoVivoRegChave = chave; aoVivoRegTs = Date.now();
+  const ref = db.ref('mesas/_aovivo/' + meuCodigo);
+  ref.onDisconnect().remove(); // (re)arma a limpeza: fechou o app, o registro some sozinho
+  ref.set({
+    variante: st.variant === 'paulista' ? 'paulista' : 'mineiro',
+    nomes: nomes,
+    treinoBot: !!st.treinoBot,
+    ts: aoVivoRegTs
+  }).catch(() => {});
+}
+
+/* Linha de quem está jogando, embaixo do botão da mesa:
+   2 pessoas: "Loy 244 × Dj — Mineiro" · 4 pessoas: "Loy 244, Dj,
+   Pedro e Bot — Paulista" · mesa de treino ganha o "· treino". */
+function textoQuemJogaAoVivo(m){
+  const nomes = m.nomes || [];
+  let quem;
+  if (nomes.length === 2) quem = nomes[0] + ' × ' + nomes[1];
+  else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+  else quem = nomes[0] || 'Mesa em andamento';
+  return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '');
+}
+
+function renderAoVivo(){
+  const bloco = $('blocoAoVivo');
+  if (!bloco) return;
+  const lista = $('aoVivoLista');
+  if (!aoVivoMesas.length){ bloco.style.display = 'none'; if (lista) lista.innerHTML = ''; return; }
+  let h = '';
+  aoVivoMesas.forEach((m, i) => {
+    h += '<div class="aoVivoItem">' +
+      '<button type="button" class="btn-aoVivo" data-aovivo="' + escHtml(m.codigo) + '">▶ Assistir ao vivo · Mesa ' + (i + 1) + '</button>' +
+      '<div class="aoVivoQuem">' + escHtml(textoQuemJogaAoVivo(m)) + '</div>' +
+    '</div>';
+  });
+  if (lista) lista.innerHTML = h;
+  bloco.style.display = 'block';
+}
+
+/* Assina /mesas/_aovivo uma vez, ao abrir a página (mesmo padrão da
+   presença): pinta o bloco do lobby a cada mudança e faxina os
+   registros presos (+90s sem bater). */
+function iniciarAoVivo(){
+  if (!db) return; // sem nuvem, o bloco simplesmente não aparece
+  db.ref('mesas/_aovivo').on('value', snap => {
+    const dados = snap.val() || {};
+    const agora = Date.now();
+    const vivas = [];
+    Object.keys(dados).forEach(cod => {
+      const e = dados[cod] || {};
+      if (agora - (e.ts || 0) > AOVIVO_JANELA_MS){
+        db.ref('mesas/_aovivo/' + cod).remove().catch(() => {}); // faxina do registro preso
+        return;
+      }
+      vivas.push({
+        codigo: cod,
+        variante: e.variante === 'paulista' ? 'paulista' : 'mineiro',
+        nomes: Array.isArray(e.nomes) ? e.nomes : [],
+        treinoBot: !!e.treinoBot
+      });
+    });
+    vivas.sort((a, b) => a.codigo < b.codigo ? -1 : (a.codigo > b.codigo ? 1 : 0)); // ordem estável dos códigos: Mesa 1, 2, 3… iguais em todo aparelho
+    aoVivoMesas = vivas;
+    renderAoVivo();
+  });
+  $('blocoAoVivo').addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-aovivo]') : null;
+    if (b && typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(b.getAttribute('data-aovivo'), 'lobby');
+  });
+}
+iniciarAoVivo();
 
 /* ============================ RANKING GLOBAL DA TURMA ============================
    Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
@@ -7050,10 +7215,13 @@ function sincronizarVivas(){
 
 /* Entrar como público: NÃO pede nome (quem está só de passagem também
    assiste), NÃO usa entrarNaMesa/assinarMesa — é outra assinatura, de
-   outro ref, com outro callback. */
-function assistirConfrontoCamp(codigo){
+   outro ref, com outro callback. `origem` diz pra onde a saída volta:
+   'campeonato' (padrão, botão ▶ do detalhe) reabre o painel do
+   campeonato; 'lobby' (bloco 👀 AO VIVO da inicial) volta pra inicial. */
+function assistirConfrontoCamp(codigo, origem){
   if (!exigirDb()) return;
   if (!codigo) return;
+  espOrigem = origem === 'lobby' ? 'lobby' : 'campeonato';
   $('modalCampeonato').style.display = 'none';
   modoEsp = true;
   espCodigo = codigo;
@@ -7072,16 +7240,23 @@ function assistirConfrontoCamp(codigo){
   render(); // a guarda do modoEsp mostra a tela do espectador enquanto o 1º snapshot não chega
 }
 
-/* Sair do público: desliga a assinatura, limpa o relógio e volta pro
-   painel do campeonato (o lobby continua atrás dele, intocado). */
+/* Sair do público: desliga a assinatura, limpa o relógio e volta pra
+   onde o espectador foi aberto (espOrigem): do campeonato, reabre o
+   painel dele (o lobby continua atrás, intocado); do lobby (👀 AO
+   VIVO), o render() já devolve pra tela inicial — sem painel nenhum.
+   A saída automática de "a mesa sumiu" passa por aqui também e
+   respeita a mesma origem. */
 function sairDoEspectador(){
   if (!modoEsp) return;
   if (refEsp){ refEsp.off(); refEsp = null; }
   if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
   stEsp = null; espCodigo = null; modoEsp = false;
+  const origem = espOrigem; espOrigem = 'campeonato';
   render();
-  renderCampeonato();
-  $('modalCampeonato').style.display = 'flex';
+  if (origem === 'campeonato'){
+    renderCampeonato();
+    $('modalCampeonato').style.display = 'flex';
+  }
 }
 $('btnSairEsp').onclick = sairDoEspectador;
 
