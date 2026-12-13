@@ -1065,10 +1065,10 @@
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
      dentro de #maoLinha — ver a regra #jogBaixo junto de #btnCoberta) */
 
-  /* ===== COLUNA LATERAL ESQUERDA DO JOGO: zoação + Falar =====
+  /* ===== COLUNA LATERAL ESQUERDA DO JOGO: zoação + alto-falante =====
      A COLUNA VOLTOU (pedido do Loy, 2026-12-12 — "coloca os emojis
      na lateral como era antes"): as 6 provocações ficam SEMPRE
-     visíveis, uma embaixo da outra, e o 🎤 Falar fecha a coluna, no
+     visíveis, uma embaixo da outra, e o 🔊 da voz fecha a coluna, no
      fim. O botão "Zoar" e o painel flutuante da rodada da tela limpa
      ACABARAM. Emojis no tamanho médio de sempre; o splash continua
      igual. A coluna é estreita (52px em left:6px): na tela do Loy
@@ -1089,19 +1089,25 @@
   #lateralJogo .ze { font-size: 20px; line-height: 1; }
   #lateralJogo .zt { font-size: 9px; font-weight: 700; line-height: 1.05; text-align: center; }
 
-  /* ===== FALAR POR ÁUDIO (botão 🎤 na lateral esquerda) =====
-     O microfone mora na #lateralJogo, no FIM da coluna (depois das
-     6 provocações), no mesmo formato delas (mas SEM data-zoa: ele
-     não é provocação).
-     Três estados no rótulo: 🎤 "Falar" (desligado), 🔴 "Ao vivo"
-     (WebRTC) e 🔴 "Conversando" (reserva em pedacinhos) — quem pinta
-     é o módulo de voz (atualizarBotaoVoz). */
-  #btnVozCancela { background: rgba(140,16,16,.7); }
-  #btnVoz.gravando { background: rgba(198,24,24,.92); animation: vozPulsa 1s ease-in-out infinite; }
-  @keyframes vozPulsa {
-    0%,100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 0 rgba(255,70,70,.55); }
-    50%     { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 8px rgba(255,70,70,0); }
+  /* ===== VOZ AUTOMÁTICA (botão do ALTO-FALANTE na lateral esquerda) =====
+     O controle da voz mora na #lateralJogo, no FIM da coluna (depois
+     das 6 provocações), no mesmo formato delas (mas SEM data-zoa:
+     ele não é provocação). Modelo novo (pedido do Loy, 2026-12-12):
+     a conversa liga SOZINHA em mesa com 2+ humanos e o botão virou
+     um ALTO-FALANTE: 🔊 "Som" (ligado) / 🔇 "Cortado" (não ouve os
+     outros E o próprio microfone pausa). O pontinho vermelho
+     (.vozPonto) aparece discreto no canto do botão quando a conversa
+     está AO VIVO de verdade — quem pinta é o módulo de voz
+     (atualizarBotaoVoz). Sem textos novos na tela de jogo. */
+  #btnVoz { position: relative; }
+  #btnVoz .vozPonto {
+    position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+    border-radius: 50%; background: #ff3b30; display: none;
+    box-shadow: 0 0 0 2px rgba(0,0,0,.45);
   }
+  #btnVoz.aoVivo .vozPonto { display: block; }
+  #btnVoz.cortado { opacity: .55; }
+  #btnVozCancela { background: rgba(140,16,16,.7); }
   /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
   #vozSelo {
     position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
@@ -1458,7 +1464,7 @@
   <!-- COLUNA LATERAL ESQUERDA DO JOGO (de volta a pedido do Loy,
        2026-12-12 — "coloca os emojis na lateral como era antes"):
        as 6 provocações SEMPRE visíveis, uma embaixo da outra, e o
-       🎤 Falar no FIM da coluna. Tocar numa provocação dispara na
+       🔊 da voz no FIM da coluna. Tocar numa provocação dispara na
        hora (grava `zoacao` no estado da mesa e o emoji aparece em
        tamanho médio na frente do monte/BARALHO, em todas as telas).
        O botão "Zoar" com o painel escondido ACABOU. -->
@@ -1469,11 +1475,13 @@
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
-    <!-- FALAR POR ÁUDIO: um toque ABRE o microfone (ao vivo, com
-         reserva em pedacinhos); outro toque fecha. SEM data-zoa de
-         propósito: a fiação da zoação só liga os [data-zoa] da
-         coluna, e o 🎤 não é provocação. -->
-    <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
+    <!-- VOZ AUTOMÁTICA: a conversa liga SOZINHA em mesa com 2+
+         humanos (ao vivo WebRTC, com reserva em pedacinhos); este
+         botão é o ALTO-FALANTE que corta som + microfone (🔊/🔇),
+         com o pontinho vermelho quando está ao vivo. SEM data-zoa
+         de propósito: a fiação da zoação só liga os [data-zoa] da
+         coluna, e o alto-falante não é provocação. -->
+    <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
@@ -1583,7 +1591,7 @@
       <p class="ajudaItem"><b>🔥 TRUCO!</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
-      <p class="ajudaItem"><b>🎤 Conversa</b> — toque no Falar e o microfone fica aberto pra conversar; toque de novo pra fechar.</p>
+      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha; o botão do alto-falante na lateral corta o som e o seu microfone.</p>
       <p class="ajudaItem"><b>😂 Botões da esquerda</b> — provocações pros outros jogadores.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
@@ -2132,7 +2140,7 @@ function entrarNaMesa(codigo){
 }
 
 function assinarMesa(){
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); render(); });
   if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
@@ -3413,7 +3421,7 @@ function renderAcoes(){
 
 function renderFim(){
   mostrarTela('fimJogo');
-  if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: o modo conversa 🎤 desliga sozinho e libera o microfone
+  if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: a conversa desliga sozinha e libera o microfone
   renderApostaFim();
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
@@ -3728,7 +3736,7 @@ function escHtml(s){
    zoar, no script principal) e TODAS as telas mostram o splash na
    frente do monte/BARALHO — o emoji vem do .ze do botão e o rótulo
    curto do .zt ("Chora!", "Corre!" etc.). ATENÇÃO: a fiação é só
-   pros botões [data-zoa] da coluna — o 🎤 da voz e o ✖ de cancelar
+   pros botões [data-zoa] da coluna — o 🔊 da voz e o ✖ de cancelar
    moram na mesma coluna, NÃO são zoação e têm os handlers próprios
    no módulo de voz. ===== */
 document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
@@ -3740,16 +3748,19 @@ document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
 </script>
 <script>
 /* ============================ FALAR POR ÁUDIO (modo conversa) ============================
-   Pedido do Loy (com o print do microfone do Clube do Truco): botão 🎤
-   na tela de jogo pra conversar com a mesa por ÁUDIO. Este módulo é o
-   MODO CONVERSA (pedacinhos): UM toque no 🎤 ABRE o microfone e ele
-   fica aberto; outro toque FECHA. Aberto, o app grava em CICLOS
+   Pedido do Loy (com o print do microfone do Clube do Truco): conversar
+   com a mesa por ÁUDIO. Este módulo é o MODO CONVERSA (pedacinhos):
+   a conversa é AUTOMÁTICA (pedido do Loy, 2026-12-12 — ver
+   verificarVozAutomatica): sentado numa mesa com pelo menos mais um
+   HUMANO, a voz liga SOZINHA (o ao vivo WebRTC tenta primeiro; este
+   modo é a reserva dele). Ligada, o app grava em CICLOS
    curtos automáticos (~2s):
    grava → envia o trecho → já começa o próximo ciclo, sem o jogador
    tocar em nada. O stream do microfone fica aberto o modo inteiro
-   (um MediaRecorder NOVO por ciclo). O botão mostra o estado: ligado
-   = 🔴 "Conversando" vermelho pulsante (toque pra parar); desligado
-   = 🎤 "Falar". Ao sair da mesa ou a partida acabar (tela de fim), o
+   (um MediaRecorder NOVO por ciclo). O controle é o botão do
+   ALTO-FALANTE na coluna lateral: 🔊 ligado (padrão) / 🔇 cortado
+   (não ouve os outros E o próprio microfone pausa — a escolha fica
+   lembrada no aparelho). Ao sair da mesa ou a partida acabar (tela de fim), o
    modo conversa DESLIGA SOZINHO: para a gravação e libera o
    microfone. Sem vazamento entre ciclos: cada ciclo tem seu recorder
    e seus chunks, e no desligar tudo é parado (recorder + trilhas).
@@ -3784,10 +3795,41 @@ let vozUltimoTs = 0;          // dedupe: maior ts já tratado
 const vozMeusTs = new Set();  // ts dos áudios que EU enviei (não me ouço)
 let vozPlayer = null;         // <audio> reutilizável
 let vozSeloTimer = null;
+/* ===== VOZ AUTOMÁTICA + ALTO-FALANTE (pedido do Loy, 2026-12-12) =====
+   vozCortada: o jogador cortou pelo alto-falante (🔇) — não ouve os
+   outros E o próprio microfone pausa. Fica LEMBRADA no aparelho
+   (localStorage) entre mesas e sessões. Cortada, a voz NÃO liga
+   sozinha (sem pedido de microfone surpresa): tocar no alto-falante
+   pra religar é o que tenta de novo.
+   vozMicNegado: a entrada automática pediu o microfone e o navegador
+   negou/bloqueou — a automática não insiste (nada de prompt a cada
+   mudança de estado); só o toque no alto-falante tenta outra vez.
+   vozAutoTentando: uma tentativa de entrada está em andamento
+   (getUserMedia pendente) — trava contra tentativas duplicadas. */
+let vozCortada = false;
+try { vozCortada = localStorage.getItem('truco_voz_cortada') === '1'; } catch(e) {}
+let vozMicNegado = false;
+let vozAutoTentando = false;
 
 /* Desbloqueio de áudio: o navegador só libera tocar som depois de um
    gesto — o primeiro toque em qualquer ponto cria o <audio>. */
 document.addEventListener('pointerdown', function(){ if (!vozPlayer) vozPlayer = new Audio(); }, { once: true });
+
+/* Desbloqueio da REPRODUÇÃO (política de autoplay): como a conversa
+   agora liga SOZINHA (sem o toque que antes abria o microfone), o som
+   dos outros pode nascer bloqueado até o primeiro toque. Qualquer
+   toque na tela tenta tocar de novo o que estiver pausado — os
+   <audio> dos pares do ao vivo e o player dos pedacinhos — sem pedir
+   gesto extra a ninguém: jogar cartas já é tocar na tela. */
+document.addEventListener('pointerdown', function(){
+  if (vozPlayer && vozPlayer.paused && vozPlayer.src){ const p = vozPlayer.play(); if (p && p.catch) p.catch(function(){}); }
+  if (typeof livePares !== 'undefined' && livePares){
+    Object.keys(livePares).forEach(dev => {
+      const el = livePares[dev] && livePares[dev].audioEl;
+      if (el && el.paused && el.srcObject){ const p = el.play(); if (p && p.catch) p.catch(function(){}); }
+    });
+  }
+});
 
 function mostrarSeloVoz(nome){
   const selo = $('vozSelo');
@@ -3799,6 +3841,7 @@ function mostrarSeloVoz(nome){
 }
 
 function tocarVoz(v){
+  if (vozCortada) return; // 🔇 cortado: não ouço os pedacinhos de ninguém
   if (!vozPlayer) vozPlayer = new Audio();
   try {
     vozPlayer.src = 'data:' + (v.mime || 'audio/webm') + ';base64,' + v.audio;
@@ -3838,19 +3881,105 @@ function pararTrilhasVoz(){
   if (vozStream){ vozStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); vozStream = null; }
 }
 
-/* Botão 🎤 conforme o estado da voz: AO VIVO (WebRTC) = 🔴 "Ao vivo";
-   pedacinhos (reserva ou navegador sem WebRTC) = 🔴 "Conversando" —
-   os dois vermelhos pulsantes; desligado = 🎤 "Falar". O ✖ não aparece:
-   quem para é o próprio 🎤. */
+/* Botão do ALTO-FALANTE conforme o estado: 🔊 "Som" = som ligado
+   (padrão); 🔇 "Cortado" = corte ativo (o botão fica apagado). O
+   pontinho vermelho (.aoVivo) aparece quando a conversa está DE
+   VERDADE no ar (ao vivo WebRTC ou pedacinhos) e o som está ligado.
+   O ✖ (btnVozCancela) não aparece nunca: quem corta/religa é o
+   próprio alto-falante. */
 function atualizarBotaoVoz(){
   const b = $('btnVoz'); if (!b) return;
   const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
   const ativo = aoVivo || vozConversa;
-  b.classList.toggle('gravando', ativo);
-  b.title = aoVivo ? 'Voz ao vivo ligada — toque pra desligar' : (vozConversa ? 'Microfone aberto — toque pra parar' : '');
-  const ze = b.querySelector('.ze'); if (ze) ze.textContent = ativo ? '🔴' : '🎤';
-  const txt = $('btnVozTxt'); if (txt) txt.textContent = aoVivo ? 'Ao vivo' : (vozConversa ? 'Conversando' : 'Falar');
+  b.classList.toggle('aoVivo', ativo && !vozCortada);
+  b.classList.toggle('cortado', vozCortada);
+  b.title = vozCortada ? 'Som cortado — toque pra religar a conversa' : 'Conversa ligada — toque pra cortar o som e seu microfone';
+  const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozCortada ? '🔇' : '🔊';
+  const txt = $('btnVozTxt'); if (txt) txt.textContent = vozCortada ? 'Cortado' : 'Som';
   const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
+}
+
+/* Aplica o corte nos DOIS sentidos, na hora, sem renegociar nada:
+   - ouvir: os <audio> dos pares do ao vivo ficam mudos e os
+     pedacinhos nem tocam (guarda em tocarVoz);
+   - falar: as trilhas do MEU microfone (stream do ao vivo ou dos
+     pedacinhos) são desabilitadas — trilha desabilitada manda
+     silêncio, então nada meu chega nos outros; nos pedacinhos o
+     enviarVoz também nem grava o envio.
+   Religar é o caminho inverso: instantâneo, sem reconectar. */
+function aplicarCorteVoz(){
+  [ (typeof liveStream !== 'undefined' ? liveStream : null), vozStream ].forEach(stream => {
+    if (stream) stream.getAudioTracks().forEach(t => { t.enabled = !vozCortada; });
+  });
+  if (typeof livePares !== 'undefined' && livePares){
+    Object.keys(livePares).forEach(dev => {
+      const par = livePares[dev];
+      if (par && par.audioEl) par.audioEl.muted = vozCortada;
+    });
+  }
+  atualizarBotaoVoz();
+}
+
+/* ===== GATILHO AUTOMÁTICO DA CONVERSA =====
+   Chamado a cada mudança de estado da mesa (listener do assinarMesa)
+   e na religação pelo alto-falante. Liga a voz SOZINHA quando: estou
+   SENTADO (espectador nunca entra — ele nem assina a mesa), existe
+   pelo menos mais um HUMANO sentado (mesa só com robô = nem tenta,
+   nem pede microfone), o som NÃO está cortado pelo alto-falante e o
+   microfone não foi negado numa tentativa automática anterior.
+   A máquina é a de sempre: ao vivo (WebRTC) primeiro, pedacinhos de
+   reserva — só mudou o gatilho. */
+function verificarVozAutomatica(){
+  if (vozCortada || vozMicNegado || vozAutoTentando) return;
+  if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
+  if (vozConversa) return;
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (typeof temOutroHumanoSentadoLive !== 'function' || !temOutroHumanoSentadoLive()) return;
+  iniciarVozAutomatica(false);
+}
+
+/* Tenta ligar a conversa. manual=true quando veio do toque no
+   alto-falante (religar): aí o pedido de microfone PODE aparecer e
+   uma negação mostra o aviso de sempre. Na automática (manual=false)
+   a negação é silenciosa: marca vozMicNegado e a voz fica desligada
+   até o toque no alto-falante tentar de novo. */
+function iniciarVozAutomatica(manual){
+  if (vozAutoTentando) return;
+  if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
+  if (vozConversa) return;
+  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    if (manual) alert('Seu navegador não deixa gravar áudio aqui 🎤');
+    return;
+  }
+  vozAutoTentando = true;
+  if (typeof construtorRTC === 'function' && construtorRTC()){ entrarVozLive(!manual); return; }
+  iniciarPedacinhosDireto(!manual);
+}
+
+/* Toque no ALTO-FALANTE: corta ou religa a conversa.
+   Cortar: som + microfone pausam na hora (aplicarCorteVoz) e a
+   escolha fica lembrada no aparelho. Religar: desfaz o corte e, se
+   a conversa não estiver no ar, tenta ligar de novo — agora com o
+   toque, o pedido de permissão pode aparecer.
+   Caso especial (microfone NEGADO antes): a voz está desligada sem
+   corte nenhum — tocar no alto-falante é a nova tentativa, não um
+   corte (senão o jogador nunca conseguiria religar).
+   A máquina NÃO é desligada no corte: religar é instantâneo, sem
+   reconectar com ninguém. */
+function alternarCorteVoz(){
+  const ativa = ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) || vozConversa;
+  if (!vozCortada && !ativa && vozMicNegado){
+    vozMicNegado = false;
+    iniciarVozAutomatica(true);
+    return;
+  }
+  vozCortada = !vozCortada;
+  try { localStorage.setItem('truco_voz_cortada', vozCortada ? '1' : '0'); } catch(e) {}
+  if (vozCortada){ aplicarCorteVoz(); return; }
+  vozMicNegado = false; // religou: uma negação antiga não bloqueia mais
+  aplicarCorteVoz();
+  if (typeof temOutroHumanoSentadoLive === 'function' && temOutroHumanoSentadoLive()) iniciarVozAutomatica(true);
 }
 
 /* Começa um ciclo de gravação do modo conversa: um MediaRecorder NOVO
@@ -3888,22 +4017,12 @@ function encerrarCicloConversa(){
   if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} }
 }
 
-/* Desligar pelo 🎤: fecha o modo conversa — o trecho parcial do ciclo
-   atual AINDA é enviado (o onstop cuida) e o microfone é liberado. */
-function desligarConversaVoz(){
-  vozConversa = false;
-  if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
-  atualizarBotaoVoz();
-  const rec = vozRec;
-  if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} } // onstop: envia o parcial e libera as trilhas
-  else { vozGravando = false; pararTrilhasVoz(); }
-}
-
 /* Desligamento FORÇADO (sair da mesa, fim da partida, ✖): para tudo
    SEM enviar — modo conversa, ciclo atual e microfone. Idempotente. */
 function cancelarGravacaoVoz(){
   if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
   vozConversa = false;
+  vozAutoTentando = false; // teardown no meio de uma tentativa: a trava da automática não fica presa
   if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
   vozChunks = [];
   const rec = vozRec; vozRec = null;
@@ -3913,30 +4032,26 @@ function cancelarGravacaoVoz(){
   atualizarBotaoVoz();
 }
 
-/* 🎤 Falar: um toque LIGA a voz — primeiro tenta o AO VIVO (WebRTC,
-   seção abaixo); sem WebRTC neste navegador, vai direto pros
-   pedacinhos. Outro toque DESLIGA tudo (ao vivo ou pedacinhos). */
-async function alternarGravacaoVoz(){
-  if (typeof vozLiveAtivo !== 'undefined' && vozLiveAtivo){ sairVozLive(); return; }
-  if (vozConversa){ desligarConversaVoz(); return; }
-  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
-  }
-  if (typeof construtorRTC === 'function' && construtorRTC()){ entrarVozLive(); return; }
-  iniciarPedacinhosDireto();
-}
-
-/* Pedacinhos DIRETO (fluxo original do 🎤): usado quando o navegador
-   não tem WebRTC. A reserva automática do ao vivo NÃO passa por aqui —
-   ela reaproveita o microfone já aberto (cairParaPedacinhosLive). */
-async function iniciarPedacinhosDireto(){
+/* Pedacinhos DIRETO: usado quando o navegador não tem WebRTC (a
+   reserva automática do ao vivo NÃO passa por aqui — ela reaproveita
+   o microfone já aberto, cairParaPedacinhosLive). silencioso=true é
+   a entrada AUTOMÁTICA: microfone negado não mostra aviso nem
+   insiste — marca vozMicNegado e só o alto-falante tenta de novo. */
+async function iniciarPedacinhosDireto(silencioso){
   if (typeof MediaRecorder === 'undefined'){
-    alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
+    vozAutoTentando = false;
+    if (!silencioso) alert('Seu navegador não deixa gravar áudio aqui 🎤');
+    return;
   }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch(e){ alert('Permita o microfone pra falar 🎤'); return; }
+  catch(e){
+    vozAutoTentando = false;
+    if (silencioso){ vozMicNegado = true; atualizarBotaoVoz(); }
+    else alert('Permita o microfone pra falar 🎤');
+    return;
+  }
+  vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
      nesse caso não abre nada e libera o microfone na hora. */
   if (!refMesa || meuAssento === null || meuAssento === undefined){
@@ -3944,12 +4059,13 @@ async function iniciarPedacinhosDireto(){
   }
   vozStream = stream;
   vozConversa = true;
-  atualizarBotaoVoz();
+  aplicarCorteVoz(); // nasce já respeitando o alto-falante (trilhas + botão)
   iniciarCicloConversa();
 }
 
 /* Converte pra base64, grava em /mesas/{codigo}/voz/{ts} e poda pros 5 */
 function enviarVoz(blob, mime){
+  if (vozCortada) return; // 🔇 cortado: meu microfone está pausado — nada sai daqui
   if (!refMesa || !blob || !blob.size) return;
   const fr = new FileReader();
   fr.onload = () => {
@@ -3978,12 +4094,13 @@ function podarVoz(){
   }).catch(function(){});
 }
 
-$('btnVoz').onclick = () => { alternarGravacaoVoz(); };
+$('btnVoz').onclick = () => { alternarCorteVoz(); };
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
+try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava lembrado, o botão já abre 🔇
 
 /* ============================ VOZ AO VIVO (WebRTC) ============================
    Pedido do Loy (2026-12-12, 20:00): conversa AO VIVO estilo ligação
-   (atraso alvo < 0,5s) no lugar de esperar os pedacinhos. O 🎤 tenta
+   (atraso alvo < 0,5s) no lugar de esperar os pedacinhos. A entrada automática tenta
    PRIMEIRO o ao vivo; o modo conversa de pedacinhos (seção anterior)
    continua existindo como RESERVA AUTOMÁTICA: se não houver par
    possível ou TODOS os pares caírem, o botão cai pros pedacinhos
@@ -3993,7 +4110,7 @@ $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
    TOPOLOGIA: malha (mesh) entre os jogadores HUMANOS SENTADOS que
    entraram na sala de voz — 2P: 1 conexão; 4P: cada um se conecta
    aos outros 3 (RTCPeerConnection direto entre os aparelhos). Bot
-   não entra (não tem aparelho nem aperta o 🎤); espectador continua
+   não entra (não tem aparelho); espectador continua
    sem voz (não tem botão nem listener).
 
    SALA E SINALIZAÇÃO — tudo DENTRO do nó da mesa (as regras do RTDB
@@ -4031,7 +4148,7 @@ $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
    só adiciono minhas trilhas às conexões; quem toca é o <audio>
    de quem me ouve, no aparelho dele.
 
-   LIMPEZA: desligar no 🎤, sair da mesa ou fim da partida (tudo via
+   LIMPEZA: sair da mesa ou fim da partida (tudo via
    sairVozLive/cancelarGravacaoVoz) fecha todas as conexões, para as
    trilhas, apaga minha presença e minhas sinalizações e desliga
    todos os listeners — sem ouvinte vazado ao trocar de mesa. */
@@ -4076,14 +4193,23 @@ function temOutroHumanoSentadoLive(){
 
 /* Entrar na sala de voz ao vivo: abre o microfone (uma vez, com os
    tratamentos de áudio), publica minha presença e passa a escutar a
-   sala — os pares nascem da reconciliação com quem estiver nela. */
-async function entrarVozLive(){
-  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+   sala — os pares nascem da reconciliação com quem estiver nela.
+   Quem chama é o GATILHO AUTOMÁTICO (verificarVozAutomatica):
+   silencioso=true = entrada automática, microfone negado NÃO mostra
+   aviso — marca vozMicNegado e só o alto-falante tenta de novo. */
+async function entrarVozLive(silencioso){
+  if (!refMesa || meuAssento === null || meuAssento === undefined){ vozAutoTentando = false; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ vozAutoTentando = false; return; }
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  } catch(e){ alert('Permita o microfone pra falar 🎤'); return; }
+  } catch(e){
+    vozAutoTentando = false;
+    if (silencioso){ vozMicNegado = true; atualizarBotaoVoz(); }
+    else alert('Permita o microfone pra falar 🎤');
+    return;
+  }
+  vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
      nesse caso não abre nada e libera o microfone na hora. */
   if (!refMesa || meuAssento === null || meuAssento === undefined){
@@ -4101,7 +4227,7 @@ async function entrarVozLive(){
   liveSalaRef = refMesa.child('vozLive');
   liveSalaOuvinte = snap => { reconciliarParesLive(snap ? snap.val() : null); };
   liveSalaRef.on('value', liveSalaOuvinte);
-  atualizarBotaoVoz();
+  aplicarCorteVoz(); // o stream nasce já respeitando o alto-falante (trilha + botão + ponto)
   /* Sem NENHUM outro humano sentado, par ao vivo é impossível:
      cai direto pros pedacinhos (o microfone segue aberto). */
   if (st && !temOutroHumanoSentadoLive()) cairParaPedacinhosLive();
@@ -4158,6 +4284,7 @@ function criarParLive(dev){
     if (!par.audioEl){
       par.audioEl = document.createElement('audio');
       par.audioEl.autoplay = true;
+      par.audioEl.muted = vozCortada; // nasce já respeitando o alto-falante
       par.audioEl.style.display = 'none';
       document.body.appendChild(par.audioEl);
     }
@@ -4382,10 +4509,13 @@ function encerrarEstruturasLive(apagarSinais){
   }
 }
 
-/* Sair da voz ao vivo (🎤, sair da mesa, fim da partida): fecha TUDO
-   e libera o microfone. Idempotente. */
+/* Sair da voz ao vivo (sair da mesa, fim da partida, teardown):
+   fecha TUDO e libera o microfone. Idempotente. O corte do
+   alto-falante NÃO passa por aqui — cortar é só mutar os dois
+   sentidos (aplicarCorteVoz), a sala continua montada. */
 function sairVozLive(){
   vozLiveAtivo = false;
+  vozAutoTentando = false;
   encerrarEstruturasLive(true);
   if (liveStream){
     liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
@@ -4400,6 +4530,7 @@ function sairVozLive(){
 function cairParaPedacinhosLive(){
   if (!vozLiveAtivo) return;
   vozLiveAtivo = false;
+  vozAutoTentando = false;
   encerrarEstruturasLive(true);
   const stream = liveStream; liveStream = null;
   if (stream && typeof MediaRecorder !== 'undefined'){
