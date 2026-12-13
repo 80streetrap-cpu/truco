@@ -102,12 +102,35 @@
   .row { display: flex; gap: 10px; } .row > * { flex: 1; }
   .mt { margin-top: 12px; } .center { text-align: center; }
   #fbAviso { display:none; background:#7a5200; color:#ffe9a8; text-align:center; font-size:13px; padding:8px 10px; }
-  /* Barrinha de presença: faixa fina no TOPO de tudo (lobby, espera, jogo
-     e fim) — fica no fluxo da página, acima das telas, sem cobrir nada. */
+  /* Barrinha de presença: faixa fina no TOPO de tudo (lobby, espera,
+     fila, código e fim) — fica no fluxo da página, acima das telas,
+     sem cobrir nada. NA MESA (jogo/espectador) ela SOME — pedido do
+     Loy, 2026-12-13: o avatar do parceiro de cima cobria o texto no
+     meio da faixa. Quem mostra a contagem na mesa é a pílula
+     .onlinePilula, logo acima da caixinha do Tento. A barra some via
+     visibility (NÃO display): a CAIXA continua ocupando os ~27px no
+     fluxo, então NENHUMA medida da mesa muda — o Tento fica
+     pixel a pixel onde estava e a pílula mora justamente nessa
+     faixa invisível, sem cobrir mesa nem SAIR. */
   #barraOnline {
     display:none; text-align:center; font-size:13px; font-weight:700; color:#c8f7d4;
     background: rgba(0,0,0,.38); border-bottom: 1px solid rgba(255,255,255,.14);
     padding: 5px 10px; letter-spacing:.2px;
+  }
+  body.naMesa #barraOnline { visibility: hidden; }
+  /* PÍLULA DE ONLINE DA MESA (pedido do Loy, 2026-12-13): "🟢 N
+     online" compacta, alinhada à borda direita da caixinha do Tento
+     (right:8px, como ela) e colada ACIMA dela: bottom:100% encosta
+     a base da pílula no topo da tela do jogo/espectador — que é
+     exatamente o rodapé da faixa da barra (invisível na mesa) — e o
+     Tento, em top:5px, fica 5px abaixo da pílula, sem encostar.
+     Altura ~19px < os ~27px da faixa: não vaza pro topo da tela. */
+  .onlinePilula {
+    position:absolute; right:8px; bottom:100%; z-index:41; display:none;
+    background: rgba(0,0,0,.55); color:#c8f7d4; border:1px solid rgba(255,255,255,.25);
+    font-size:11px; font-weight:700; letter-spacing:.2px; line-height:1;
+    padding:3px 9px; border-radius:999px; white-space:nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
   }
   /* Ranking global (atrás do botão 🏆 Ranking do lobby, abre num modal):
      linhas curtas medalha/nome à esquerda, pontos em destaque + vitórias */
@@ -1308,6 +1331,18 @@
      pontinho; mora no fim do cartão de assentos da espera. */
   #btnVozEspera { width: 100%; margin-top: 8px; }
   #btnVozCancela { background: rgba(140,16,16,.7); }
+  /* SOM + VOLUME LADO A LADO no fim da coluna do jogo (pedido do
+     Loy, 2026-12-13): os dois botões saem da pilha vertical e viram
+     UMA fileira horizontal de 108px (2 × 52px + gap de 4) — cada um
+     mantém o tamanho/rosto de sempre (ícone com o rotulozinho
+     embaixo), e a coluna fica UMA posição mais baixa no total, o
+     que ajuda nas telas baixas. O contêiner é transparente pro
+     toque (só os botões recebem), igual ao resto da coluna. A
+     fileira avança até x≈114px no canto inferior esquerdo — região
+     de feltro livre: a fileira da mão é centrada no espaço livre e
+     começa bem à direita disso, e a perna da mesa também. */
+  #vozLinha { display: flex; gap: 4px; width: 108px; pointer-events: none; }
+  #vozLinha button { flex: 1 1 0; width: auto; }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
      Volume LADO A LADO — a linha tem a mesma altura de quando era
@@ -1318,14 +1353,16 @@
   /* Painelzinho do volume: slider horizontal + a porcentagem, no
      mesmo padrão visual do painel de sinais (fundo escuro, borda
      dourada). COLADO NOS BOTÕES DE VOZ (pedido do Loy, 2026-12-13):
-     no JOGO ele encosta na coluna lateral (left:66px, bottom:12px,
-     como o dos sinais — a coluna termina nos botões Som/Volume);
+     no JOGO ele encosta na fileira Som/Volume — com os dois LADO A
+     LADO a fileira vai até x≈114px, então o painel abre em
+     left:120px, bottom:12px (o painel de SINAIS continua em 66px,
+     porque o 🤫 Sinais segue na coluna de 52px);
      na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
-    position: fixed; left: 66px; bottom: 12px; z-index: 85;
+    position: fixed; left: 120px; bottom: 12px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -1724,6 +1761,10 @@
 
 <!-- ================= JOGO ================= -->
 <div id="telaJogo">
+  <!-- Pílula de ONLINE da mesa (pedido do Loy, 2026-12-13): fica
+       ACIMA da caixinha do Tento, na faixa onde a barrinha do topo
+       some na mesa — quem pinta é o listener da presença. -->
+  <div class="onlinePilula" id="onlinePilula"></div>
   <!-- Caixinha TENTO (modelo do print): valor da mão no topo, NÓS preto ×
        ELES vermelho, bolinhas das vazas embaixo de cada placar -->
   <div class="tentoBox" id="tentoBox">
@@ -1817,6 +1858,10 @@
          mandou e do PARCEIRO dele. SEM data-zoa de propósito: sinal
          não é provocação pública. -->
     <button type="button" id="btnSinal" style="display:none"><span class="ze">🤫</span><span class="zt">Sinais</span></button>
+    <!-- SOM + VOLUME LADO A LADO (pedido do Loy, 2026-12-13): os
+         dois fecham a coluna numa fileira horizontal (#vozLinha) —
+         🔊 Som à esquerda, 🎚️ Volume à direita, juntinhos. -->
+    <div id="vozLinha">
     <!-- VOZ AUTOMÁTICA: a conversa liga SOZINHA em mesa com 2+
          humanos (ao vivo WebRTC, com reserva em pedacinhos); este
          botão é o ALTO-FALANTE que corta som + microfone (🔊/🔇),
@@ -1825,11 +1870,12 @@
          coluna, e o alto-falante não é provocação. -->
     <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
     <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): botão 🎚️
-         logo depois do alto-falante; tocar abre o #volumePainel
-         (slider) encostado na coluna. Só regula quanto ELE ouve os
+         ao lado do alto-falante; tocar abre o #volumePainel
+         (slider) encostado na fileira. Só regula quanto ELE ouve os
          outros — microfone e corte (🔊/🔇) não mudam. SEM data-zoa
          de propósito, igual ao alto-falante. -->
     <button type="button" id="btnVolume"><span class="ze">🎚️</span><span class="zt">Volume</span></button>
+    </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
@@ -1871,6 +1917,9 @@
     <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
     <div id="espSelo">👀 Assistindo</div>
   </div>
+  <!-- Pílula de ONLINE do espectador: gêmea da do jogo, acima da
+       caixinha do Tento dele (o listener da presença pinta as duas) -->
+  <div class="onlinePilula" id="espOnlinePilula"></div>
   <!-- Caixinha TENTO do público: mesmo modelo do jogo (dupla A no preto,
        dupla B no vermelho, bolinhas das vazas) -->
   <div class="tentoBox" id="espTentoBox">
@@ -4046,7 +4095,11 @@ $('btnZerarAposta').onclick = () => {
 };
 
 /* ============================ PRESENÇA (quantas pessoas online) ============================
-   Barrinha fina no topo de TODAS as telas: "🟢 X pessoas online agora".
+   Barrinha fina no topo das telas fora da mesa: "🟢 X pessoas online
+   agora". NA MESA (jogo/espectador) a barrinha fica invisível e a
+   contagem aparece nas pílulas .onlinePilula, acima da caixinha do
+   Tento (pedido do Loy, 2026-12-13) — o listener abaixo pinta os
+   três lugares com o mesmo número.
    Cada aparelho se registra num nó reservado dentro de /mesas —
    /mesas/_online/{deviceId} — porque as regras publicadas do banco só
    liberam leitura/escrita em /mesas/{codigo} (e "_online" entra como um
@@ -4083,6 +4136,14 @@ function iniciarPresenca(){
     const barra = $('barraOnline');
     barra.style.display = 'block';
     barra.textContent = online === 1 ? '🟢 1 pessoa online agora' : '🟢 ' + online + ' pessoas online agora';
+    // Pílulas da MESA (jogo/espectador): na mesa a barrinha do topo
+    // some (o avatar do parceiro cobria o texto) e a contagem mora
+    // nelas, acima da caixinha do Tento — texto curto pra caber.
+    const txtPilula = online === 1 ? '🟢 1 online' : '🟢 ' + online + ' online';
+    ['onlinePilula', 'espOnlinePilula'].forEach(pid => {
+      const p = $(pid);
+      if (p){ p.style.display = 'block'; p.textContent = txtPilula; }
+    });
   });
 }
 
