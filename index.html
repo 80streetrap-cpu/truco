@@ -13,9 +13,11 @@
   /* Escala da MESA: o JS (atualizarEscalaMesa) grava aqui a largura de
      referência; TODOS os tamanhos de carta derivam destas variáveis —
      carta nunca mais descasa da mesa (foi o bug do print do Loy: cartas
-     gigantes com a mesa pequena). ATENÇÃO: a referência é a largura
-     PRÉ-AUMENTO da mesa (fórmula antiga, ver larguraVirtualMesa) — a
-     mesa cresceu, mas as cartas ficam no tamanho absoluto de hoje. */
+     gigantes com a mesa pequena). A referência continua sendo a largura
+     PRÉ-AUMENTO da mesa (fórmula antiga, ver larguraVirtualMesa); o que
+     mudou (pedido do Loy, 2026-12-12, modelo do print do Clube) são as
+     FRAÇÕES: cartas MAIS QUADRADAS (proporção ~0,93 largura:altura) e a
+     carta da mão MAIOR (~.23 da referência ≈ 85px na tela dele). */
   :root { --tampoW: 340px; --tampoWEsp: 320px; }
   body {
     font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -587,25 +589,27 @@
     text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
     text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
   }
-  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: calc(var(--tampoW) * .016); }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .088); border-radius: calc(var(--tampoW) * .016); }
   #espViraBox { left: calc(38% - var(--tampoWEsp) * .157); }
-  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: calc(var(--tampoWEsp) * .016); }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .088); border-radius: calc(var(--tampoWEsp) * .016); }
   #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
-  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .046); }
-  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .05); }
-  /* Carta JOGADA amarrada à mesa: 14% da largura do tampo (regra do Loy:
-     ~13–15%). A carta preenche o slot; as fontes acompanham a escala.
+  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .034); }
+  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .044); }
+  /* Carta JOGADA amarrada à mesa: ~82% da largura da carta da mão
+     (.189 da referência) e na MESMA proporção quase quadrada (~0,93)
+     — a altura fica .203 porque .189/0,93 = .203. A carta preenche o
+     slot; as fontes acompanham a nova largura (×~1,35).
      SEM PONTILHADO (pedido do Loy, 2026-12-12): o espaço vazio não
      desenha NADA — a carta jogada aparece direto sobre o tampo. */
-  .slot { position:absolute; width: calc(var(--tampoW) * .14); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: none; display:flex; align-items:center; justify-content:center; }
-  #espCentro .slot { width: calc(var(--tampoWEsp) * .14); height: calc(var(--tampoWEsp) * .203); border-radius: calc(var(--tampoWEsp) * .02); }
+  .slot { position:absolute; width: calc(var(--tampoW) * .189); height: calc(var(--tampoW) * .203); border-radius: calc(var(--tampoW) * .02); border: none; display:flex; align-items:center; justify-content:center; }
+  #espCentro .slot { width: calc(var(--tampoWEsp) * .189); height: calc(var(--tampoWEsp) * .203); border-radius: calc(var(--tampoWEsp) * .02); }
   .slot .carta { width: 100%; height: 100%; }
-  #centro .carta .v { font-size: calc(var(--tampoW) * .052); top: calc(var(--tampoW) * .01); left: calc(var(--tampoW) * .014); }
-  #centro .carta .n { font-size: calc(var(--tampoW) * .04); top: calc(var(--tampoW) * .06); left: calc(var(--tampoW) * .014); }
-  #centro .carta .big { font-size: calc(var(--tampoW) * .086); right: calc(var(--tampoW) * .012); }
-  #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .052); top: calc(var(--tampoWEsp) * .01); left: calc(var(--tampoWEsp) * .014); }
-  #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .04); top: calc(var(--tampoWEsp) * .06); left: calc(var(--tampoWEsp) * .014); }
-  #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .086); right: calc(var(--tampoWEsp) * .012); }
+  #centro .carta .v { font-size: calc(var(--tampoW) * .07); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .018); }
+  #centro .carta .n { font-size: calc(var(--tampoW) * .054); top: calc(var(--tampoW) * .08); left: calc(var(--tampoW) * .018); }
+  #centro .carta .big { font-size: calc(var(--tampoW) * .116); right: calc(var(--tampoW) * .016); }
+  #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .07); top: calc(var(--tampoWEsp) * .012); left: calc(var(--tampoWEsp) * .018); }
+  #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .054); top: calc(var(--tampoWEsp) * .08); left: calc(var(--tampoWEsp) * .018); }
+  #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .116); right: calc(var(--tampoWEsp) * .016); }
   /* Posições DENTRO do #centro (a caixa do losango interno): os % são
      calculados pra o centro da carta cair nas coordenadas do tampo da
      foto — baixo (50%,63,6%), topo (50%,25,9%), esq (31%,44,7%),
@@ -626,7 +630,7 @@
 
   /* ===== CARTAS (CSS puro) ===== */
   .carta {
-    width: 62px; height: 90px; border-radius: 9px; background: #fdfdf8; color:#161616;
+    width: 62px; height: 67px; border-radius: 9px; background: #fdfdf8; color:#161616;
     position: relative; flex: 0 0 auto; user-select:none;
     box-shadow: 0 2px 6px rgba(0,0,0,.35); font-weight: 800;
   }
@@ -642,16 +646,21 @@
     background-repeat: no-repeat;
     border: 2px solid #c9a227;
   }
-  .carta.mini { width: 24px; height: 34px; border-radius: 4px; border-width: 2px; }
-  /* Leque de versos dos outros jogadores: também amarrado à mesa (6%). */
-  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .087); border-radius: calc(var(--tampoW) * .012); }
-  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .087); border-radius: calc(var(--tampoWEsp) * .012); }
-  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .09); }
-  #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .09); }
+  .carta.mini { width: 24px; height: 26px; border-radius: 4px; border-width: 2px; }
+  /* Leque de versos dos outros jogadores: também amarrado à mesa (6% de
+     largura; altura na proporção nova ~0,93: .06/0,93 ≈ .065). */
+  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .06); height: calc(var(--tampoW) * .065); border-radius: calc(var(--tampoW) * .012); }
+  #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .06); height: calc(var(--tampoWEsp) * .065); border-radius: calc(var(--tampoWEsp) * .012); }
+  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .068); }
+  #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .068); }
   .carta.coberta { transform: rotate(180deg); }
-  /* Minha mão amarrada à mesa: cada carta = 17% da largura do tampo
-     (regra do Loy: ~16–18%, ≈1/6 da mesa, como no print). */
-  #minhaMao { display:flex; justify-content:center; gap:10px; margin-top:0; min-height: calc(var(--tampoW) * .254); align-items:flex-start; }
+  /* Minha mão amarrada à mesa: cada carta = 23% da largura de
+     referência (≈85px na tela do Loy, o tamanho das cartas do print
+     do Clube) e QUASE QUADRADA (proporção ~0,93: altura .23/0,93
+     ≈ .247). As cartas ficam SOBREPOSTAS em leque (ver a regra do
+     margin-left negativo junto das cartas da mão): a fileira inteira
+     ocupa MENOS largura que as 3 cartas antigas lado a lado. */
+  #minhaMao { display:flex; justify-content:center; gap:0; margin-top:0; min-height: calc(var(--tampoW) * .254); align-items:flex-start; }
   /* FAIXA INFERIOR DO JOGADOR: meu bloco (avatar + nome), botão ENCOBERTA e
      minhas cartas, LADO A LADO no fluxo, com espaçamento real — nada absoluto
      por cima de nada. O #jogBaixo saiu de dentro da mesa (onde pendurava sobre
@@ -689,10 +698,25 @@
     box-shadow:0 0 0 3px rgba(255,138,61,.5), 0 6px 16px rgba(0,0,0,.45);
   }
   #btnCoberta.desabilitado { opacity:.45; filter:grayscale(.75); }
-  #minhaMao .carta { width: calc(var(--tampoW) * .17); height: calc(var(--tampoW) * .246); border-radius: calc(var(--tampoW) * .026); cursor:pointer; transition: transform .12s; }
-  #minhaMao .carta .v { font-size: calc(var(--tampoW) * .068); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .018); }
-  #minhaMao .carta .n { font-size: calc(var(--tampoW) * .05); top: calc(var(--tampoW) * .08); left: calc(var(--tampoW) * .018); }
-  #minhaMao .carta .big { font-size: calc(var(--tampoW) * .11); right: calc(var(--tampoW) * .016); bottom: calc(var(--tampoW) * .006); }
+  #minhaMao .carta { width: calc(var(--tampoW) * .23); height: calc(var(--tampoW) * .247); border-radius: calc(var(--tampoW) * .03); cursor:pointer; transition: transform .12s; }
+  #minhaMao .carta .v { font-size: calc(var(--tampoW) * .088); top: calc(var(--tampoW) * .014); left: calc(var(--tampoW) * .022); }
+  #minhaMao .carta .n { font-size: calc(var(--tampoW) * .064); top: calc(var(--tampoW) * .1); left: calc(var(--tampoW) * .022); }
+  #minhaMao .carta .big { font-size: calc(var(--tampoW) * .14); right: calc(var(--tampoW) * .02); bottom: calc(var(--tampoW) * .008); }
+  /* LEQUE SOBREPOSTO (pedido do Loy, 2026-12-12, igual ao print):
+     cada carta fica um pouco ATRÁS da seguinte — sobreposição de
+     ~37% (.085 sobre a largura .23), z-order CRESCENTE da esquerda
+     pra direita. O toque/arrasto segue o leque real: a faixa visível
+     de cada carta (~63% dela, ~54px na tela do Loy) recebe o toque
+     daquela carta, e a parte coberta é da carta de cima (o hit-test
+     do navegador já resolve pela ordem de pintura). A carta
+     SELECIONADA (ou a marcada pra coberta) sobe acima das vizinhas
+     pra aparecer inteira quando levanta; a ARRASTADA já tinha
+     z-index 60 próprio. */
+  #minhaMao .carta + .carta { margin-left: calc(var(--tampoW) * -.085); }
+  #minhaMao .carta:nth-child(1) { z-index: 1; }
+  #minhaMao .carta:nth-child(2) { z-index: 2; }
+  #minhaMao .carta:nth-child(3) { z-index: 3; }
+  #minhaMao .carta.selecionada, #minhaMao .carta.selCoberta { z-index: 5; }
   #minhaMao .carta.jogavel { box-shadow: 0 0 0 3px #ffd94d, 0 6px 14px rgba(0,0,0,.4); transform: translateY(-8px); }
   #minhaMao .carta { touch-action: none; } /* o arrasto da carta não pode brigar com a rolagem da página */
   /* Carta sendo ARRASTADA pelo dedo/mouse: segue o ponteiro, acima de tudo */
@@ -715,10 +739,10 @@
      arrasto, então o monte nunca intercepta clique de ninguém.
      O rótulo BARALHO é uma plaquinha SOBRE a pilha. */
   #monte, #espMonte { position:absolute; left:38%; top:57%; transform:translate(-50%,-50%); z-index:1; text-align:center; pointer-events:none; }
-  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .171); margin:0 auto; transition: transform .12s, filter .12s; }
-  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .171); }
-  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .151); border-radius: calc(var(--tampoW) * .018); }
-  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .151); border-radius: calc(var(--tampoWEsp) * .018); }
+  .montePilha { position:relative; width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .129); margin:0 auto; transition: transform .12s, filter .12s; }
+  #espMonte .montePilha { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .129); }
+  .monteCarta { position:absolute; width: calc(var(--tampoW) * .104); height: calc(var(--tampoW) * .112); border-radius: calc(var(--tampoW) * .018); }
+  #espMonte .monteCarta { width: calc(var(--tampoWEsp) * .104); height: calc(var(--tampoWEsp) * .112); border-radius: calc(var(--tampoWEsp) * .018); }
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
@@ -1065,8 +1089,13 @@
        inferior direito) e a zoação virou dois botõezinhos no canto
        inferior esquerdo — a altura liberada entrou na mesa: desconto
        de altura 138→104px e teto 920→1000px.
-       As CARTAS NÃO crescem: o --tampoW continua saindo da fórmula
-       ANTIGA (larguraVirtualMesa) — tamanhos de carta idênticos. */
+       MESA MAIOR — RODADA DO LEQUE (2026-12-12): a mão sobreposta
+       liberou a fileira e as cartas novas (quadradas, modelo do
+       print) pedem uma mesa à altura: desconto de altura 104→88px
+       (na tela do Loy a mesa vai de ~456 pra ~480px de largura).
+       As cartas derivam do --tampoW (referência virtual, fórmula
+       antiga) nas frações NOVAS desta rodada — mão .23, jogadas
+       .189, tudo na proporção ~0,93. */
     /* CENTRO UM POUCO PRA ESQUERDA (pedido do Loy, 2026-12-12): o
        lado direito concentra Tento + botões de ação e o centro
        parecia deslocado pra direita — a mesa (e tudo dentro dela:
@@ -1074,12 +1103,13 @@
        ~3,5% da largura da tela pra esquerda via left relativo
        (a caixa é position:relative; o arrasto mede por
        getBoundingClientRect, então acompanha o deslocamento). */
-    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 104px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
+    #mesa { height:auto; min-height:0; width: min(calc((100dvh - 88px) * 1.4801), calc(100dvw - 70px), 1000px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
-       desconto 215→192px, teto 780→860px. */
-    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 192px) * 1.4801), calc(100dvw - 40px), 860px); min-width: 176px; margin: 40px auto 108px; left: -3.5vw; }
+       desconto 215→192px, teto 780→860px. Rodada do leque: desconto
+       192→176px, teto 860→900px (na tela do Loy: ~326→~349px). */
+    #espMesa { height:auto; min-height:0; width: min(calc((100dvh - 176px) * 1.4801), calc(100dvw - 40px), 900px); min-width: 176px; margin: 40px auto 108px; left: -3.5vw; }
     /* Respiro à direita da fileira da mão em paisagem: os botões de
        ação são fixos no canto inferior direito — a fileira (avatar +
        ENCOBERTA + cartas) centra no espaço que sobra e a última
@@ -1102,7 +1132,7 @@
        sem alcançar os botões de ação (canto inferior direito) */
     .jogador.pos-esq, .jogador.pos-dir { width: 92px; }
     .jogador.pos-esq .nome, .jogador.pos-dir .nome { max-width: 90px; }
-    #minhaMao { margin-top: 0; gap: 10px; }
+    #minhaMao { margin-top: 0; gap: 0; }
     /* A fileira da mão fica no fluxo, embaixo da mesa, sem montar em
        nada; avatar e ENCOBERTA alinham na BASE da fileira. */
     #maoLinha { gap: 10px; align-items: flex-start; }
@@ -2869,10 +2899,11 @@ function mostrarTela(id){
   if (id === 'telaJogo' || id === 'telaEspectador') requestAnimationFrame(atualizarEscalaMesa);
 }
 
-/* ESCALA DA MESA: mede a largura REAL do tampo e publica nas variáveis
-   --tampoW/--tampoWEsp, das quais TODOS os tamanhos de carta derivam
-   (jogadas 14%, mão 17%, monte/vira/minis idem). É a correção da causa
-   do bug das cartas gigantes: tamanho de carta não é mais px solto. */
+/* ESCALA DA MESA: publica nas variáveis --tampoW/--tampoWEsp a largura
+   de REFERÊNCIA (larguraVirtualMesa), da qual TODOS os tamanhos de
+   carta derivam (mão .23, jogadas .189, monte .12, vira .082, leques
+   .06 — tudo na proporção ~0,93). É a correção da causa do bug das
+   cartas gigantes: tamanho de carta não é mais px solto. */
 /* ============ COR DA MESA (a foto tem 3 cores) ============
    A cor é da PARTIDA e igual pra todos: sorteada quando uma partida
    começa — na criação da mesa, no Iniciar do anfitrião e na revanche
@@ -2894,17 +2925,18 @@ function aplicarCorMesa(el, cor){
   }
 }
 
-/* CARTAS NÃO CRESCEM COM A MESA (correção do Loy: "as cartas estão no
-   tamanho bom já"). A mesa aumentou (~+5% no celular, até ~+10% onde o
-   teto manda), mas TODOS os tamanhos de carta derivam do --tampoW em
-   frações fixas (mão .17, jogadas .14, monte .092, vira .082, leques
-   .06...). Em vez de reescrever ~20 frações por um fator aproximado,
-   o --tampoW publica a largura que a mesa TERIA pela fórmula ANTIGA
-   (a de antes do aumento) — matematicamente igual a dividir cada
-   fração pelo fator de crescimento EXATO daquela tela: os px das
-   cartas ficam idênticos aos de hoje em qualquer aparelho. A MESA em
-   si (elemento) cresce de verdade, e a LOGO, que é 22% do elemento,
-   cresce junto com ela. */
+/* A REFERÊNCIA DAS CARTAS é a largura que a mesa TERIA pela fórmula
+   ANTIGA (a de antes dos aumentos): o --tampoW publica esse valor e
+   TODOS os tamanhos de carta derivam dele em frações fixas — assim a
+   mesa (elemento) pode crescer rodada após rodada sem as cartas
+   descasarem dela. HISTÓRICO das frações: até a rodada da tela limpa
+   valia a regra "cartas congeladas" (mão .17, jogadas .14, proporção
+   ~0,69); na rodada do leque (2026-12-12) o Loy SUBSTITUIU a regra
+   pelo modelo do print do Clube: cartas QUASE QUADRADAS (proporção
+   ~0,93) e a mão do tamanho da foto — mão .23 (≈85px na tela dele),
+   jogadas .189 (~82% da mão), monte .12, vira .082, leques .06, com
+   as alturas = largura/0,93. A LOGO é 22% do elemento da mesa e
+   cresce junto com ele. */
 function larguraVirtualMesa(esp){
   const vw = window.innerWidth, vh = window.innerHeight;
   if (esp) return Math.max(176, Math.min((vh - 215) * 1.2576, vw - 70, 640)); // fórmula antiga do espectador
