@@ -1206,10 +1206,11 @@
     text-transform: uppercase; white-space: nowrap;
   }
   /* Painelzinho dos sinais: abre pelo botão 🤫 da coluna lateral,
-     encostado nela (a coluna vai até ~58px). Grade 2×3, fundo escuro
-     com borda dourada — mesmo padrão visual dos demais painéis. */
+     encostado nela (a coluna vai até ~70px, rodada da altura cheia).
+     Grade 2×3, fundo escuro com borda dourada — mesmo padrão
+     visual dos demais painéis. */
   #sinalPainel {
-    position: fixed; left: 66px; bottom: 12px; z-index: 80;
+    position: fixed; left: 76px; bottom: 8px; z-index: 80;
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -1295,17 +1296,40 @@
      (~8px de folga), então o deslocamento da mesa NÃO precisou
      recuar. Os tetos de largura da mesa já nascem dessa conta.
      Higiene de toque: o contêiner é transparente e só os botões
-     visíveis recebem toque. */
+     visíveis recebem toque.
+     COLUNA DE ALTURA CHEIA + BOTÕES MAIORES (pedido do Loy,
+     2026-12-13 — "os emojis da lateral precisam preencher todo
+     esse espaço até em cima, coloca eles maior"): a coluna não
+     mora mais ancorada embaixo — ela ocupa a ALTURA INTEIRA da
+     tela (top:8 → bottom:8) e cada posição CRESCE por igual
+     (flex:1, teto de 60px) pra preencher o espaço, com o
+     space-between distribuindo o que sobrar em telas muito
+     altas. Sem buraco no topo: a primeira provocação nasce
+     colada no topo. Botões mais largos (52→64px, a coluna vai
+     até ~70px — o bloco do jogador lateral começa em ~134px+,
+     folga larga) e emoji maior (20→24px). No 2P o 🤫 Sinais
+     some e as 8 posições restantes se redistribuem sozinhas
+     (é o flex quem manda). Nas telas BAIXAS (~345px) vale o
+     aperto da media query max-height logo depois da paisagem:
+     emoji 19px e padding/gap menores — a soma das 9 posições
+     (7 zoações + Sinais + Som/Volume) cabe com folga mesmo lá.
+     A fileira Som/Volume segue sendo a ÚLTIMA posição. */
   #lateralJogo {
-    position: fixed; left: 6px; bottom: 12px; z-index: 70;
-    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    position: fixed; left: 6px; top: 8px; bottom: 8px; z-index: 70;
+    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    justify-content: space-between;
   }
+  /* Cada posição da coluna (botões soltos + a fileira Som/Volume)
+     cresce por igual até o teto — é o flex que preenche a altura;
+     o piso de cada botão é o próprio conteúdo (min-height auto),
+     então ninguém encolhe a ponto de cortar o emoji. */
+  #lateralJogo > button, #vozLinha { flex: 1 1 0; max-height: 60px; }
   #lateralJogo button { pointer-events: auto;
-    width: 52px; padding: 7px 2px; border-radius: 14px; cursor: pointer;
+    width: 64px; padding: 6px 2px; border-radius: 16px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-    display:flex; flex-direction:column; align-items:center; gap:1px; font-family: inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family: inherit;
   }
-  #lateralJogo .ze { font-size: 20px; line-height: 1; }
+  #lateralJogo .ze { font-size: 24px; line-height: 1; }
   #lateralJogo .zt { font-size: 9px; font-weight: 700; line-height: 1.05; text-align: center; }
 
   /* ===== VOZ AUTOMÁTICA (botão do ALTO-FALANTE na lateral esquerda) =====
@@ -1333,15 +1357,19 @@
   #btnVozCancela { background: rgba(140,16,16,.7); }
   /* SOM + VOLUME LADO A LADO no fim da coluna do jogo (pedido do
      Loy, 2026-12-13): os dois botões saem da pilha vertical e viram
-     UMA fileira horizontal de 108px (2 × 52px + gap de 4) — cada um
-     mantém o tamanho/rosto de sempre (ícone com o rotulozinho
-     embaixo), e a coluna fica UMA posição mais baixa no total, o
-     que ajuda nas telas baixas. O contêiner é transparente pro
-     toque (só os botões recebem), igual ao resto da coluna. A
-     fileira avança até x≈114px no canto inferior esquerdo — região
-     de feltro livre: a fileira da mão é centrada no espaço livre e
-     começa bem à direita disso, e a perna da mesa também. */
-  #vozLinha { display: flex; gap: 4px; width: 108px; pointer-events: none; }
+     UMA fileira horizontal — cada um mantém o rosto de sempre
+     (ícone com o rotulozinho embaixo), e a coluna fica UMA posição
+     mais baixa no total, o que ajuda nas telas baixas. O contêiner
+     é transparente pro toque (só os botões recebem), igual ao
+     resto da coluna. Na rodada da coluna de altura cheia
+     (2026-12-13) a fileira acompanhou a largura nova dos botões:
+     132px (2 × 64px + gap de 4), avançando até x≈138px no canto
+     inferior esquerdo — região de feltro livre: a fileira da mão
+     é centrada no espaço livre e começa bem à direita disso
+     (~415px na tela do Loy), e a perna da mesa também. Como
+     posição da coluna, a fileira tem o mesmo flex das outras
+     (cresce junto, teto de 60px — ver a regra #lateralJogo). */
+  #vozLinha { display: flex; gap: 4px; width: 132px; pointer-events: none; }
   #vozLinha button { flex: 1 1 0; width: auto; }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
@@ -1354,15 +1382,15 @@
      mesmo padrão visual do painel de sinais (fundo escuro, borda
      dourada). COLADO NOS BOTÕES DE VOZ (pedido do Loy, 2026-12-13):
      no JOGO ele encosta na fileira Som/Volume — com os dois LADO A
-     LADO a fileira vai até x≈114px, então o painel abre em
-     left:120px, bottom:12px (o painel de SINAIS continua em 66px,
-     porque o 🤫 Sinais segue na coluna de 52px);
+     LADO e os botões maiores da coluna de altura cheia a fileira
+     vai até x≈138px, então o painel abre em left:144px, bottom:8px
+     (o painel de SINAIS fica em 76px, colado na coluna de 64px);
      na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
-    position: fixed; left: 120px; bottom: 12px; z-index: 85;
+    position: fixed; left: 144px; bottom: 8px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -1571,15 +1599,26 @@
     #jogBaixo { width: auto; min-width: 104px; }
     #jogBaixo .nome { max-width: 180px; }
     /* (o parágrafo de dicas #dicaCartas foi REMOVIDO do HTML — tela limpa) */
-    /* Coluna lateral compacta em paisagem: as posições um pouco
-       mais apertadas pra coluna inteira caber na altura sem brigar
-       com a mesa maior. Com o botão 🎚️ Volume a coluna ganhou mais
-       uma posição (7 zoações + Sinais + Som + Volume): gap e emoji
-       um fio menores pra ela continuar cabendo inteira mesmo no
-       viewport mais baixo (~345px, Chrome com a barra visível). */
+    /* (A coluna lateral NÃO aperta mais aqui: na rodada da altura
+       cheia ela segue o desenho da regra base em qualquer paisagem
+       — quem aperta um fio nas telas BAIXAS é a media query
+       max-height logo abaixo, fora deste bloco.) */
+  }
+
+  /* Paisagem BAIXA (≤404px de altura — os ~345px do Chrome com a
+     barra de endereço visível e as telas de ~400px): a coluna de
+     altura cheia aperta um fio (emoji 24→19px, padding e gap
+     menores) pra soma das 9 posições (7 zoações + Sinais + fileira
+     Som/Volume) continuar cabendo inteira com folga, sem rolar e
+     sem nenhuma posição encolher abaixo do próprio conteúdo.
+     O corte em 404px é a conta exata: acima dele o desenho cheio
+     (24px) já cabe; abaixo, o aperto é quem garante. Mesmo
+     apertada, ela segue MAIOR que a coluna antiga (que vivia em
+     16px de emoji e ancorada embaixo). */
+  @media (orientation: landscape) and (max-height: 404px) {
     #lateralJogo { gap: 4px; }
-    #lateralJogo button { padding: 5px 2px; }
-    #lateralJogo .ze { font-size: 16px; }
+    #lateralJogo button { padding: 4px 2px; }
+    #lateralJogo .ze { font-size: 19px; }
   }
 
   /* Paisagem ESTREITA (≤840px): a barra de ações fica na MESMA
