@@ -901,11 +901,11 @@
   #zoacao .ze { font-size: 19px; line-height: 1; }
   #zoacao .zt { font-size: 8.5px; font-weight: 700; line-height: 1.05; text-align: center; }
 
-  /* ===== FALAR POR ÁUDIO (botão 🎤 no trilho, push-to-talk) =====
+  /* ===== FALAR POR ÁUDIO (botão 🎤 no trilho, modo conversa) =====
      O microfone mora no fim do trilho da esquerda, no mesmo formato
      dos botões de zoação (mas SEM data-zoa: ele não é provocação).
-     Gravando: botão VERMELHO pulsante e o rótulo vira o contador de
-     segundos; o ✖ de cancelar só aparece enquanto grava. */
+     Modo conversa LIGADO: botão VERMELHO pulsante com 🔴 "Conversando";
+     desligado: 🎤 "Falar". */
   #btnVozCancela { background: rgba(140,16,16,.7); }
   #btnVoz.gravando { background: rgba(198,24,24,.92); animation: vozPulsa 1s ease-in-out infinite; }
   @keyframes vozPulsa {
@@ -1174,10 +1174,10 @@
     <button type="button" data-zoa="👑 É meu!"><span class="ze">👑</span><span class="zt">É meu!</span></button>
     <button type="button" data-zoa="🐢 Devagar!"><span class="ze">🐢</span><span class="zt">Devagar!</span></button>
     <button type="button" data-zoa="🤡 Que mão é essa?!"><span class="ze">🤡</span><span class="zt">Que mão!</span></button>
-    <!-- FALAR POR ÁUDIO (push-to-talk): tocar começa a gravar, tocar de
-         novo para e envia (limite de 15s); o ✖ só aparece gravando e
-         descarta sem enviar. SEM data-zoa de propósito: a fiação da
-         zoação só liga os botões [data-zoa] do trilho. -->
+    <!-- FALAR POR ÁUDIO (modo conversa): um toque ABRE o microfone e
+         ele fica aberto, enviando trechos de ~4s sozinho; outro toque
+         fecha. SEM data-zoa de propósito: a fiação da zoação só liga
+         os botões [data-zoa] do trilho. -->
     <button type="button" id="btnVoz"><span class="ze">🎤</span><span class="zt" id="btnVozTxt">Falar</span></button>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
@@ -1806,7 +1806,7 @@ function entrarNaMesa(codigo){
 
 function assinarMesa(){
   refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); render(); });
-  if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (push-to-talk) — módulo de voz, script próprio
+  if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
   history.replaceState(null, '', location.pathname + '?mesa=' + meuCodigo);
@@ -2614,10 +2614,63 @@ function assentosDaVez(){
   return [st.turn];
 }
 
+/* ============================ TIC-TAC DOS ÚLTIMOS 5s ============================
+   Pedido do Loy: quando é a MINHA vez neste aparelho e faltam 5s ou
+   menos pro prazo, um TIC-TAC (um clique por segundo, alternando o
+   tom: tic agudo / tac grave) avisa que o tempo está acabando. Som via
+   WebAudio (oscilador, sem arquivo de áudio): o AudioContext nasce e
+   resume no primeiro toque na tela — o mesmo gesto que já destrava o
+   <audio> da voz. Só toca NESTE aparelho e só na minha vez (vale
+   também responder ao truco junto com a minha dupla — é o mesmo
+   "devo agir" do anel de tempo). Quem comanda é o segundo restante
+   exibido: segundo novo = um clique; o mesmo segundo nunca repete; a
+   vez passou, o prazo zerou ou saiu dos 5s → silêncio e a marca
+   reseta pra próxima vez. */
+let ticTacCtx = null;     // AudioContext (WebAudio) deste aparelho
+let ticTacUltimoSeg = -1; // último segundo restante já clicado
+
+document.addEventListener('pointerdown', function(){
+  try {
+    if (!ticTacCtx) ticTacCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ticTacCtx.state === 'suspended') ticTacCtx.resume();
+  } catch(e) {}
+});
+
+function tocarCliqueTicTac(tic){
+  if (!ticTacCtx) return;
+  try {
+    if (ticTacCtx.state === 'suspended') ticTacCtx.resume();
+    const t0 = ticTacCtx.currentTime;
+    const osc = ticTacCtx.createOscillator();
+    const gan = ticTacCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = tic ? 1900 : 1400; // tic = agudo, tac = grave
+    gan.gain.setValueAtTime(0.0001, t0);
+    gan.gain.exponentialRampToValueAtTime(0.10, t0 + 0.004);
+    gan.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+    osc.connect(gan); gan.connect(ticTacCtx.destination);
+    osc.start(t0); osc.stop(t0 + 0.06);
+  } catch(e) {}
+}
+
+function verificarTicTac(){
+  const devoAgir = !!(st && st.phase === 'playing' && st.turnDeadline &&
+    meuAssento !== null && meuAssento !== undefined &&
+    assentosDaVez().indexOf(meuAssento) >= 0);
+  if (!devoAgir){ ticTacUltimoSeg = -1; return; }
+  const restante = st.turnDeadline - Date.now();
+  if (restante <= 0 || restante > 5000){ ticTacUltimoSeg = -1; return; }
+  const seg = Math.ceil(restante / 1000); // 5,4,3,2,1
+  if (seg === ticTacUltimoSeg) return;    // o mesmo segundo não repete
+  ticTacUltimoSeg = seg;
+  tocarCliqueTicTac(seg % 2 === 1);
+}
+
 /* Contagem regressiva — calculada do turnDeadline do estado (igual pra todos).
    O texto fica em #turnTimer; a estrela é o ANEL VERDE em volta do avatar
    de quem deve agir, que vai se esvaziando (verde → amarelo → vermelho). */
 function atualizarTimerUI(){
+  verificarTicTac(); // tic-tac dos últimos 5s — só na minha vez, só neste aparelho
   const box = $('turnTimer'); if (!box) return;
   if (!st || st.phase !== 'playing' || !st.turnDeadline){ box.style.display = 'none'; return; }
   const restante = Math.max(0, st.turnDeadline - Date.now());
@@ -3050,6 +3103,7 @@ function renderAcoes(){
 
 function renderFim(){
   mostrarTela('fimJogo');
+  if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: o modo conversa 🎤 desliga sozinho e libera o microfone
   renderApostaFim();
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
@@ -3368,20 +3422,27 @@ document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
 });
 </script>
 <script>
-/* ============================ FALAR POR ÁUDIO (push-to-talk) ============================
+/* ============================ FALAR POR ÁUDIO (modo conversa) ============================
    Pedido do Loy (com o print do microfone do Clube do Truco): botão 🎤
-   na tela de jogo pra falar com a mesa por ÁUDIO. Chamada de voz ao
-   vivo não cabe nesta arquitetura — é PUSH-TO-TALK: toca pra gravar,
-   toca de novo pra parar e enviar; limite de 15s (para sozinho no
-   limite e envia); enquanto grava, o botão fica vermelho pulsante
-   com o contador de segundos e um ✖ aparece pra descartar sem enviar.
+   na tela de jogo pra conversar com a mesa por ÁUDIO. Chamada de voz
+   ao vivo não cabe nesta arquitetura — o que cabe é o MODO CONVERSA:
+   UM toque no 🎤 ABRE o microfone e ele fica aberto; outro toque
+   FECHA. Aberto, o app grava em CICLOS curtos automáticos (~4s):
+   grava → envia o trecho → já começa o próximo ciclo, sem o jogador
+   tocar em nada. O stream do microfone fica aberto o modo inteiro
+   (um MediaRecorder NOVO por ciclo). O botão mostra o estado: ligado
+   = 🔴 "Conversando" vermelho pulsante (toque pra parar); desligado
+   = 🎤 "Falar". Ao sair da mesa ou a partida acabar (tela de fim), o
+   modo conversa DESLIGA SOZINHO: para a gravação e libera o
+   microfone. Sem vazamento entre ciclos: cada ciclo tem seu recorder
+   e seus chunks, e no desligar tudo é parado (recorder + trilhas).
 
-   DADOS: cada áudio vira um registro em /mesas/{codigo}/voz/{ts} =
+   DADOS: cada trecho vira um registro em /mesas/{codigo}/voz/{ts} =
    { de, assento, ts, mime, audio } — o áudio vai em base64 e o nó fica
    DENTRO da mesa, então as regras atuais do RTDB já cobrem (config do
    Firebase intocada). Só os últimos 5 áudios ficam: quem envia apaga
    os mais antigos. Base64 acima de ~400 KB é descartado com aviso
-   (15s de opus passa longe disso — é trava de segurança).
+   (4s de opus passa longe disso — é trava de segurança).
 
    RECEBER: listener child_added no nó voz da mesa (ligado no
    assinarMesa, desligado no sairDaMesa). Ignora: os MEUS áudios (ts
@@ -3391,15 +3452,15 @@ document.querySelectorAll('#zoacao button[data-zoa]').forEach(b => {
    criado no primeiro toque na tela (política do navegador: som só
    depois de um gesto). Microfone negado/sem suporte: aviso amigável
    e o jogo segue. Espectador NÃO tem botão nem listener (tela inerte). */
-const VOZ_LIMITE_MS = 15000;      // 15 segundos por áudio
+const VOZ_CICLO_MS = 4000;        // ~4 segundos por trecho do modo conversa
 const VOZ_MAX_BASE64 = 400 * 1024; // trava de tamanho do registro
 const VOZ_MANTER = 5;              // só os últimos 5 áudios ficam na mesa
-let vozRec = null;            // MediaRecorder ativo
-let vozStream = null;         // stream do microfone (trilhas paradas no fim)
-let vozChunks = [];           // pedaços da gravação atual
-let vozGravando = false;
-let vozInicio = 0;            // quando a gravação começou (contador/limite)
-let vozTimerId = null;        // relógio do contador
+let vozRec = null;            // MediaRecorder do ciclo atual
+let vozStream = null;         // stream do microfone — ABERTO enquanto o modo conversa está ligado
+let vozChunks = [];           // pedaços do ciclo atual
+let vozGravando = false;      // um ciclo está gravando agora
+let vozConversa = false;      // MODO CONVERSA ligado (microfone aberto)
+let vozCicloTimerId = null;   // timer que fecha o ciclo atual (~4s)
 let vozRef = null;            // ref do nó voz da mesa atual
 let vozOuvinte = null;        // listener child_added atual
 let vozUltimoTs = 0;          // dedupe: maior ts já tratado
@@ -3449,47 +3510,92 @@ function iniciarEscutaVoz(){
   vozRef.on('child_added', vozOuvinte);
 }
 
-/* Desliga a escuta (chamado pelo sairDaMesa) e cancela gravação aberta. */
+/* Desliga a escuta (chamado pelo sairDaMesa) e desliga o modo conversa. */
 function pararEscutaVoz(){
   if (vozRef && vozOuvinte) vozRef.off('child_added', vozOuvinte);
   vozRef = null; vozOuvinte = null;
-  if (vozGravando) cancelarGravacaoVoz();
+  cancelarGravacaoVoz(); // modo conversa/ciclo abertos: para tudo e libera o microfone
 }
 
 function pararTrilhasVoz(){
   if (vozStream){ vozStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); vozStream = null; }
 }
 
-/* Volta o botão 🎤 ao repouso (some o ✖, sai o vermelho, zera o rótulo) */
-function encerrarGravacaoUI(){
-  vozGravando = false;
-  if (vozTimerId){ clearInterval(vozTimerId); vozTimerId = null; }
-  const b = $('btnVoz'); if (b) b.classList.remove('gravando');
-  const txt = $('btnVozTxt'); if (txt) txt.textContent = 'Falar';
+/* Botão 🎤 conforme o modo conversa: ligado = 🔴 "Conversando" (vermelho
+   pulsante, title "toque pra parar"); desligado = 🎤 "Falar". O ✖ não
+   aparece no modo conversa: quem para é o próprio 🎤. */
+function atualizarBotaoVoz(){
+  const b = $('btnVoz'); if (!b) return;
+  b.classList.toggle('gravando', vozConversa);
+  b.title = vozConversa ? 'Microfone aberto — toque pra parar' : '';
+  const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozConversa ? '🔴' : '🎤';
+  const txt = $('btnVozTxt'); if (txt) txt.textContent = vozConversa ? 'Conversando' : 'Falar';
   const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
 }
 
-/* ✖: descarta a gravação SEM enviar (o onstop é desligado antes) */
+/* Começa um ciclo de gravação do modo conversa: um MediaRecorder NOVO
+   por ciclo sobre o MESMO stream (o microfone fica aberto o modo
+   inteiro). Quando o ciclo para, o onstop envia o trecho e — se o modo
+   conversa continua ligado — já engata o próximo ciclo sozinho. */
+function iniciarCicloConversa(){
+  if (!vozConversa || !vozStream) return;
+  let rec;
+  try { rec = new MediaRecorder(vozStream); }
+  catch(e){ cancelarGravacaoVoz(); return; }
+  vozRec = rec;
+  vozChunks = [];
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) vozChunks.push(ev.data); };
+  rec.onstop = () => {
+    const blob = new Blob(vozChunks, { type: rec.mimeType || 'audio/webm' });
+    vozChunks = [];
+    if (vozRec === rec) vozRec = null;
+    vozGravando = false;
+    if (blob.size) enviarVoz(blob, rec.mimeType || 'audio/webm');
+    if (vozConversa) iniciarCicloConversa(); // próximo ciclo, sem tocar em nada
+    else pararTrilhasVoz();                   // desligou no meio: libera o microfone
+  };
+  vozGravando = true;
+  try { rec.start(); }
+  catch(e){ vozGravando = false; cancelarGravacaoVoz(); return; }
+  if (vozCicloTimerId) clearTimeout(vozCicloTimerId);
+  vozCicloTimerId = setTimeout(encerrarCicloConversa, VOZ_CICLO_MS);
+}
+
+/* Fim do ciclo de ~4s: para o gravador — o onstop envia e engata o próximo */
+function encerrarCicloConversa(){
+  if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
+  const rec = vozRec;
+  if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} }
+}
+
+/* Desligar pelo 🎤: fecha o modo conversa — o trecho parcial do ciclo
+   atual AINDA é enviado (o onstop cuida) e o microfone é liberado. */
+function desligarConversaVoz(){
+  vozConversa = false;
+  if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
+  atualizarBotaoVoz();
+  const rec = vozRec;
+  if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} } // onstop: envia o parcial e libera as trilhas
+  else { vozGravando = false; pararTrilhasVoz(); }
+}
+
+/* Desligamento FORÇADO (sair da mesa, fim da partida, ✖): para tudo
+   SEM enviar — modo conversa, ciclo atual e microfone. Idempotente. */
 function cancelarGravacaoVoz(){
-  if (!vozGravando) return;
+  vozConversa = false;
+  if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
   vozChunks = [];
   const rec = vozRec; vozRec = null;
-  encerrarGravacaoUI();
+  vozGravando = false;
   if (rec && rec.state !== 'inactive'){ rec.onstop = null; try { rec.stop(); } catch(e){} }
   pararTrilhasVoz();
+  atualizarBotaoVoz();
 }
 
-/* Parar tocando no 🎤 de novo (ou pelo limite de 15s): o onstop envia */
-function finalizarGravacaoVoz(){
-  if (!vozGravando) return;
-  encerrarGravacaoUI();
-  const rec = vozRec; vozRec = null;
-  if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} }
-  else pararTrilhasVoz();
-}
-
+/* 🎤 Falar: um toque LIGA o modo conversa (microfone aberto); outro
+   toque DESLIGA. Ligado, os ciclos de ~4s rodam sozinhos. */
 async function alternarGravacaoVoz(){
-  if (vozGravando){ finalizarGravacaoVoz(); return; }
+  if (vozConversa){ desligarConversaVoz(); return; }
   if (!refMesa || meuAssento === null || meuAssento === undefined) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
     alert('Seu navegador não deixa gravar áudio aqui 🎤'); return;
@@ -3497,30 +3603,15 @@ async function alternarGravacaoVoz(){
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){ alert('Permita o microfone pra falar 🎤'); return; }
-  let rec;
-  try { rec = new MediaRecorder(stream); }
-  catch(e){ stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); alert('Seu navegador não deixa gravar áudio aqui 🎤'); return; }
+  /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
+     nesse caso não abre nada e libera o microfone na hora. */
+  if (!refMesa || meuAssento === null || meuAssento === undefined){
+    stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
+  }
   vozStream = stream;
-  vozRec = rec;
-  vozChunks = [];
-  rec.ondataavailable = ev => { if (ev.data && ev.data.size) vozChunks.push(ev.data); };
-  rec.onstop = () => {
-    const blob = new Blob(vozChunks, { type: rec.mimeType || 'audio/webm' });
-    vozChunks = [];
-    pararTrilhasVoz();
-    enviarVoz(blob, rec.mimeType || 'audio/webm');
-  };
-  vozGravando = true;
-  vozInicio = Date.now();
-  const b = $('btnVoz'); if (b) b.classList.add('gravando');
-  const cx = $('btnVozCancela'); if (cx) cx.style.display = '';
-  const txt = $('btnVozTxt'); if (txt) txt.textContent = '0s';
-  vozTimerId = setInterval(() => {
-    const s = Math.floor((Date.now() - vozInicio) / 1000);
-    const t = $('btnVozTxt'); if (t) t.textContent = s + 's';
-    if (Date.now() - vozInicio >= VOZ_LIMITE_MS) finalizarGravacaoVoz(); // 15s: para sozinho e envia
-  }, 250);
-  rec.start();
+  vozConversa = true;
+  atualizarBotaoVoz();
+  iniciarCicloConversa();
 }
 
 /* Converte pra base64, grava em /mesas/{codigo}/voz/{ts} e poda pros 5 */
