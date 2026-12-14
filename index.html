@@ -436,17 +436,19 @@
   .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
   .aoVivoQuem { margin-top:4px; font-size:12px; color:#e8e2d0; line-height:1.35; }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
-     👀 AO VIVO, na mesma família visual (painel escuro, título,
-     cinza quando vazio e verde quando tem mesa) — lista as mesas
-     CRIADAS esperando gente (registro /mesas/_abertas), cada uma
-     com o seu botão de entrada direta. Os BOTÕES são iguais aos
-     três de cima do lobby (refino do Loy: "os dois botões podem
-     ser igual esses três botão que tem em cima, com esses
-     detalhes e tudo, do mesmo tamanho" — .btn-largo .btnImgLargo
-     .btnMoldura, com a ocupação "X de Y" no rótulo); por isso o
-     painel NÃO tem padding lateral: o botão ocupa a coluna
-     inteira, na mesma largura dos de cima, e só título, linha de
-     nomes e estado vazio ganham respiro lateral próprio. */
+     👀 AO VIVO — lista as mesas CRIADAS esperando gente
+     (registro /mesas/_abertas), cada uma com o seu botão de
+     entrada direta. Os BOTÕES são iguais aos três de cima do
+     lobby (refino do Loy: "os dois botões podem ser igual esses
+     três botão que tem em cima, com esses detalhes e tudo, do
+     mesmo tamanho" — .btn-largo .btnImgLargo .btnMoldura, com a
+     ocupação "X de Y" no rótulo); por isso o painel NÃO tem
+     padding lateral: o botão ocupa a coluna inteira, na mesma
+     largura dos de cima, e só o título ganha respiro lateral
+     próprio. CORREÇÃO do Loy (2026-12-14): sem mesa esperando o
+     bloco SOME do lobby (nada de painel cinza vazio — diferente
+     do 👀 AO VIVO, que segue sempre visível): quem liga o
+     display é o renderAbertas, e o HTML já nasce display:none. */
   #blocoAbertas {
     background: rgba(0,0,0,.45); border: 2px solid rgba(150,150,150,.55);
     border-radius: 14px; padding: 10px 0; text-align: center;
@@ -460,6 +462,53 @@
      inteiro dentro da moldura sem vazar (o BOTÃO é do mesmo
      tamanho dos outros — só a letra acomoda). */
   #blocoAbertas .molduraRotulo { font-size:15px; letter-spacing:0; }
+  /* BOTÃO DA MESA ABERTA: VERDE FLORESCENTE + LETREIRO (pedido
+     do Loy, 2026-12-14: "a cor do botão eu quero que fica verde
+     florescente com os nomes da pessoa passando girando lá
+     dentro, como se fosse uma linha andando de lado"): o botão
+     segue IGUAL aos de cima (mesma moldura, mesmo tamanho), mas
+     o miolo ganha um painel VERDE FLORESCENTE por dentro da
+     moldura dourada (insets em % — acompanham a moldura, que é
+     esticada a 100%×100% em qualquer tamanho), com brilho neon
+     em volta do botão. O rótulo (▶ ENTRAR NESSA MESA · X de Y)
+     fica FIXO na primeira linha, em verde bem escuro pra ler
+     no fundo claro; os NOMES de quem está sentado viram a
+     segunda linha: um LETREIRO que anda de lado sem parar
+     (trilha com o texto duplicado, translateX 0 → −50% = volta
+     perfeita). O letreiro e o miolo NÃO recebem toque
+     (pointer-events:none): quem clica é o botão inteiro, pelo
+     handler de sempre ([data-aberta] no #blocoAbertas). */
+  #blocoAbertas .btnMesaAberta {
+    flex-direction:column; gap:1px; position:relative; overflow:hidden;
+    box-shadow: 0 0 16px rgba(57,255,20,.45), 0 0 4px rgba(57,255,20,.65);
+  }
+  #blocoAbertas .btnMesaAberta .mesaMiolo {
+    position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
+    border-radius:9px; pointer-events:none;
+    background: linear-gradient(180deg,#5cff2e,#17d63a);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,90,20,.35);
+  }
+  #blocoAbertas .btnMesaAberta .molduraRotulo {
+    position:relative; z-index:1; color:#05330a;
+    text-shadow:0 1px 0 rgba(255,255,255,.45);
+  }
+  #blocoAbertas .mesaLetreiro {
+    position:relative; z-index:1; align-self:stretch; overflow:hidden;
+    pointer-events:none; line-height:1.25; text-align:left;
+  }
+  #blocoAbertas .mesaLetreiroTrilha {
+    display:inline-flex; white-space:nowrap; pointer-events:none;
+    animation-name: mesaLetreiroAnda; animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  #blocoAbertas .mesaLetreiroTxt {
+    font-size:12px; font-weight:800; color:#05330a; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(255,255,255,.4);
+  }
+  @keyframes mesaLetreiroAnda {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
   /* Título de cada grupo do painel do Jogo Rápido dentro de uma
      BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
      botões, cantos arredondados, texto branco em negrito centralizado */
@@ -1851,6 +1900,31 @@
   body.giroManual #telaJogo #mesa { margin-top: 63px; }
   body.giroManual #telaJogo .pos-topo { bottom: calc(100% - 13px); }
 
+  /* TRUCO! EM CIMA DA PÍLULA SAIR DA MESA (teste do Loy,
+     2026-12-14, print 10:19: "o botão de trocar ficou em cima de
+     sair da mesa, tem que subir um pouco"): no giro, a #acoesBar
+     clonada da paisagem fica a bottom:6px — a base do TRUCO!
+     (foto de 54px) cai DENTRO da faixa da pílula do canto (topo
+     a ~25px da base: bottom:3 + ~22 de altura), e os dois brigam
+     pelo mesmo canto inferior direito. Correção SÓ no modo
+     manual: a barra sobe pra bottom:36px — a base dos botões
+     fica ~11px ACIMA do topo da pílula, folga visível, sem
+     encostar. A especificidade com #telaJogo (2 IDs) vence os
+     clones de tempo de execução (body.giroManual #acoesBar).
+     A paisagem de verdade NÃO muda: lá não existe pílula e a
+     barra segue a 6px, alinhada à fileira da mão.
+     Geometria conferida (caixas renderizadas, janela efetiva):
+     915×412 — TRUCO! y[340,376] × pílula y[387,409]: 11px de
+     folga; a barra (x a partir de 726) fica fora da zona das
+     cartas da mão (que termina em 659) e à direita do último
+     pixel opaco da foto da mesa (x=725). 800×360 — TRUCO!
+     y[278,324] × pílula y[335,357]: 11px de folga; barra a
+     partir de x=636, fora da mão (termina ~580) e da caixa da
+     mesa (termina em 634). A pílula GIRAR TELA embaixo do
+     Atualizar (top:140px) fica longe da pilha nos dois tamanhos
+     — NÃO foi mexida. */
+  body.giroManual #telaJogo #acoesBar { bottom: 36px; }
+
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
 
@@ -2294,12 +2368,13 @@
            sentado nelas): um botão "▶ ENTRAR NESSA MESA" por mesa,
            com a linha de quem já está sentado — tocar entra direto,
            sem digitar código (por dentro é o entrarNaMesa de
-           sempre). Sem mesa aberta: bloco cinza com a linha
-           discreta, igual ao 👀 AO VIVO. Quem pinta é o
-           renderAbertas. -->
-      <div id="blocoAbertas">
+           sempre). Sem mesa aberta o bloco SOME do lobby
+           (correção do Loy, 2026-12-14: a opção só aparece quando
+           tem mesa esperando) — por isso ele já nasce
+           display:none e quem mostra é o renderAbertas. -->
+      <div id="blocoAbertas" style="display:none">
         <div class="abertasTitulo">🪑 MESAS ABERTAS</div>
-        <div id="abertasLista"><div class="aoVivoVazio">Nenhuma mesa esperando agora</div></div>
+        <div id="abertasLista"></div>
       </div>
     </div>
 
@@ -5503,10 +5578,14 @@ iniciarAoVivo();
    CÓDIGO, um botão de entrada DIRETA pra cada mesa criada que
    está ESPERANDO gente: "▶ ENTRAR NESSA MESA · X de Y" (a
    ocupação vai no rótulo do botão, que é IGUAL aos três de cima
-   do lobby — moldura, tamanho e largura) + a linha de quem já
+   do lobby — moldura, tamanho e largura) + os nomes de quem já
    está sentado — sem digitar código nenhum. O bloco
-   #blocoAbertas é irmão do 👀 AO VIVO: cinza, com a linha
-   discreta, quando não tem mesa; verde, com os botões, quando tem.
+   #blocoAbertas é irmão do 👀 AO VIVO, mas com a correção do
+   Loy: sem mesa esperando ele SOME do lobby (display:none;
+   diferente do AO VIVO, que fica sempre visível); com mesa,
+   aparece verde com os botões. E o botão da mesa é VERDE
+   FLORESCENTE com os nomes PASSANDO DE LADO lá dentro
+   (letreiro — ver .btnMesaAberta no CSS).
 
    DADOS — nó reservado /mesas/_abertas/{codigo} (mesmo truque do
    _aovivo/_online: as regras só liberam /mesas/{codigo}):
@@ -5568,10 +5647,11 @@ function verificarRegistroAbertas(){
   }).catch(() => {});
 }
 
-/* Linha de quem já está sentado, embaixo do botão da mesa:
-   "Loy 244 — Mineiro" · com aposta: "Loy 244 e Dj — Paulista ·
-   💰 vale R$ 5". (A ocupação "X de Y" mora no RÓTULO do botão —
-   refino do Loy, 2026-12-14.) */
+/* Texto de quem já está sentado — é o texto do LETREIRO que
+   anda de lado DENTRO do botão da mesa (refino do Loy,
+   2026-12-14): "Loy 244 — Mineiro" · com aposta: "Loy 244 e
+   Dj — Paulista · 💰 vale R$ 5". (A ocupação "X de Y" mora no
+   RÓTULO fixo do botão.) */
 function textoQuemEspera(m){
   const nomes = m.nomes || [];
   let quem;
@@ -5588,17 +5668,36 @@ function renderAbertas(){
   if (!bloco) return;
   const lista = $('abertasLista');
   if (!abertasMesas.length){
-    bloco.classList.remove('abertasOn'); // CINZA: nenhuma mesa esperando
-    if (lista) lista.innerHTML = '<div class="aoVivoVazio">Nenhuma mesa esperando agora</div>';
+    // SEM MESA: o bloco SOME do lobby (correção do Loy,
+    // 2026-12-14 — a opção de entrar só existe quando tem mesa
+    // esperando; nada de painel vazio ocupando a inicial).
+    bloco.style.display = 'none';
+    bloco.classList.remove('abertasOn');
+    if (lista) lista.innerHTML = '';
     return;
   }
-  bloco.classList.add('abertasOn'); // VERDE: tem mesa esperando
+  bloco.style.display = ''; // TEM MESA: o bloco aparece, verde
+  bloco.classList.add('abertasOn');
   let h = '';
   abertasMesas.forEach(m => {
     const ocup = (m.nomes || []).length + ' de ' + (m.total || (m.nomes || []).length);
+    /* LETREIRO: o texto de quem está sentado (nomes + variante
+       + aposta) repetido 2× em cada metade da trilha — a trilha
+       anda de 0 a −50% e a volta é perfeita. A duração acompanha
+       o tamanho do texto pra velocidade ficar sempre parecida
+       (~60px/s: ~0,11s por caractere a 12px/800). */
+    const trecho = textoQuemEspera(m) + ' • ';
+    const spanTxt = trecho + trecho;
+    const dur = Math.max(6, Math.round(spanTxt.length * 0.11));
     h += '<div class="aoVivoItem">' +
-      '<button type="button" class="btn-largo btnImgLargo btnMoldura" data-aberta="' + escHtml(m.codigo) + '"><span class="molduraRotulo">▶ ENTRAR NESSA MESA · ' + escHtml(ocup) + '</span></button>' +
-      '<div class="aoVivoQuem">' + escHtml(textoQuemEspera(m)) + '</div>' +
+      '<button type="button" class="btn-largo btnImgLargo btnMoldura btnMesaAberta" data-aberta="' + escHtml(m.codigo) + '">' +
+        '<span class="mesaMiolo" aria-hidden="true"></span>' +
+        '<span class="molduraRotulo">▶ ENTRAR NESSA MESA · ' + escHtml(ocup) + '</span>' +
+        '<span class="mesaLetreiro" aria-hidden="true"><span class="mesaLetreiroTrilha" style="animation-duration:' + dur + 's">' +
+          '<span class="mesaLetreiroTxt">' + escHtml(spanTxt) + '</span>' +
+          '<span class="mesaLetreiroTxt">' + escHtml(spanTxt) + '</span>' +
+        '</span></span>' +
+      '</button>' +
     '</div>';
   });
   if (lista) lista.innerHTML = h;
@@ -5608,7 +5707,7 @@ function renderAbertas(){
    do _aovivo): pinta o bloco do lobby a cada mudança e faxina os
    anúncios presos (+90s sem bater). */
 function iniciarAbertas(){
-  if (!db) return; // sem nuvem, o bloco fica no estado vazio (cinza, "Nenhuma mesa esperando agora")
+  if (!db) return; // sem nuvem, o bloco segue escondido (ele só aparece com mesa esperando de verdade)
   db.ref('mesas/_abertas').on('value', snap => {
     const dados = snap.val() || {};
     const agora = Date.now();
