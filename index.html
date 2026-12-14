@@ -1291,8 +1291,8 @@
      (ZOAR) / 36px (DAR SINAL) de altura, emoji em cima e palavra
      embaixo (no DAR SINAL a palavra pode quebrar em 2 linhas —
      "Mais ou menos" é a mais longa — e a fileira cresce junto).
-     ÂNCORA: left:164px — à direita da FAIXA CINZA da lateral
-     (0..84px, ver #faixaLateral) e do bloco do jogador da
+     ÂNCORA: left:164px — à direita da coluna de botões da
+     esquerda (que termina em x≈74) e do bloco do jogador da
      esquerda, que termina em x=158 nos dois modelos. O ZOAR
      nasce na altura do próprio botão (top:49px); o DAR SINAL,
      com 7 fileiras, nasce no topo (top:8px) e desce a lateral
@@ -1443,51 +1443,40 @@
      Os painéis (#zoaPainel/#sinalPainel) abrem em grade
      VERTICAL de 2 colunas em left:164px, descendo a lateral —
      ver o CSS deles.
-     FAIXA CINZA + ORGANIZAÇÃO (pedido do Loy, 2026-12-13):
-     TODOS os botões da coluna moram sobre uma FAIXA CINZA
-     vertical na borda esquerda da tela (#faixaLateral: 84px,
-     altura inteira, fundo só — não recebe toque) e ficam
-     ORGANIZADOS nela: a coluna tem a MESMA largura da faixa
-     (84px) e centra tudo no eixo dela (align-items:center) —
-     SAIR (36px), ZOAR/DAR SINAL (64px) e o Som/Volume (68px)
-     alinhados no mesmo centro, ninguém torto nem pra fora.
+     ORGANIZAÇÃO (pedido do Loy, 2026-12-13): a faixa cinza
+     que morava sob a coluna SAIU — ele não gostou dela. Os
+     botões voltaram pra borda esquerda (left:6px), direto
+     sobre o fundo da foto, e a organização agora é a
+     DISTÂNCIA dividida por igual: a coluna ocupa a altura
+     inteira e o justify-content:space-between espalha SAIR
+     (no topo), ZOAR, DAR SINAL e o Som/Volume (no fim) com
+     o MESMO respiro entre um e outro.
      Higiene de toque: o contêiner e os grupinhos são
      transparentes; só os botões visíveis recebem toque. */
-  /* A FAIXA CINZA DA LATERAL (pedido do Loy, 2026-12-13):
-     uma faixa vertical CINZA na borda esquerda da tela do JOGO,
-     altura inteira, só de FUNDO (pointer-events:none) — os
-     botões da coluna (#lateralJogo) sentam EM CIMA dela,
-     organizados no eixo. 84px de largura: o botão mais largo
-     (o dividido da voz, 68px) cabe com folga dos dois lados.
-     Cinza neutro quase sólido, pra ler como uma barrinha lateral
-     sobre o fundo escuro da foto. z-index:0 e PRIMEIRA na ordem
-     do DOM da #telaJogo: ela pinta acima do fundo da tela, mas
-     ABAIXO da mesa e dos jogadores — o bloco do jogador da
-     esquerda (que pendura em x ≥ 66) passa POR CIMA da beirinha
-     direita dela com a plaquinha do nome, sem nada ficar coberto.
-     Só existe na tela do JOGO (o espectador não tem a faixa). */
-  #faixaLateral {
-    position: fixed; left: 0; top: 0; bottom: 0; width: 84px; z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(180deg, #55555b, #424248);
-    border-right: 1px solid rgba(255,255,255,.16);
-    box-shadow: 2px 0 10px rgba(0,0,0,.35);
-  }
-  /* A COLUNA sobre a faixa: mesma largura dela (84px) e tudo
-     CENTRADO no eixo (align-items:center) — a organização que o
-     Loy pediu ("e organizados"): SAIR, ZOAR, DAR SINAL e o
-     botão dividido, um embaixo do outro, no mesmo centro. */
+  /* A COLUNA DA BORDA ESQUERDA: sem faixa nenhuma por baixo
+     (a cinza que existiu por uma rodada SAIU a pedido do Loy —
+     ele não gostou dela) — os botões moram direto sobre o
+     fundo da foto, colados na borda (left:6px, as posições de
+     antes da faixa), e a coluna ocupa a ALTURA INTEIRA da
+     tela (top:8 → bottom:8) com justify-content:space-between:
+     o SAIR encosta no topo, o botão dividido da voz encosta
+     no fim, e o ZOAR/DAR SINAL ficam no meio com as
+     distâncias DIVIDIDAS POR IGUAL entre todos — a
+     organização que o Loy pediu ("só organiza os botões e a
+     distância entre eles dividido igual"). A largura da
+     coluna é a do botão mais largo (o dividido, 68px) e todo
+     mundo alinha pela esquerda (align-items:flex-start). */
   #lateralJogo {
-    position: fixed; left: 0; top: 8px; bottom: 8px; width: 84px; z-index: 70;
-    display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
-    justify-content: flex-start;
+    position: fixed; left: 6px; top: 8px; bottom: 8px; width: 68px; z-index: 70;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0; pointer-events: none;
+    justify-content: space-between;
   }
   /* O 🏁 SAIR REDONDO do canto: círculo de 36px (encolheu 40% do
      60px da rodada do print anotado — pedido do Loy, 2026-12-13) e
      agora COM NOME: a bandeira 🏁 em cima e a palavra SAIR
      embaixo, os dois DENTRO do círculo, apertadinhos mas legíveis.
-     (Regra própria pra ele NÃO herdar o flex de crescimento da
-     regra dos botões diretos da coluna, logo abaixo.) */
+     (Regra própria pra ele NÃO herdar nada da regra genérica
+     dos botões diretos da coluna, logo abaixo.) */
   #lateralJogo > #btnEncerrarTopo {
     flex: 0 0 auto; pointer-events: auto;
     width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%;
@@ -1496,20 +1485,22 @@
   #lateralJogo > #btnEncerrarTopo .sairIco { font-size: 13px; line-height: 1; }
   #lateralJogo > #btnEncerrarTopo .sairTxt { font-size: 7.5px; font-weight: 800; letter-spacing: .4px; line-height: 1; }
   #lateralJogo > #btnEncerrarTopo:active { background: rgba(0,0,0,.78); }
-  /* O grupinho ZOAR/DAR SINAL: os dois botões grandes empilhados
-     LOGO ABAIXO do SAIR redondo (a margem de 24dvh da rodada das
-     barrinhas ACABOU — a coluna agora é cheia desde o topo; o
-     #vozUnico, com margin-top:auto, ancora no fim). */
+  /* O grupinho ZOAR/DAR SINAL: no DOM os dois botões grandes
+     moram neste invólucro, mas ele é display:contents — ou
+     seja, NÃO vira caixa própria: o ZOAR e o DAR SINAL entram
+     como itens DIRETO da #lateralJogo e participam da divisão
+     igual de distâncias (space-between) junto do SAIR e do
+     botão dividido da voz. (Nenhum JS referencia este
+     invólucro — é só agrupamento de código.) */
   #esqAcoes {
-    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
-    flex: 0 0 auto;
+    display: contents; pointer-events: none;
   }
   /* O BOTÃO GRANDE DA ESQUERDA (ZOAR/DAR SINAL): quadrado
      arredondado de 64×72, ícone grande em cima e a palavra
      embaixo — o rosto dos botões que o Loy aprovou no print.
      A COR agora é a mesma pros dois (regras por id, logo
      abaixo): PRETO — o DAR SINAL perdeu o vermelho escuro a
-     pedido do Loy, pra combinarem na faixa cinza. */
+     pedido do Loy, pra combinarem na coluna. */
   #lateralJogo button.botaoEsq {
     pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     width:64px; height:72px; min-height:72px; padding:6px 2px; border:none; border-radius:18px;
@@ -1527,15 +1518,16 @@
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.5);
   }
   #lateralJogo #btnDarSinal:active { background:#000; }
-  /* Cada posição da coluna (botões soltos + o botão da voz)
-     cresce por igual até o teto — é o flex que preenche a altura;
-     o piso de cada botão é o próprio conteúdo (min-height auto),
-     então ninguém encolhe a ponto de cortar o emoji. */
-  #lateralJogo > button, #vozUnico { flex: 1 1 0; max-height: 60px; }
-  /* O botão dividido da voz NÃO cresce: ele ancora no FIM da
-     coluna (margin-top:auto empurra pra baixo) com a altura do
-     conteúdo — quem manda na posição é a margem, não o flex. */
-  #lateralJogo > #vozUnico { flex: 0 0 auto; margin-top: auto; max-height: none; }
+  /* Ninguém cresce nem encolhe: cada botão fica na altura do
+     próprio conteúdo (flex:0 0 auto) e quem distribui o
+     espaço que sobra na coluna é o space-between dela —
+     distâncias IGUAIS entre os botões, do SAIR ao botão
+     dividido da voz. */
+  #lateralJogo > button, #vozUnico { flex: 0 0 auto; }
+  /* O botão dividido da voz é o ÚLTIMO item da coluna: o
+     space-between encosta ele no fim (bottom:8) sozinho,
+     sem precisar de margem automática. */
+  #lateralJogo > #vozUnico { flex: 0 0 auto; max-height: none; }
   #lateralJogo button { pointer-events: auto;
     width: 64px; padding: 6px 2px; border-radius: 16px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
@@ -1619,7 +1611,7 @@
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
-    position: fixed; left: 90px; bottom: 8px; z-index: 85;
+    position: fixed; left: 80px; bottom: 8px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -2093,12 +2085,6 @@
   <div id="encerrarTopo">
     <button type="button" id="btnAtualizar" aria-label="Atualizar">🔄</button>
   </div>
-  <!-- FAIXA CINZA DA LATERAL (pedido do Loy, 2026-12-13): a
-       barrinha cinza vertical da borda esquerda, altura inteira,
-       só de fundo — os botões da #lateralJogo sentam em cima
-       dela, organizados no eixo. Ver #faixaLateral no CSS.
-       (Só na tela do JOGO; o espectador não tem.) -->
-  <div id="faixaLateral"></div>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -2148,9 +2134,10 @@
   <!-- COLUNA LATERAL ESQUERDA DO JOGO (rodada do PRINT ANOTADO
        do Loy, 2026-12-13): ele desenhou os botões GRANDES no
        print — as barrinhas finas ficaram pequenas demais. A
-       coluna senta sobre a FAIXA CINZA da lateral (#faixaLateral,
-       logo acima no DOM), todo mundo CENTRADO no eixo dela —
-       a organização que o Loy pediu. A coluna é, de cima pra baixo:
+       coluna mora direto sobre o fundo da foto, na borda
+       esquerda, com as distâncias entre os botões DIVIDIDAS
+       POR IGUAL na altura inteira (space-between) — a
+       organização que o Loy pediu. A coluna é, de cima pra baixo:
        - 🏁 SAIR REDONDO (item 5): círculo de 36px no CANTO
          SUPERIOR ESQUERDO, com a bandeira e o nome SAIR dentro
          (encolheu 40% e ganhou o nome na rodada da barra de
