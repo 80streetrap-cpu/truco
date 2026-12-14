@@ -1281,54 +1281,35 @@
   /* ===== PAINÉIS DO LADO ESQUERDO: ZOAR + DAR SINAL =====
      Pedido do Loy (2026-12-13): os dois painéis abrem pelos botões
      escritos ZOAR e DAR SINAL da lateral esquerda (ver #lateralJogo).
-     RODADA DA GRADE VERTICAL (2026-12-13): os painéis NÃO abrem
-     mais na horizontal (grade larga 5×2 / 7×2 pelo topo) — o Loy
-     pediu "duas linhas na vertical", pro dedo alcançar descendo
-     a lateral: agora os dois são grade de 2 COLUNAS (ZOAR 2×5,
-     DAR SINAL 2×7), ESTREITA e ALTA, pendurada ao lado da coluna
-     de botões e descendo pela esquerda da mesa. Células GENEROSAS
-     pro dedo (nada de mini-célula): ~52px de largura e 42px
-     (ZOAR) / 36px (DAR SINAL) de altura, emoji em cima e palavra
-     embaixo (no DAR SINAL a palavra pode quebrar em 2 linhas —
-     "Mais ou menos" é a mais longa — e a fileira cresce junto).
-     ÂNCORA: left:164px — à direita da coluna de botões da
-     esquerda (que termina em x≈74) e do bloco do jogador da
-     esquerda, que termina em x=158 nos dois modelos. O ZOAR
-     nasce na altura do próprio botão (top:49px); o DAR SINAL,
-     com 7 fileiras, nasce no topo (top:8px) e desce a lateral
-     inteira — é o único jeito de caber sem apertar as células.
-     GEOMETRIA (coordenadas de viewport):
-     - 915×412: ZOAR x [164, 287], y [49, 293]; DAR SINAL
-       x [164, 285], y [8, ~303]. Bloco da esquerda termina em
-       x=158 (folga 6); slot da carta jogada da esquerda começa
-       em x=291 (folga 4/6); vira x ≥ 332 e monte x ≥ 367
-       (longe); cartas da mão começam em y ≈ 310 (folga ≥ 7);
-       bloco do topo x ≥ ~375; caixinha de placar x ≥ 767.
-     - 740×360 (vale o aperto da media query de altura ≤ 404px
-       logo abaixo: células de ~48px de largura): os dois
-       painéis x [164, 274]; ZOAR y [49, ~255], DAR SINAL
-       y [8, ~260]. Bloco da esquerda x ≤ 158 (folga 6); vira
-       começa em x=278 (folga 4); monte x ≥ 307; cartas da mão
-       em y ≥ ~275 (folga ≥ 15); bloco do topo, no pior caso
-       (da-vez + nome comprido), começa em x ≈ 282 (folga 8).
-       ÚNICO encosto: no 740 o painel aberto cobre uma tirinha
-       (~23px) da borda esquerda do slot da carta jogada da
-       esquerda — flutuação passageira sobre o tampo (escolher
-       fecha o painel), como os painéis antigos já faziam no
-       canto da plaquinha do topo nesse modelo.
-     Aberto, o painel flutua só sobre o feltro e a beira
-     esquerda da MESA — nunca sobre o bloco do jogador da
-     esquerda, as cartas da mão, o monte/vira, a caixinha de
-     placar ou controle fixo. Fundo escuro com borda dourada —
-     mesmo padrão visual dos demais painéis. */
+     GRADE VERTICAL (2026-12-13): "duas linhas na vertical", pro
+     dedo alcançar descendo a lateral — grade de 2 COLUNAS (ZOAR
+     2×5, DAR SINAL 2×7), células generosas, emoji em cima e
+     palavra embaixo.
+     RODADA DA ALTURA CHEIA (2026-12-13, do print do próprio Loy):
+     aberto, o painel ESTICA A ALTURA INTEIRA da tela (top:6px +
+     bottom:6px; as fileiras repartem a altura com 1fr e as
+     células esticam junto — dedo agradece) e ENCOSTA na coluna
+     de botões: left:80px, logo à direita dos botões (que terminam
+     em x≈76). Com isso o painel aberto passa por cima da zona do
+     avatar/nome do jogador da esquerda — o Loy viu no print dele
+     e aceitou (o painel é passageiro: escolher ou tocar fora
+     fecha). O que ele NUNCA cobre: as cartas da mão (começam em
+     x≈437 no 915×412 e x≈357 no 740×360 — o painel termina em
+     x≈205/192) e os controles da direita.
+     GEOMETRIA (viewport): 915×412 → x [80, 205], y [6, 406];
+     fileiras de ~73px (ZOAR) e ~51px (DAR SINAL) de altura.
+     740×360 (a media query de altura ≤404 logo abaixo só aperta
+     a LARGURA das células pra 48px) → x [80, 192], y [6, 354];
+     fileiras de ~64px (ZOAR) e ~45px (DAR SINAL). Fundo escuro
+     com borda dourada — mesmo padrão dos demais painéis. */
   #zoaPainel {
-    position: fixed; left: 164px; top: 49px; z-index: 85;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    position: fixed; left: 80px; top: 6px; bottom: 6px; z-index: 85;
+    display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 5px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 7px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
   #zoaPainel button {
-    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     min-width: 52px; padding: 6px 2px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
@@ -1336,13 +1317,13 @@
   #zoaPainel .ze2 { font-size: 19px; line-height: 1; }
   #zoaPainel .zt2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
   #sinalPainel {
-    position: fixed; left: 164px; top: 8px; z-index: 85;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    position: fixed; left: 80px; top: 6px; bottom: 6px; z-index: 85;
+    display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 5px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
   #sinalPainel button {
-    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     min-width: 52px; padding: 5px 1px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
@@ -1350,10 +1331,9 @@
   #sinalPainel .se { font-size: 16px; line-height: 1; }
   #sinalPainel .st2 { font-size: 8.5px; font-weight: 700; line-height: 1; text-align: center; }
   /* APERTO DOS PAINÉIS EM TELA BAIXA (paisagem ≤ 404px de
-     altura, ex. 740×360): as células encolhem um degrau
-     (largura 52→48px; alturas ~42/36 → ~36/31px) pra grade
-     vertical caber inteira acima da fileira da mão — ver a
-     geometria no bloco dos painéis, acima. */
+     altura, ex. 740×360): só a LARGURA das células encolhe um
+     degrau (52→48px) e as fontes um ponto — a altura é a da
+     tela cheia (top/bottom 6px) e as fileiras repartem com 1fr. */
   @media (orientation: landscape) and (max-height: 404px) {
     #zoaPainel { gap: 4px; padding: 5px; }
     #zoaPainel button { min-width: 48px; padding: 4px 2px; }
@@ -2959,9 +2939,36 @@ function entrarNaMesa(codigo){
   });
 }
 
+let ultimaAssinaturaJogo = null; // assinatura do subgrafo de JOGO do último snapshot (ver assinaturaDoJogo)
+/* Assinatura do estado de JOGO de um snapshot: tudo da mesa MENOS
+   os subgrafos de voz (voz/vozLive/rtc) e os campos de
+   reivindicação (transicaoClaim/resolucaoClaim). Escrita só de
+   voz (presença de 10s, candidato ICE, pedacinho de áudio) NÃO
+   muda a assinatura — e snapshot sem mudança de jogo NÃO
+   renderiza de novo (correção estrutural, 2026-12-13: era render
+   sem mudança nenhuma que, no meio de um arrasto, trocava o
+   elemento da carta e o gesto morria — a carta "travava").
+   Conservador por construção: qualquer campo fora da lista de
+   exclusões entra na assinatura, então mudança de jogo de
+   verdade nunca é pulada. */
+function assinaturaDoJogo(v){
+  if (!v) return '';
+  const c = Object.assign({}, v);
+  delete c.voz; delete c.vozLive; delete c.rtc; delete c.transicaoClaim; delete c.resolucaoClaim;
+  try { return JSON.stringify(c); } catch(e){ return ''; }
+}
+
 function assinarMesa(){
+  ultimaAssinaturaJogo = null; // mesa nova: o primeiro snapshot sempre renderiza
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); render(); });
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
+    if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // geração da sessão de voz: mesa/partida nova aposenta tentativas de entrada velhas
+    const assinatura = assinaturaDoJogo(st);
+    const mudouJogo = assinatura !== ultimaAssinaturaJogo;
+    ultimaAssinaturaJogo = assinatura;
+    if (arrasto && arrasto.ativo){ if (mudouJogo) renderAdiadoPorArrasto = true; } // no meio do arrasto NÃO reconstrói a mão: o render espera o gesto acabar (soltarArrasto descarrega)
+    else if (mudouJogo) render();
+  });
   if (typeof iniciarEscutaVoz === 'function') iniciarEscutaVoz(); // áudios da mesa (modo conversa) — módulo de voz, script próprio
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // jogo é com o celular deitado
   sincronizarMeuAssento(); // meu assento fica com nome/foto atuais
@@ -3013,10 +3020,63 @@ function sairDaMesa(){
     refMesa.child('seats/' + meuAssento).remove();
   }
   if (typeof pararEscutaVoz === 'function') pararEscutaVoz(); // desliga o listener de voz e cancela gravação em andamento
+  if (typeof avancarGeracaoVoz === 'function') avancarGeracaoVoz(); // sessão de voz encerrada: tentativas de entrada em voo desta mesa abortam ao voltar do await
   if (refMesa) refMesa.off();
   refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
   history.replaceState(null, '', location.pathname);
   render();
+}
+
+/* ============================ REIVINDICAÇÃO DE TRANSIÇÃO ============================
+   Correção estrutural (relato do Loy, 2026-12-13: na 3ª partida
+   seguida na mesma mesa o jogo "começava a bugar" — cartas
+   travavam e o relógio ia e voltava): as transições de mão/jogo/
+   partida (próxima mão, próximo jogo, revanche, avanço
+   automático, início) podiam disparar de DOIS clientes ao mesmo
+   tempo (toque duplo + vigia, ou dois aparelhos vendo o mesmo
+   fim de mão) e cada um distribuía uma mão DIFERENTE — a última
+   escrita vencia e as jogadas contra a mão substituída viravam
+   nada ("carta travada"). Agora toda transição passa por uma
+   REIVINDICAÇÃO atômica no Firebase: uma transaction sobre o
+   campo transicaoClaim da mesa, chaveada pela IDENTIDADE da
+   transição (partidaSeq + handNum + fase + jogos da partida —
+   calculada do estado que todos veem igual). Só o cliente que
+   ganha a transaction executa; os outros abortam em silêncio.
+   Reivindicação com mais de TRANSICAO_CLAIM_VALIDADE_MS é órfã
+   (quem reivindicou caiu antes de escrever) e pode ser retomada
+   — a mesa nunca fica travada num fim de mão. Reforço local:
+   transicaoLocalPendente desabilita os botões de avanço NESTE
+   aparelho já no primeiro toque. */
+const TRANSICAO_CLAIM_VALIDADE_MS = 15000;
+let transicaoLocalPendente = false; // botão de avanço já tocado NESTE aparelho (anti-toque-duplo local)
+
+function identidadeTransicao(base){
+  if (!base) return '';
+  const mj = base.match || {};
+  return (base.partidaSeq || 1) + '|' + (base.handNum || 0) + '|' + (base.phase || '') + '|' + (mj.A || 0) + '-' + (mj.B || 0);
+}
+
+function reivindicarTransicao(identidade, acao, aoFalhar){
+  if (!refMesa || !identidade){ acao(); return; }
+  const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+  refMesa.child('transicaoClaim').transaction(atual => {
+    if (atual && atual.id === identidade && atual.token !== token && (Date.now() - (atual.ts || 0)) < TRANSICAO_CLAIM_VALIDADE_MS) return; // outro cliente já reivindicou ESTA transição: aborta
+    return { id: identidade, token: token, ts: Date.now() };
+  }, (erro, confirmado) => {
+    if (!erro && confirmado){ acao(); return; }
+    if (aoFalhar) aoFalhar();
+  });
+}
+
+/* Libera o reforço local dos botões quando a reivindicação NÃO
+   foi minha (outro cliente avançou — a fase muda e o render
+   limpa a trava de qualquer jeito) ou quando ela falhou. */
+function liberarTravaTransicaoLocal(){ transicaoLocalPendente = false; render(); }
+
+/* Próxima mão REIVINDICADA: o caminho do botão "Próxima mão" e
+   do vigia do avanço automático — só o vencedor distribui. */
+function avancarParaNovaMao(base){
+  reivindicarTransicao(identidadeTransicao(base), () => novaMao(base), liberarTravaTransicaoLocal);
 }
 
 /* A rotina de início da partida É esta — o botão "Começar o jogo" do
@@ -3026,12 +3086,20 @@ function sairDaMesa(){
    aqui dentro: início só existe a partir da sala de espera ("lobby") —
    se a fase já andou, a chamada não escreve nada. É isso que torna um
    segundo início impossível (clique dobrado, corrida entre clientes):
-   quem começa muda a fase, e toda chamada seguinte aborta na guarda. */
+   quem começa muda a fase, e toda chamada seguinte aborta na guarda.
+   Reforço (2026-12-13): a distribuição da 1ª mão em si é reivindicada
+   via transicaoClaim (ver reivindicarTransicao) — nem dois inícios
+   dentro da mesma janela de 60ms distribuem duas mãos. */
 function iniciarPartida(base){
   if (!base || base.phase !== 'lobby') return false;
   const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, corMesa: sortearCorMesa() };
   escrever(patch);
-  setTimeout(() => novaMao(Object.assign({}, base, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
+  // A distribuição da 1ª mão também é REIVINDICADA: dois inícios
+  // quase juntos (botão do anfitrião + início automático) não
+  // distribuem duas mãos diferentes.
+  reivindicarTransicao(identidadeTransicao(base), () => {
+    setTimeout(() => novaMao(Object.assign({}, base, patch)), 60); // dealer = último assento → quem lidera a 1ª mão é o assento 0
+  });
   return true;
 }
 
@@ -3041,18 +3109,26 @@ $('btnIniciar').onclick = () => {
 };
 
 $('btnRevanche').onclick = () => {
-  if (!st) return;
+  if (!st || transicaoLocalPendente) return;
+  transicaoLocalPendente = true; // reforço local: desabilita já no 1º toque (o renderFim respeita a trava)
+  $('btnRevanche').disabled = true;
   if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){
     // Melhor de 3 em andamento: próximo jogo — zera os pontos, MANTÉM o placar da partida
-    iniciarProximoJogo(st);
+    iniciarProximoJogo(st); // a transição é REIVINDICADA lá dentro
     return;
   }
   // Partida encerrada (ou partida única): revanche zera TUDO — menos o saldo
   // da aposta, que ACUMULA entre partidas da mesma mesa (partidaSeq avança
   // pra próxima partida poder ser contabilizada; apostaUltimo é limpo).
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: st.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (st.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
-  escrever(patch);
-  setTimeout(() => novaMao(Object.assign({}, st, patch)), 60);
+  // A revanche inteira é REIVINDICADA (ver reivindicarTransicao):
+  // dois toques — ou dois aparelhos na mesma tela de fim — não
+  // zeram nem distribuem duas vezes.
+  const base = st;
+  reivindicarTransicao(identidadeTransicao(base), () => {
+    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
+    escrever(patch);
+    setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
+  }, liberarTravaTransicaoLocal);
 };
 
 /* ============================ NOVA MÃO ============================ */
@@ -3158,6 +3234,19 @@ const ARRASTO_LIMIAR = 10; // px de movimento pra virar arrasto (abaixo disso é
 const ARRASTO_BAIXO = 55; // px pra BAIXO (a partir do ponto do toque) pra valer o gesto da coberta
 let arrasto = null;        // { id, el, x0, y0, ativo, monteRc, centroRc }
 let suprimirClickCarta = false;
+/* Render ADIADO pelo arrasto: snapshot com mudança de jogo que
+   chega NO MEIO de um arrasto ativo não renderiza na hora —
+   reconstruir a mão trocaria o elemento arrastado e o gesto
+   morria no meio (a carta "travava" do relato do Loy). A flag
+   marca que há um render esperando; quem descarrega é o fim do
+   gesto (soltarArrasto), depois da soltura já processada com o
+   estado novo — se a carta arrastada nem está mais na mão, as
+   guardas de executarJogadaCarta/podeArrastarJogar transformam
+   a soltura em cancelamento formal (listeners removidos e
+   classes/transform limpos no próprio soltarArrasto) e só então
+   o render atrasado roda. */
+let renderAdiadoPorArrasto = false;
+function descarregarRenderAdiado(){ if (renderAdiadoPorArrasto){ renderAdiadoPorArrasto = false; render(); } }
 
 function podeArrastarJogar(){
   return !!st && st.phase === 'playing' && st.turn === meuAssento && !(st.bet && st.bet.pending);
@@ -3215,12 +3304,12 @@ function soltarArrasto(ev){
   window.removeEventListener('pointercancel', soltarArrasto);
   const a = arrasto; arrasto = null;
   limparAlvosArrasto();
-  if (!a || !a.ativo) return; // foi só um toque: quem manda é o clique
+  if (!a || !a.ativo){ setTimeout(descarregarRenderAdiado, 0); return; } // foi só um toque: quem manda é o clique (o render adiado espera ele resolver)
   suprimirClickCarta = true;  // o clique pós-arrasto não pode jogar a carta de novo
   setTimeout(() => { suprimirClickCarta = false; }, 0);
   a.el.classList.remove('arrastando', 'vaiCoberta');
   a.el.style.transform = '';
-  if (ev.type === 'pointercancel' || !podeArrastarJogar()) return;
+  if (ev.type === 'pointercancel' || !podeArrastarJogar()){ descarregarRenderAdiado(); return; }
   const x = ev.clientX, y = ev.clientY;
   // O MONTE É TESTADO PRIMEIRO: ele fica DENTRO da área do #centro —
   // quando o centro era testado antes, TODA soltura no monte caía na
@@ -3230,16 +3319,19 @@ function soltarArrasto(ev){
   if (st.trickNum >= 2 && pontoDentroFolga(x, y, a.monteRc, ARRASTO_MONTE_FOLGA)){
     selCard = null; cobertaSel = false;
     executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // soltou no monte: COBERTA
+    descarregarRenderAdiado();
     return;
   }
   if (pontoDentro(x, y, a.centroRc)){
     selCard = null; cobertaSel = false;
     jogarCarta(a.id); // soltou no meio da mesa: jogada normal, descoberta
+    descarregarRenderAdiado();
     return;
   }
   if (st.trickNum >= 2 && (y - a.y0) >= ARRASTO_BAIXO){
     selCard = null; cobertaSel = false;
     executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // puxou pra baixo além do limiar: COBERTA
+    descarregarRenderAdiado();
     return;
   }
   // Soltou onde não vale: balança e fica na mão. (Na 1ª vaza, soltar
@@ -3247,6 +3339,7 @@ function soltarArrasto(ev){
   // da área dele e coberta ainda não vale.)
   a.el.classList.remove('balanca'); void a.el.offsetWidth; a.el.classList.add('balanca');
   setTimeout(() => { if (a.el) a.el.classList.remove('balanca'); }, 400);
+  descarregarRenderAdiado();
 }
 
 function rotuloCarta(id){ const { v, s } = partesCarta(id); return v + ' de ' + s; }
@@ -3268,10 +3361,51 @@ function assentoGanhandoVaza(base){
 }
 
 /* ============================ RESOLVER VAZA / MÃO ============================ */
+/* REIVINDICAÇÃO DA VAZA (correção estrutural, 2026-12-13): quem
+   completou a vaza agenda a resolução (1100/3200ms) e o vigia
+   pode resolver por ele depois de 2500ms — sem uma trava
+   DISTRIBUÍDA, dois clientes resolviam a MESMA vaza a partir de
+   estados velhos e o segundo reescrevia o turnDeadline segundos
+   depois (o relógio "ia e voltava" do relato do Loy). Agora a
+   resolução é reivindicada por transaction sobre o campo
+   resolucaoClaim (= trickId da vaza): só o dono da reivindicação
+   relê a mesa, calcula e escreve — inclusive o próximo
+   turnDeadline, que continua em relógio local (nada de timestamp
+   de servidor nesta rodada). Reivindicação com mais de
+   RESOLUCAO_CLAIM_VALIDADE_MS é órfã (o dono caiu depois de
+   reivindicar e antes de escrever) e o vigia pode retomá-la — a
+   vaza nunca fica sem dono pra sempre. */
+const RESOLUCAO_CLAIM_VALIDADE_MS = 5000;
+
 function resolverVaza(trickId){
   if (resolvendo || !st || st.phase !== 'playing') return;
   if (st.trickId !== trickId || !st.trick || st.trick.length < st.mode) return;
+  if (!refMesa){ resolverVazaLocal(trickId); return; } // sem nuvem não há disputa (não acontece em jogo real)
   resolvendo = true;
+  const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+  refMesa.child('resolucaoClaim').transaction(atual => {
+    if (atual && atual.id === trickId && atual.token !== token && (Date.now() - (atual.ts || 0)) < RESOLUCAO_CLAIM_VALIDADE_MS) return; // outro cliente já reivindicou ESTA vaza: aborta
+    return { id: trickId, token: token, ts: Date.now() };
+  }, (erro, confirmado) => {
+    if (erro || !confirmado){ resolvendo = false; return; } // perdi a reivindicação: quem ganhou resolve
+    // Ganhei: RELÊ a mesa e resolve do estado fresco — se a vaza
+    // já andou (outra resolução escreveu primeiro), os guardas
+    // de resolverVazaLocal abortam sem escrever nada.
+    refMesa.once('value').then(snap => {
+      const atual = snap.val();
+      if (!atual || atual.phase !== 'playing' || atual.trickId !== trickId || !atual.trick || atual.trick.length < atual.mode){ resolvendo = false; return; }
+      st = atual;
+      resolverVazaLocal(trickId);
+    }).catch(() => { resolvendo = false; });
+  });
+}
+
+/* O cálculo da resolução em si (o corpo de sempre): roda SÓ com
+   a reivindicação garantida e o estado relido — um escritor só
+   por vaza, um turnDeadline só. */
+function resolverVazaLocal(trickId){
+  if (!st || st.phase !== 'playing') return;
+  if (st.trickId !== trickId || !st.trick || st.trick.length < st.mode) return;
   // Maior força vence; coberta vale -1. Empate no topo entre times diferentes = vaza empatada.
   let melhor = -Infinity, candidatos = [];
   for (const p of st.trick){
@@ -3342,16 +3476,26 @@ function nomeTime(st, t){
 }
 
 /* Botão "Próxima mão" (aparece no fim da mão — qualquer um pode chamar, evita mesa travada) */
-function proximaMao(){ if (st && st.phase === 'handEnd') novaMao(st); }
+function proximaMao(){
+  if (!st || st.phase !== 'handEnd' || transicaoLocalPendente) return;
+  transicaoLocalPendente = true; // reforço local anti-toque-duplo (a trava de verdade é a reivindicação)
+  const box = $('acoes'); if (box) box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  avancarParaNovaMao(st);
+}
 
 /* Próximo JOGO do melhor de 3 (a partida continua): zera os pontos do jogo,
    MANTÉM o placar da partida e já distribui a 1ª mão. Caminho único do
    botão "Próximo jogo" e do avanço automático. */
 function iniciarProximoJogo(base){
-  const jogos = (base.match ? (base.match.A || 0) + (base.match.B || 0) : 0) + 1;
-  const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
-  escrever(patch);
-  setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
+  // Transição REIVINDICADA (ver reivindicarTransicao): o botão
+  // "Próximo jogo", a revanche do melhor de 3 e o vigia do
+  // avanço automático chamam aqui — só UM cliente executa.
+  reivindicarTransicao(identidadeTransicao(base), () => {
+    const jogos = (base.match ? (base.match.A || 0) + (base.match.B || 0) : 0) + 1;
+    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
+    escrever(patch);
+    setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
+  }, liberarTravaTransicaoLocal);
 }
 
 /* ============================ MODAL DE CONFIRMAÇÃO ============================
@@ -3736,6 +3880,9 @@ function cartaMaisFraca(){ return cartaMaisFracaDe(st, meuAssento); }
 function verificarTimeout(){
   if (!st || !refMesa || st.phase !== 'playing' || !st.turnDeadline) return;
   const agora = Date.now();
+  // Poda do mapa anti-spam: chave cuja vez venceu há mais de 2 min
+  // nunca mais é consultada — sem poda, ele crescia a partida inteira.
+  for (const k in tentativasTimeout){ const dl = Number(k.split('|')[2]); if (!isNaN(dl) && dl < agora - 120000) delete tentativasTimeout[k]; }
   if (agora <= st.turnDeadline) return; // ainda há tempo
   const pend = acaoPendenteDaMesa(st);
   if (!pend) return;
@@ -3822,7 +3969,7 @@ function verificarAvancoAutomatico(){
     if (atual.phase !== faseRef || atual.handEndAt !== carimboRef || atual.handNum !== handNumRef) return; // alguém já avançou — fase/carimbo/mão mudaram
     if (faseRef === 'gameEnd' && ((atual.bestOf || 1) !== 3 || atual.matchOver)) return; // fim da partida: nunca automático
     st = atual;
-    if (faseRef === 'handEnd') novaMao(atual);
+    if (faseRef === 'handEnd') avancarParaNovaMao(atual); // REIVINDICADA: se o botão (ou outro cliente) já avançou, aborta em silêncio
     else iniciarProximoJogo(atual);
   }).catch(() => {});
 }
@@ -4078,6 +4225,12 @@ function placarVazas(elPts, elDots, winners, timeLado1){
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
 function render(){
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  // Fora da tela de fim, a chave do teardown de voz reseta: o
+  // PRÓXIMO fim de jogo desliga a voz de novo (ver renderFim).
+  if (!st || st.phase !== 'gameEnd') fimVozChave = null;
+  // A trava local dos botões de avanço só vale nas telas em que o
+  // toque aconteceu (fim de mão / fim de jogo) — a fase andou, destrava.
+  if (!st || (st.phase !== 'gameEnd' && st.phase !== 'handEnd')) transicaoLocalPendente = false;
   // Na fila da partida rápida, quem manda na tela é a fila (a flag é uma
   // propriedade de window porque o bloco da fila carrega depois deste script)
   if (window.filaTelaAtiva){ mostrarTela('telaFila'); return; }
@@ -4333,7 +4486,7 @@ function renderAcoes(){
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
   // redondo no canto superior esquerdo — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
-    addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
+    addBtn('Próxima mão ▶', 'btn-gold', proximaMao, transicaoLocalPendente); // já tocado neste aparelho: desabilitado até a fase andar (reforço local da reivindicação)
     return;
   }
   if (st.phase !== 'playing') return;
@@ -4363,9 +4516,21 @@ function renderAcoes(){
   // é o anel verde na foto, e nos últimos 5s o número vermelho nela.)
 }
 
+let fimVozChave = null; // chave (partidaSeq|handNum|jogos) do fim de jogo cuja voz já foi desligada nesta tela
 function renderFim(){
   mostrarTela('fimJogo');
-  if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: a conversa desliga sozinha e libera o microfone
+  /* A conversa desliga UMA VEZ por fim de jogo — não a cada
+     render: os snapshots do fim da partida (aposta, ranking e
+     campeonato escrevem no estado) re-renderizavam esta tela e o
+     teardown repetido brigava com as tentativas de entrada,
+     deixando stream/listener órfãos (o áudio falhando na 3ª
+     partida do relato do Loy). A chave muda a cada fim novo e o
+     render() a reseta fora da fase gameEnd. */
+  const chaveFim = (st.partidaSeq || 1) + '|' + (st.handNum || 0) + '|' + ((st.match && (st.match.A || 0)) || 0) + '-' + ((st.match && (st.match.B || 0)) || 0);
+  if (fimVozChave !== chaveFim){
+    fimVozChave = chaveFim;
+    if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: a conversa desliga sozinha e libera o microfone
+  }
   renderApostaFim();
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
@@ -4374,6 +4539,7 @@ function renderFim(){
   const mNos = meuTime === 'A' ? (mt.A || 0) : (mt.B || 0);
   const mEles = meuTime === 'A' ? (mt.B || 0) : (mt.A || 0);
   const btn = $('btnRevanche');
+  btn.disabled = !!transicaoLocalPendente; // reforço local: revanche/próximo jogo já tocado neste aparelho fica desabilitado até a fase andar
   if (st.encerradaManual){
     // Partida encerrada na mão por um jogador: sem vencedor — vale o placar do momento
     $('fimTitulo').textContent = '🏁 PARTIDA ENCERRADA';
@@ -4974,6 +5140,30 @@ try { const vv = parseFloat(localStorage.getItem('truco_voz_volume')); if (!isNa
 let vozMicNegado = false;
 let vozAutoTentando = false;
 
+/* ===== GERAÇÃO DA SESSÃO DE VOZ (correção estrutural, 2026-12-13) =====
+   O relato do Loy: na 3ª partida seguida na mesma mesa, o áudio
+   falhava. A corrida era esta: no fim da partida, o teardown da
+   tela de fim e as tentativas de entrada automática brigavam —
+   uma tentativa com o getUserMedia PENDENTE sobrevivia ao
+   teardown e, ao resolver, sobrescrevia liveStream/liveSalaOuvinte
+   (ou vozStream) sem parar os anteriores: stream órfão com o
+   microfone aberto e listener órfão reconciliando pares de uma
+   sala morta. Agora toda tentativa CAPTURA a geração da sessão
+   ao começar, e a geração AVANÇA em cancelarGravacaoVoz, ao sair
+   da mesa (sairDaMesa) e quando a mesa/partidaSeq muda
+   (observarSessaoVoz, chamada a cada snapshot). Depois de
+   qualquer await: geração diferente, fase gameEnd ou voz já
+   ativa por outra tentativa = ABORTA — para as trilhas
+   recém-abertas e não sobrescreve nada. */
+let vozGeracao = 0;
+let vozSessaoChave = null; // meuCodigo|partidaSeq da última sessão observada
+function avancarGeracaoVoz(){ vozGeracao++; }
+function observarSessaoVoz(){
+  const chave = (meuCodigo || '') + '|' + ((st && st.partidaSeq) || 1);
+  if (vozSessaoChave === null){ vozSessaoChave = chave; return; }
+  if (chave !== vozSessaoChave){ vozSessaoChave = chave; avancarGeracaoVoz(); }
+}
+
 /* Desbloqueio de áudio: o navegador só libera tocar som depois de um
    gesto — o primeiro toque em qualquer ponto cria o <audio>. */
 document.addEventListener('pointerdown', function(){ if (!vozPlayer) vozPlayer = new Audio(); }, { once: true });
@@ -5190,6 +5380,7 @@ function sincronizarVolumeVoz(){
    A máquina é a de sempre: ao vivo (WebRTC) primeiro, pedacinhos de
    reserva — só mudou o gatilho. */
 function verificarVozAutomatica(){
+  if (st && st.phase === 'gameEnd') return; // fim de partida: a conversa está desligada e NÃO religa sozinha — era a brecha que ressuscitava a voz por cima do teardown da tela de fim
   if (vozCortada || vozMicNegado || vozAutoTentando) return;
   if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
   if (vozConversa) return;
@@ -5280,6 +5471,7 @@ function encerrarCicloConversa(){
 /* Desligamento FORÇADO (sair da mesa, fim da partida, ✖): para tudo
    SEM enviar — modo conversa, ciclo atual e microfone. Idempotente. */
 function cancelarGravacaoVoz(){
+  avancarGeracaoVoz(); // toda tentativa de entrada em voo desta sessão aborta ao voltar do await (ver GERAÇÃO DA SESSÃO DE VOZ)
   if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
   vozConversa = false;
   vozAutoTentando = false; // teardown no meio de uma tentativa: a trava da automática não fica presa
@@ -5303,6 +5495,7 @@ async function iniciarPedacinhosDireto(silencioso){
     if (!silencioso) alert('Seu navegador não deixa gravar áudio aqui 🎤');
     return;
   }
+  const geracao = vozGeracao; // sessão desta tentativa: se mudar durante o await, ela aborta
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){
@@ -5312,11 +5505,15 @@ async function iniciarPedacinhosDireto(silencioso){
     return;
   }
   vozAutoTentando = false;
-  /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
-     nesse caso não abre nada e libera o microfone na hora. */
-  if (!refMesa || meuAssento === null || meuAssento === undefined){
+  /* Enquanto a permissão era pedida, a sessão pode ter virado
+     (teardown, troca de mesa/partida), a partida pode ter acabado
+     ou outra tentativa já ligou a conversa: nesse caso NÃO abre
+     nada, NÃO sobrescreve o stream de ninguém e libera o
+     microfone recém-aberto na hora. */
+  if (geracao !== vozGeracao || (st && st.phase === 'gameEnd') || vozConversa || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
+  pararTrilhasVoz(); // stream anterior (se sobrou algum) para ANTES de o novo entrar
   vozStream = stream;
   vozConversa = true;
   aplicarCorteVoz(); // nasce já respeitando o alto-falante (trilhas + botão)
@@ -5333,6 +5530,10 @@ function enviarVoz(blob, mime){
     if (!b64) return;
     if (b64.length > VOZ_MAX_BASE64){ alert('Áudio muito longo 🎤'); return; }
     const ts = Date.now();
+    // Poda: ts fora da janela de frescor/dedupe (a escuta ignora
+    // áudio com mais de 10s) nunca mais é consultado — sem poda,
+    // o conjunto crescia a conversa inteira.
+    vozMeusTs.forEach(t => { if (t < ts - 30000) vozMeusTs.delete(t); });
     vozMeusTs.add(ts);
     if (ts > vozUltimoTs) vozUltimoTs = ts;
     refMesa.child('voz/' + ts)
@@ -5436,7 +5637,8 @@ try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava
    ~8s ou ~20s sem conectar → UM ICE restart (o iniciador reoferta
    com iceRestart; se quem notou a falha foi o outro lado, ele pede
    pelo campo `restart`). Conectou de novo → o contador de restart
-   zera. Falhou outra vez → o par fecha e fica marcado como falho.
+   zera. Falhou outra vez → o par fecha, o registro sai do mapa
+   e a recriação é agendada com carência (ver LIVE_RECRIAR_*).
 
    ÁUDIO: getUserMedia UMA vez ao entrar, com cancelamento de eco,
    supressão de ruído e ganho automático. Cada par tem seu <audio>
@@ -5471,6 +5673,19 @@ let liveSalaRef = null;               // nó /vozLive da mesa (a sala)
 let liveSalaOuvinte = null;           // listener 'value' da sala
 let liveHeartbeatId = null;           // intervalo do heartbeat da presença
 let livePares = {};                   // deviceId remoto -> par (ver criarParLive)
+/* RECRIAÇÃO DE PAR MORTO (correção, 2026-12-13): par que falhava
+   de vez FECHAVA, mas o registro ficava em livePares — e a
+   reconciliação só cria par pra quem NÃO tem registro, então o
+   áudio daquela pessoa morria pra sessão inteira. Agora a falha
+   definitiva APAGA o registro e agenda a recriação com carência
+   (LIVE_RECRIAR_ATRASOS_MS), enquanto a presença da pessoa
+   seguir fresca; o teto LIVE_RECRIAR_MAX por sessão de presença
+   evita laço infinito de recriação. */
+const LIVE_RECRIAR_ATRASOS_MS = [5000, 15000, 15000]; // carência da 1ª, 2ª e 3ª recriação
+const LIVE_RECRIAR_MAX = 3;           // teto de recriações por sessão de presença
+let liveRecriacao = {};               // deviceId -> { tentativas, timer }
+let liveUltimaSala = null;            // último retrato da sala (presença fresca pra recriação conferir)
+let livePresentesAnt = [];            // presentes na reconciliação anterior (presença nova = contador de recriações zera)
 
 function construtorRTC(){ return window.RTCPeerConnection || window.webkitRTCPeerConnection || null; }
 
@@ -5497,6 +5712,7 @@ function temOutroHumanoSentadoLive(){
 async function entrarVozLive(silencioso){
   if (!refMesa || meuAssento === null || meuAssento === undefined){ vozAutoTentando = false; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ vozAutoTentando = false; return; }
+  const geracao = vozGeracao; // sessão desta tentativa: se mudar durante o await, ela aborta
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -5507,11 +5723,21 @@ async function entrarVozLive(silencioso){
     return;
   }
   vozAutoTentando = false;
-  /* Enquanto a permissão era pedida, a mesa pode ter mudado/acabado:
-     nesse caso não abre nada e libera o microfone na hora. */
-  if (!refMesa || meuAssento === null || meuAssento === undefined){
+  /* Enquanto a permissão era pedida, a sessão pode ter virado
+     (teardown da tela de fim, troca de mesa/partida), a partida
+     pode ter acabado ou outra tentativa já entrou na sala: nesse
+     caso NÃO abre nada, NÃO sobrescreve stream/listener de
+     ninguém e libera o microfone recém-aberto na hora. Era esta
+     corrida que deixava stream e listener ÓRFÃOS (microfone
+     aberto sem dono, sala reconciliando pares mortos) — e o
+     áudio falhava na partida seguinte. */
+  if (geracao !== vozGeracao || (st && st.phase === 'gameEnd') || vozLiveAtivo || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
+  // Antes de assumir: qualquer resto de uma entrada anterior é
+  // desligado explicitamente (stream parado, listener desligado).
+  if (liveStream){ liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); liveStream = null; }
+  if (liveSalaRef && liveSalaOuvinte){ liveSalaRef.off('value', liveSalaOuvinte); liveSalaOuvinte = null; }
   liveStream = stream;
   vozLiveAtivo = true;
   livePresRef = refMesa.child('vozLive/' + meuDeviceId);
@@ -5533,16 +5759,32 @@ async function entrarVozLive(silencioso){
 /* A sala mudou: quem entrou ganha um par; quem saiu tem o par fechado. */
 function reconciliarParesLive(sala){
   if (!vozLiveAtivo) return;
+  liveUltimaSala = sala || {};
   const agora = Date.now();
   const presentes = Object.keys(sala || {}).filter(dev => {
     if (dev === meuDeviceId) return false;
     const p = sala[dev];
     return !p || !p.ts || (agora - p.ts) < LIVE_PRESENCA_VALIDADE_MS;
   });
+  // Sessão de presença: quem NÃO estava na reconciliação anterior
+  // e apareceu agora é presença NOVA — o contador de recriações
+  // dela zera; quem sumiu tem a recriação pendente cancelada.
+  presentes.forEach(dev => {
+    if (livePresentesAnt.indexOf(dev) < 0 && liveRecriacao[dev]){ if (liveRecriacao[dev].timer) clearTimeout(liveRecriacao[dev].timer); delete liveRecriacao[dev]; }
+  });
+  Object.keys(liveRecriacao).forEach(dev => {
+    if (presentes.indexOf(dev) < 0){ if (liveRecriacao[dev].timer) clearTimeout(liveRecriacao[dev].timer); delete liveRecriacao[dev]; }
+  });
+  livePresentesAnt = presentes.slice();
   Object.keys(livePares).forEach(dev => {
     if (presentes.indexOf(dev) < 0){ fecharParLive(livePares[dev], false); delete livePares[dev]; }
   });
-  presentes.forEach(dev => { if (!livePares[dev]) criarParLive(dev); });
+  presentes.forEach(dev => {
+    if (livePares[dev]) return;
+    const rec = liveRecriacao[dev];
+    if (rec && (rec.timer || rec.tentativas >= LIVE_RECRIAR_MAX)) return; // recriação agendada (ou teto atingido): a reconciliação NÃO recria na hora — quem recria é o agendamento
+    criarParLive(dev);
+  });
   avaliarReservaLive();
 }
 
@@ -5742,8 +5984,9 @@ function tratarIceParLive(par){
   }
 }
 
-/* Falha de um par: um ICE restart; falhando de novo, o par fecha e
-   fica marcado — e a reserva automática reavalia a sala. */
+/* Falha de um par: um ICE restart; falhando de novo, o par fecha,
+   o registro sai do mapa e a recriação é agendada com carência —
+   e a reserva automática reavalia a sala. */
 function falhaDoParLive(par){
   if (!par || par.fechado || par.estado === 'falhou') return;
   if (par.discTimer){ clearTimeout(par.discTimer); par.discTimer = null; }
@@ -5753,8 +5996,40 @@ function falhaDoParLive(par){
     return;
   }
   par.estado = 'falhou';
+  const dev = par.dev;
   fecharParLive(par, false);
+  // O registro SAI do mapa (antes ficava — e a reconciliação nunca
+  // mais criava o par: o áudio daquela pessoa morria pra sessão
+  // inteira). Quem recria é o agendamento com carência, não a
+  // reconciliação.
+  if (livePares[dev] === par) delete livePares[dev];
   avaliarReservaLive();
+  if (vozLiveAtivo) agendarRecriacaoParLive(dev); // se a reserva caiu pros pedacinhos, vozLiveAtivo já é false e nada se agenda
+}
+
+/* Agenda a recriação de um par morto: carência crescente (5s,
+   depois 15s) e teto por sessão de presença. Ao disparar,
+   confere tudo de novo: sala viva, par ainda inexistente e
+   presença da pessoa ainda fresca. Esgotado o teto sem nenhum
+   outro par de pé, a reserva automática assume (pedacinhos). */
+function agendarRecriacaoParLive(dev){
+  if (!dev || dev === meuDeviceId) return;
+  const rec = liveRecriacao[dev] || (liveRecriacao[dev] = { tentativas: 0, timer: null });
+  if (rec.timer) return; // já agendada
+  if (rec.tentativas >= LIVE_RECRIAR_MAX){
+    const algumParDePe = Object.keys(livePares).some(d => livePares[d].estado !== 'falhou');
+    if (vozLiveAtivo && !algumParDePe) cairParaPedacinhosLive();
+    return;
+  }
+  const atraso = LIVE_RECRIAR_ATRASOS_MS[Math.min(rec.tentativas, LIVE_RECRIAR_ATRASOS_MS.length - 1)];
+  rec.tentativas++;
+  rec.timer = setTimeout(() => {
+    rec.timer = null;
+    if (!vozLiveAtivo || livePares[dev]) return;
+    const pres = liveUltimaSala && liveUltimaSala[dev];
+    if (!pres || (pres.ts && Date.now() - pres.ts >= LIVE_PRESENCA_VALIDADE_MS)) return; // a pessoa saiu: sem recriação
+    criarParLive(dev);
+  }, atraso);
 }
 
 /* Reserva automática: TODOS os pares falharam (e existe pelo menos um
@@ -5768,9 +6043,9 @@ function avaliarReservaLive(){
   if (!algumNaoFalho) cairParaPedacinhosLive();
 }
 
-/* Fecha um par: timers, listeners, <audio> e a conexão. O registro
-   fica em livePares quando o par morreu de falha (estado 'falhou');
-   quem decide apagar o registro é a reconciliação/saída. */
+/* Fecha um par: timers, listeners, <audio> e a conexão. Quem
+   apaga o registro de livePares é quem chamou (a reconciliação,
+   a falha definitiva ou a saída) — ver falhaDoParLive. */
 function fecharParLive(par, apagarSinal){
   if (!par || par.fechado) return;
   par.fechado = true;
@@ -5796,6 +6071,11 @@ function fecharParLive(par, apagarSinal){
    nas trilhas do microfone: quem chama decide o destino do stream. */
 function encerrarEstruturasLive(apagarSinais){
   if (liveHeartbeatId){ clearInterval(liveHeartbeatId); liveHeartbeatId = null; }
+  // Recriações de pares pendentes morrem com a estrutura (timers e contadores)
+  Object.keys(liveRecriacao).forEach(dev => { if (liveRecriacao[dev].timer) clearTimeout(liveRecriacao[dev].timer); });
+  liveRecriacao = {};
+  liveUltimaSala = null;
+  livePresentesAnt = [];
   if (liveSalaRef && liveSalaOuvinte) liveSalaRef.off('value', liveSalaOuvinte);
   liveSalaRef = null; liveSalaOuvinte = null;
   Object.keys(livePares).forEach(dev => { fecharParLive(livePares[dev], apagarSinais); });
@@ -5832,6 +6112,7 @@ function cairParaPedacinhosLive(){
   encerrarEstruturasLive(true);
   const stream = liveStream; liveStream = null;
   if (stream && typeof MediaRecorder !== 'undefined'){
+    pararTrilhasVoz(); // stream de pedacinhos anterior (se existia) para ANTES de o reaproveitado entrar
     vozStream = stream;
     vozConversa = true;
     atualizarBotaoVoz();
