@@ -109,9 +109,9 @@
      meio da faixa. Quem mostra a contagem na mesa é a pílula
      .onlinePilula, na mesma faixa invisível, à direita. A barra some via
      visibility (NÃO display): a CAIXA continua ocupando os ~27px no
-     fluxo, então NENHUMA medida da mesa muda — a pílula e a barra
-     de placar nova moram justamente nessa faixa invisível, sem
-     cobrir mesa nem SAIR. */
+     fluxo, então NENHUMA medida da mesa muda — a pílula mora
+     justamente nessa faixa invisível (acima da caixinha de
+     placar do canto direito), sem cobrir mesa nem SAIR. */
   #barraOnline {
     display:none; text-align:center; font-size:13px; font-weight:700; color:#c8f7d4;
     background: rgba(0,0,0,.38); border-bottom: 1px solid rgba(255,255,255,.14);
@@ -122,10 +122,9 @@
      online" compacta, encostada na direita (right:8px) e colada
      ACIMA da tela: bottom:100% encosta a base da pílula no topo da
      tela do jogo/espectador — que é exatamente o rodapé da faixa
-     da barra de presença (invisível na mesa). A barra de PLACAR
-     nova é centrada (largura min(560px, vw−216px)) e termina antes
-     da pílula nos modelos — folga de ~80px no 915×412 e ~11px no
-     740×360. Altura ~19px < os ~27px da faixa: não vaza pro topo. */
+     da barra de presença (invisível na mesa). Ela fica ACIMA da
+     caixinha de placar do canto direito (que mora dentro da tela,
+     top:6px). Altura ~19px < os ~27px da faixa: não vaza pro topo. */
   .onlinePilula {
     position:absolute; right:8px; bottom:100%; z-index:41; display:none;
     background: rgba(0,0,0,.55); color:#c8f7d4; border:1px solid rgba(255,255,255,.25);
@@ -343,7 +342,7 @@
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
   /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
      mandou ele pra tela do JOGO, no canto superior direito — hoje
-     é o botãozinho só de ícone embaixo da barra de placar, ver
+     é o botãozinho só de ícone embaixo da caixinha de placar, ver
      #encerrarTopo. O handler continua o mesmo, por id.) */
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
@@ -541,10 +540,10 @@
      3), a linha de evento ("Dj sai jogando") e o texto do cronômetro
      ("⏱ Vez de … — Xs") FORAM REMOVIDAS da tela do jogo e do
      espectador — em momento nenhum da partida. Quem mostra placar é a
-     barra de PLACAR do topo; o tempo aparece SÓ como o anel no avatar e, nos
-     últimos 5s, o número vermelho contando sobre a foto de quem joga
-     (.contagemVez). NA RODADA DA TELA LIMPA (modelo do print) saíram
-     também: o "Sua vez de jogar 👇", o "⏳ Aguardando a resposta
+     caixinha de PLACAR do canto superior direito; o tempo aparece SÓ
+     como o anel no avatar e, nos últimos 5s, o número vermelho
+     contando sobre a foto de quem joga (.contagemVez). NA RODADA DA
+     TELA LIMPA (modelo do print) saíram também: o "Sua vez de jogar 👇", o "⏳ Aguardando a resposta
      deles…", o parágrafo de dicas embaixo da mão, o marcador "▶" de
      vez no nome dos jogadores e o selo da aposta durante o jogo.
      Durante a partida só fica: mesa, cartas, fotos+nomes, barrinha
@@ -554,48 +553,42 @@
      de zoação voltou a pedido do Loy, 2026-12-12 — o botão "Zoar"
      com painel escondido durou uma rodada; em 2026-12-13 as
      provocações soltas viraram os botões ZOAR e DAR SINAL.) */
-  /* (A antiga barrinha/caixinha TENTO do canto superior direito —
-     faixa dourada "Tento: N", NÓS preto × ELES vermelho e as
-     bolinhas das vazas embaixo de cada placar — SAIU nesta rodada:
-     o placar virou a BARRA DE PLACAR larga do topo, logo abaixo.
-     As classes .tVaza das bolinhas sobrevivem: são os pontinhos
-     das vazas no centro da barra nova.) */
-  /* ===== BARRA DE PLACAR (modelo do print do Clube, pedido do Loy,
-     2026-12-13): a caixinha do Tento do canto direito SAIU — no lugar
-     entra uma BARRINHA ESCURA LARGA atravessando o TOPO da tela,
-     centrada: 🛡️ NÓS + placar da partida bem grande à esquerda; no
-     centro, "PLACA" pequenininho, o placar das VAZAS da mão ("N - N")
-     e a fileira de 3 pontinhos das vazas (as cores de sempre das
-     bolinhas: verde ganhou, vermelha perdeu, cinza empate, apagado
-     não jogou); à direita, o placar deles + ELES + 👑. O VALOR DA
-     MÃO (tento 1/3/6/9/12) mora no centro, em dourado, embaixo dos
-     pontinhos ("Tento: 3") — sem segunda caixinha. A barra NÃO
-     recebe toque (pointer-events:none): é só placar.
-     GEOMETRIA: a barra mora na faixa do topo (top:-23px da tela —
-     metade na faixa invisível da barra de presença, metade no
-     respiro do padding) e a MESA DESCEU o tanto dela (ver a regra
-     #mesa em paisagem): o bloco do jogador do topo (foto + nome +
-     anel, ~80px acima da borda da mesa) fica INTEIRO abaixo da
-     barra, sem encostar. Vale igual pro jogo e pro espectador (a
-     classe é a mesma; no espectador os nomes são os dos times). */
-  .placarBar {
-    position:absolute; top:-23px; left:50%; transform:translateX(-50%); z-index:45;
-    width:min(560px, calc(100vw - 216px)); height:50px;
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:2px 14px; border-radius:14px; color:#fff; pointer-events:none;
-    background: linear-gradient(180deg,#2e2e33,#131316);
-    border:1px solid rgba(255,255,255,.20);
-    box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+  /* ===== CAIXINHA DE PLACAR (canto superior direito) =====
+     HISTÓRICO: a caixinha original do Tento (faixa dourada
+     "Tento: N", NÓS × ELES e as bolinhas das vazas) virou, por
+     uma rodada, a BARRA DE PLACAR larga atravessando o topo
+     (modelo do print do Clube) — mas o Loy achou que "a barra
+     diminui a tela de jogo" e mandou voltar: o placar mora SÓ
+     NO CANTO DIREITO de novo, numa caixinha COMPACTA e
+     SIMPLIFICADA, um pouco menor que a antiga (140px, era
+     150px), escura e discreta, em TRÊS linhas:
+       1) NÓS + pontos da partida × pontos deles + ELES;
+       2) os 3 pontinhos das vazas da mão (as .tVaza de sempre:
+          verde ganhou, vermelha perdeu, cinza empate, apagado
+          não jogou) com o placar das vazas "N - N" do ladinho;
+       3) "Tento: N" em dourado, pequenininho (o valor da mão).
+     Sem escudo/coroa, sem a palavra PLACA — simplificada como a
+     de antes. A caixinha NÃO recebe toque (pointer-events:none):
+     é só placar. A MESA voltou à geometria de antes da barra
+     (ver a regra #mesa em paisagem). Vale igual pro jogo e pro
+     espectador (a classe é a mesma; no espectador os nomes são
+     os dos times, cortados com reticências se longos). */
+  .placarBox {
+    position:absolute; top:6px; right:8px; z-index:45; width:140px;
+    padding:4px 9px 5px; border-radius:12px; color:#fff; pointer-events:none;
+    background: rgba(8,8,10,.72);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
   }
-  .placarLado { display:flex; align-items:center; gap:7px; min-width:0; }
-  .placarIco { font-size:20px; line-height:1; flex:0 0 auto; }
-  .placarNome { font-size:12px; font-weight:800; letter-spacing:.8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:118px; }
-  .placarPts { font-size:25px; font-weight:800; line-height:1; flex:0 0 auto; }
-  .placarCentro { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.5px; flex:0 0 auto; }
-  .placarPlaca { font-size:9px; font-weight:700; letter-spacing:1.6px; opacity:.72; line-height:1; }
-  .placarVazaPts { font-size:15px; font-weight:800; line-height:1.05; }
+  .placarBoxL1 { display:flex; align-items:baseline; justify-content:space-between; gap:4px; }
+  .placarBoxLado { display:flex; align-items:baseline; gap:5px; min-width:0; }
+  .placarBoxNome { font-size:11px; font-weight:800; letter-spacing:.6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52px; }
+  .placarBoxPts { font-size:16px; font-weight:800; line-height:1; flex:0 0 auto; }
+  .placarBoxX { font-size:11px; font-weight:700; opacity:.55; line-height:1; flex:0 0 auto; }
+  .placarBoxL2 { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:3px; }
+  .placarBoxVazaPts { font-size:11px; font-weight:800; line-height:1; }
   .placarDots { display:flex; justify-content:center; gap:3px; min-height:7px; }
-  .placarTento { font-size:9.5px; font-weight:800; letter-spacing:.4px; color:#f6d67c; line-height:1; white-space:nowrap; }
+  .placarBoxTento { text-align:center; margin-top:3px; font-size:10.5px; font-weight:800; letter-spacing:.4px; color:#f6d67c; line-height:1; white-space:nowrap; }
   .tVaza { width:7px; height:7px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
@@ -1015,9 +1008,9 @@
      ver o bloco "MONTE MAIOR" junto das regras.
      pointer-events:none — o alvo é testado por coordenada no código do
      arrasto, então o monte nunca intercepta clique de ninguém.
-     O rótulo BARALHO é uma plaquinha logo ABAIXO da pilha, com um
-     respiro de 4px — não encosta nela nem em linha nenhuma (antes ele
-     montava na borda de baixo da pilha e no quadrado do centro). */
+     (A plaquinha com a palavra BARALHO embaixo da pilha SAIU —
+     pedido do Loy, 2026-12-13: fica só a pilha, sem letrinha
+     nenhuma embaixo dela.) */
   /* MONTE MAIOR (pedido do Loy, 2026-12-13): a pilha cresceu ~30%
      (de .092/.133 pra .12/.174 da referência; cartas dela .08/.116
      → .104/.151, na proporção clássica) e o centro anda um pouco
@@ -1033,11 +1026,6 @@
   .monteCarta.mcA { left:0; top:5px; transform: rotate(-6deg); }
   .monteCarta.mcB { left:3px; top:2px; transform: rotate(2deg); }
   .monteCarta.mcC { left:6px; top:0; }
-  #monteRotulo, #espMonteRotulo {
-    position:absolute; left:50%; transform:translateX(-50%); top:calc(100% + 4px); z-index:2;
-    font-size:10.5px; font-weight:800; letter-spacing:1.5px; color:#ffe9a8; white-space:nowrap;
-    background: rgba(0,0,0,.45); border-radius:6px; padding:1px 5px;
-  }
   /* Durante o arrasto, SÓ O MONTE brilha (é o alvo da coberta); sob o
      dedo ele brilha mais. O CENTRO NÃO DESENHA NADA: a caixa dourada que
      as classes .alvo/.sobre pintavam no tampo inteiro foi REMOVIDA a
@@ -1045,7 +1033,6 @@
      imaginária" sobre a mesa e achava que a carta não podia entrar nela. */
   #monte.alvo .montePilha { filter: drop-shadow(0 0 6px rgba(255,217,77,.9)); }
   #monte.sobre .montePilha { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255,217,77,1)) drop-shadow(0 0 3px rgba(255,255,255,.9)); }
-  #monte.sobre #monteRotulo { background: rgba(90,60,0,.8); }
   #minhaMao .carta.selCoberta { outline: 4px solid #ff8a3d; transform: translateY(-8px) rotate(180deg); }
   /* Arrasto PRA BAIXO além do limiar (gesto da coberta, 2026-12-13):
      a carta ganha o contorno laranja enquanto o dedo segura ela na
@@ -1107,25 +1094,27 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* CANTO SUPERIOR DIREITO (rodada da BARRA DE PLACAR, 2026-12-13):
-     a caixinha do Tento SAIU (o placar virou a barra larga do topo —
-     ver .placarBar) e o 🔄 Atualizar, que morava embaixo dela como
-     barrinha de 150px, virou um BOTÃOZINHO SÓ DE ÍCONE (34×34, só o
-     símbolo 🔄, sem a palavra — pedido do Loy) logo ABAIXO da barra
-     nova, encostado na direita: a válvula de escape de tela travada
-     ou antiga (o handler é o de sempre, por id). A pílula de online
-     segue onde sempre morou — na faixa invisível acima da tela
-     (bottom:100%), à direita; a barra nova é centrada e termina
-     antes dela nos modelos (folga ≥ 11px no 740×360).
+  /* CANTO SUPERIOR DIREITO (rodada da CAIXINHA DE PLACAR,
+     2026-12-13): a barra larga do topo SAIU (o Loy achou que ela
+     diminuía a tela de jogo) e o placar voltou a ser a caixinha
+     compacta do canto direito (ver .placarBox) — o 🔄 Atualizar
+     volta a morar EMBAIXO dela, como antes da barra: um
+     BOTÃOZINHO SÓ DE ÍCONE (34×34, só o símbolo 🔄, sem a
+     palavra — pedido do Loy), encostado na direita: a válvula
+     de escape de tela travada ou antiga (o handler é o de
+     sempre, por id). A pílula de online segue onde sempre
+     morou — na faixa invisível acima da tela (bottom:100%), à
+     direita, ACIMA da caixinha.
      GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo):
-     BARRA: y −23..27, x centrado (largura min(560, vw−216));
-     ATUALIZAR: x = vw−42..vw−8, y = 31..65 — o anel da vez do
-     jogador da direita, com a mesa descida, só começa em
-     y ≈ 180+, e o bloco dele fica a ≥ 34px à esquerda do botão.
+     CAIXINHA: x = vw−148..vw−8, y = 6..~59 (140px de largura,
+     ~53px de altura); ATUALIZAR: x = vw−42..vw−8, y = 66..100 —
+     o bloco do jogador da direita (mesa de volta à geometria
+     antiga) só começa em y ≈ 108+ no pior caso (da-vez, 740×360)
+     e a plaquinha do nome dele termina bem à esquerda do botão.
      Higiene de toque: o invólucro é transparente; só o botãozinho
      recebe — a área de toque é EXATAMENTE o botão visível. */
   #encerrarTopo {
-    position:absolute; top:31px; right:8px; z-index:70; width:34px;
+    position:absolute; top:66px; right:8px; z-index:70; width:34px;
     pointer-events:none;
   }
   /* O BOTÃOZINHO DO ATUALIZAR: quadradinho arredondado discreto,
@@ -1291,66 +1280,88 @@
   }
   /* ===== PAINÉIS DO LADO ESQUERDO: ZOAR + DAR SINAL =====
      Pedido do Loy (2026-12-13): os dois painéis abrem pelos botões
-     escritos ZOAR e DAR SINAL da lateral esquerda (ver #lateralJogo)
-     e moram os dois na MESMA faixa livre do topo-esquerdo da tela,
-     abrindo pra mesa (pra direita/do topo pra baixo). Âncora FIXA
-     (a mesma régua do painel de volume): left:78px — logo depois
-     da coluna esquerda, que termina em ~70px — e top:6/4px.
-     GEOMETRIA no modelo 915×412 (coordenadas de viewport):
-     - ZOAR: grade 5×2, painel x [78, 398], y [6, 110]. DAR SINAL:
-       grade 7×2, painel x [78, 420], y [4, ~105].
-     - Bloco do jogador do TOPO (parceiro/adversário): a caixinha
-       do nome começa em x ≈ 425 e o slot do topo em x ≈ 424 —
-       folga de 26px (ZOAR) e 4px (DAR SINAL, até a borda do slot;
-       a carta jogada dele, quando existe, começa nos mesmos 424).
-     - Leque do jogador da ESQUERDA: o topo das cartinhas de costas
-       fica em y ≈ 117 — os painéis terminam em ~110/105, sem
-       encostar; o avatar dele (x ≥ 87, y ≥ ~145) fica bem abaixo.
-     - Tento (x ≥ 757), coluna direita (x ≥ 837), monte/vira
-       (x ≥ 330, y ≥ 175) e as cartas da mão (y ≥ ~291): todos
-       longe. Aberto, o painel flutua só sobre o feltro e o canto
-       superior esquerdo da MESA (passageiro: escolher fecha) —
-       mesmo espírito do antigo painel de sinais, que flutuava
-       sobre o canto superior direito.
-     RODADA DO PRINT ANOTADO (2026-12-13): o 🏁 SAIR redondo
-     subiu pro canto superior esquerdo (x 6..66, y 8..68) e os
-     botões ZOAR/DAR SINAL viraram botões GRANDES na coluna
-     (x até ~70). As âncoras dos painéis NÃO precisaram mexer:
-     eles nascem em left:78px — 12px de folga pro SAIR redondo
-     e 8px pros botões grandes — e abrem pra direita/do topo
-     pra baixo como sempre, sem cobrir botão nenhum da coluna.
-     Fundo escuro com borda dourada — mesmo padrão visual dos
-     demais painéis. Itens compactos: emoji em cima, palavra
+     escritos ZOAR e DAR SINAL da lateral esquerda (ver #lateralJogo).
+     RODADA DA GRADE VERTICAL (2026-12-13): os painéis NÃO abrem
+     mais na horizontal (grade larga 5×2 / 7×2 pelo topo) — o Loy
+     pediu "duas linhas na vertical", pro dedo alcançar descendo
+     a lateral: agora os dois são grade de 2 COLUNAS (ZOAR 2×5,
+     DAR SINAL 2×7), ESTREITA e ALTA, pendurada ao lado da coluna
+     de botões e descendo pela esquerda da mesa. Células GENEROSAS
+     pro dedo (nada de mini-célula): ~52px de largura e 42px
+     (ZOAR) / 36px (DAR SINAL) de altura, emoji em cima e palavra
      embaixo (no DAR SINAL a palavra pode quebrar em 2 linhas —
-     "Mais ou menos" é a mais longa). */
+     "Mais ou menos" é a mais longa — e a fileira cresce junto).
+     ÂNCORA: left:164px — à direita da FAIXA CINZA da lateral
+     (0..84px, ver #faixaLateral) e do bloco do jogador da
+     esquerda, que termina em x=158 nos dois modelos. O ZOAR
+     nasce na altura do próprio botão (top:49px); o DAR SINAL,
+     com 7 fileiras, nasce no topo (top:8px) e desce a lateral
+     inteira — é o único jeito de caber sem apertar as células.
+     GEOMETRIA (coordenadas de viewport):
+     - 915×412: ZOAR x [164, 287], y [49, 293]; DAR SINAL
+       x [164, 285], y [8, ~303]. Bloco da esquerda termina em
+       x=158 (folga 6); slot da carta jogada da esquerda começa
+       em x=291 (folga 4/6); vira x ≥ 332 e monte x ≥ 367
+       (longe); cartas da mão começam em y ≈ 310 (folga ≥ 7);
+       bloco do topo x ≥ ~375; caixinha de placar x ≥ 767.
+     - 740×360 (vale o aperto da media query de altura ≤ 404px
+       logo abaixo: células de ~48px de largura): os dois
+       painéis x [164, 274]; ZOAR y [49, ~255], DAR SINAL
+       y [8, ~260]. Bloco da esquerda x ≤ 158 (folga 6); vira
+       começa em x=278 (folga 4); monte x ≥ 307; cartas da mão
+       em y ≥ ~275 (folga ≥ 15); bloco do topo, no pior caso
+       (da-vez + nome comprido), começa em x ≈ 282 (folga 8).
+       ÚNICO encosto: no 740 o painel aberto cobre uma tirinha
+       (~23px) da borda esquerda do slot da carta jogada da
+       esquerda — flutuação passageira sobre o tampo (escolher
+       fecha o painel), como os painéis antigos já faziam no
+       canto da plaquinha do topo nesse modelo.
+     Aberto, o painel flutua só sobre o feltro e a beira
+     esquerda da MESA — nunca sobre o bloco do jogador da
+     esquerda, as cartas da mão, o monte/vira, a caixinha de
+     placar ou controle fixo. Fundo escuro com borda dourada —
+     mesmo padrão visual dos demais painéis. */
   #zoaPainel {
-    position: fixed; left: 78px; top: 6px; z-index: 85;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    position: fixed; left: 164px; top: 49px; z-index: 85;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
-    border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    border-radius: 14px; padding: 7px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
   #zoaPainel button {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
-    min-width: 56px; padding: 5px 2px; border-radius: 10px; cursor: pointer;
+    min-width: 52px; padding: 6px 2px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
   }
   #zoaPainel .ze2 { font-size: 19px; line-height: 1; }
   #zoaPainel .zt2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
   #sinalPainel {
-    position: fixed; left: 78px; top: 4px; z-index: 85;
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    position: fixed; left: 164px; top: 8px; z-index: 85;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
-    border-radius: 14px; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
   #sinalPainel button {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
-    min-width: 44px; padding: 4px 1px; border-radius: 10px; cursor: pointer;
+    min-width: 52px; padding: 5px 1px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
   }
   #sinalPainel .se { font-size: 16px; line-height: 1; }
   #sinalPainel .st2 { font-size: 8.5px; font-weight: 700; line-height: 1; text-align: center; }
+  /* APERTO DOS PAINÉIS EM TELA BAIXA (paisagem ≤ 404px de
+     altura, ex. 740×360): as células encolhem um degrau
+     (largura 52→48px; alturas ~42/36 → ~36/31px) pra grade
+     vertical caber inteira acima da fileira da mão — ver a
+     geometria no bloco dos painéis, acima. */
+  @media (orientation: landscape) and (max-height: 404px) {
+    #zoaPainel { gap: 4px; padding: 5px; }
+    #zoaPainel button { min-width: 48px; padding: 4px 2px; }
+    #zoaPainel .ze2 { font-size: 17px; }
+    #sinalPainel { gap: 4px; padding: 5px; }
+    #sinalPainel button { min-width: 48px; padding: 3px 1px; }
+    #sinalPainel .se { font-size: 15px; }
+  }
   /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
      Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
      IDs esp*), mas SÓ LEITURA. Diferenças: o assento 0 fica embaixo,
@@ -1420,20 +1431,55 @@
      2) ZOAR — botão GRANDE quadrado arredondado PRETO (64×72),
         😂 em cima e a palavra ZOAR embaixo (o rosto que ele
         aprovou num print anterior); abre o #zoaPainel;
-     3) DAR SINAL — o MESMO botão grande, mas VERMELHO ESCURO,
-        🃏 em cima e DAR SINAL embaixo; só no 4P (quem liga é o
+     3) DAR SINAL — o MESMO botão grande e o MESMO PRETO do
+        ZOAR (o vermelho escuro dele SAIU — "tira esse vermelho
+        do dar sinal também", pedido do Loy, 2026-12-13), 🃏 em
+        cima e DAR SINAL embaixo; só no 4P (quem liga é o
         renderJogo, pelo display do #btnDarSinal); abre o
         #sinalPainel;
      4) no FIM da coluna, o botão ÚNICO DIVIDIDO da voz (#vozUnico):
         🔊 Som na metade de cima, 🎚️ Volume na de baixo — ver a
         seção da voz, logo abaixo.
-     Os painéis (#zoaPainel/#sinalPainel) seguem abrindo na faixa
-     livre do topo-esquerdo (left:78px) — ver o CSS deles.
+     Os painéis (#zoaPainel/#sinalPainel) abrem em grade
+     VERTICAL de 2 colunas em left:164px, descendo a lateral —
+     ver o CSS deles.
+     FAIXA CINZA + ORGANIZAÇÃO (pedido do Loy, 2026-12-13):
+     TODOS os botões da coluna moram sobre uma FAIXA CINZA
+     vertical na borda esquerda da tela (#faixaLateral: 84px,
+     altura inteira, fundo só — não recebe toque) e ficam
+     ORGANIZADOS nela: a coluna tem a MESMA largura da faixa
+     (84px) e centra tudo no eixo dela (align-items:center) —
+     SAIR (36px), ZOAR/DAR SINAL (64px) e o Som/Volume (68px)
+     alinhados no mesmo centro, ninguém torto nem pra fora.
      Higiene de toque: o contêiner e os grupinhos são
      transparentes; só os botões visíveis recebem toque. */
+  /* A FAIXA CINZA DA LATERAL (pedido do Loy, 2026-12-13):
+     uma faixa vertical CINZA na borda esquerda da tela do JOGO,
+     altura inteira, só de FUNDO (pointer-events:none) — os
+     botões da coluna (#lateralJogo) sentam EM CIMA dela,
+     organizados no eixo. 84px de largura: o botão mais largo
+     (o dividido da voz, 68px) cabe com folga dos dois lados.
+     Cinza neutro quase sólido, pra ler como uma barrinha lateral
+     sobre o fundo escuro da foto. z-index:0 e PRIMEIRA na ordem
+     do DOM da #telaJogo: ela pinta acima do fundo da tela, mas
+     ABAIXO da mesa e dos jogadores — o bloco do jogador da
+     esquerda (que pendura em x ≥ 66) passa POR CIMA da beirinha
+     direita dela com a plaquinha do nome, sem nada ficar coberto.
+     Só existe na tela do JOGO (o espectador não tem a faixa). */
+  #faixaLateral {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 84px; z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, #55555b, #424248);
+    border-right: 1px solid rgba(255,255,255,.16);
+    box-shadow: 2px 0 10px rgba(0,0,0,.35);
+  }
+  /* A COLUNA sobre a faixa: mesma largura dela (84px) e tudo
+     CENTRADO no eixo (align-items:center) — a organização que o
+     Loy pediu ("e organizados"): SAIR, ZOAR, DAR SINAL e o
+     botão dividido, um embaixo do outro, no mesmo centro. */
   #lateralJogo {
-    position: fixed; left: 6px; top: 8px; bottom: 8px; z-index: 70;
-    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    position: fixed; left: 0; top: 8px; bottom: 8px; width: 84px; z-index: 70;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
     justify-content: flex-start;
   }
   /* O 🏁 SAIR REDONDO do canto: círculo de 36px (encolheu 40% do
@@ -1461,8 +1507,9 @@
   /* O BOTÃO GRANDE DA ESQUERDA (ZOAR/DAR SINAL): quadrado
      arredondado de 64×72, ícone grande em cima e a palavra
      embaixo — o rosto dos botões que o Loy aprovou no print.
-     A COR é de cada um (regras por id, logo abaixo): ZOAR preto,
-     DAR SINAL vermelho escuro. */
+     A COR agora é a mesma pros dois (regras por id, logo
+     abaixo): PRETO — o DAR SINAL perdeu o vermelho escuro a
+     pedido do Loy, pra combinarem na faixa cinza. */
   #lateralJogo button.botaoEsq {
     pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     width:64px; height:72px; min-height:72px; padding:6px 2px; border:none; border-radius:18px;
@@ -1476,10 +1523,10 @@
   }
   #lateralJogo #btnZoar:active { background:#000; }
   #lateralJogo #btnDarSinal {
-    background: linear-gradient(180deg,#b02318,#7c0f08);
+    background: linear-gradient(180deg,#2e2e33,#101013);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.5);
   }
-  #lateralJogo #btnDarSinal:active { background:#5f0b06; }
+  #lateralJogo #btnDarSinal:active { background:#000; }
   /* Cada posição da coluna (botões soltos + o botão da voz)
      cresce por igual até o teto — é o flex que preenche a altura;
      o piso de cada botão é o próprio conteúdo (min-height auto),
@@ -1572,7 +1619,7 @@
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
-    position: fixed; left: 80px; bottom: 8px; z-index: 85;
+    position: fixed; left: 90px; bottom: 8px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -1704,18 +1751,15 @@
        pilha ~398; 915×345 (Chrome com barra) → ~557×223, pilha
        ~343 — tudo dentro da tela, sem rolar e sem cortar, com o
        Tento/SAIR no canto e a coluna de botões livres.
-       MESA DESCE PRA BARRA DE PLACAR (2026-12-13): a barra larga
-       do topo (ver .placarBar) mora na faixa de cima e o bloco do
-       jogador do topo (foto+nome+anel ≈ 80px acima da borda da
-       mesa) precisa caber INTEIRO entre a barra e a mesa — a
-       margem do topo subiu 36→110px e a altura descontou os
-       mesmos 74px (a pilha fecha igual: a fileira da mão segue
-       montada na borda de baixo, no mesmo lugar). A mesa fica
-       ~202px de altura no 915×412 e ~161px no 740×360; as CARTAS
-       não mudam (a referência virtual é a mesma) e os slots em %
-       seguem dentro do tampo (a carta do topo, a mais apertada,
-       fica a ~7px/~5px da borda nos dois modelos). */
-    #mesa { aspect-ratio:auto; height: calc(100dvh * 0.79375 - 124.9px); min-height:0; width: min(calc(100dvw * 0.93 - 270px), calc((100dvh * 0.79375 - 124.9px) * 2.5), 720px); min-width: 176px; margin: 110px auto 0; left: -3.5vw; }
+       MESA SOBE DE VOLTA (2026-12-13): a barra larga do topo,
+       que tinha feito a mesa descer (margem 36→110px e altura
+       −74px), SAIU — o Loy achou que ela diminuía a tela de
+       jogo. A geometria volta EXATAMENTE à de antes da barra:
+       margem do topo 36px e altura 0,79375×100dvh − 50,9px
+       (a mesa volta a ~276px de altura no 915×412 e ~235px no
+       740×360; o placar agora é a caixinha compacta do canto
+       direito, ver .placarBox, que não pede espaço da mesa). */
+    #mesa { aspect-ratio:auto; height: calc(100dvh * 0.79375 - 50.9px); min-height:0; width: min(calc(100dvw * 0.93 - 270px), calc((100dvh * 0.79375 - 50.9px) * 2.5), 720px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
@@ -1733,15 +1777,14 @@
        (o que os laterais deixam livre: 100dvw − 196px; sanidade
        2,5× a altura; 700px). Modelos: 915×412 → ~445×178;
        890×400 → ~415×166. */
-    /* ESPELHO DA BARRA DE PLACAR (2026-12-13): o espectador ganha
-       a MESMA barra larga do topo (ver .placarBar) — ela mora na
-       faixa de cima (top:-23px) e a faixa do voltar/selo desce
-       32px pra não ficar embaixo dela; a altura da mesa desconta
-       esses 32px (234→266). O bloco do jogador do topo segue
-       cabendo inteiro entre a barra e a mesa (topo do bloco a
-       ~10px da barra nos modelos). */
-    #espTopo { margin-top: 34px; }
-    #espMesa { aspect-ratio:auto; height: calc(100dvh - 266px); min-height:0; width: min(calc(100dvw - 196px), calc((100dvh - 266px) * 2.5), 700px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
+    /* ESPELHO DA VOLTA DA CAIXINHA (2026-12-13): com a saída
+       da barra larga, o espectador desfez o passo dela — a
+       faixa do voltar/selo NÃO desce mais (o margin-top:34px
+       saiu; vale a margem da regra base) e a altura da mesa
+       volta ao desconto de antes da barra (266→234px). A
+       caixinha de placar do público é a mesma .placarBox do
+       jogo, no canto superior direito da tela dele. */
+    #espMesa { aspect-ratio:auto; height: calc(100dvh - 234px); min-height:0; width: min(calc(100dvw - 196px), calc((100dvh - 234px) * 2.5), 700px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
     /* FILEIRA DA MÃO CENTRADA NO ESPAÇO LIVRE (pedido do Loy,
        2026-12-12): a fileira de baixo (meu avatar+nome + cartas)
        NÃO encosta mais na esquerda — ela CENTRA na zona
@@ -2018,26 +2061,29 @@
 <!-- ================= JOGO ================= -->
 <div id="telaJogo">
   <!-- Pílula de ONLINE da mesa (pedido do Loy, 2026-12-13): fica
-       na faixa invisível ACIMA da tela, à direita — a barra de
-       placar nova é centrada e termina antes dela. Quem pinta é o
-       listener da presença. -->
+       na faixa invisível ACIMA da tela, à direita — acima da
+       caixinha de placar do canto. Quem pinta é o listener da
+       presença. -->
   <div class="onlinePilula" id="onlinePilula"></div>
-  <!-- BARRA DE PLACAR (modelo do print do Clube, pedido do Loy,
-       2026-12-13): 🛡️ NÓS + placar da partida à esquerda; no
-       centro, PLACA + o placar das vazas da mão ("N - N") + os 3
-       pontinhos das vazas + o valor da mão em dourado; à direita,
-       o placar deles + ELES + 👑. Substitui a caixinha TENTO. -->
-  <div class="placarBar" id="placarBar">
-    <div class="placarLado"><span class="placarIco">🛡️</span><span class="placarNome">NÓS</span><span class="placarPts" id="ptsNos">0</span></div>
-    <div class="placarCentro">
-      <div class="placarPlaca">PLACA</div>
-      <div class="placarVazaPts" id="placarVazaPts">0 - 0</div>
-      <div class="placarDots" id="placarVazaDots"></div>
-      <div class="placarTento">Tento: <span id="placarTento">1</span></div>
+  <!-- CAIXINHA DE PLACAR (canto superior direito, simplificada
+       como a antiga do Tento — a barra larga do topo saiu porque
+       diminuía a tela de jogo): linha 1, NÓS + pontos da partida
+       × pontos deles + ELES; linha 2, os 3 pontinhos das vazas
+       da mão com o placar das vazas ("N - N") do lado; linha 3,
+       o valor da mão em dourado. Ver .placarBox. -->
+  <div class="placarBox" id="placarBox">
+    <div class="placarBoxL1">
+      <span class="placarBoxLado"><span class="placarBoxNome">NÓS</span><span class="placarBoxPts" id="ptsNos">0</span></span>
+      <span class="placarBoxX">×</span>
+      <span class="placarBoxLado"><span class="placarBoxPts" id="ptsEles">0</span><span class="placarBoxNome">ELES</span></span>
     </div>
-    <div class="placarLado"><span class="placarPts" id="ptsEles">0</span><span class="placarNome">ELES</span><span class="placarIco">👑</span></div>
+    <div class="placarBoxL2">
+      <span class="placarDots" id="placarVazaDots"></span>
+      <span class="placarBoxVazaPts" id="placarVazaPts">0 - 0</span>
+    </div>
+    <div class="placarBoxTento">Tento: <span id="placarTento">1</span></div>
   </div>
-  <!-- CANTO SUPERIOR DIREITO: embaixo da barra de placar mora SÓ
+  <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar mora SÓ
        o botãozinho 🔄 Atualizar — SÓ O ÍCONE, sem a palavra
        (pedido do Loy, 2026-12-13): a válvula de escape de tela
        travada ou antiga (o id e o handler são os de sempre).
@@ -2047,6 +2093,12 @@
   <div id="encerrarTopo">
     <button type="button" id="btnAtualizar" aria-label="Atualizar">🔄</button>
   </div>
+  <!-- FAIXA CINZA DA LATERAL (pedido do Loy, 2026-12-13): a
+       barrinha cinza vertical da borda esquerda, altura inteira,
+       só de fundo — os botões da #lateralJogo sentam em cima
+       dela, organizados no eixo. Ver #faixaLateral no CSS.
+       (Só na tela do JOGO; o espectador não tem.) -->
+  <div id="faixaLateral"></div>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -2061,7 +2113,6 @@
           <div class="carta verso monteCarta mcB"></div>
           <div class="carta verso monteCarta mcC"></div>
         </div>
-        <div id="monteRotulo">BARALHO</div>
       </div>
       <!-- Splash de zoação: emoji médio + a PALAVRA da zoeira na frente do monte quando alguém zoa -->
       <div id="zoaSplash"><div id="zoaEmoji"></div><div id="zoaTexto"></div></div>
@@ -2097,7 +2148,9 @@
   <!-- COLUNA LATERAL ESQUERDA DO JOGO (rodada do PRINT ANOTADO
        do Loy, 2026-12-13): ele desenhou os botões GRANDES no
        print — as barrinhas finas ficaram pequenas demais. A
-       coluna agora é, de cima pra baixo:
+       coluna senta sobre a FAIXA CINZA da lateral (#faixaLateral,
+       logo acima no DOM), todo mundo CENTRADO no eixo dela —
+       a organização que o Loy pediu. A coluna é, de cima pra baixo:
        - 🏁 SAIR REDONDO (item 5): círculo de 36px no CANTO
          SUPERIOR ESQUERDO, com a bandeira e o nome SAIR dentro
          (encolheu 40% e ganhou o nome na rodada da barra de
@@ -2110,8 +2163,9 @@
          `zoacao` no estado da mesa e o emoji + a palavra
          aparecem em tamanho médio na frente do monte/BARALHO,
          em todas as telas).
-       - DAR SINAL (item 2): o MESMO botão grande, VERMELHO
-         ESCURO, 🃏 em cima e DAR SINAL embaixo; abre o
+       - DAR SINAL (item 2): o MESMO botão grande e o MESMO
+         PRETO do ZOAR (o vermelho dele saiu a pedido do Loy),
+         🃏 em cima e DAR SINAL embaixo; abre o
          #sinalPainel com os 14 sinais secretos da dupla; só
          existe em mesa de 4 (quem liga/desliga é o renderJogo,
          pelo display do #btnDarSinal). SEM data-zoa de
@@ -2149,8 +2203,9 @@
   </div>
 
   <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão DAR SINAL da
-       lateral ESQUERDA, na faixa livre do topo-esquerdo da tela
-       (ver #sinalPainel no CSS); escolher um sinal manda e fecha.
+       lateral ESQUERDA, em grade VERTICAL de 2 colunas descendo
+       a lateral (ver #sinalPainel no CSS); escolher um sinal
+       manda e fecha.
        Mora dentro da #telaJogo, então some junto com ela ao trocar
        de tela. Os 14 sinais (pedido do Loy, 2026-12-13 — a lista
        nova SUBSTITUI os 6 antigos): o data-sinal carrega
@@ -2173,9 +2228,9 @@
   </div>
 
   <!-- PAINEL DAS ZOEIRAS: abre pelo botão ZOAR da lateral
-       esquerda, na mesma faixa do topo-esquerdo do painel de
-       sinais (ver #zoaPainel no CSS); escolher uma zoeira manda
-       e fecha. As 10 zoeiras (pedido do Loy, 2026-12-13) têm
+       esquerda, em grade VERTICAL de 2 colunas descendo a
+       lateral, como o dos sinais (ver #zoaPainel no CSS);
+       escolher uma zoeira manda e fecha. As 10 zoeiras (pedido do Loy, 2026-12-13) têm
        emoji + palavra; o data-zoa carrega "emoji|texto" e a
        fiação separa os dois. -->
   <div id="zoaPainel" style="display:none">
@@ -2219,21 +2274,24 @@
     <div id="espSelo">👀 Assistindo</div>
   </div>
   <!-- Pílula de ONLINE do espectador: gêmea da do jogo, na faixa
-       invisível acima da tela, à direita da barra de placar -->
+       invisível acima da tela, à direita (acima da caixinha) -->
   <div class="onlinePilula" id="espOnlinePilula"></div>
-  <!-- BARRA DE PLACAR do público: o MESMO modelo do jogo (🛡️ +
-       nome do time A + placar à esquerda; PLACA + vazas "N - N" +
-       pontinhos + Tento no centro; placar + nome do time B + 👑
-       à direita). Substitui a caixinha TENTO do espectador. -->
-  <div class="placarBar" id="espPlacarBar">
-    <div class="placarLado"><span class="placarIco">🛡️</span><span class="placarNome" id="espNomeA"></span><span class="placarPts" id="espPtsA">0</span></div>
-    <div class="placarCentro">
-      <div class="placarPlaca">PLACA</div>
-      <div class="placarVazaPts" id="espPlacarVazaPts">0 - 0</div>
-      <div class="placarDots" id="espPlacarVazaDots"></div>
-      <div class="placarTento">Tento: <span id="espPlacarTento">1</span></div>
+  <!-- CAIXINHA DE PLACAR do público: a MESMA .placarBox do jogo,
+       no canto superior direito — nomes dos times A/B nas
+       pontas, pontos da partida, pontinhos das vazas com o
+       "N - N" e o valor da mão em dourado. (A barra larga do
+       topo saiu junto com a do jogo.) -->
+  <div class="placarBox" id="espPlacarBox">
+    <div class="placarBoxL1">
+      <span class="placarBoxLado"><span class="placarBoxNome" id="espNomeA"></span><span class="placarBoxPts" id="espPtsA">0</span></span>
+      <span class="placarBoxX">×</span>
+      <span class="placarBoxLado"><span class="placarBoxPts" id="espPtsB">0</span><span class="placarBoxNome" id="espNomeB"></span></span>
     </div>
-    <div class="placarLado"><span class="placarPts" id="espPtsB">0</span><span class="placarNome" id="espNomeB"></span><span class="placarIco">👑</span></div>
+    <div class="placarBoxL2">
+      <span class="placarDots" id="espPlacarVazaDots"></span>
+      <span class="placarBoxVazaPts" id="espPlacarVazaPts">0 - 0</span>
+    </div>
+    <div class="placarBoxTento">Tento: <span id="espPlacarTento">1</span></div>
   </div>
   <div id="espMesa">
     <!-- Mesa = A FOTO do Loy (mesmo fundo do jogo, cor do estado) com a logo no centro do tampo -->
@@ -2245,7 +2303,6 @@
         <div class="carta verso monteCarta mcB"></div>
         <div class="carta verso monteCarta mcC"></div>
       </div>
-      <div id="espMonteRotulo">BARALHO</div>
     </div>
     <div id="espZoaSplash"><div id="espZoaEmoji"></div><div id="espZoaTexto"></div></div>
     <div id="espCorreSplash"><div id="espCorreTexto"><span id="espCorreNome"></span><span id="espCorreAcao">CORREU!</span></div><div id="espCorreBonequinho">🏃</div></div>
@@ -4011,12 +4068,12 @@ window.addEventListener('orientationchange', () => setTimeout(atualizarEscalaMes
 // Voltou pra aba do jogo (trocou de app e voltou): remede a mesa na hora.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(atualizarEscalaMesa); });
 
-/* Centro da BARRA DE PLACAR: o placar das VAZAS da mão ("N - N",
-   relativo ao lado 1) e a fileira ÚNICA de 3 pontinhos das vazas —
-   verde pra vaza do lado 1, vermelha pra do lado 2, cinza no empate
-   e apagado enquanto a vaza não sai. winners: array de 'A'|'B'|'T'.
-   (Substitui as bolinhas da antiga caixinha, que tinha uma
-   fileira espelhada por lado.) */
+/* Linha 2 da CAIXINHA DE PLACAR: o placar das VAZAS da mão
+   ("N - N", relativo ao lado 1) e a fileira ÚNICA de 3 pontinhos
+   das vazas — verde pra vaza do lado 1, vermelha pra do lado 2,
+   cinza no empate e apagado enquanto a vaza não sai. winners:
+   array de 'A'|'B'|'T'. (A caixinha antiga tinha uma fileira de
+   bolinhas espelhada por lado; a linha única é desta versão.) */
 function placarVazas(elPts, elDots, winners, timeLado1){
   const timeLado2 = timeLado1 === 'A' ? 'B' : 'A';
   let n1 = 0, n2 = 0, dots = '';
@@ -4157,12 +4214,13 @@ function renderJogo(){
   const p = placarRelativo();
   $('ptsNos').textContent = p.nos;
   $('ptsEles').textContent = p.eles;
-  // Barra de PLACAR: pontos da partida nos lados e, no centro, o
-  // valor da mão + o placar das vazas ("N - N") com os pontinhos
+  // Caixinha de PLACAR: pontos da partida na linha 1 e, na linha 2,
+  // o placar das vazas ("N - N") com os pontinhos; o valor da mão
+  // (linha 3, dourado) vem do bet
   $('placarTento').textContent = st.bet.value;
   placarVazas($('placarVazaPts'), $('placarVazaDots'), st.trickWinners, timeDoAssento(meuAssento));
   // (Sem linhas de texto no topo: "Mão X • …" e a barra da partida
-  // saíram a pedido do Loy — o placar mora na barra de placar.)
+  // saíram a pedido do Loy — o placar mora na caixinha do canto.)
   // (Sem selo da aposta durante o jogo: tela limpa — a aposta mora no
   // aviso de entrada/espera e no acerto da tela de fim.)
   // (A linha de evento/status também saiu: nada de letrinhas no topo.)
@@ -4221,7 +4279,7 @@ function renderJogo(){
     centro.appendChild(slot);
   }
 
-  // (O histórico das vazas mora na barra de PLACAR — placarVazas, acima.)
+  // (O histórico das vazas mora na caixinha de PLACAR — placarVazas, acima.)
 
   // Minha mão
   limparAlvosArrasto(); // se um render chegou no meio de um arrasto, nenhum alvo fica aceso
@@ -4432,7 +4490,7 @@ $('btnZerarAposta').onclick = () => {
    Barrinha fina no topo das telas fora da mesa: "🟢 X pessoas online
    agora". NA MESA (jogo/espectador) a barrinha fica invisível e a
    contagem aparece nas pílulas .onlinePilula, na faixa invisível
-   acima da tela, à direita da barra de placar (pedido do Loy,
+   acima da tela, à direita, acima da caixinha de placar (pedido do Loy,
    2026-12-13) — o listener abaixo pinta os três lugares com o
    mesmo número.
    Cada aparelho se registra num nó reservado dentro de /mesas —
@@ -4473,7 +4531,7 @@ function iniciarPresenca(){
     barra.textContent = online === 1 ? '🟢 1 pessoa online agora' : '🟢 ' + online + ' pessoas online agora';
     // Pílulas da MESA (jogo/espectador): na mesa a barrinha do topo
     // some (o avatar do parceiro cobria o texto) e a contagem mora
-    // nelas, na faixa acima da tela, à direita da barra de placar
+    // nelas, na faixa acima da tela, acima da caixinha de placar
     // — texto curto pra caber.
     const txtPilula = online === 1 ? '🟢 1 online' : '🟢 ' + online + ' online';
     ['onlinePilula', 'espOnlinePilula'].forEach(pid => {
@@ -4726,7 +4784,7 @@ $('modalInstalar').addEventListener('click', e => { if (e.target === $('modalIns
 
 /* Atualizar 🔄 (pedido do Loy, 2026-12-13): o botãozinho SÓ DE
    ÍCONE do canto superior direito da tela do JOGO, embaixo da
-   barra de placar (morava na lateral do lobby e ele mandou pra
+   caixinha de placar (morava na lateral do lobby e ele mandou pra
    cá). Recarrega o app buscando a
    versão MAIS NOVA publicada — a válvula de escape dele quando a tela
    parece antiga ou travada. Duas pernas: (1) pede a atualização do
@@ -6820,13 +6878,14 @@ function renderEspectador(){
   $('espNomeB').textContent = nomeTime(base, 'B');
   $('espPtsA').textContent = base.scores.A;
   $('espPtsB').textContent = base.scores.B;
-  // Barra de PLACAR do público: valor da mão + vazas ("N - N") e
-  // pontinhos no centro (A à esquerda, B à direita)
+  // Caixinha de PLACAR do público: pontos na linha 1 (A à esquerda,
+  // B à direita), vazas ("N - N") + pontinhos na linha 2 e o valor
+  // da mão em dourado na linha 3
   $('espPlacarTento').textContent = base.bet.value;
   placarVazas($('espPlacarVazaPts'), $('espPlacarVazaDots'), base.trickWinners, 'A');
   // (Sem linhas de texto no topo do espectador também: "Mão X • …", a
   // barra da partida e a linha de evento/status saíram — o público vê
-  // a mesa, a barra de placar, o anel e a contagem vermelha.)
+  // a mesa, a caixinha de placar, o anel e a contagem vermelha.)
 
   // Vira (só paulista)
   const vb = $('espViraBox');
@@ -6874,7 +6933,7 @@ function renderEspectador(){
     centro.appendChild(slot);
   }
 
-  // (As vazas do público moram na barra de PLACAR dele — placarVazas, acima.)
+  // (As vazas do público moram na caixinha de PLACAR dele — placarVazas, acima.)
 
   atualizarTimerEsp();
 }
