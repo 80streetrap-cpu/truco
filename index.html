@@ -328,8 +328,8 @@
   /* Ajuda ancorado no FIM do painel (pedido do Loy, 18:52): com o
      cartão em tamanho padrão, quem segura o Ajuda embaixo é este
      margin-top:auto — o espaço vazio da lateral fica acima dele.
-     Em 2026-12-14 o Loy mandou o Ajuda DIMINUIR um pouco pra caber o
-     botão OUTROS JOGOS na pilha: largura de 86%, centrado. */
+     Em 2026-12-14 o Loy mandou o Ajuda DIMINUIR um pouco:
+     largura de 86%, centrado. */
   #btnAjuda { margin-top:auto; width:86%; align-self:center; }
   /* Instalar na LATERAL (pedido do Loy, 22:55): mora entre o cartão
      Meus Números e o Ajuda, com o MESMO tamanho dos outros botões da
@@ -348,25 +348,11 @@
     color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
   }
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
-  /* OUTROS JOGOS (2026-12-14): logo abaixo do COMO INSTALAR, no
-     MESMO tamanho dele (.btn-lado) e no mesmo clima (fundo escuro,
-     anel dourado, texto dourado) + a etiqueta TESTE em pílula. */
-  #btnOutrosJogos {
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
-    font-family:inherit; cursor:pointer;
-  }
-  #btnOutrosJogos:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
-  .testeBadge {
-    background:#e8b93b; color:#241a05; font-size:8.5px; font-weight:900;
-    letter-spacing:1.2px; padding:1px 7px; border-radius:999px; line-height:1.5;
-  }
   /* MOLDURA DAS COMPETIÇÕES (pedido do Loy, 2026-12-14): a borda
      dourada ornamentada da faixa das Competições (arte recortada em
      moldura-competicoes.jpg, miolo verde limpo) vira o fundo dos
-     botões largos do lobby (Criar Mesa · Jogo Rápido · WhatsApp) e
-     dos botões do menu das DAMAS — o rótulo é texto branco/dourado
+     botões largos do lobby (Criar Mesa · Jogo Rápido · WhatsApp) —
+     o rótulo é texto branco/dourado
      centrado POR CIMA da moldura. background-size 100% 100%: a
      moldura acompanha a caixa do botão sem distorcer o miolo. */
   .btnMoldura {
@@ -1877,7 +1863,7 @@
      ancora na janela. Nos dois casos: canto inferior direito da
      vista, sempre visível, mesmo nas telas de fluxo que rolam.
      VISIBILIDADE: aparece em TODA a área de jogo (espera, código,
-     fila, jogo, espectador, fim) e some no lobby e nas damas —
+     fila, jogo, espectador, fim) e some no lobby —
      a mesma fronteira do véu de virar o celular. */
   #btnSairMesaGiro {
     display:none; position:fixed; right:6px; bottom:3px; z-index:900;
@@ -1885,7 +1871,7 @@
     background: rgba(0,0,0,.55); color:#ffe9a8; opacity:.85;
     box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
   }
-  body:not(.noLobby):not(.naDamas) #btnSairMesaGiro { display:block; }
+  body:not(.noLobby) #btnSairMesaGiro { display:block; }
   /* (O 🏁 SAIR redondo SOME nas duas telas desde a rodada das
      DUAS TELAS IGUAIS — a regra display:none dele mora junto da
      regra base dele, lá em cima: #lateralJogo > #btnEncerrarTopo.
@@ -2234,36 +2220,6 @@
     #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
   }
 
-  /* ============================ DAMAS (TESTE — 2026-12-14) ============================
-     Área própria dentro do app, aberta pelo botão OUTROS JOGOS do
-     lobby: menu (#telaDamasMenu) + jogo contra o robô (#telaDamas).
-     RETRATO SEMPRE: as telas de damas são isentas do véu de virar o
-     celular (classe naDamas no body — ver atualizarAvisoVirar).
-     FUNDO XADREZ (pedido do Loy: "pra combinar" com o jogo):
-     quadradinhos suaves em CSS puro, contraste baixo pra não brigar
-     com o conteúdo — vale pras duas telas e pro body atrás delas. */
-  body.naDamas {
-    background-color:#223d2d;
-    background-image:
-      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%),
-      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%);
-    background-size:54px 54px;
-    background-position:0 0, 27px 27px;
-  }
-  #telaDamasMenu, #telaDamas {
-    max-width:560px; margin:0 auto; padding:16px 12px 26px; min-height:100dvh;
-  }
-  .damasTitulo {
-    text-align:center; font-size:27px; font-weight:900; color:#ffe9a8;
-    letter-spacing:.5px; text-shadow:0 2px 8px rgba(0,0,0,.6); margin:4px 0 2px;
-  }
-  .damasSub { text-align:center; font-size:13px; opacity:.9; margin:0 0 8px; }
-  /* Botões do menu das damas: a MESMA moldura das Competições
-     (.btnMoldura), altos pro dedo, rótulo centrado; ONLINE e
-     CAMPEONATO ganham a etiqueta TESTE no cantinho. */
-  .btnDamasMenu { width:100%; height:62px; margin-top:10px; position:relative; }
-  .btnDamasMenu .molduraRotulo { font-size:18px; }
-  .btnDamasMenu .testeBadge { position:absolute; top:7px; right:12px; }
   /* CRIAR MESA AMARELO (pedido do Loy, 2026-12-14: "o botão criar
      mesa pode ficar amarelo"): o botão de criar ganha um banho
      AMARELO por cima da moldura — a mesma moldura, o mesmo
@@ -2275,54 +2231,6 @@
     background: linear-gradient(rgba(255,214,64,.72), rgba(255,183,28,.72)), url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
   }
   #btnAbrirCriar .molduraRotulo { color:#4a2f00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
-  /* Placar de vitórias no TOPO do jogo (pedido do Loy): VOCÊ × ROBÔ,
-     persistente no aparelho (localStorage) entre partidas. */
-  #damasPlacar {
-    display:flex; align-items:center; justify-content:center; gap:12px;
-    background: rgba(0,0,0,.5); border:2px solid rgba(201,162,39,.75); border-radius:12px;
-    padding:8px 10px; color:#ffe9a8; font-weight:900; font-size:17px; letter-spacing:.4px;
-  }
-  #damasPlacar .placarNum { color:#ffd94d; font-size:21px; }
-  #damasInfo { text-align:center; font-size:15px; font-weight:700; min-height:22px; margin-top:8px; }
-  #damasCapturas { text-align:center; font-size:12.5px; opacity:.92; min-height:18px; }
-  /* Palco do tabuleiro: a LOGO STREET RAP fica ATRÁS, grande e
-     apagada (marca d'água), e o tabuleiro vem por cima com as casas
-     quase opacas — dá pra ver o brilho da logo sem perder a leitura
-     das peças. */
-  #damasPalco { position:relative; width:min(100%, 540px); margin:10px auto 0; }
-  #damasLogoFundo {
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:88%; opacity:.16; pointer-events:none; z-index:0;
-  }
-  /* TABULEIRO QUADRADO DE VERDADE (pedido do Loy): largura = a da
-     tela (até 540px) e aspect-ratio 1/1 — nunca estica; casas em
-     grade 8×8 de células iguais e peças redondas em % da casa. */
-  #damasTabuleiro {
-    position:relative; z-index:1; display:grid;
-    grid-template-columns:repeat(8, 1fr); grid-template-rows:repeat(8, 1fr);
-    width:100%; aspect-ratio:1/1;
-    border:3px solid #c9a227; border-radius:10px; overflow:hidden;
-    box-shadow:0 8px 26px rgba(0,0,0,.55);
-  }
-  .dCasa { position:relative; display:flex; align-items:center; justify-content:center; }
-  .dCasa.clara { background: rgba(240,222,184,.94); }
-  .dCasa.escura { background: rgba(146,102,58,.94); }
-  .dCasa.ultima { box-shadow: inset 0 0 0 3px rgba(255,217,77,.85); }
-  .dCasa.alvo::after {
-    content:''; position:absolute; width:32%; height:32%; border-radius:50%;
-    background: rgba(24,110,48,.6); box-shadow:0 0 0 3px rgba(255,255,255,.4);
-  }
-  .pecaDama {
-    width:84%; height:84%; border-radius:50%; position:relative; z-index:1;
-    display:flex; align-items:center; justify-content:center;
-    font-size:clamp(13px, 4.6vw, 26px); line-height:1; cursor:pointer;
-    box-shadow:0 3px 6px rgba(0,0,0,.45);
-  }
-  .pecaVoce { background: radial-gradient(circle at 35% 30%, #fff8e7, #ecd096 58%, #bd8f3e); border:2px solid #6e4f16; color:#6e4f16; }
-  .pecaRobo { background: radial-gradient(circle at 35% 30%, #5d4832, #2e2119 62%, #17100b); border:2px solid #c9a227; color:#ffd94d; }
-  .pecaDama.sel { box-shadow:0 0 0 4px #39d353, 0 3px 6px rgba(0,0,0,.45); }
-  .damasBtns { display:flex; gap:10px; margin-top:14px; }
-  .damasBtns button { flex:1; }
 </style>
 </head>
 <body class="noLobby">
@@ -2382,18 +2290,6 @@
            abre o modal com o passo a passo de iPhone e Android
            (#modalInstalar). -->
       <button id="btnInstalar" type="button" class="btn-lado">COMO INSTALAR</button>
-      <!-- OUTROS JOGOS (pedido do Loy, 2026-12-14): botão NOVO logo
-           ABAIXO do COMO INSTALAR e ACIMA do Ajuda, do MESMO tamanho
-           do Instalar (.btn-lado), com a etiqueta TESTE — abre o menu
-           das DAMAS (#telaDamasMenu). Com ele na pilha, o Ajuda
-           diminuiu um pouco (ver #btnAjuda no CSS).
-           ACESSO SÓ DO LOY (pedido dele, 2026-12-14: "deixa ele só
-           pra mim, as outras pessoas não"): o botão nasce ESCONDIDO
-           (display:none) e só aparece quando o nome do perfil salvo
-           é "Loy 244" — quem decide é atualizarBotaoOutrosJogos(),
-           reavaliada a cada render do perfil/lobby. Sem o botão, a
-           pilha da lateral fecha sem buraco (ele sai do fluxo). -->
-      <button id="btnOutrosJogos" type="button" class="btn-lado" style="display:none"><span>🎲 OUTROS JOGOS</span><span class="testeBadge">TESTE</span></button>
       <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
            pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
            Atualizar, que morava abaixo dele, foi pra tela do JOGO
@@ -2463,49 +2359,6 @@
        campeonatos pelo mesmo handler de sempre (#btnCampeonato). -->
   <button id="btnCampeonato" type="button" class="btnImg btnCompImg"><img src="btn-img-competicoes.jpg" alt="Competições"></button>
 
-</div>
-
-<!-- ================= DAMAS — MENU (TESTE, 2026-12-14) =================
-     Área das damas aberta pelo botão OUTROS JOGOS do lobby. Menu
-     próprio em RETRATO, botões com a moldura das Competições:
-     TREINAR (contra o robô — o jogo que funciona agora), JOGAR
-     ONLINE e CAMPEONATO (TESTE/em breve: só o aviso), RANKING
-     (registro LOCAL contra o robô), COMO JOGAR e VOLTAR. -->
-<div id="telaDamasMenu" style="display:none">
-  <div class="damasTitulo">♟️ DAMAS</div>
-  <p class="damasSub">Versão de teste — por enquanto, contra o robô.</p>
-  <button id="btnDamasTreinar" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">🎯 TREINAR</span></button>
-  <button id="btnDamasOnline" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">🌐 JOGAR ONLINE</span><span class="testeBadge">TESTE</span></button>
-  <button id="btnDamasCamp" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">🏆 CAMPEONATO</span><span class="testeBadge">TESTE</span></button>
-  <button id="btnDamasRanking" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">🥇 RANKING</span></button>
-  <button id="btnDamasAjuda" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">❓ COMO JOGAR</span></button>
-  <button id="btnDamasVoltarMenu" type="button" class="btnMoldura btnDamasMenu"><span class="molduraRotulo">🔙 VOLTAR</span></button>
-</div>
-
-<!-- ================= DAMAS — JOGO CONTRA O ROBÔ (TESTE) =================
-     Placar de vitórias no topo (VOCÊ × ROBÔ, salvo no aparelho),
-     tabuleiro GRANDE e QUADRADO (1:1) com a logo Street Rap de
-     marca d'água atrás, fundo xadrez na tela. Tudo local: nada de
-     Firebase nesta fase. -->
-<div id="telaDamas" style="display:none">
-  <div id="damasPlacar">VOCÊ <span class="placarNum" id="damasPlacarVoce">0</span> × <span class="placarNum" id="damasPlacarRobo">0</span> ROBÔ</div>
-  <div id="damasInfo">Sua vez!</div>
-  <div id="damasCapturas"></div>
-  <div id="damasPalco">
-    <img id="damasLogoFundo" src="mesa-logo.png" alt="">
-    <div id="damasTabuleiro"></div>
-  </div>
-  <!-- PONTO DE INTEGRAÇÃO DE VOZ (fase online das damas): quando o
-       modo online existir, o módulo de voz AO VIVO das mesas de truco
-       (o mesmo sistema WebRTC/Metered, com 🔊 Som e 🎚️ Volume) entra
-       AQUI, neste slot do cabeçalho do jogo — a tela e o motor das
-       damas já estão desacoplados do truco justamente pra isso. No
-       modo robô (teste) NÃO há voz: não existe adversário humano. -->
-  <div id="damasVozSlot"></div>
-  <div class="damasBtns">
-    <button id="btnDamasDeNovo" type="button" class="btn-gold">🔄 Jogar de novo</button>
-    <button id="btnDamasSair" type="button" class="btn-ghost">🔙 Menu das damas</button>
-  </div>
 </div>
 
 <!-- ================= SALA DE ESPERA ================= -->
@@ -2924,51 +2777,6 @@
   </div>
 </div>
 
-<!-- ================= DAMAS: RANKING LOCAL (TESTE) =================
-     Registro LOCAL das damas contra o robô (os mesmos contadores do
-     placar VOCÊ × ROBÔ, salvos no aparelho) — NÃO é ranking global:
-     o rótulo de teste deixa isso claro. -->
-<div id="modalDamasRanking" style="display:none">
-  <div class="modalCard ajudaCard">
-    <div class="modalTitulo">🥇 Ranking das Damas <span class="testeBadge">TESTE · SÓ NESTE APARELHO</span></div>
-    <div class="ajudaLista">
-      <p class="ajudaItem"><b>🏆 Vitórias</b> — <span id="damasRankV">0</span></p>
-      <p class="ajudaItem"><b>🤖 Vitórias do robô</b> — <span id="damasRankD">0</span></p>
-      <p class="ajudaItem"><b>🤝 Empates</b> — <span id="damasRankE">0</span></p>
-      <p class="ajudaItem"><b>📊 Aproveitamento</b> — <span id="damasRankA">—</span></p>
-    </div>
-    <button id="btnFecharDamasRanking" class="btn-gold mt" style="width:100%">Fechar</button>
-  </div>
-</div>
-
-<!-- ================= DAMAS: COMO JOGAR ================= -->
-<div id="modalDamasAjuda" style="display:none">
-  <div class="modalCard ajudaCard">
-    <div class="modalTitulo">❓ Damas — como joga</div>
-    <div class="ajudaLista">
-      <p class="ajudaItem"><b>🎯 Objetivo</b> — deixar o robô sem peça ou sem saída.</p>
-      <p class="ajudaItem"><b>👆 Jogar</b> — toque na sua peça e depois na casa acesa.</p>
-      <p class="ajudaItem"><b>⚔️ Captura é obrigatória</b> — tendo captura, tem que capturar.</p>
-      <p class="ajudaItem"><b>🔗 Captura emendada</b> — capturou e dá pra capturar de novo? Continua com a mesma peça.</p>
-      <p class="ajudaItem"><b>↩️ Captura pra trás</b> — peça comum também captura pra trás.</p>
-      <p class="ajudaItem"><b>👑 Dama voa</b> — quem vira dama anda e captura de longe, na diagonal.</p>
-      <p class="ajudaItem"><b>🏁 Virar dama</b> — peça que chega na última fileira vira dama.</p>
-    </div>
-    <button id="btnFecharDamasAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
-  </div>
-</div>
-
-<!-- ================= DAMAS: AVISO (online/campeonato em breve) ================= -->
-<div id="modalDamasAviso" style="display:none">
-  <div class="modalCard ajudaCard">
-    <div class="modalTitulo" id="damasAvisoTitulo">🌐 Jogar online</div>
-    <div class="ajudaLista">
-      <p class="ajudaItem" id="damasAvisoTexto">Online chega em breve — por enquanto joga contra o robô. 🎯</p>
-    </div>
-    <button id="btnFecharDamasAviso" class="btn-gold mt" style="width:100%">Entendi</button>
-  </div>
-</div>
-
 <!-- ================= INSTALAR (abre pelo botão "Instalar" do lobby) =================
      Passo a passo de colocar o Copo Sujo na tela inicial — iPhone e
      Android no mesmo modal (pedido do Loy, 2026-12-12). -->
@@ -3247,7 +3055,6 @@ let st = null;           // estado atual da mesa (snapshot)
    no mesmo espírito da fila rápida). Quem entra por código/link NÃO
    passa por ela: vai direto pra sala, como sempre. */
 let codigoTelaAtiva = false;
-let damasTelaAtiva = null; // null | 'telaDamasMenu' | 'telaDamas' — área das damas aberta (o render do truco respeita)
 let codigoTelaTimerId = null;
 let codigoTelaRestam = 0;
 /* ESPECTADOR (▶ Assistir ao vivo): estado 100% separado do jogador —
@@ -4898,13 +4705,9 @@ function elCarta(id, extra){
 function elVerso(mini){ const d = document.createElement('div'); d.className = 'carta verso' + (mini ? ' mini' : ''); return d; }
 
 function mostrarTela(id){
-  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador','telaCodigo','telaDamasMenu','telaDamas']) $(t).style.display = (t === id ? 'block' : 'none');
+  for (const t of ['telaLobby','telaEspera','telaJogo','fimJogo','telaFila','telaEspectador','telaCodigo']) $(t).style.display = (t === id ? 'block' : 'none');
   // Na mesa (jogando ou assistindo), o fundo da página vira o cinza concreto
   document.body.classList.toggle('naMesa', id === 'telaJogo' || id === 'telaEspectador');
-  // Nas DAMAS o fundo da página é o XADREZ (classe naDamas) — e é ela
-  // que isenta as telas de damas do véu de virar o celular: damas se
-  // joga em PÉ (ver atualizarAvisoVirar).
-  document.body.classList.toggle('naDamas', id === 'telaDamasMenu' || id === 'telaDamas');
   // Na inicial, o fundo é a FOTO do Loy (fundo-inicial.jpg com véu escuro);
   // nas outras telas a foto some (espera/fim no verde, jogo no cinza)
   document.body.classList.toggle('noLobby', id === 'telaLobby');
@@ -5045,10 +4848,6 @@ function render(){
   // contagem de 10s não acaba — ou ele não toca em Entrar agora —
   // quem manda na tela é ela, não a sala de espera.
   if (codigoTelaAtiva){ mostrarTela('telaCodigo'); return; }
-  // Área das DAMAS (menu ou jogo contra o robô): é local e não tem
-  // nada a ver com a mesa de truco — enquanto ela está aberta, os
-  // snapshots do Firebase NÃO trocam a tela.
-  if (damasTelaAtiva){ mostrarTela(damasTelaAtiva); return; }
   // Modo espectador: a tela é a do público — o render do jogador (que
   // depende de meuAssento) nunca roda pra mesa assistida.
   if (modoEsp){ mostrarTela('telaEspectador'); return; }
@@ -8982,22 +8781,6 @@ function escolherCartaBot(base, assento){
    A foto é recortada quadrada e comprimida AQUI no aparelho (canvas 96×96,
    JPEG) até caber em ~20 KB de base64 — nada de foto pesada no Firebase. */
 
-/* PORTÃO DO BOTÃO "OUTROS JOGOS" (pedido do Loy, 2026-12-14):
-   o botão das damas no lobby só aparece pra ELE — a regra é o nome
-   do perfil salvo ser "Loy 244" (comparação sem caixa e sem
-   espaços das pontas). É um portão de CORTESIA, não autenticação:
-   qualquer um que salve esse nome vê o botão; a ideia é só não
-   mostrar a área de teste pros amigos por enquanto. Reavaliado
-   em todo renderPerfilPreview (nome digitado/salvo, foto, emoji)
-   e na fiação das damas — renomeou pra outro nome, some; voltou
-   pra "Loy 244", aparece. Escondido = display:none (sai do fluxo
-   e a pilha da lateral fecha sem deixar buraco). */
-function atualizarBotaoOutrosJogos(){
-  const btn = $('btnOutrosJogos'); if (!btn) return;
-  const nome = ((($('inpNome') && $('inpNome').value) || '').trim() || meuNome || '')
-    .trim().replace(/\s+/g, ' ').toLowerCase();
-  btn.style.display = (nome === 'loy 244') ? '' : 'none';
-}
 function renderPerfilPreview(){
   const box = $('perfilAvatar'); if (!box) return;
   const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
@@ -9016,9 +8799,6 @@ function renderPerfilPreview(){
   // O cartão MEUS NÚMEROS da lateral é chaveado pelo nome do perfil:
   // nome mudou, recalcula a posição dele no ranking.
   if (typeof renderMeusNumeros === 'function') renderMeusNumeros();
-  // O botão OUTROS JOGOS é chaveado pelo nome também (só "Loy 244"
-  // vê — ver atualizarBotaoOutrosJogos): nome mudou, reavalia.
-  atualizarBotaoOutrosJogos();
 }
 /* Avatar por EMOJI (pedido do Loy): conjunto enxuto na pegada
    agressiva/personagens — caveira, zumbi, mago, coringa, ursinho…
@@ -9370,9 +9150,6 @@ function tentarTravarPaisagemGlobal(){
   // as flags ficam intactas e a tentativa acontece no primeiro toque
   // FORA do lobby (espera/jogo/etc.).
   if (document.body.classList.contains('noLobby')) return;
-  // NAS DAMAS TAMBÉM NÃO TRAVA (2026-12-14): damas é em pé — um toque
-  // lá dentro não pode disparar a trava de paisagem do truco.
-  if (document.body.classList.contains('naDamas')) return;
   // NO GIRO MANUAL TAMBÉM NÃO (2026-12-14): a vista já está girada
   // pelo app; travar o sistema por cima daria giro duplo.
   if (document.body.classList.contains('giroManual')) return;
@@ -9401,17 +9178,13 @@ function atualizarAvisoVirar(){
   // espectador, fim, fila) o véu global continua valendo em retrato.
   const retrato = window.innerHeight > window.innerWidth;
   const noLobby = document.body.classList.contains('noLobby');
-  // EXCEÇÃO DAS DAMAS (2026-12-14): damas se joga em PÉ — com a
-  // classe naDamas no body (menu ou jogo das damas abertos) o véu
-  // NUNCA aparece, igual ao lobby.
-  const naDamas = document.body.classList.contains('naDamas');
   // GIRO MANUAL (2026-12-14): deitou DE VERDADE, o modo manual sai
   // de cena sozinho (sem giro duplo e sem apagar a preferência);
-  // fora da área de jogo (lobby/damas) ele também recolhe. Em pé na
+  // fora da área de jogo (lobby) ele também recolhe. Em pé na
   // área de jogo: quem já apertou GIRAR A TELA uma vez entra direto
   // no modo (a saída discreta fica na vista girada); senão, o véu
   // aparece — agora COM o botão. Com o modo ligado, véu nunca.
-  if (!retrato || noLobby || naDamas){
+  if (!retrato || noLobby){
     if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual();
     el.style.display = 'none';
     return;
@@ -9429,336 +9202,6 @@ if (window.matchMedia){
   if (mqVirar.addEventListener) mqVirar.addEventListener('change', atualizarAvisoVirar);
 }
 atualizarAvisoVirar();
-</script>
-<script>
-/* =====================================================================
-   DAMAS — JOGO LOCAL CONTRA O ROBÔ (TESTE, 2026-12-14)
-   Área própria (menu #telaDamasMenu + jogo #telaDamas), 100% local:
-   nada de Firebase, nada de mesa de truco. O motor (funções puras
-   damas*) não conhece a interface nem a rede — de propósito:
-
-   >>> PONTO DE INTEGRAÇÃO — VOZ AO VIVO + ONLINE (fase futura) <<<
-   Quando as damas ganharem o modo ONLINE, é AQUI que ele entra:
-   (1) o estado da partida passa a morar num nó próprio do Firebase
-   (fora de /mesas, que é só do truco) e os passos do motor viram
-   escritas nesse nó; (2) a VOZ é o MESMO sistema das mesas de truco
-   (WebRTC/Metered, 🔊 Som + 🎚️ Volume), montado sobre o slot
-   #damasVozSlot do cabeçalho do jogo. No modo robô NÃO há voz nem
-   botão de voz: não existe adversário humano pra conversar.
-   ===================================================================== */
-
-/* Peças: 1 = sua pedra, 2 = sua dama, -1 = pedra do robô, -2 = dama do robô */
-const D_VOCE = 1, D_VOCE_DAMA = 2, D_ROBO = -1, D_ROBO_DAMA = -2;
-function dIdx(r, c){ return r * 8 + c; }
-function dLadoDe(p){ return p > 0 ? 1 : (p < 0 ? -1 : 0); }
-function dEhDama(p){ return Math.abs(p) === 2; }
-function damasTabuleiroInicial(){
-  const b = new Array(64).fill(0);
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++){
-    if ((r + c) % 2 !== 1) continue; // só casa escura joga
-    if (r < 3) b[dIdx(r, c)] = D_ROBO;
-    else if (r > 4) b[dIdx(r, c)] = D_VOCE;
-  }
-  return b;
-}
-const D_DIAGS = [[-1,-1],[-1,1],[1,-1],[1,1]];
-/* Capturas de UMA peça: pedra comum captura pra frente E pra trás
-   (regra brasileira); a dama VOA — anda a diagonal inteira e, depois
-   de pular a peça inimiga, pode pousar em qualquer casa vazia além dela. */
-function damasCapturasDaPeca(b, i){
-  const p = b[i]; if (!p) return [];
-  const lado = dLadoDe(p), r = (i / 8) | 0, c = i % 8, res = [];
-  for (const [dr, dc] of D_DIAGS){
-    if (!dEhDama(p)){
-      const r1 = r + dr, c1 = c + dc, r2 = r + 2 * dr, c2 = c + 2 * dc;
-      if (r2 < 0 || r2 > 7 || c2 < 0 || c2 > 7) continue;
-      const meio = b[dIdx(r1, c1)];
-      if (meio && dLadoDe(meio) === -lado && !b[dIdx(r2, c2)]) res.push({ de: i, para: dIdx(r2, c2), cap: dIdx(r1, c1) });
-    } else {
-      let rr = r + dr, cc = c + dc, inimigo = -1;
-      while (rr >= 0 && rr <= 7 && cc >= 0 && cc <= 7){
-        const v = b[dIdx(rr, cc)];
-        if (!v){ if (inimigo >= 0) res.push({ de: i, para: dIdx(rr, cc), cap: inimigo }); }
-        else if (inimigo < 0 && dLadoDe(v) === -lado){ inimigo = dIdx(rr, cc); }
-        else break;
-        rr += dr; cc += dc;
-      }
-    }
-  }
-  return res;
-}
-function damasCapturas(b, lado){
-  const res = [];
-  for (let i = 0; i < 64; i++) if (b[i] && dLadoDe(b[i]) === lado) res.push(...damasCapturasDaPeca(b, i));
-  return res;
-}
-function damasSimplesDaPeca(b, i){
-  const p = b[i]; if (!p) return [];
-  const r = (i / 8) | 0, c = i % 8, res = [];
-  if (!dEhDama(p)){
-    const dr = dLadoDe(p) === 1 ? -1 : 1; // você sobe o tabuleiro, o robô desce
-    for (const dc of [-1, 1]){
-      const rr = r + dr, cc = c + dc;
-      if (rr >= 0 && rr <= 7 && cc >= 0 && cc <= 7 && !b[dIdx(rr, cc)]) res.push({ de: i, para: dIdx(rr, cc), cap: null });
-    }
-  } else {
-    for (const [dr, dc] of D_DIAGS){
-      let rr = r + dr, cc = c + dc;
-      while (rr >= 0 && rr <= 7 && cc >= 0 && cc <= 7 && !b[dIdx(rr, cc)]){
-        res.push({ de: i, para: dIdx(rr, cc), cap: null });
-        rr += dr; cc += dc;
-      }
-    }
-  }
-  return res;
-}
-/* Passos legais do lado: havendo captura, SÓ captura vale (obrigatória) */
-function damasPassos(b, lado){
-  const caps = damasCapturas(b, lado);
-  if (caps.length) return caps;
-  const res = [];
-  for (let i = 0; i < 64; i++) if (b[i] && dLadoDe(b[i]) === lado) res.push(...damasSimplesDaPeca(b, i));
-  return res;
-}
-/* Aplica um passo num tabuleiro NOVO; promove na última fileira. */
-function damasAplicar(b, passo){
-  const nb = b.slice();
-  let p = nb[passo.de];
-  nb[passo.de] = 0;
-  if (passo.cap !== null && passo.cap !== undefined) nb[passo.cap] = 0;
-  let promoveu = false;
-  const rPara = (passo.para / 8) | 0;
-  if (!dEhDama(p) && ((p > 0 && rPara === 0) || (p < 0 && rPara === 7))){
-    p = p > 0 ? D_VOCE_DAMA : D_ROBO_DAMA; promoveu = true;
-  }
-  nb[passo.para] = p;
-  return { b: nb, promoveu };
-}
-/* Turnos COMPLETOS (capturas emendadas viram um turno só) — a unidade
-   que o minimax do robô enxerga. Promoveu no meio da captura, o turno
-   acaba na hora (regra brasileira: a dama nova só anda no próximo). */
-function damasTurnos(b, lado){
-  const caps = damasCapturas(b, lado);
-  if (!caps.length){
-    const res = [];
-    for (let i = 0; i < 64; i++) if (b[i] && dLadoDe(b[i]) === lado)
-      for (const s of damasSimplesDaPeca(b, i)) res.push([s]);
-    return res;
-  }
-  const res = [];
-  const andar = (tab, passo, seq) => {
-    const r = damasAplicar(tab, passo);
-    const seq2 = seq.concat([passo]);
-    const conts = r.promoveu ? [] : damasCapturasDaPeca(r.b, passo.para);
-    if (conts.length) for (const c of conts) andar(r.b, c, seq2);
-    else res.push(seq2);
-  };
-  for (const cap of caps) andar(b, cap, []);
-  return res;
-}
-function damasContar(b, lado){ let n = 0; for (let i = 0; i < 64; i++) if (b[i] && dLadoDe(b[i]) === lado) n++; return n; }
-/* Avaliação do robô: material (dama vale 3 pedras) + avanço + centro */
-function damasAvaliar(b){
-  let s = 0; // positivo = bom pra VOCÊ
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++){
-    const p = b[dIdx(r, c)]; if (!p) continue;
-    let v = dEhDama(p) ? 300 : 100;
-    if (!dEhDama(p)) v += (p > 0 ? (7 - r) : r) * 6;
-    if (c >= 2 && c <= 5 && r >= 2 && r <= 5) v += 6;
-    s += p > 0 ? v : -v;
-  }
-  return s;
-}
-function damasMinimax(b, lado, prof, alfa, beta){
-  if (damasContar(b, 1) === 0) return -100000 - prof;
-  if (damasContar(b, -1) === 0) return 100000 + prof;
-  const turnos = damasTurnos(b, lado);
-  if (!turnos.length) return lado === 1 ? -100000 - prof : 100000 + prof; // sem saída perdeu
-  if (prof === 0) return damasAvaliar(b);
-  const outro = -lado;
-  if (lado === -1){ // robô minimiza (a avaliação é do ponto de vista do VOCÊ)
-    let melhor = Infinity;
-    for (const t of turnos){
-      let tab = b; for (const passo of t) tab = damasAplicar(tab, passo).b;
-      const v = damasMinimax(tab, outro, prof - 1, alfa, beta);
-      if (v < melhor) melhor = v;
-      if (melhor < beta) beta = melhor;
-      if (beta <= alfa) break;
-    }
-    return melhor;
-  }
-  let melhor = -Infinity;
-  for (const t of turnos){
-    let tab = b; for (const passo of t) tab = damasAplicar(tab, passo).b;
-    const v = damasMinimax(tab, outro, prof - 1, alfa, beta);
-    if (v > melhor) melhor = v;
-    if (melhor > alfa) alfa = melhor;
-    if (beta <= alfa) break;
-  }
-  return melhor;
-}
-function damasEscolherTurnoRobo(b){
-  const turnos = damasTurnos(b, -1);
-  if (!turnos.length) return null;
-  let melhorV = Infinity; const melhores = [];
-  for (const t of turnos){
-    let tab = b; for (const passo of t) tab = damasAplicar(tab, passo).b;
-    const v = damasMinimax(tab, 1, 3, -Infinity, Infinity);
-    if (v < melhorV - 1e-9){ melhorV = v; melhores.length = 0; melhores.push(t); }
-    else if (Math.abs(v - melhorV) < 1e-9) melhores.push(t);
-  }
-  return melhores[Math.floor(Math.random() * melhores.length)];
-}
-
-/* ============================ DAMAS — TELA E PARTIDA ============================ */
-let damas = null; // { jogoId, b, vez, sel, contDe, acabou, msgFim, semCaptura, ultimoDe, ultimoPara }
-let damasStats = (function(){
-  try { const s = JSON.parse(localStorage.getItem('damas_stats_v1') || 'null'); if (s && typeof s.v === 'number' && typeof s.d === 'number') return { v: s.v, d: s.d, e: s.e || 0 }; } catch (e) {}
-  return { v: 0, d: 0, e: 0 };
-})();
-function salvarDamasStats(){ try { localStorage.setItem('damas_stats_v1', JSON.stringify(damasStats)); } catch (e) {} }
-
-function abrirDamasMenu(){ damasTelaAtiva = 'telaDamasMenu'; mostrarTela('telaDamasMenu'); }
-function sairDamas(){ damasTelaAtiva = null; mostrarTela('telaLobby'); render(); }
-function novaPartidaDamas(){
-  damas = { jogoId: (damas ? damas.jogoId : 0) + 1, b: damasTabuleiroInicial(), vez: 1, sel: null, contDe: null, acabou: false, msgFim: '', semCaptura: 0, ultimoDe: null, ultimoPara: null };
-  damasTelaAtiva = 'telaDamas';
-  mostrarTela('telaDamas');
-  renderDamas();
-}
-function damasPassosAtuais(){
-  if (!damas || damas.acabou || damas.vez !== 1) return [];
-  if (damas.contDe !== null) return damasCapturasDaPeca(damas.b, damas.contDe); // captura emendada: só aquela peça
-  return damasPassos(damas.b, 1);
-}
-function renderDamas(){
-  $('damasPlacarVoce').textContent = damasStats.v;
-  $('damasPlacarRobo').textContent = damasStats.d;
-  const tab = $('damasTabuleiro'); if (!tab) return;
-  tab.innerHTML = '';
-  if (!damas) return;
-  const passos = damasPassosAtuais();
-  const alvos = {};
-  if (damas.sel !== null) for (const p of passos) if (p.de === damas.sel) alvos[p.para] = true;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++){
-    const i = dIdx(r, c);
-    const casa = document.createElement('div');
-    casa.className = 'dCasa ' + (((r + c) % 2 === 1) ? 'escura' : 'clara');
-    if (i === damas.ultimoPara || i === damas.ultimoDe) casa.classList.add('ultima');
-    if (alvos[i]) casa.classList.add('alvo');
-    const p = damas.b[i];
-    if (p){
-      const el = document.createElement('div');
-      el.className = 'pecaDama ' + (p > 0 ? 'pecaVoce' : 'pecaRobo') + (damas.sel === i ? ' sel' : '');
-      if (dEhDama(p)) el.textContent = '♛';
-      el.onclick = ev => { ev.stopPropagation(); tocarPecaDamas(i); };
-      casa.appendChild(el);
-    }
-    casa.onclick = () => tocarCasaDamas(i);
-    tab.appendChild(casa);
-  }
-  $('damasCapturas').textContent = 'Capturadas por você: ' + (12 - damasContar(damas.b, -1)) + ' · pelo robô: ' + (12 - damasContar(damas.b, 1));
-  const info = $('damasInfo');
-  if (damas.acabou) info.textContent = damas.msgFim;
-  else if (damas.vez === 1) info.textContent = damas.contDe !== null ? 'Captura de novo com a mesma peça! 🔗' : 'Sua vez!';
-  else info.textContent = 'Vez do robô… 🤖';
-}
-function tocarPecaDamas(i){
-  if (!damas || damas.acabou || damas.vez !== 1) return;
-  const p = damas.b[i];
-  if (p && dLadoDe(p) === 1){
-    if (damas.contDe !== null && damas.contDe !== i) return; // emendada: só a peça que capturou
-    if (damasPassosAtuais().some(x => x.de === i)) damas.sel = i;
-    renderDamas();
-  } else tocarCasaDamas(i);
-}
-function tocarCasaDamas(i){
-  if (!damas || damas.acabou || damas.vez !== 1 || damas.sel === null) return;
-  const passo = damasPassosAtuais().find(x => x.de === damas.sel && x.para === i);
-  if (passo) executarPassoJogador(passo);
-}
-function executarPassoJogador(passo){
-  const r = damasAplicar(damas.b, passo);
-  damas.b = r.b;
-  damas.ultimoDe = passo.de; damas.ultimoPara = passo.para;
-  damas.sel = null;
-  if (passo.cap !== null && passo.cap !== undefined){
-    damas.semCaptura = 0;
-    const conts = r.promoveu ? [] : damasCapturasDaPeca(damas.b, passo.para);
-    if (conts.length){ damas.contDe = passo.para; damas.sel = passo.para; renderDamas(); return; } // emenda!
-  } else damas.semCaptura++;
-  damas.contDe = null;
-  fimDeTurnoDamas(1);
-}
-function fimDeTurnoDamas(ladoQueJogou){
-  if (damas.semCaptura >= 60){ encerrarDamas(0); return; } // marasmo: 60 meios-lances sem captura = empate
-  const prox = -ladoQueJogou;
-  if (damasContar(damas.b, prox) === 0 || !damasPassos(damas.b, prox).length){ encerrarDamas(ladoQueJogou); return; }
-  damas.vez = prox;
-  renderDamas();
-  if (prox === -1){
-    const jid = damas.jogoId;
-    setTimeout(() => turnoDoRobo(jid), 700 + Math.random() * 500); // o "pensar" do robô: ~0,7–1,2s
-  }
-}
-function turnoDoRobo(jid){
-  if (!damas || damas.jogoId !== jid || damas.acabou || damas.vez !== -1 || damasTelaAtiva !== 'telaDamas') return;
-  const turno = damasEscolherTurnoRobo(damas.b);
-  if (!turno){ encerrarDamas(1); return; }
-  let k = 0;
-  const aplicarProximo = () => {
-    if (!damas || damas.jogoId !== jid || damas.acabou) return;
-    const passo = turno[k];
-    const r = damasAplicar(damas.b, passo);
-    damas.b = r.b;
-    damas.ultimoDe = passo.de; damas.ultimoPara = passo.para;
-    damas.semCaptura = (passo.cap !== null && passo.cap !== undefined) ? 0 : damas.semCaptura + 1;
-    renderDamas();
-    k++;
-    if (k < turno.length) setTimeout(aplicarProximo, 430); // captura emendada do robô aparece passo a passo
-    else fimDeTurnoDamas(-1);
-  };
-  aplicarProximo();
-}
-function encerrarDamas(vencedor){ // 1 = você · -1 = robô · 0 = empate
-  if (!damas || damas.acabou) return;
-  damas.acabou = true;
-  if (vencedor === 1){ damasStats.v++; damas.msgFim = '🏆 VOCÊ GANHOU!'; }
-  else if (vencedor === -1){ damasStats.d++; damas.msgFim = '🤖 O robô ganhou dessa vez.'; }
-  else { damasStats.e++; damas.msgFim = '🤝 Empate!'; }
-  salvarDamasStats();
-  renderDamas();
-}
-
-/* Fiação do menu das damas e dos avisos */
-$('btnOutrosJogos').onclick = abrirDamasMenu;
-atualizarBotaoOutrosJogos(); // portão do botão: só o perfil "Loy 244" vê (ver a função)
-$('btnDamasVoltarMenu').onclick = sairDamas;
-$('btnDamasTreinar').onclick = novaPartidaDamas;
-$('btnDamasSair').onclick = () => { damasTelaAtiva = 'telaDamasMenu'; mostrarTela('telaDamasMenu'); };
-$('btnDamasDeNovo').onclick = novaPartidaDamas;
-function avisoDamas(titulo, texto){
-  $('damasAvisoTitulo').textContent = titulo;
-  $('damasAvisoTexto').textContent = texto;
-  $('modalDamasAviso').style.display = 'flex';
-}
-$('btnDamasOnline').onclick = () => avisoDamas('🌐 Jogar online', 'Online chega em breve — por enquanto joga contra o robô. 🎯');
-$('btnDamasCamp').onclick = () => avisoDamas('🏆 Campeonato', 'Campeonato chega em breve — por enquanto treina contra o robô. 🎯');
-$('btnFecharDamasAviso').onclick = () => { $('modalDamasAviso').style.display = 'none'; };
-$('modalDamasAviso').addEventListener('click', e => { if (e.target === $('modalDamasAviso')) $('modalDamasAviso').style.display = 'none'; });
-$('btnDamasRanking').onclick = () => {
-  $('damasRankV').textContent = damasStats.v;
-  $('damasRankD').textContent = damasStats.d;
-  $('damasRankE').textContent = damasStats.e;
-  const total = damasStats.v + damasStats.d + damasStats.e;
-  $('damasRankA').textContent = total ? Math.round(100 * damasStats.v / total) + '% (' + damasStats.v + ' de ' + total + ' jogos)' : '—';
-  $('modalDamasRanking').style.display = 'flex';
-};
-$('btnFecharDamasRanking').onclick = () => { $('modalDamasRanking').style.display = 'none'; };
-$('modalDamasRanking').addEventListener('click', e => { if (e.target === $('modalDamasRanking')) $('modalDamasRanking').style.display = 'none'; });
-$('btnDamasAjuda').onclick = () => { $('modalDamasAjuda').style.display = 'flex'; };
-$('btnFecharDamasAjuda').onclick = () => { $('modalDamasAjuda').style.display = 'none'; };
-$('modalDamasAjuda').addEventListener('click', e => { if (e.target === $('modalDamasAjuda')) $('modalDamasAjuda').style.display = 'none'; });
 </script>
 <script>
 /* Registro do service worker (PWA) — se falhar, o jogo funciona igual. */
