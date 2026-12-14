@@ -435,6 +435,31 @@
   }
   .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
   .aoVivoQuem { margin-top:4px; font-size:12px; color:#e8e2d0; line-height:1.35; }
+  /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
+     👀 AO VIVO, na mesma família visual (painel escuro, título,
+     cinza quando vazio e verde quando tem mesa) — lista as mesas
+     CRIADAS esperando gente (registro /mesas/_abertas), cada uma
+     com o seu botão de entrada direta. Os BOTÕES são iguais aos
+     três de cima do lobby (refino do Loy: "os dois botões podem
+     ser igual esses três botão que tem em cima, com esses
+     detalhes e tudo, do mesmo tamanho" — .btn-largo .btnImgLargo
+     .btnMoldura, com a ocupação "X de Y" no rótulo); por isso o
+     painel NÃO tem padding lateral: o botão ocupa a coluna
+     inteira, na mesma largura dos de cima, e só título, linha de
+     nomes e estado vazio ganham respiro lateral próprio. */
+  #blocoAbertas {
+    background: rgba(0,0,0,.45); border: 2px solid rgba(150,150,150,.55);
+    border-radius: 14px; padding: 10px 0; text-align: center;
+  }
+  #blocoAbertas .abertasTitulo { color:#bdbdbd; font-size:15px; font-weight:800; letter-spacing:.4px; margin-bottom:8px; padding:0 12px; }
+  #blocoAbertas.abertasOn { background: rgba(8,42,20,.55); border-color: rgba(57,211,83,.85); }
+  #blocoAbertas.abertasOn .abertasTitulo { color:#4be07a; }
+  #blocoAbertas .aoVivoQuem, #blocoAbertas .aoVivoVazio { padding:0 12px; }
+  /* O rótulo do ENTRAR NESSA MESA é o mais comprido do lobby
+     ("▶ ENTRAR NESSA MESA · 2 de 4"): um degrau menor pra caber
+     inteiro dentro da moldura sem vazar (o BOTÃO é do mesmo
+     tamanho dos outros — só a letra acomoda). */
+  #blocoAbertas .molduraRotulo { font-size:15px; letter-spacing:0; }
   /* Título de cada grupo do painel do Jogo Rápido dentro de uma
      BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
      botões, cantos arredondados, texto branco em negrito centralizado */
@@ -514,6 +539,7 @@
        ainda numa linha só (ver #btnInstalar). */
     #btnInstalar { font-size:10px; }
     .btnImgLargo { aspect-ratio: 4.2; }
+    #blocoAbertas .molduraRotulo { font-size:13px; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
     /* Cartão Meus Números em pé: a lateral estreita (104px) deixa o
@@ -1733,19 +1759,97 @@
     max-height:100%; overflow-y:auto;
   }
   /* PÍLULA DO CANTO da vista girada (canto inferior direito, abaixo
-     da barra de ações, que ancora a 18px da base): a pílula, o
-     lugar, o estilo e a FUNÇÃO são os da primeira versão do giro
-     (sair do modo manual, voltando ao véu) — a ÚNICA mudança é o
-     texto, encurtado a pedido do Loy (2026-12-14): em vez de
-     "sair do giro" por extenso, diz só "🔄 GIRAR TELA". Só
-     aparece dentro do modo manual. */
-  #btnSairGiro {
+     da barra de ações, que ancora a 18px da base): o LUGAR e o
+     ESTILO são os da primeira versão — o que muda é o texto e a
+     FUNÇÃO, por decisão final do Loy (2026-12-14, depois de ver o
+     print: "no lugar que eu te pedi o botão sair está escrito
+     girar tela"): a pílula vira "SAIR DA MESA" e o toque faz o
+     MESMO que os botões "Sair da mesa" da espera/fim (sairDaMesa —
+     sai da mesa e volta pra inicial; no espectador, sai pela
+     saída de espectador). Sair da área de jogo recolhe o giro
+     junto (passoAsideGiroManual, sem apagar a preferência) — a
+     tela volta ao normal sozinha. Quem sai SÓ do giro, sem sair
+     da mesa, usa a pílula GIRAR TELA embaixo do Atualizar
+     (#btnGirarTelaMesa, logo abaixo). Só aparece no modo manual. */
+  #btnSairMesaGiro {
     display:none; position:absolute; right:6px; bottom:3px; z-index:900;
     padding:4px 9px; font-size:11px; font-weight:800; border-radius:999px;
     background: rgba(0,0,0,.55); color:#ffe9a8; opacity:.85;
     box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
   }
-  body.giroManual #btnSairGiro { display:block; }
+  body.giroManual #btnSairMesaGiro { display:block; }
+  /* PLAQUINHA DO PARCEIRO CORTADA NO GIRO (teste do Loy, 2026-12-14:
+     "não estou vendo o nome do meu parceiro, parece que está
+     cortando ainda"): a causa NÃO era a borda do palco — a escala
+     .96 do #89 deixou a plaquinha inteira na tela, mas o TEXTO
+     dentro dela seguia cortado com "…". É o teto da própria
+     plaquinha: em paisagem (regra clonada pro giro) .jogador .nome
+     tem max-width:102px (90px nas laterais) com text-overflow:
+     ellipsis — e o nome do parceiro leva o sufixo " (parceiro)"
+     (montado no cabecaJogador), então "Mané (parceiro)" precisa de
+     ~125px e vira "Mané (parcei…". Nome comprido de qualquer
+     assento sofria o mesmo. Correção SÓ no modo manual (a paisagem
+     de verdade segue pixel a pixel como está): o teto da plaquinha
+     sobe pra 210px — cabe o pior caso (nome de 14 caracteres, o
+     máximo do cadastro, + " (parceiro)" = 25 caracteres ≈ 185–206px
+     com o padding). A especificidade com #telaJogo/#telaEspectador
+     (1 ID) vence os clones de tempo de execução (body.giroManual
+     .jogador .nome, sem ID). A plaquinha do topo é centrada na mesa
+     e as laterais crescem pra dentro do palco — a conferência de
+     geometria da rodada mostrou todas as plaquinhas inteiras,
+     com margem, nos aparelhos comuns. */
+  body.giroManual #telaJogo .jogador .nome,
+  body.giroManual #telaEspectador .jogador .nome { max-width: 210px; }
+
+  /* PÍLULA GIRAR TELA EMBAIXO DO ATUALIZAR (decisão final do Loy,
+     2026-12-14): a saída do giro manual mudou de lugar — saiu do
+     canto da barra de ações (que virou SAIR DA MESA, ver
+     #btnSairMesaGiro) e virou esta pílula discreta na coluna do
+     canto superior direito, LOGO ABAIXO do 🔄 Atualizar
+     (#encerrarTopo: top:66px + 68px de altura → a pílula nasce em
+     top:140px, com 6px de folga). A função é a de sempre
+     (sairGiroManual: sai do modo manual, volta ao véu, grava a
+     preferência '0'). Texto curto e seco, "GIRAR TELA" — sem o
+     emoji, pra pílula ficar estreita (~74px) e nunca encostar no
+     avatar do jogador da direita (conferido por geometria nos
+     modelos 915×412 e 800×360, inclusive com ele "da vez"). Só
+     aparece dentro do modo manual. */
+  #btnGirarTelaMesa {
+    display:none; position:absolute; top:140px; right:8px; z-index:70;
+    padding:3px 8px; font-size:10px; font-weight:800; letter-spacing:.3px;
+    border:none; border-radius:999px; white-space:nowrap; cursor:pointer;
+    background: rgba(0,0,0,.55); color:#ffe9a8; font-family:inherit;
+    box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
+  }
+  body.giroManual #btnGirarTelaMesa { display:block; }
+
+  /* BLOCO DO PARCEIRO CORTADO NO TOPO DO GIRO (teste do Loy,
+     2026-12-14, print 10:02 — o avatar do parceiro aparecia
+     CORTADO na borda da vista girada): a causa é a faixa da barra
+     de presença. Na paisagem de verdade, o bloco do topo
+     (.pos-topo: foto + nome, ~63px; ~73px quando é a vez dele)
+     pendura ACIMA da mesa ocupando a faixa de ~27px da
+     #barraOnline (que na mesa fica visibility:hidden — a CAIXA
+     segue no fluxo) + o padding/margem do topo (4+36−3 = 37px):
+     27+37 = 64px ≥ o bloco. No giro manual a barra é display:none
+     (some do fluxo) e a tela de jogo encosta no topo do
+     envoltório (overflow:hidden): os ~27px somem e o bloco nasce
+     em y ≈ −26 (−36 na vez dele) — cortado, como no print.
+     Correção SÓ no modo manual, sem tocar na mesa nem nas cartas:
+     (1) a mesa desce os 27px da faixa que sumiu (margin-top
+     36→63px) — a pilha da tela tinha exatamente essa folga em
+     baixo no modo manual (a fórmula da altura já descontava a
+     barra), então nada muda embaixo: a pilha fecha em ~410/412
+     (915×412) e ~358/360 (800×360); (2) o bloco do topo desce
+     mais 16px (bottom: calc(100% + 3px) → calc(100% − 13px)).
+     Resultado: topo do bloco em y ≈ +17 (vez do parceiro:
+     ≈ +7, anel de 64px praticamente rente, sem corte) e a
+     plaquinha do nome fica a ≥9px da carta jogada dele (o topo
+     do slot-topo fica a ~92px no 915×412 e ~89px no 800×360,
+     contra a base da plaquinha em ~80px). A especificidade com
+     #telaJogo (1 ID) vence os clones de tempo de execução. */
+  body.giroManual #telaJogo #mesa { margin-top: 63px; }
+  body.giroManual #telaJogo .pos-topo { bottom: calc(100% - 13px); }
 
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
@@ -2014,6 +2118,17 @@
   .btnDamasMenu { width:100%; height:62px; margin-top:10px; position:relative; }
   .btnDamasMenu .molduraRotulo { font-size:18px; }
   .btnDamasMenu .testeBadge { position:absolute; top:7px; right:12px; }
+  /* CRIAR MESA AMARELO (pedido do Loy, 2026-12-14: "o botão criar
+     mesa pode ficar amarelo"): o botão de criar ganha um banho
+     AMARELO por cima da moldura — a mesma moldura, o mesmo
+     tamanho dos outros dois; a bordinha dourada continua
+     aparecendo através do banho translúcido e o miolo fica
+     amarelo vivo. O rótulo escurece (marrom) pra ler bem sobre o
+     amarelo. */
+  #btnAbrirCriar {
+    background: linear-gradient(rgba(255,214,64,.72), rgba(255,183,28,.72)), url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+  }
+  #btnAbrirCriar .molduraRotulo { color:#4a2f00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
   /* Placar de vitórias no TOPO do jogo (pedido do Loy): VOCÊ × ROBÔ,
      persistente no aparelho (localStorage) entre partidas. */
   #damasPlacar {
@@ -2156,7 +2271,14 @@
         <div class="aoVivoTitulo">👀 AO VIVO</div>
         <div id="aoVivoLista"><div class="aoVivoVazio">Nenhuma mesa rolando agora</div></div>
       </div>
-      <div class="cardbox">
+      <!-- ENTRAR COM CÓDIGO (pedido do Loy, 2026-12-14): o campo de
+           código NÃO fica mais sempre visível — no lugar dele entra
+           este botão, da MESMA largura e família dos botões de cima
+           (moldura das Competições). Tocar ABRE a caixinha de sempre
+           (campo + Entrar + aviso da aposta, sem mudar nada do
+           fluxo); tocar de novo FECHA. A caixinha nasce fechada. -->
+      <button id="btnAbrirCodigo" type="button" class="btn-largo btnImgLargo btnMoldura"><span class="molduraRotulo">🔑 ENTRAR COM CÓDIGO</span></button>
+      <div class="cardbox" id="caixaCodigo" style="display:none">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
         <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
@@ -2164,6 +2286,20 @@
           <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
           <button id="btnEntrar" class="btnImg"><img src="btn-img-entrar.jpg" alt="Entrar"></button>
         </div>
+      </div>
+      <!-- MESAS ABERTAS (pedido do Loy, 2026-12-14): logo abaixo do
+           ENTRAR COM CÓDIGO, os botões de entrada DIRETA nas mesas
+           criadas que estão ESPERANDO gente com lugar livre
+           (registro /mesas/_abertas, alimentado por quem está
+           sentado nelas): um botão "▶ ENTRAR NESSA MESA" por mesa,
+           com a linha de quem já está sentado — tocar entra direto,
+           sem digitar código (por dentro é o entrarNaMesa de
+           sempre). Sem mesa aberta: bloco cinza com a linha
+           discreta, igual ao 👀 AO VIVO. Quem pinta é o
+           renderAbertas. -->
+      <div id="blocoAbertas">
+        <div class="abertasTitulo">🪑 MESAS ABERTAS</div>
+        <div id="abertasLista"><div class="aoVivoVazio">Nenhuma mesa esperando agora</div></div>
       </div>
     </div>
 
@@ -2327,6 +2463,14 @@
   <div id="encerrarTopo">
     <button type="button" id="btnAtualizar" aria-label="Atualizar">🔄</button>
   </div>
+  <!-- PÍLULA GIRAR TELA (só no GIRO MANUAL — decisão final do Loy,
+       2026-12-14): embaixo do 🔄 Atualizar, na mesma coluna do
+       canto. É a saída do modo girado (sairGiroManual): volta ao
+       véu de virar o celular, sem sair da mesa. Fora do modo
+       manual ela nem aparece (display:none; quem liga é o
+       body.giroManual — ver o CSS). A fiação mora no
+       iniciarGiroManual, junto da pílula SAIR DA MESA. -->
+  <button type="button" id="btnGirarTelaMesa">GIRAR TELA</button>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -3134,6 +3278,21 @@ $('btnCriar').onclick = () => {
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
 
+/* ENTRAR COM CÓDIGO (pedido do Loy, 2026-12-14): o botão do lobby
+   abre/fecha a caixinha do código (#caixaCodigo) — o fluxo de
+   dentro (campo, aviso da aposta, botão Entrar) é exatamente o de
+   sempre, só nasce escondido. Abrindo, o foco vai pro campo. */
+$('btnAbrirCodigo').onclick = () => {
+  const caixa = $('caixaCodigo');
+  if (!caixa) return;
+  const abrindo = caixa.style.display === 'none';
+  caixa.style.display = abrindo ? 'block' : 'none';
+  if (abrindo){
+    const inp = $('inpCodigo');
+    if (inp) setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+  }
+};
+
 /* ============ PAINÉIS DO LOBBY (Perfil, Criar Mesa e Jogo Rápido) ============
    No redesign da inicial, o perfil, o criar mesa e as opções da
    partida rápida saíram da página e viraram painéis (modais) —
@@ -3295,7 +3454,7 @@ function assinaturaDoJogo(v){
 function assinarMesa(){
   ultimaAssinaturaJogo = null; // mesa nova: o primeiro snapshot sempre renderiza
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
+  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
     if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // geração da sessão de voz: mesa/partida nova aposenta tentativas de entrada velhas
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
@@ -3347,6 +3506,7 @@ $('btnSairEspera').onclick = sairDaMesa;
 $('btnSairFim').onclick = sairDaMesa;
 function sairDaMesa(){
   if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo(); // saí da mesa: ela sai do 👀 AO VIVO do lobby na hora
+  if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas(); // e das 🪑 MESAS ABERTAS também
   // Se a tela do código estiver contando (anfitrião saiu no meio), para tudo
   if (codigoTelaTimerId){ clearInterval(codigoTelaTimerId); codigoTelaTimerId = null; }
   codigoTelaAtiva = false;
@@ -5337,6 +5497,146 @@ function iniciarAoVivo(){
   });
 }
 iniciarAoVivo();
+
+/* ============================ MESAS ABERTAS (esperando gente) ============================
+   Pedido do Loy (2026-12-14): na inicial, embaixo do ENTRAR COM
+   CÓDIGO, um botão de entrada DIRETA pra cada mesa criada que
+   está ESPERANDO gente: "▶ ENTRAR NESSA MESA · X de Y" (a
+   ocupação vai no rótulo do botão, que é IGUAL aos três de cima
+   do lobby — moldura, tamanho e largura) + a linha de quem já
+   está sentado — sem digitar código nenhum. O bloco
+   #blocoAbertas é irmão do 👀 AO VIVO: cinza, com a linha
+   discreta, quando não tem mesa; verde, com os botões, quando tem.
+
+   DADOS — nó reservado /mesas/_abertas/{codigo} (mesmo truque do
+   _aovivo/_online: as regras só liberam /mesas/{codigo}):
+   { variante:'mineiro'|'paulista', nomes:[nomes dos assentos, na
+   ordem], total:2|4, aposta:0|2|5|10|20, ts }.
+
+   QUEM ESCREVE: só jogador SENTADO e humano, numa mesa CRIADA
+   comum (NÃO rápida — st.rapida; NÃO de campeonato — st.campId),
+   enquanto a mesa está na fase de espera ('lobby') E tem lugar
+   livre. verificarRegistroAbertas roda na mesma corrente de
+   verificar* da assinarMesa: grava quando os campos mudam ou a
+   cada +10s (o ts é o batimento); onDisconnect().remove() apaga
+   sozinho se o app fechar. A partida começou, a mesa encheu ou o
+   jogador saiu (sairDaMesa) → o registro é apagado na hora.
+
+   QUEM LÊ: o lobby (iniciarAbertas, assinado uma vez ao abrir a
+   página, igual ao _aovivo). Entrada com ts mais velho que 90s é
+   mesa morta: ignorada e apagada por quem vê (faxina, igual à do
+   _aovivo). Tocar no botão chama o entrarNaMesa de sempre com o
+   código do registro — por dentro é o MESMO fluxo do código
+   digitado (o valor da aposta já aparece na linha da mesa antes
+   do toque, e o banner da sala de espera segue o de sempre). */
+const ABERTAS_JANELA_MS = 90000;  // ts dentro de 90s = mesa esperando de verdade; mais velho = faxina
+const ABERTAS_MIN_MS = 10000;     // sem mudança nos campos, re-grava no máximo a cada 10s (batimento)
+let abertasRegCodigo = '';        // código da mesa que ESTE aparelho está anunciando ('' = nenhuma)
+let abertasRegChave = '';         // assinatura do último anúncio gravado (variante|nomes|total|aposta)
+let abertasRegTs = 0;             // instante da última gravação deste aparelho
+let abertasMesas = [];            // mesas esperando pro bloco do lobby, já ordenadas por código
+
+function removerRegistroAbertas(){
+  if (!db || !abertasRegCodigo) return;
+  const cod = abertasRegCodigo;
+  abertasRegCodigo = ''; abertasRegChave = ''; abertasRegTs = 0;
+  db.ref('mesas/_abertas/' + cod).remove().catch(() => {});
+}
+
+/* Mantém o anúncio da MINHA mesa em /mesas/_abertas enquanto ela
+   espera gente e eu estou sentado. Chamado a cada snapshot da
+   mesa, na corrente da assinarMesa. */
+function verificarRegistroAbertas(){
+  if (!db) return;
+  const sentado = refMesa && meuCodigo && meuAssento !== null && meuAssento !== undefined;
+  const mesaComum = st && !st.rapida && !st.campId;
+  if (!sentado || !st || st.phase !== 'lobby' || !mesaComum){ removerRegistroAbertas(); return; }
+  const nomes = [];
+  for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
+  if (!nomes.length || nomes.length >= (st.mode || 0)){ removerRegistroAbertas(); return; } // ninguém ou mesa cheia: fora do lobby
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.mode || 0) + '|' + (st.apostaValor || 0);
+  if (meuCodigo === abertasRegCodigo && chave === abertasRegChave && Date.now() - abertasRegTs < ABERTAS_MIN_MS) return; // nada mudou e o anúncio está fresco: não escreve
+  abertasRegCodigo = meuCodigo; abertasRegChave = chave; abertasRegTs = Date.now();
+  const ref = db.ref('mesas/_abertas/' + meuCodigo);
+  ref.onDisconnect().remove(); // (re)arma a limpeza: fechou o app, o anúncio some sozinho
+  ref.set({
+    variante: st.variant === 'paulista' ? 'paulista' : 'mineiro',
+    nomes: nomes,
+    total: st.mode || 0,
+    aposta: st.apostaValor || 0,
+    ts: abertasRegTs
+  }).catch(() => {});
+}
+
+/* Linha de quem já está sentado, embaixo do botão da mesa:
+   "Loy 244 — Mineiro" · com aposta: "Loy 244 e Dj — Paulista ·
+   💰 vale R$ 5". (A ocupação "X de Y" mora no RÓTULO do botão —
+   refino do Loy, 2026-12-14.) */
+function textoQuemEspera(m){
+  const nomes = m.nomes || [];
+  let quem;
+  if (nomes.length === 2) quem = nomes[0] + ' e ' + nomes[1];
+  else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+  else quem = nomes[0] || 'Mesa esperando';
+  let linha = quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro');
+  if (m.aposta) linha += ' · 💰 vale R$ ' + m.aposta;
+  return linha;
+}
+
+function renderAbertas(){
+  const bloco = $('blocoAbertas');
+  if (!bloco) return;
+  const lista = $('abertasLista');
+  if (!abertasMesas.length){
+    bloco.classList.remove('abertasOn'); // CINZA: nenhuma mesa esperando
+    if (lista) lista.innerHTML = '<div class="aoVivoVazio">Nenhuma mesa esperando agora</div>';
+    return;
+  }
+  bloco.classList.add('abertasOn'); // VERDE: tem mesa esperando
+  let h = '';
+  abertasMesas.forEach(m => {
+    const ocup = (m.nomes || []).length + ' de ' + (m.total || (m.nomes || []).length);
+    h += '<div class="aoVivoItem">' +
+      '<button type="button" class="btn-largo btnImgLargo btnMoldura" data-aberta="' + escHtml(m.codigo) + '"><span class="molduraRotulo">▶ ENTRAR NESSA MESA · ' + escHtml(ocup) + '</span></button>' +
+      '<div class="aoVivoQuem">' + escHtml(textoQuemEspera(m)) + '</div>' +
+    '</div>';
+  });
+  if (lista) lista.innerHTML = h;
+}
+
+/* Assina /mesas/_abertas uma vez, ao abrir a página (mesmo padrão
+   do _aovivo): pinta o bloco do lobby a cada mudança e faxina os
+   anúncios presos (+90s sem bater). */
+function iniciarAbertas(){
+  if (!db) return; // sem nuvem, o bloco fica no estado vazio (cinza, "Nenhuma mesa esperando agora")
+  db.ref('mesas/_abertas').on('value', snap => {
+    const dados = snap.val() || {};
+    const agora = Date.now();
+    const vivas = [];
+    Object.keys(dados).forEach(cod => {
+      const e = dados[cod] || {};
+      if (agora - (e.ts || 0) > ABERTAS_JANELA_MS){
+        db.ref('mesas/_abertas/' + cod).remove().catch(() => {}); // faxina do anúncio preso
+        return;
+      }
+      vivas.push({
+        codigo: cod,
+        variante: e.variante === 'paulista' ? 'paulista' : 'mineiro',
+        nomes: Array.isArray(e.nomes) ? e.nomes : [],
+        total: e.total || 0,
+        aposta: e.aposta || 0
+      });
+    });
+    vivas.sort((a, b) => a.codigo < b.codigo ? -1 : (a.codigo > b.codigo ? 1 : 0)); // ordem estável dos códigos, igual em todo aparelho
+    abertasMesas = vivas;
+    renderAbertas();
+  });
+  $('blocoAbertas').addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-aberta]') : null;
+    if (b) entrarNaMesa(b.getAttribute('data-aberta'));
+  });
+}
+iniciarAbertas();
 
 /* ============================ RANKING GLOBAL DA TURMA ============================
    Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
@@ -8583,9 +8883,10 @@ renderPerfilPreview();
      atualizarAvisoVirar): sem giro duplo — e a PREFERÊNCIA fica,
      pra próxima vez em pé entrar direto de novo.
    - Preferência no localStorage (GIRO_LS): '1' = entrou no giro →
-     da próxima vez, em pé na área de jogo, entra direto (a pílula
-     "🔄 GIRAR TELA" continua no canto, pra sair quando quiser);
-     '0' = saiu pela pílula do canto → volta a ver o véu com o
+     da próxima vez, em pé na área de jogo, entra direto (a saída
+     do giro é a pílula "GIRAR TELA" embaixo do 🔄 Atualizar; a
+     pílula do canto é SAIR DA MESA e NÃO mexe na preferência);
+     '0' = saiu pela pílula GIRAR TELA → volta a ver o véu com o
      botão. */
 function giroPref(){ try { return localStorage.getItem(GIRO_LS); } catch(e){ return null; } }
 function giroSalvar(v){ try { localStorage.setItem(GIRO_LS, v); } catch(e){} }
@@ -8706,17 +9007,29 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
     if (el) wrap.appendChild(el);
   }
   /* A pílula do canto da vista girada: a MESMA pílula, no MESMO
-     canto, com o MESMO estilo e a MESMA função da primeira
-     versão (sair do modo manual, voltando ao véu) — a única
-     mudança é o texto, encurtado a pedido do Loy (2026-12-14):
-     em vez de "sair do giro" por extenso, diz só "🔄 GIRAR
-     TELA". */
+     canto e com o MESMO estilo — mas texto e função NOVOS, pela
+     decisão final do Loy (2026-12-14): diz "SAIR DA MESA" e o
+     toque SAI DA MESA pelo fluxo de sempre (sairDaMesa; quem está
+     só assistindo sai pelo sairDoEspectador). Sair da área de
+     jogo recolhe o giro junto (passoAsideGiroManual — SEM mexer
+     na preferência: se ele tinha entrado no giro, a próxima mesa
+     em pé gira de novo) e o véu é reavaliado. A saída SÓ do giro
+     (sem sair da mesa) é a pílula GIRAR TELA embaixo do 🔄
+     Atualizar (#btnGirarTelaMesa, elemento fixo da #telaJogo),
+     fiada logo abaixo com a função de sempre (sairGiroManual). */
   const sair = document.createElement('button');
-  sair.id = 'btnSairGiro';
+  sair.id = 'btnSairMesaGiro';
   sair.type = 'button';
-  sair.textContent = '🔄 GIRAR TELA';
-  sair.addEventListener('click', sairGiroManual);
+  sair.textContent = 'SAIR DA MESA';
+  sair.addEventListener('click', () => {
+    if (typeof modoEsp !== 'undefined' && modoEsp) sairDoEspectador();
+    else sairDaMesa();
+    passoAsideGiroManual();
+    if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  });
   wrap.appendChild(sair);
+  const girarMesa = $('btnGirarTelaMesa');
+  if (girarMesa) girarMesa.addEventListener('click', sairGiroManual);
   const btn = $('btnGirarTela');
   if (btn){
     btn.addEventListener('pointerdown', ev => ev.stopPropagation());
