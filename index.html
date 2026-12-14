@@ -341,8 +341,8 @@
   }
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
   /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
-     mandou ele pra tela do JOGO, embaixo da barrinha Sinais na
-     coluna direita — o estilo dele agora é o da .barraDir, ver
+     mandou ele pra tela do JOGO, na coluna direita embaixo do
+     SAIR — o estilo dele agora é o da .barraDir, ver
      #encerrarTopo. O handler continua o mesmo, por id.) */
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
@@ -547,11 +547,12 @@
      deles…", o parágrafo de dicas embaixo da mão, o marcador "▶" de
      vez no nome dos jogadores e o selo da aposta durante o jogo.
      Durante a partida só fica: mesa, cartas, fotos+nomes, barrinha
-     do Tento, Encerrar (SAIR), botões de ação, a coluna de zoação
-     com o Falar e os efeitos passageiros (balão do truco, splash da
+     do Tento, Encerrar (SAIR), botões de ação, os botões ZOAR /
+     DAR SINAL com o Som e os efeitos passageiros (balão do truco, splash da
      zoação, selo "🔊 falou", número vermelho da contagem). (A coluna
      de zoação voltou a pedido do Loy, 2026-12-12 — o botão "Zoar"
-     com painel escondido durou uma rodada.) */
+     com painel escondido durou uma rodada; em 2026-12-13 as
+     provocações soltas viraram os botões ZOAR e DAR SINAL.) */
   /* ===== BARRINHA TENTO (modelo do print, refino do Loy 2026-12-12) =====
      A caixinha virou uma BARRINHA fina no canto superior direito:
      faixinha "Tento: {valor da mão}" no topo; embaixo, NÓS no lado
@@ -1082,21 +1083,23 @@
   /* COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13): o
      🏁 SAIR virou BARRINHA ("o de sair do jogo pode ser uma
      barrinha também") e a coluna do canto superior direito virou
-     UMA pilha uniforme de três barrinhas finas e DISCRETAS —
+     UMA pilha uniforme de barrinhas finas e DISCRETAS —
      "não quero nada exagerado pra não poluir a tela": SAIR ·
-     🤫 Sinais (só no 4P) · 🔄 Atualizar, todas com 70px de
-     largura, 26px de altura e 5px de respiro, no estilo quieto
+     🔄 Atualizar, com 70px de largura, 26px de altura e 5px de
+     respiro, no estilo quieto
      da .barraDir (fundo escuro discreto, anel fininho, letra
      pequena) — utilidade de canto de tela, sem disputar com a
-     mesa. Histórico do SAIR: ele já foi botão redondo de 56px
+     mesa. (A barrinha 🤫 Sinais morou no meio da pilha por um dia:
+     em 2026-12-13 o Loy mandou os sinais pro botão DAR SINAL da
+     lateral ESQUERDA — ver #lateralJogo.) Histórico do SAIR: ele já foi botão redondo de 56px
      com a palavra SAIR embaixo (a palavra sumiu como elemento:
      agora o 🏁 e o SAIR moram NA barrinha, numa linha só), já
      morou no canto esquerdo e voltou pra cá; a âncora é a de
      sempre — top:54 (a Tento, menor, termina em ~49px: 5px de
      respiro) e right:8, alinhada à borda direita da Tento.
      GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo;
-     pilha x = vw−78..vw−8, y = 54..142 no 4P e 54..111 no 2P,
-     onde o Atualizar sobe pra logo abaixo do SAIR):
+     pilha x = vw−78..vw−8, y = 54..111 — SAIR + Atualizar,
+     iguais no 2P e no 4P):
      - Tento (fundo ~49) → 5px de respiro até a 1ª barrinha;
        pílula de online mora ACIMA da tela (bottom:100%), fora
        da pilha.
@@ -1107,10 +1110,10 @@
        borda esquerda da pilha em 837 / 812 / 662: folga de
        16 / 14 / 4px. O LEQUE termina em ~796 / ~773 / ~634
        (folga ≥ 28px) e a caixinha do nome só começa em
-       y ≈ 183 / 178 / 163 — a pilha acaba em y=142.
+       y ≈ 183 / 178 / 163 — a pilha acaba em y=111.
      - Barra de ações (canto inferior direito): no pior caso
        (2 fileiras) o topo dela fica em ~290 / ~286 / ~256 —
-       a pilha termina em 142, folga de mais de 110px.
+       a pilha termina em 111, folga de mais de 140px.
      Higiene de toque: o invólucro é transparente; só as
      barrinhas recebem — a área de toque é EXATAMENTE a
      barrinha visível, nada de caixa invisível comendo toque
@@ -1223,11 +1226,12 @@
   }
 
   /* ===== SPLASH DE ZOAÇÃO (na frente do monte/BARALHO) =====
-     Quem escolhe uma provocação na coluna da esquerda grava `zoacao` no
-     estado da mesa; TODAS as telas mostram SÓ o emoji em tamanho MÉDIO
-     sobre a pilha do baralho (canto inferior esquerdo da mesa), SEM
-     texto embaixo (pedido do Loy, 2026-12-12: provocação é só emoji,
-     nada escrito), e ele some em ~1,4s. pointer-events:none — nunca
+     Quem escolhe uma zoação no painel do botão ZOAR (lado esquerdo)
+     grava `zoacao` no estado da mesa; TODAS as telas mostram o emoji
+     em tamanho MÉDIO sobre a pilha do baralho (canto inferior
+     esquerdo da mesa) COM a palavra da zoeira embaixo (pedido do
+     Loy, 2026-12-13: a zoeira agora tem emoji + escrita — antes era
+     só o emoji), e ele some em ~1,4s. pointer-events:none — nunca
      bloqueia toque nem carta. */
   #zoaSplash, #espZoaSplash {
     position:absolute; left:calc(39.5% - 60px); top:calc(57% - 62px); width:120px; z-index:5;
@@ -1244,6 +1248,14 @@
   #zoaEmoji, #espZoaEmoji {
     font-size: clamp(60px, 20dvh, 76px); line-height: 1;
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.5));
+  }
+  /* A PALAVRA da zoeira embaixo do emoji (mesmo estilo do rótulo
+     do splash de sinal): "🏃 Corre", "💩 Deu ruim" etc. Evento
+     antigo sem `texto` deixa a linha vazia — só o emoji aparece. */
+  #zoaTexto, #espZoaTexto {
+    margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: .5px;
+    color: #fff; text-transform: uppercase; white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
   }
 
   /* ===== SINAL SECRETO DA DUPLA (só remetente + parceiro veem) =====
@@ -1273,38 +1285,61 @@
     font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #ffe9a8;
     text-transform: uppercase; white-space: nowrap;
   }
-  /* ===== PAINEL DOS SINAIS SECRETOS =====
-     Abre pela barrinha 🤫 "Sinais" da coluna direita (ver
-     #encerrarTopo/.barraDir): o painel ABRE PRA ESQUERDA da
-     coluna, ancorado nela sem cobrir NADA da coluna nem o bloco
-     do jogador da direita: a borda direita do painel fica em
-     right:178 — nos modelos, x do painel = [vw−348, vw−178]
-     contra o bloco da direita começando em x ≈ 743 (915×412),
-     ~720 (890×400) e ~580 (740×360): folga de 6 / 8 / 18px. O
-     top:85 alinha com o topo da barrinha Sinais e a base
-     (~248) não alcança a barra de ações (topo no pior caso
-     ~286–290 nas telas grandes e ~256 na de 740×360). Aberto,
-     ele flutua sobre o canto superior direito da MESA (é
-     passageiro: escolher um sinal manda e fecha) — o Tento
-     (x ≥ vw−158) fica à direita dele, fora do painel.
-     Âncora ABSOLUTA dentro da #telaJogo (antes era fixed: as
-     contas da coluna são todas nesta mesma régua). Grade 2×3,
-     fundo escuro com borda dourada — mesmo padrão visual dos
-     demais painéis. */
-  #sinalPainel {
-    position: absolute; right: 178px; top: 85px; z-index: 80;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  /* ===== PAINÉIS DO LADO ESQUERDO: ZOAR + DAR SINAL =====
+     Pedido do Loy (2026-12-13): os dois painéis abrem pelos botões
+     escritos ZOAR e DAR SINAL da lateral esquerda (ver #lateralJogo)
+     e moram os dois na MESMA faixa livre do topo-esquerdo da tela,
+     abrindo pra mesa (pra direita/do topo pra baixo). Âncora FIXA
+     (a mesma régua do painel de volume): left:78px — logo depois
+     da coluna esquerda, que termina em ~70px — e top:6/4px.
+     GEOMETRIA no modelo 915×412 (coordenadas de viewport):
+     - ZOAR: grade 5×2, painel x [78, 398], y [6, 110]. DAR SINAL:
+       grade 7×2, painel x [78, 420], y [4, ~105].
+     - Bloco do jogador do TOPO (parceiro/adversário): a caixinha
+       do nome começa em x ≈ 425 e o slot do topo em x ≈ 424 —
+       folga de 26px (ZOAR) e 4px (DAR SINAL, até a borda do slot;
+       a carta jogada dele, quando existe, começa nos mesmos 424).
+     - Leque do jogador da ESQUERDA: o topo das cartinhas de costas
+       fica em y ≈ 117 — os painéis terminam em ~110/105, sem
+       encostar; o avatar dele (x ≥ 87, y ≥ ~145) fica bem abaixo.
+     - Tento (x ≥ 757), coluna direita (x ≥ 837), monte/vira
+       (x ≥ 330, y ≥ 175) e as cartas da mão (y ≥ ~291): todos
+       longe. Aberto, o painel flutua só sobre o feltro e o canto
+       superior esquerdo da MESA (passageiro: escolher fecha) —
+       mesmo espírito do antigo painel de sinais, que flutuava
+       sobre o canto superior direito.
+     Fundo escuro com borda dourada — mesmo padrão visual dos
+     demais painéis. Itens compactos: emoji em cima, palavra
+     embaixo (no DAR SINAL a palavra pode quebrar em 2 linhas —
+     "Mais ou menos" é a mais longa). */
+  #zoaPainel {
+    position: fixed; left: 78px; top: 6px; z-index: 85;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
-  #sinalPainel button {
+  #zoaPainel button {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
-    min-width: 74px; padding: 6px 4px; border-radius: 10px; cursor: pointer;
+    min-width: 56px; padding: 5px 2px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
   }
-  #sinalPainel .se { font-size: 22px; line-height: 1; }
-  #sinalPainel .st2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; }
+  #zoaPainel .ze2 { font-size: 19px; line-height: 1; }
+  #zoaPainel .zt2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
+  #sinalPainel {
+    position: fixed; left: 78px; top: 4px; z-index: 85;
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
+    border-radius: 14px; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+  }
+  #sinalPainel button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    min-width: 44px; padding: 4px 1px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  #sinalPainel .se { font-size: 16px; line-height: 1; }
+  #sinalPainel .st2 { font-size: 8.5px; font-weight: 700; line-height: 1; text-align: center; }
   /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
      Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
      IDs esp*), mas SÓ LEITURA. Diferenças: o assento 0 fica embaixo,
@@ -1361,55 +1396,57 @@
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
      dentro de #maoLinha — ver a regra #jogBaixo junto das cartas da mão) */
 
-  /* ===== COLUNA LATERAL ESQUERDA DO JOGO: zoação + alto-falante =====
-     A COLUNA VOLTOU (pedido do Loy, 2026-12-12 — "coloca os emojis
-     na lateral como era antes"): as 7 provocações ficam SEMPRE
-     visíveis, uma embaixo da outra, e o 🔊 da voz fecha a coluna, no
-     fim. As provocações são SÓ EMOJI, sem rótulo escrito embaixo do
-     botão (pedido do Loy, 2026-12-12 — o significado de cada uma mora
-     só no aria-label, pra acessibilidade). O 🔊 "Som"
-     da mesma coluna MANTÉM o rotulozinho .zt (pedido expresso dele).
-     (O 🤫 "Sinais" tinha o rotulozinho dele aqui também, mas SAIU da
-     coluna pro LADO DIREITO em 2026-12-13 — virou barrinha na
-     coluna do #encerrarTopo.)
-     O botão "Zoar" e o painel flutuante da rodada da tela limpa
-     ACABARAM. Emojis no tamanho médio de sempre; o splash continua
-     igual (só o emoji, sem texto). A coluna é estreita (52px em
-     left:6px): na tela do Loy (915×412), com a mesa esticada da
-     rodada 2026-12-13, a mesa começa em ~160px e o jogador lateral
-     em ~66px — a coluna (até 58px) segue sem encostar em nada
-     (~8px de folga), então o deslocamento da mesa NÃO precisou
-     recuar. Os tetos de largura da mesa já nascem dessa conta.
-     Higiene de toque: o contêiner é transparente e só os botões
-     visíveis recebem toque.
-     COLUNA DE ALTURA CHEIA + BOTÕES MAIORES (pedido do Loy,
-     2026-12-13 — "os emojis da lateral precisam preencher todo
-     esse espaço até em cima, coloca eles maior"): a coluna não
-     mora mais ancorada embaixo — ela ocupa a ALTURA INTEIRA da
-     tela (top:8 → bottom:8) e cada posição CRESCE por igual
-     (flex:1, teto de 60px) pra preencher o espaço, com o
-     space-between distribuindo o que sobrar em telas muito
-     altas. Sem buraco no topo: a primeira provocação nasce
-     colada no topo. Botões mais largos (52→64px, a coluna vai
-     até ~70px — o bloco do jogador lateral começa em ~134px+,
-     folga larga) e emoji maior (20→24px). As posições se
-     redistribuem sozinhas quando algo some (é o flex quem manda).
-     Nas telas BAIXAS (~345px) vale o
-     aperto da media query max-height logo depois da paisagem:
-     emoji 19px e padding/gap menores — a soma das 8 posições
-     (7 zoações + Som/Volume; o 🤫 Sinais saiu da coluna pro lado
-     direito em 2026-12-13) cabe com folga mesmo lá.
-     A fileira Som/Volume segue sendo a ÚLTIMA posição. */
+  /* ===== COLUNA LATERAL ESQUERDA DO JOGO: ZOAR / DAR SINAL + voz =====
+     Rodada nova (pedido do Loy, 2026-12-13): as 7 provocações SOLTAS
+     da coluna ACABARAM. No lugar, a lateral esquerda tem DOIS botões
+     ESCRITOS no estilo quieto das barrinhas da direita (.barraDir):
+     ZOAR (abre o painel das 10 zoeiras, com emoji + palavra) e
+     DAR SINAL (abre o painel dos 14 sinais secretos — só no 4P,
+     igual ao antigo 🤫 Sinais). Os dois moram num grupinho
+     (#esqAcoes) na parte de cima-meio da coluna; o 🔊 Som / 🎚️
+     Volume fecha a coluna, ancorado embaixo (margin-top:auto no
+     #vozLinha), como sempre. Os painéis (#zoaPainel/#sinalPainel)
+     abrem na faixa livre do topo-esquerdo — ver o CSS deles.
+     Histórico: a coluna já foi de provocações sempre visíveis de
+     altura cheia (7 botões de emoji que cresciam por igual); o
+     grupinho novo NÃO cresce — são duas barrinhas fixas de 26px,
+     discretas, "sem poluir a tela". A coluna segue estreita (botões
+     de 68px em left:6px, até ~74px): o bloco do jogador lateral
+     começa em ~87px (avatar) — folga sem encostar em nada.
+     Higiene de toque: o contêiner e o grupinho são transparentes;
+     só os botões visíveis recebem toque. */
   #lateralJogo {
     position: fixed; left: 6px; top: 8px; bottom: 8px; z-index: 70;
     display: flex; flex-direction: column; gap: 5px; pointer-events: none;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
+  /* O grupinho ZOAR/DAR SINAL: duas barrinhas empilhadas na parte
+     de cima-meio da coluna (a margem de 24dvh joga o grupo pra
+     ~1/4 da tela; o #vozLinha, com margin-top:auto, ancora no fim). */
+  #esqAcoes {
+    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    margin-top: 24dvh; flex: 0 0 auto;
+  }
+  /* A BARRINHA DA ESQUERDA: o mesmo rosto quieto da .barraDir da
+     direita (fundo escuro discreto, anel fininho, letra pequena),
+     na largura da coluna (68px). Só texto — ZOAR / DAR SINAL. */
+  #lateralJogo button.barraEsq {
+    pointer-events:auto; display:flex; align-items:center; justify-content:center;
+    width:68px; height:26px; min-height:26px; padding:0 3px; border:none; border-radius:999px;
+    background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+    color:#fff; font-family:inherit; font-size:10.5px; font-weight:700; letter-spacing:.3px;
+    white-space:nowrap; cursor:pointer;
+  }
+  #lateralJogo button.barraEsq:active { background: rgba(0,0,0,.78); }
   /* Cada posição da coluna (botões soltos + a fileira Som/Volume)
      cresce por igual até o teto — é o flex que preenche a altura;
      o piso de cada botão é o próprio conteúdo (min-height auto),
      então ninguém encolhe a ponto de cortar o emoji. */
   #lateralJogo > button, #vozLinha { flex: 1 1 0; max-height: 60px; }
+  /* Na coluna nova o #vozLinha NÃO cresce: ele ancora no FIM da
+     coluna (margin-top:auto empurra pra baixo) com a altura do
+     conteúdo — quem manda na posição é a margem, não o flex. */
+  #lateralJogo > #vozLinha { flex: 0 0 auto; margin-top: auto; }
   #lateralJogo button { pointer-events: auto;
     width: 64px; padding: 6px 2px; border-radius: 16px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
@@ -1470,8 +1507,8 @@
      no JOGO ele encosta na fileira Som/Volume — com os dois LADO A
      LADO e os botões maiores da coluna de altura cheia a fileira
      vai até x≈138px, então o painel abre em left:144px, bottom:8px
-     (o painel de SINAIS, que morava ao lado dele, foi pro LADO
-     DIREITO em 2026-12-13 — ver #sinalPainel);
+     (os painéis de ZOAR/SINAL moram na faixa do topo-esquerdo —
+     ver #zoaPainel/#sinalPainel);
      na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
@@ -1512,8 +1549,8 @@
   /* Paisagem: mesa dominando a tela, mão embaixo dela, barrinha
      TENTO no canto superior direito com o 🏁 Encerrar (SAIR) logo
      embaixo dela; botões de ação no canto inferior direito,
-     alinhados à fileira da mão; coluna de zoação + Falar na lateral
-     esquerda — nada sobre nada. */
+     alinhados à fileira da mão; botões ZOAR / DAR SINAL e a voz
+     na lateral esquerda — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
@@ -1693,12 +1730,11 @@
   }
 
   /* Paisagem BAIXA (≤404px de altura — os ~345px do Chrome com a
-     barra de endereço visível e as telas de ~400px): a coluna de
-     altura cheia aperta um fio (emoji 24→19px, padding e gap
-     menores) pra soma das 8 posições (7 zoações + fileira
-     Som/Volume — o 🤫 Sinais saiu da coluna pro lado direito em
-     2026-12-13) continuar cabendo inteira com folga, sem rolar e
-     sem nenhuma posição encolher abaixo do próprio conteúdo.
+     barra de endereço visível e as telas de ~400px): a coluna
+     aperta um fio (emoji 24→19px, padding e gap menores) pra
+     fileira Som/Volume continuar cabendo inteira com folga, sem
+     rolar. (As barrinhas ZOAR/DAR SINAL são fixas de 26px e não
+     entram nesse aperto.)
      O corte em 404px é a conta exata: acima dele o desenho cheio
      (24px) já cabe; abaixo, o aperto é quem garante. Mesmo
      apertada, ela segue MAIOR que a coluna antiga (que vivia em
@@ -1917,7 +1953,7 @@
     </div>
   </div>
   <!-- COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13):
-       três barrinhas FINAS e discretas empilhadas no canto superior
+       barrinhas FINAS e discretas empilhadas no canto superior
        direito, logo abaixo da caixinha do Tento, TODAS no mesmo
        estilo (.barraDir — ver o CSS do #encerrarTopo); nada de
        exagerado, pra não poluir a tela:
@@ -1926,25 +1962,17 @@
           jogo pode ser uma barrinha também"). Abre o MESMO modal
           de confirmação de sempre (fiação junto do
           encerrarPartida; o id e o handler são os mesmos).
-       2) 🤫 Sinais — os sinais secretos da dupla, logo abaixo da
-          barrinha SAIR. Só aparece em mesa de 4 (duplas); em mesa
-          de 2 nem existe na tela (quem liga/desliga é o
-          renderJogo, pelo display do #btnSinal — o MESMO id e o
-          MESMO handler de sempre). Tocar abre o #sinalPainel à
-          esquerda da coluna; escolher um sinal grava `sinal` no
-          estado e ele só aparece na tela de quem mandou e do
-          PARCEIRO dele. SEM data-zoa de propósito: sinal não é
-          provocação pública.
-       3) 🔄 Atualizar — a válvula de escape de tela travada ou
+       2) 🔄 Atualizar — a válvula de escape de tela travada ou
           antiga MORAVA na lateral do lobby; o Loy mandou pra cá
           ("coloca o botão de atualizar a tela embaixo dele, não
-          na tela inicial"). Vale em mesa de 2 e de 4: no 2P, com
-          o Sinais escondido, ele sobe pra logo abaixo do SAIR.
+          na tela inicial"). Vale em mesa de 2 e de 4.
+       (A barrinha 🤫 Sinais morou entre os dois por um dia: em
+       2026-12-13 o Loy mandou os sinais pro botão DAR SINAL da
+       lateral ESQUERDA — ver #lateralJogo/#sinalPainel.)
        O invólucro é transparente pro toque; só as barrinhas
        recebem. -->
   <div id="encerrarTopo">
     <button type="button" id="btnEncerrarTopo" class="barraDir" aria-label="Encerrar partida"><span class="be">🏁</span><span>SAIR</span></button>
-    <button type="button" id="btnSinal" class="barraDir" style="display:none"><span class="be">🤫</span><span>Sinais</span></button>
     <button type="button" id="btnAtualizar" class="barraDir"><span class="be">🔄</span><span>Atualizar</span></button>
   </div>
   <div id="jogoGrid">
@@ -1963,8 +1991,8 @@
         </div>
         <div id="monteRotulo">BARALHO</div>
       </div>
-      <!-- Splash de zoação: SÓ o emoji médio na frente do monte quando alguém zoa (sem texto) -->
-      <div id="zoaSplash"><div id="zoaEmoji"></div></div>
+      <!-- Splash de zoação: emoji médio + a PALAVRA da zoeira na frente do monte quando alguém zoa -->
+      <div id="zoaSplash"><div id="zoaEmoji"></div><div id="zoaTexto"></div></div>
       <!-- Splash do SINAL SECRETO da dupla: mesmo lugar/formato do de
            zoação, com o selo "🤫 só pra dupla". Só ganha vida nos
            clientes do remetente e do parceiro dele (verificarSinal);
@@ -1994,31 +2022,25 @@
          O bloco da foto+nome fica COLADO nas cartas da mão.) -->
     <div id="minhaMao"></div>
   </div>
-  <!-- COLUNA LATERAL ESQUERDA DO JOGO (de volta a pedido do Loy,
-       2026-12-12 — "coloca os emojis na lateral como era antes"):
-       as 7 provocações SEMPRE visíveis, uma embaixo da outra, e o
-       🔊 da voz no FIM da coluna. As provocações são SÓ EMOJI, sem
-       NADA escrito no botão (pedido do Loy, 2026-12-12): o
-       significado de cada uma fica só no aria-label. A lista é:
-       😂 chora · 🏃 corre · 🐸 sapo · 🔥 chama · 🐢 tartaruga ·
-       🤡 palhaço · 💪 braço forte. Tocar numa provocação dispara na
-       hora (grava `zoacao` no estado da mesa e SÓ o emoji aparece em
-       tamanho médio na frente do monte/BARALHO, em todas as telas,
-       sem texto embaixo). O botão "Zoar" com o painel escondido
-       ACABOU. -->
+  <!-- COLUNA LATERAL ESQUERDA DO JOGO (rodada nova do Loy,
+       2026-12-13): as provocações SOLTAS da coluna ACABARAM. No
+       lugar, dois botões ESCRITOS no estilo das barrinhas da
+       direita, num grupinho (#esqAcoes) na parte de cima-meio da
+       coluna:
+       - ZOAR: abre o #zoaPainel com as 10 zoeiras (emoji +
+         palavra); tocar numa manda na hora (grava `zoacao` no
+         estado da mesa e o emoji + a palavra aparecem em tamanho
+         médio na frente do monte/BARALHO, em todas as telas).
+       - DAR SINAL: abre o #sinalPainel com os 14 sinais secretos
+         da dupla; só existe em mesa de 4 (quem liga/desliga é o
+         renderJogo, pelo display do #btnDarSinal). SEM data-zoa
+         de propósito: sinal não é provocação pública.
+       O 🔊 Som / 🎚️ Volume fecha a coluna, ancorado embaixo. -->
   <div id="lateralJogo">
-    <button type="button" data-zoa="😂" aria-label="Chora"><span class="ze">😂</span></button>
-    <button type="button" data-zoa="🏃" aria-label="Corre"><span class="ze">🏃</span></button>
-    <button type="button" data-zoa="🐸" aria-label="Sapo"><span class="ze">🐸</span></button>
-    <button type="button" data-zoa="🔥" aria-label="Chama"><span class="ze">🔥</span></button>
-    <button type="button" data-zoa="🐢" aria-label="Tartaruga"><span class="ze">🐢</span></button>
-    <button type="button" data-zoa="🤡" aria-label="Palhaço"><span class="ze">🤡</span></button>
-    <button type="button" data-zoa="💪" aria-label="Braço forte"><span class="ze">💪</span></button>
-    <!-- (O 🤫 "Sinais" NÃO mora mais aqui: foi pro LADO DIREITO da
-         tela em 2026-12-13, pedido do Loy — é a barrinha do meio
-         da coluna do #encerrarTopo. A coluna ficou com as 7 zoações +
-         a fileira Som/Volume, que se redistribuem pela altura toda
-         pelo flex, como já acontecia no 2P.) -->
+    <div id="esqAcoes">
+      <button type="button" id="btnZoar" class="barraEsq">ZOAR</button>
+      <button type="button" id="btnDarSinal" class="barraEsq" style="display:none">DAR SINAL</button>
+    </div>
     <!-- SOM + VOLUME LADO A LADO (pedido do Loy, 2026-12-13): os
          dois fecham a coluna numa fileira horizontal (#vozLinha) —
          🔊 Som à esquerda, 🎚️ Volume à direita, juntinhos. -->
@@ -2040,26 +2062,55 @@
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
-  <!-- PAINEL DOS SINAIS SECRETOS: abre pela barrinha 🤫 "Sinais"
-       da coluna direita, À ESQUERDA dela, sem cobrir a coluna nem
-       o bloco do jogador da direita (ver #sinalPainel no CSS);
-       escolher um sinal manda e fecha. Mora dentro da #telaJogo,
-       então some junto com ela ao trocar de tela. -->
+  <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão DAR SINAL da
+       lateral ESQUERDA, na faixa livre do topo-esquerdo da tela
+       (ver #sinalPainel no CSS); escolher um sinal manda e fecha.
+       Mora dentro da #telaJogo, então some junto com ela ao trocar
+       de tela. Os 14 sinais (pedido do Loy, 2026-12-13 — a lista
+       nova SUBSTITUI os 6 antigos): o data-sinal carrega
+       "emoji|texto" e a fiação separa os dois. -->
   <div id="sinalPainel" style="display:none">
-    <button type="button" data-sinal="👍|Mão boa"><span class="se">👍</span><span class="st2">Mão boa</span></button>
-    <button type="button" data-sinal="👎|Mão ruim"><span class="se">👎</span><span class="st2">Mão ruim</span></button>
-    <button type="button" data-sinal="🃏|Tenho manilha"><span class="se">🃏</span><span class="st2">Tenho manilha</span></button>
-    <button type="button" data-sinal="🔥|Mão forte"><span class="se">🔥</span><span class="st2">Mão forte</span></button>
-    <button type="button" data-sinal="⬆️|Pode trucar"><span class="se">⬆️</span><span class="st2">Pode trucar</span></button>
-    <button type="button" data-sinal="✋|Segura"><span class="se">✋</span><span class="st2">Segura</span></button>
+    <button type="button" data-sinal="😐|Mais ou menos"><span class="se">😐</span><span class="st2">Mais ou menos</span></button>
+    <button type="button" data-sinal="👍|Uma boa"><span class="se">👍</span><span class="st2">Uma boa</span></button>
+    <button type="button" data-sinal="✌️|Duas boa"><span class="se">✌️</span><span class="st2">Duas boa</span></button>
+    <button type="button" data-sinal="🎴|Cheio"><span class="se">🎴</span><span class="st2">Cheio</span></button>
+    <button type="button" data-sinal="⭐|Manilha"><span class="se">⭐</span><span class="st2">Manilha</span></button>
+    <button type="button" data-sinal="💪|Forte"><span class="se">💪</span><span class="st2">Forte</span></button>
+    <button type="button" data-sinal="🪶|Fraco"><span class="se">🪶</span><span class="st2">Fraco</span></button>
+    <button type="button" data-sinal="🚫|Nada"><span class="se">🚫</span><span class="st2">Nada</span></button>
+    <button type="button" data-sinal="👎|Ruim"><span class="se">👎</span><span class="st2">Ruim</span></button>
+    <button type="button" data-sinal="👑|Rei"><span class="se">👑</span><span class="st2">Rei</span></button>
+    <button type="button" data-sinal="✋|Espera"><span class="se">✋</span><span class="st2">Espera</span></button>
+    <button type="button" data-sinal="⬆️|Truca"><span class="se">⬆️</span><span class="st2">Truca</span></button>
+    <button type="button" data-sinal="👋|Deixa"><span class="se">👋</span><span class="st2">Deixa</span></button>
+    <button type="button" data-sinal="▶️|Joga"><span class="se">▶️</span><span class="st2">Joga</span></button>
+  </div>
+
+  <!-- PAINEL DAS ZOEIRAS: abre pelo botão ZOAR da lateral
+       esquerda, na mesma faixa do topo-esquerdo do painel de
+       sinais (ver #zoaPainel no CSS); escolher uma zoeira manda
+       e fecha. As 10 zoeiras (pedido do Loy, 2026-12-13) têm
+       emoji + palavra; o data-zoa carrega "emoji|texto" e a
+       fiação separa os dois. -->
+  <div id="zoaPainel" style="display:none">
+    <button type="button" data-zoa="🏃|Corre"><span class="ze2">🏃</span><span class="zt2">Corre</span></button>
+    <button type="button" data-zoa="🐸|Sapo"><span class="ze2">🐸</span><span class="zt2">Sapo</span></button>
+    <button type="button" data-zoa="💨|Vaza"><span class="ze2">💨</span><span class="zt2">Vaza</span></button>
+    <button type="button" data-zoa="🔥|Chama"><span class="ze2">🔥</span><span class="zt2">Chama</span></button>
+    <button type="button" data-zoa="👊|Toma"><span class="ze2">👊</span><span class="zt2">Toma</span></button>
+    <button type="button" data-zoa="🫡|Respeita"><span class="ze2">🫡</span><span class="zt2">Respeita</span></button>
+    <button type="button" data-zoa="😂|Chora"><span class="ze2">😂</span><span class="zt2">Chora</span></button>
+    <button type="button" data-zoa="🐢|Tartaruga"><span class="ze2">🐢</span><span class="zt2">Tartaruga</span></button>
+    <button type="button" data-zoa="🤡|Palhaço"><span class="ze2">🤡</span><span class="zt2">Palhaço</span></button>
+    <button type="button" data-zoa="💩|Deu ruim"><span class="ze2">💩</span><span class="zt2">Deu ruim</span></button>
   </div>
 
   <!-- PAINELZINHO DO VOLUME: abre pelo botão 🎚️ da coluna; o
        slider regula NA HORA o volume das vozes que ele ouve e a
        preferência fica salva no aparelho. Mora dentro da #telaJogo
        (some junto com ela), encostado na coluna — abrir um fecha o
-       outro (ele e o painel de sinais, que agora mora no lado
-       direito, se fecham mutuamente pelos handlers). -->
+       outro (ele, o painel de sinais e o das zoeiras se fecham
+       mutuamente pelos handlers). -->
   <div id="volumePainel" class="volumePainel" style="display:none">
     <input type="range" id="vozVolumeSlider" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
     <span class="volumePct" id="vozVolumePct">100%</span>
@@ -2105,7 +2156,7 @@
       </div>
       <div id="espMonteRotulo">BARALHO</div>
     </div>
-    <div id="espZoaSplash"><div id="espZoaEmoji"></div></div>
+    <div id="espZoaSplash"><div id="espZoaEmoji"></div><div id="espZoaTexto"></div></div>
     <div id="espCorreSplash"><div id="espCorreTexto"><span id="espCorreNome"></span><span id="espCorreAcao">CORREU!</span></div><div id="espCorreBonequinho">🏃</div></div>
     <div class="jogador pos-topo" id="espJogTopo"></div>
     <div class="jogador pos-esq" id="espJogEsq"></div>
@@ -2177,8 +2228,8 @@
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone.</p>
-      <p class="ajudaItem"><b>😂 Botões da esquerda</b> — provocações só com emoji: 😂 chora · 🏃 corre · 🐸 sapo · 🔥 chama · 🐢 tartaruga · 🤡 palhaço · 💪 braço forte.</p>
-      <p class="ajudaItem"><b>🤫 Sinais</b> — nas mesas de dupla, o botão 🤫 manda sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
+      <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
+      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
@@ -3348,18 +3399,20 @@ function verificarAnuncio(){
 }
 
 /* ============================ ZOAÇÃO (splash no baralho) ============================
-   Escolher uma provocação na coluna da esquerda grava `zoacao` no estado da mesa
-   (SÓ emoji + assento + ts — provocação não tem texto: pedido do Loy,
-   2026-12-12, a lista nova é 😂 🏃 🐸 🔥 🐢 🤡 💪, só emoji), pelo
-   mesmo escrever() dos demais eventos. TODAS as telas leem esse campo
-   a cada snapshot: se o ts é novo (dedupe por ts — re-renderização não
-   repete) e o evento é recente (reconexão não reexibe zoação velha),
-   SÓ o emoji aparece em tamanho MÉDIO na frente do monte/BARALHO, sem
-   texto embaixo, e some em ~1,4s. Um splash novo substitui o anterior
+   Escolher uma zoeira no painel do botão ZOAR (lateral esquerda) grava
+   `zoacao` no estado da mesa (emoji + texto + assento + ts — desde
+   2026-12-13 a zoeira tem emoji E a palavra escrita: pedido do Loy;
+   a lista nova é 🏃 Corre · 🐸 Sapo · 💨 Vaza · 🔥 Chama · 👊 Toma ·
+   🫡 Respeita · 😂 Chora · 🐢 Tartaruga · 🤡 Palhaço · 💩 Deu ruim),
+   pelo mesmo escrever() dos demais eventos. TODAS as telas leem esse
+   campo a cada snapshot: se o ts é novo (dedupe por ts — re-renderização
+   não repete) e o evento é recente (reconexão não reexibe zoação velha),
+   o emoji aparece em tamanho MÉDIO na frente do monte/BARALHO COM a
+   palavra embaixo, e some em ~1,4s. Um splash novo substitui o anterior
    na hora (a animação reinicia). Quem zoou também vê: o snapshot da
    própria escrita volta pra ele como pros outros. (Estados gravados
-   por versões antigas podem trazer um campo `texto` — ele é ignorado:
-   a exibição não lê mais texto nenhum.) */
+   por versões antigas podem trazer `zoacao` SEM `texto` — a exibição
+   lê o texto com fallback vazio: mostra só o emoji, sem quebrar.) */
 let ultimoZoaTs = 0;
 function verificarZoacao(){
   const z = st && st.zoacao;
@@ -3367,24 +3420,27 @@ function verificarZoacao(){
   ultimoZoaTs = z.ts;
   if (Date.now() - z.ts > 5000) return; // evento velho (ex.: reconectou): não reexibe
   $('zoaEmoji').textContent = z.emoji || '';
+  $('zoaTexto').textContent = z.texto || ''; // evento antigo sem texto: linha vazia, só o emoji
   const box = $('zoaSplash');
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
 }
-function zoar(emoji){
+function zoar(emoji, texto){
   if (!refMesa || meuAssento === null || meuAssento === undefined) return;
-  escrever({ zoacao: { emoji: emoji, assento: meuAssento, ts: Date.now() } });
+  escrever({ zoacao: { emoji: emoji, texto: texto || '', assento: meuAssento, ts: Date.now() } });
 }
 
 /* ===================== SINAIS SECRETOS DA DUPLA (🤫) =====================
-   Pedido do Loy (2026-12-12): em mesa de 4 (duplas), o botão 🤫
-   "Sinais" (desde 2026-12-13 no LADO DIREITO da tela, abaixo do
-   SAIR — antes era na coluna esquerda) abre um painelzinho com
-   sinais rápidos pro
-   PARCEIRO (👍 Mão boa · 👎 Mão ruim · 🃏 Tenho manilha · 🔥 Mão
-   forte · ⬆️ Pode trucar · ✋ Segura). Escolher um grava `sinal` no
-   estado da mesa, pelo mesmo escrever() dos demais eventos, marcado
-   com o assento de quem mandou.
+   Pedido do Loy (2026-12-12): em mesa de 4 (duplas), o botão
+   DAR SINAL (desde 2026-12-13 na lateral ESQUERDA, junto do ZOAR —
+   antes era a barrinha 🤫 "Sinais" no lado direito) abre um
+   painelzinho com sinais rápidos pro PARCEIRO. A lista atual
+   (2026-12-13, SUBSTITUI os 6 antigos): 😐 Mais ou menos · 👍 Uma
+   boa · ✌️ Duas boa · 🎴 Cheio · ⭐ Manilha · 💪 Forte · 🪶 Fraco ·
+   🚫 Nada · 👎 Ruim · 👑 Rei · ✋ Espera · ⬆️ Truca · 👋 Deixa ·
+   ▶️ Joga. Escolher um grava `sinal` no estado da mesa, pelo mesmo
+   escrever() dos demais eventos, marcado com o assento de quem
+   mandou.
 
    PRIVACIDADE (o coração da função): o evento viaja no estado como
    qualquer outro, mas a EXIBIÇÃO é filtrada em cada cliente —
@@ -3995,10 +4051,10 @@ function cabecaJogador(assento){
 
 function renderJogo(){
   mostrarTela('telaJogo');
-  // Botão 🤫 "Sinais": só existe em mesa de 4 (duplas) — em mesa de 2
+  // Botão DAR SINAL: só existe em mesa de 4 (duplas) — em mesa de 2
   // não há parceiro, então o botão some e o painel fecha junto.
   const ehDupla = st && st.mode === 4;
-  $('btnSinal').style.display = ehDupla ? '' : 'none';
+  $('btnDarSinal').style.display = ehDupla ? '' : 'none';
   if (!ehDupla) $('sinalPainel').style.display = 'none';
   aplicarCorMesa($('mesa'), st && st.corMesa); // foto da mesa na cor da partida (estado)
   atualizarEscalaMesa();
@@ -4573,7 +4629,7 @@ $('btnFecharInstalar').onclick = () => { $('modalInstalar').style.display = 'non
 $('modalInstalar').addEventListener('click', e => { if (e.target === $('modalInstalar')) $('modalInstalar').style.display = 'none'; });
 
 /* Atualizar 🔄 (pedido do Loy, 2026-12-13): a barrinha da coluna
-   direita da tela do JOGO (embaixo do Sinais; morava na lateral do
+   direita da tela do JOGO (embaixo do SAIR; morava na lateral do
    lobby e ele mandou pra cá). Recarrega o app buscando a
    versão MAIS NOVA publicada — a válvula de escape dele quando a tela
    parece antiga ou travada. Duas pernas: (1) pede a atualização do
@@ -4654,34 +4710,45 @@ function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-/* ===== ZOAÇÃO (coluna lateral esquerda, como era antes): as 7
-   provocações moram na coluna #lateralJogo, SEMPRE visíveis — o
-   botão "Zoar" e o painel flutuante #zoacao da rodada da tela
-   limpa foram desfeitos a pedido do Loy (2026-12-12). A lista é
-   SÓ EMOJI, sem nada escrito (pedido do Loy, 2026-12-12):
-   😂 chora · 🏃 corre · 🐸 sapo · 🔥 chama · 🐢 tartaruga ·
-   🤡 palhaço · 💪 braço forte — o significado mora só no
-   aria-label de cada botão. Tocar numa provocação grava o evento
-   `zoacao` no estado da mesa (função zoar, no script principal) e
-   TODAS as telas mostram o splash na frente do monte/BARALHO —
-   só o emoji, sem texto embaixo. O emoji enviado é o data-zoa do
-   botão (que é o próprio emoji). ATENÇÃO: a fiação é só pros
-   botões [data-zoa] da coluna — o 🔊 da voz e o ✖ de cancelar
-   moram na mesma coluna e o 🤫 "Sinais" mora no lado direito;
-   nenhum deles é zoação e todos têm os handlers próprios. ===== */
-document.querySelectorAll('#lateralJogo button[data-zoa]').forEach(b => {
-  b.onclick = () => { zoar(b.getAttribute('data-zoa') || ''); };
+/* ===== ZOAÇÃO (botão ZOAR + painel #zoaPainel, lateral esquerda):
+   pedido do Loy (2026-12-13) — as provocações SOLTAS da coluna
+   viraram um botão escrito ZOAR que abre o painel com as 10
+   zoeiras, cada uma com emoji + palavra: 🏃 Corre · 🐸 Sapo ·
+   💨 Vaza · 🔥 Chama · 👊 Toma · 🫡 Respeita · 😂 Chora ·
+   🐢 Tartaruga · 🤡 Palhaço · 💩 Deu ruim. Tocar no ZOAR
+   abre/fecha o painel (e fecha o de sinais e o de volume);
+   tocar numa zoeira grava o evento `zoacao` no estado da mesa
+   (função zoar, no script principal) e TODAS as telas mostram o
+   splash na frente do monte/BARALHO — emoji + a palavra. O
+   data-zoa do botão carrega "emoji|texto" e a fiação separa os
+   dois. ATENÇÃO: a fiação é só pros botões [data-zoa] do PAINEL —
+   o 🔊 da voz, o 🎚️ e o ✖ de cancelar moram na mesma coluna e
+   nenhum deles é zoação; todos têm os handlers próprios. ===== */
+$('btnZoar').onclick = () => {
+  const p = $('zoaPainel');
+  p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
+  const sp = $('sinalPainel'); if (sp) sp.style.display = 'none';
+  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // os painéis se fecham um ao outro (abrir um fecha os outros)
+};
+document.querySelectorAll('#zoaPainel button[data-zoa]').forEach(b => {
+  b.onclick = () => {
+    const partes = (b.getAttribute('data-zoa') || '').split('|');
+    zoar(partes[0] || '', partes[1] || '');
+    $('zoaPainel').style.display = 'none';
+  };
 });
 
-/* ===== SINAIS SECRETOS (botão 🤫 "Sinais" + painelzinho): tocar no
-   🤫 abre/fecha o painel; tocar num sinal envia (enviarSinal, no
-   script principal — ele mesmo barra mesa de 2) e fecha o painel.
-   O botão NÃO tem data-zoa de propósito: sinal não é provocação e
+/* ===== SINAIS SECRETOS (botão DAR SINAL + painel #sinalPainel):
+   tocar no DAR SINAL abre/fecha o painel (e fecha o das zoeiras
+   e o de volume); tocar num sinal envia (enviarSinal, no script
+   principal — ele mesmo barra mesa de 2) e fecha o painel. O
+   botão NÃO tem data-zoa de propósito: sinal não é provocação e
    não pode cair na fiação acima. ===== */
-$('btnSinal').onclick = () => {
+$('btnDarSinal').onclick = () => {
   const p = $('sinalPainel');
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
-  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // sinais e volume se fecham um ao outro (abrir um fecha o outro)
+  const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
+  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // os painéis se fecham um ao outro (abrir um fecha os outros)
 };
 document.querySelectorAll('#sinalPainel button[data-sinal]').forEach(b => {
   b.onclick = () => {
@@ -5174,6 +5241,7 @@ function alternarPainelVolume(painelId, outroId){
   if (!aberto){
     const o = $(outroId); if (o) o.style.display = 'none';
     const sp = $('sinalPainel'); if (sp) sp.style.display = 'none';
+    const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
   }
 }
 $('btnVolume').onclick = () => { alternarPainelVolume('volumePainel', 'volumePainelEspera'); };
@@ -6754,15 +6822,16 @@ function verificarAnuncioEsp(){
   }
 }
 
-/* Zoação na tela do público: SÓ o emoji aparece na frente do monte da
-   mesa assistida, igual ao jogo — espelho somente-leitura de
-   verificarZoacao. */
+/* Zoação na tela do público: o emoji + a palavra aparecem na frente
+   do monte da mesa assistida, igual ao jogo — espelho somente-leitura
+   de verificarZoacao (evento antigo sem `texto`: só o emoji). */
 function verificarZoacaoEsp(){
   const z = stEsp && stEsp.zoacao;
   if (!z || !z.ts || z.ts === ultZoaEspTs) return;
   ultZoaEspTs = z.ts;
   if (Date.now() - z.ts > 5000) return; // evento velho: não reexibe
   $('espZoaEmoji').textContent = z.emoji || '';
+  $('espZoaTexto').textContent = z.texto || '';
   const box = $('espZoaSplash');
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
