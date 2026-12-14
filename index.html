@@ -291,11 +291,12 @@
     aspect-ratio: 240/174; height:auto; flex:0 0 auto;
   }
   /* Escolha do Loy (2026-12-12): ordem da lateral = Perfil · Ranking ·
-     cartão MEUS NÚMEROS · Instalar · Ajuda · Atualizar (o Ajuda foi pro
-     FINAL do
+     cartão MEUS NÚMEROS · Instalar · Ajuda (o Ajuda foi pro FINAL do
      painel a pedido dele, 18:52; o Instalar entrou logo ACIMA do Ajuda
-     a pedido dele, 22:55; o Atualizar fechou a pilha ABAIXO do Ajuda
-     em 2026-12-13). Os botões têm o MESMO tamanho (proporção
+     a pedido dele, 22:55). Em 2026-12-13 o 🔄 Atualizar, que fechava
+     a pilha abaixo do Ajuda, SAIU da lateral: foi pra tela do JOGO,
+     na coluna de barrinhas da direita (pedido do Loy) — e o Instalar
+     virou "COMO INSTALAR" (palavras dele). Os botões têm o MESMO tamanho (proporção
      240/174 das fatias, ver .btn-lado). O cartão MEUS NÚMEROS também
      virou tamanho padrão (pedido do Loy, 23:04): saiu o flex:1 que o
      esticava — ele mostra SÓ o essencial (simplificação do Loy,
@@ -326,27 +327,23 @@
      Meus Números e o Ajuda, com o MESMO tamanho dos outros botões da
      lateral (.btn-lado, proporção 240/174). Não tem fatia de arte —
      é botão de texto no mesmo clima dos cartões da lateral: fundo
-     escuro, anel dourado interno e texto dourado. O texto é só
-     "Instalar" (pedido dele); abre o #modalInstalar. */
+     escuro, anel dourado interno e texto dourado. O texto agora é
+     "COMO INSTALAR" (pedido do Loy, 2026-12-13: "onde tá escrito
+     instalar, coloca COMO INSTALAR") — a fonte caiu pra 12px e
+     ganhou nowrap pra frase caber numa linha só na largura padrão
+     do botão, sem aumentar o botão (nas laterais mais estreitas
+     das media queries ela desce mais um degrau: ver as regras do
+     #btnInstalar nas MQs de retrato). Abre o #modalInstalar. */
   #btnInstalar {
     display:flex; align-items:center; justify-content:center;
     background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    color:#ffd94d; font-size:17px; font-weight:800; letter-spacing:.4px;
+    color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
   }
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
-  /* Atualizar na LATERAL (pedido do Loy, 2026-12-13): logo ABAIXO do
-     Ajuda, fechando a pilha (Perfil · Ranking · Meus Números ·
-     Instalar · Ajuda · Atualizar), no MESMO tamanho e clima do
-     Instalar (fundo escuro, anel dourado, texto dourado) — a fonte é
-     um fio menor (15px) porque "🔄 Atualizar" é mais comprido que
-     "Instalar". É a válvula de escape dele: tocar recarrega o app
-     buscando a versão mais nova publicada (ver o handler). */
-  #btnAtualizar {
-    display:flex; align-items:center; justify-content:center;
-    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    color:#ffd94d; font-size:15px; font-weight:800; letter-spacing:.4px;
-  }
-  #btnAtualizar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
+  /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
+     mandou ele pra tela do JOGO, embaixo da barrinha Sinais na
+     coluna direita — o estilo dele agora é o da .barraDir, ver
+     #encerrarTopo. O handler continua o mesmo, por id.) */
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
   #lobbyMain .cardbox { margin-top:0; }
@@ -462,6 +459,9 @@
     /* Em retrato a barra lateral afrouxa pra 112px (mais larga que os
        98px antigos, sem apertar a coluna central) */
     #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; }
+    /* Lateral de 112px: a frase "COMO INSTALAR" desce um degrau
+       pra seguir cabendo numa linha só (ver #btnInstalar). */
+    #btnInstalar { font-size:10.5px; }
   }
   /* RETRATO do lobby (pedido do Loy, 19:18): a inicial agora é LIVRE em
      pé (sem véu de virar) — então ela tem de funcionar inteira em pé,
@@ -476,6 +476,9 @@
   @media (orientation: portrait) and (max-width: 600px) {
     #lobbyGrid { gap:8px; }
     #lobbyLado { flex-basis:104px; padding:10px 6px; }
+    /* Lateral de 104px em pé: "COMO INSTALAR" no menor degrau,
+       ainda numa linha só (ver #btnInstalar). */
+    #btnInstalar { font-size:10px; }
     .btnImgLargo { aspect-ratio: 4.2; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
@@ -1076,42 +1079,58 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* ENCERRAR PARTIDA PERTO DO TENTO, COM "SAIR" ESCRITO EMBAIXO
-     (pedido do Loy, 2026-12-12): o botão REDONDO com o 🏁 voltou pro
-     canto superior DIREITO, logo ABAIXO da caixinha do Tento,
-     com a palavra "SAIR" em letras pequenas embaixo dele.
-     Histórico: ele já morou embaixo do Tento, foi pro canto
-     superior esquerdo na rodada da tela limpa (posição do ✕ do
-     print) e voltou pra perto do Tento a pedido do Loy.
-     RODADA DO "CABER NA TELA" (2026-12-12): o Loy pediu o SAIR
-     "um pouco mais perto do canto" — o invólucro saiu do centro
-     da Tento (right:67px) pro canto (right:10px, alinhado com a
-     borda direita da Tento, que também foi de right:6 pra 10px),
-     e o top desceu 64→68px: a Tento ganhou respiro no topo
-     (top:6→10px, ~53px de altura → fundo em ~63px) e o SAIR fica
-     5px abaixo dela, sem encostar e sem cortar no topo.
-     O comportamento é o de sempre: abre o modal de
-     confirmação. Higiene de toque: o invólucro é transparente; só o
-     botão recebe (a palavra SAIR não é botão). */
-  /* SAIR ACOMPANHA O TENTO MENOR (2026-12-13): a barrinha subiu e
-     encolheu (fundo em ~49px), então o invólucro desceu de top:68
-     pra top:54 — continua ~5px abaixo dela, sem encostar, alinhado
-     à borda direita dela (right:8). */
+  /* COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13): o
+     🏁 SAIR virou BARRINHA ("o de sair do jogo pode ser uma
+     barrinha também") e a coluna do canto superior direito virou
+     UMA pilha uniforme de três barrinhas finas e DISCRETAS —
+     "não quero nada exagerado pra não poluir a tela": SAIR ·
+     🤫 Sinais (só no 4P) · 🔄 Atualizar, todas com 70px de
+     largura, 26px de altura e 5px de respiro, no estilo quieto
+     da .barraDir (fundo escuro discreto, anel fininho, letra
+     pequena) — utilidade de canto de tela, sem disputar com a
+     mesa. Histórico do SAIR: ele já foi botão redondo de 56px
+     com a palavra SAIR embaixo (a palavra sumiu como elemento:
+     agora o 🏁 e o SAIR moram NA barrinha, numa linha só), já
+     morou no canto esquerdo e voltou pra cá; a âncora é a de
+     sempre — top:54 (a Tento, menor, termina em ~49px: 5px de
+     respiro) e right:8, alinhada à borda direita da Tento.
+     GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo;
+     pilha x = vw−78..vw−8, y = 54..142 no 4P e 54..111 no 2P,
+     onde o Atualizar sobe pra logo abaixo do SAIR):
+     - Tento (fundo ~49) → 5px de respiro até a 1ª barrinha;
+       pílula de online mora ACIMA da tela (bottom:100%), fora
+       da pilha.
+     - Bloco do jogador da DIREITA (pendurado da mesa): o
+       elemento visível que mais avança é o ANEL da vez (64px,
+       centrado no avatar) — borda direita do anel em ~821
+       (915×412), ~798 (890×400) e ~658 (740×360), contra a
+       borda esquerda da pilha em 837 / 812 / 662: folga de
+       16 / 14 / 4px. O LEQUE termina em ~796 / ~773 / ~634
+       (folga ≥ 28px) e a caixinha do nome só começa em
+       y ≈ 183 / 178 / 163 — a pilha acaba em y=142.
+     - Barra de ações (canto inferior direito): no pior caso
+       (2 fileiras) o topo dela fica em ~290 / ~286 / ~256 —
+       a pilha termina em 142, folga de mais de 110px.
+     Higiene de toque: o invólucro é transparente; só as
+     barrinhas recebem — a área de toque é EXATAMENTE a
+     barrinha visível, nada de caixa invisível comendo toque
+     da mesa ou do jogador da direita. */
   #encerrarTopo {
-    position:absolute; top:54px; right:8px; z-index:40;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
+    position:absolute; top:54px; right:8px; z-index:70; width:70px;
+    display:flex; flex-direction:column; gap:5px;
     pointer-events:none;
   }
-  #encerrarTopo button { pointer-events:auto; }
-  .sairTxt {
-    font-size:10px; font-weight:800; letter-spacing:1.5px; color:#fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,.85); line-height:1; pointer-events:none;
+  /* A BARRINHA: pílula fina e discreta, igual pras três (SAIR,
+     Sinais, Atualizar): emoji pequeno + texto numa linha só. */
+  .barraDir {
+    pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:4px;
+    width:100%; height:26px; min-height:26px; padding:0 3px; border:none; border-radius:999px;
+    background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+    color:#fff; font-family:inherit; font-size:10.5px; font-weight:700; letter-spacing:.3px;
+    white-space:nowrap; cursor:pointer;
   }
-  .btnEncerrarRedondo {
-    flex:0 0 auto; width:56px; height:56px; min-width:56px; min-height:56px;
-    border-radius:50%; padding:0; font-size:24px; line-height:1;
-    display:flex; align-items:center; justify-content:center;
-  }
+  .barraDir:active { background: rgba(0,0,0,.78); }
+  .barraDir .be { font-size:12px; line-height:1; }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -1254,53 +1273,33 @@
     font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #ffe9a8;
     text-transform: uppercase; white-space: nowrap;
   }
-  /* ===== SINAIS NO LADO DIREITO (pedido do Loy, 2026-12-13: "coloca
-     o botão de mandar sinal do lado direito") =====
-     O 🤫 "Sinais" SAIU da coluna esquerda e virou um botão solitário
-     na borda DIREITA da tela do jogo, na mesma coluna visual do
-     Tento/SAIR (right:6px), logo ABAIXO do 🏁 SAIR (que mora em
-     top:54 e termina em ~122px com a palavra SAIR): top:130 deixa
-     ~8px de folga dele. A cara é a MESMA dos botões da coluna
-     (fundo escuro, anel interno, emoji 24px + rotulozinho "Sinais"),
-     60px de largura. NADA encosta nele: na tela do Loy (915×412) o
-     bloco do jogador da direita (pendurado pra fora da mesa) termina
-     em ~835px e o botão começa em ~849px; a barra de ações (canto
-     inferior direito) só sobe até ~290px no pior caso (2 fileiras) e
-     o botão termina em ~182px. O invólucro é transparente pro toque;
-     só o botão recebe. Quem mostra/esconde segue sendo o renderJogo
-     (display do #btnSinal: só existe em mesa de 4). */
-  #sinalDireita {
-    position: fixed; right: 6px; top: 130px; z-index: 70;
-    pointer-events: none;
-  }
-  #sinalDireita button {
-    pointer-events: auto; width: 60px; min-height: 52px;
-    padding: 6px 2px; border-radius: 16px; cursor: pointer;
-    background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family: inherit;
-  }
-  #sinalDireita .ze { font-size: 24px; line-height: 1; }
-  #sinalDireita .zt { font-size: 9px; font-weight: 700; line-height: 1.05; text-align: center; }
-  /* Painelzinho dos sinais: abre pelo botão 🤫, agora ancorado no
-     LADO DIREITO, colado no botão novo: o botão mora em right:6
-     (60px de largura → borda esquerda em ~66px da borda), então o
-     painel abre pra ESQUERDA dele com right:74 (8px de folga),
-     abrindo em direção ao centro da mesa. O top:88 alinha o painel
-     na zona livre do canto superior direito: o Tento termina em
-     ~54px, a coluna do SAIR (x ≥ ~851px) fica à DIREITA do painel
-     (que termina em ~841px) e, na tela do Loy, a base do painel
-     (~287px) não alcança o topo da barra de ações (~290px no pior
-     caso). Grade 2×3, fundo escuro com borda dourada — mesmo padrão
-     visual dos demais painéis. */
+  /* ===== PAINEL DOS SINAIS SECRETOS =====
+     Abre pela barrinha 🤫 "Sinais" da coluna direita (ver
+     #encerrarTopo/.barraDir): o painel ABRE PRA ESQUERDA da
+     coluna, ancorado nela sem cobrir NADA da coluna nem o bloco
+     do jogador da direita: a borda direita do painel fica em
+     right:178 — nos modelos, x do painel = [vw−348, vw−178]
+     contra o bloco da direita começando em x ≈ 743 (915×412),
+     ~720 (890×400) e ~580 (740×360): folga de 6 / 8 / 18px. O
+     top:85 alinha com o topo da barrinha Sinais e a base
+     (~248) não alcança a barra de ações (topo no pior caso
+     ~286–290 nas telas grandes e ~256 na de 740×360). Aberto,
+     ele flutua sobre o canto superior direito da MESA (é
+     passageiro: escolher um sinal manda e fecha) — o Tento
+     (x ≥ vw−158) fica à direita dele, fora do painel.
+     Âncora ABSOLUTA dentro da #telaJogo (antes era fixed: as
+     contas da coluna são todas nesta mesma régua). Grade 2×3,
+     fundo escuro com borda dourada — mesmo padrão visual dos
+     demais painéis. */
   #sinalPainel {
-    position: fixed; right: 74px; top: 88px; z-index: 80;
+    position: absolute; right: 178px; top: 85px; z-index: 80;
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
   }
   #sinalPainel button {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
-    min-width: 74px; padding: 7px 4px; border-radius: 10px; cursor: pointer;
+    min-width: 74px; padding: 6px 4px; border-radius: 10px; cursor: pointer;
     background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
   }
@@ -1371,7 +1370,8 @@
      só no aria-label, pra acessibilidade). O 🔊 "Som"
      da mesma coluna MANTÉM o rotulozinho .zt (pedido expresso dele).
      (O 🤫 "Sinais" tinha o rotulozinho dele aqui também, mas SAIU da
-     coluna pro LADO DIREITO em 2026-12-13 — ver #sinalDireita.)
+     coluna pro LADO DIREITO em 2026-12-13 — virou barrinha na
+     coluna do #encerrarTopo.)
      O botão "Zoar" e o painel flutuante da rodada da tela limpa
      ACABARAM. Emojis no tamanho médio de sempre; o splash continua
      igual (só o emoji, sem texto). A coluna é estreita (52px em
@@ -1471,7 +1471,7 @@
      LADO e os botões maiores da coluna de altura cheia a fileira
      vai até x≈138px, então o painel abre em left:144px, bottom:8px
      (o painel de SINAIS, que morava ao lado dele, foi pro LADO
-     DIREITO em 2026-12-13 — ver #sinalDireita/#sinalPainel);
+     DIREITO em 2026-12-13 — ver #sinalPainel);
      na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
@@ -1781,18 +1781,16 @@
            por renderMeusNumeros(); tocar abre o modal do Ranking. -->
       <button id="cartaoMeusNumeros" type="button"></button>
       <!-- Instalar: na LATERAL, logo ACIMA do Ajuda (pedido do Loy,
-           22:55) — mesmo tamanho dos outros botões da lateral; o texto
-           é só "Instalar"; abre o modal com o passo a passo de iPhone
-           e Android (#modalInstalar). -->
-      <button id="btnInstalar" type="button" class="btn-lado">Instalar</button>
-      <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel pelo
-           margin-top:auto — com o Atualizar abaixo dele, os DOIS fecham
-           a pilha no fundo, o espaço vazio fica acima do Ajuda. -->
+           22:55) — mesmo tamanho dos outros botões da lateral; o
+           texto agora é "COMO INSTALAR" (pedido dele, 2026-12-13);
+           abre o modal com o passo a passo de iPhone e Android
+           (#modalInstalar). -->
+      <button id="btnInstalar" type="button" class="btn-lado">COMO INSTALAR</button>
+      <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
+           pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
+           Atualizar, que morava abaixo dele, foi pra tela do JOGO
+           em 2026-12-13, na coluna de barrinhas da direita). -->
       <button id="btnAjuda" type="button" class="btn-lado btnImg"><img src="btn-img-ajuda.jpg" alt="Ajuda"></button>
-      <!-- Atualizar (pedido do Loy, 2026-12-13): ÚLTIMO da lateral,
-           logo abaixo do Ajuda — recarrega o app na versão mais nova
-           publicada (válvula de escape pra tela antiga/travada). -->
-      <button id="btnAtualizar" type="button" class="btn-lado">🔄 Atualizar</button>
     </div>
 
     <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
@@ -1918,29 +1916,36 @@
       <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
     </div>
   </div>
-  <!-- 🏁 ENCERRAR perto do TENTO (pedido do Loy, 2026-12-12): botão
-       redondo logo ABAIXO da caixinha do Tento, no canto superior
-       direito, com a palavra "SAIR" escrita embaixo dele. Abre o
-       MESMO modal de confirmação de sempre (fiação junto do
-       encerrarPartida). O invólucro é transparente pro toque. -->
+  <!-- COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13):
+       três barrinhas FINAS e discretas empilhadas no canto superior
+       direito, logo abaixo da caixinha do Tento, TODAS no mesmo
+       estilo (.barraDir — ver o CSS do #encerrarTopo); nada de
+       exagerado, pra não poluir a tela:
+       1) 🏁 SAIR — era o botão redondo com a palavra escrita
+          embaixo; virou barrinha (palavras dele: "o de sair do
+          jogo pode ser uma barrinha também"). Abre o MESMO modal
+          de confirmação de sempre (fiação junto do
+          encerrarPartida; o id e o handler são os mesmos).
+       2) 🤫 Sinais — os sinais secretos da dupla, logo abaixo da
+          barrinha SAIR. Só aparece em mesa de 4 (duplas); em mesa
+          de 2 nem existe na tela (quem liga/desliga é o
+          renderJogo, pelo display do #btnSinal — o MESMO id e o
+          MESMO handler de sempre). Tocar abre o #sinalPainel à
+          esquerda da coluna; escolher um sinal grava `sinal` no
+          estado e ele só aparece na tela de quem mandou e do
+          PARCEIRO dele. SEM data-zoa de propósito: sinal não é
+          provocação pública.
+       3) 🔄 Atualizar — a válvula de escape de tela travada ou
+          antiga MORAVA na lateral do lobby; o Loy mandou pra cá
+          ("coloca o botão de atualizar a tela embaixo dele, não
+          na tela inicial"). Vale em mesa de 2 e de 4: no 2P, com
+          o Sinais escondido, ele sobe pra logo abaixo do SAIR.
+       O invólucro é transparente pro toque; só as barrinhas
+       recebem. -->
   <div id="encerrarTopo">
-    <button type="button" id="btnEncerrarTopo" class="btn-ghost btnEncerrarRedondo" aria-label="Encerrar partida">🏁</button>
-    <span class="sairTxt">SAIR</span>
-  </div>
-  <!-- SINAIS SECRETOS DA DUPLA no LADO DIREITO (pedido do Loy,
-       2026-12-13: "coloca o botão de mandar sinal do lado direito"):
-       o botão 🤫 "Sinais" saiu da coluna esquerda e mora aqui, na
-       borda direita logo ABAIXO do 🏁 SAIR (ver #sinalDireita no
-       CSS). Só aparece em mesa de 4 (duplas); em mesa de 2 nem
-       existe na tela (quem liga/desliga é o renderJogo, pelo display
-       do #btnSinal — o MESMO id e o MESMO handler de sempre). Tocar
-       abre o #sinalPainel colado nele, abrindo pra esquerda;
-       escolher um sinal grava `sinal` no estado e ele só aparece na
-       tela de quem mandou e do PARCEIRO dele. SEM data-zoa de
-       propósito: sinal não é provocação pública. O invólucro é
-       transparente pro toque; só o botão recebe. -->
-  <div id="sinalDireita">
-    <button type="button" id="btnSinal" style="display:none"><span class="ze">🤫</span><span class="zt">Sinais</span></button>
+    <button type="button" id="btnEncerrarTopo" class="barraDir" aria-label="Encerrar partida"><span class="be">🏁</span><span>SAIR</span></button>
+    <button type="button" id="btnSinal" class="barraDir" style="display:none"><span class="be">🤫</span><span>Sinais</span></button>
+    <button type="button" id="btnAtualizar" class="barraDir"><span class="be">🔄</span><span>Atualizar</span></button>
   </div>
   <div id="jogoGrid">
     <div id="mesa">
@@ -2010,8 +2015,8 @@
     <button type="button" data-zoa="🤡" aria-label="Palhaço"><span class="ze">🤡</span></button>
     <button type="button" data-zoa="💪" aria-label="Braço forte"><span class="ze">💪</span></button>
     <!-- (O 🤫 "Sinais" NÃO mora mais aqui: foi pro LADO DIREITO da
-         tela em 2026-12-13, pedido do Loy — ver #sinalDireita logo
-         depois do #encerrarTopo. A coluna ficou com as 7 zoações +
+         tela em 2026-12-13, pedido do Loy — é a barrinha do meio
+         da coluna do #encerrarTopo. A coluna ficou com as 7 zoações +
          a fileira Som/Volume, que se redistribuem pela altura toda
          pelo flex, como já acontecia no 2P.) -->
     <!-- SOM + VOLUME LADO A LADO (pedido do Loy, 2026-12-13): os
@@ -2035,11 +2040,11 @@
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
 
-  <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão 🤫 "Sinais" do
-       LADO DIREITO (colado nele, abrindo pra esquerda — ver
-       #sinalPainel no CSS); escolher um sinal manda e fecha. Mora
-       dentro da #telaJogo, então some junto com ela ao trocar de
-       tela. -->
+  <!-- PAINEL DOS SINAIS SECRETOS: abre pela barrinha 🤫 "Sinais"
+       da coluna direita, À ESQUERDA dela, sem cobrir a coluna nem
+       o bloco do jogador da direita (ver #sinalPainel no CSS);
+       escolher um sinal manda e fecha. Mora dentro da #telaJogo,
+       então some junto com ela ao trocar de tela. -->
   <div id="sinalPainel" style="display:none">
     <button type="button" data-sinal="👍|Mão boa"><span class="se">👍</span><span class="st2">Mão boa</span></button>
     <button type="button" data-sinal="👎|Mão ruim"><span class="se">👎</span><span class="st2">Mão ruim</span></button>
@@ -2181,8 +2186,8 @@
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>🏁 Encerrar</b> — qualquer um pode encerrar a partida (pede confirmação).</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
-      <p class="ajudaItem"><b>📱 Instalar</b> — o botão "Instalar" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
-      <p class="ajudaItem"><b>🔄 Atualizar</b> — recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
+      <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
+      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, do lado direito: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -3189,9 +3194,9 @@ $('modalBtnSim').onclick = () => { const fn = acaoConfirmar; fecharConfirmacao()
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
    (inclusive no meio de um melhor de 3), com o placar daquele momento.
    Diferente de "sair da mesa", que é individual. */
-/* Fiação do 🏁 do TOPO (#btnEncerrarTopo, embaixo do Tento, com
-   "SAIR" escrito): o MESMO modal de confirmação e a MESMA ação de
-   sempre. */
+/* Fiação da barrinha 🏁 SAIR do TOPO (#btnEncerrarTopo, embaixo do
+   Tento, na coluna de barrinhas da direita): o MESMO modal de
+   confirmação e a MESMA ação de sempre. */
 $('btnEncerrarTopo').onclick = () => {
   abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
 };
@@ -4567,7 +4572,9 @@ $('btnInstalar').onclick = () => { $('modalInstalar').style.display = 'flex'; };
 $('btnFecharInstalar').onclick = () => { $('modalInstalar').style.display = 'none'; };
 $('modalInstalar').addEventListener('click', e => { if (e.target === $('modalInstalar')) $('modalInstalar').style.display = 'none'; });
 
-/* Atualizar 🔄 (pedido do Loy, 2026-12-13): recarrega o app buscando a
+/* Atualizar 🔄 (pedido do Loy, 2026-12-13): a barrinha da coluna
+   direita da tela do JOGO (embaixo do Sinais; morava na lateral do
+   lobby e ele mandou pra cá). Recarrega o app buscando a
    versão MAIS NOVA publicada — a válvula de escape dele quando a tela
    parece antiga ou travada. Duas pernas: (1) pede a atualização do
    service worker (best effort, sem travar esperando); (2) recarrega a
