@@ -1654,6 +1654,75 @@
   @keyframes virarAnim { 0%,20% { transform: rotate(0deg); } 55%,100% { transform: rotate(90deg); } }
   .virarTxt { font-size:24px; font-weight:800; color:#ffd94d; margin:12px 0 4px; }
 
+  /* ===== GIRAR A TELA — giro MANUAL do app (pedido do Loy, 2026-12-14) =====
+     Muita gente não sabe virar a tela do celular (giro automático
+     desligado ou não acha a opção) e ficava TRAVADA no véu. Agora o
+     véu ganha um botãozão GIRAR A TELA: quem toca entra no MODO
+     MANUAL — o próprio app gira a área de jogo 90° por CSS (o
+     #giroWrap, que reúne espera/código/fila/jogo/espectador/fim +
+     modalConfirm + balão), sem tocar em nenhuma configuração do
+     celular. A pessoa só vira o aparelho na mão e lê tudo certo.
+     Quem já tem o giro automático NUNCA vê botão nem modo manual:
+     deitou de verdade, tudo funciona como sempre (e se deitar com o
+     modo manual ligado, ele sai de cena sozinho — sem giro duplo).
+     As regras de paisagem (@media orientation: landscape) são
+     clonadas em tempo de execução pro modo manual (ver gerarCssGiro
+     no JS): com o celular em pé elas não casariam sozinhas. */
+  #btnGirarTela {
+    margin-top:20px; font-size:23px; font-weight:900; letter-spacing:.5px;
+    padding:19px 36px; border-radius:16px; color:#4a2f00;
+    background: linear-gradient(180deg,#ffd94d,#f5b921);
+    box-shadow: 0 4px 0 #b57f0e, 0 12px 28px rgba(0,0,0,.55);
+  }
+  #btnGirarTela:active { transform: translateY(2px); box-shadow: 0 2px 0 #b57f0e, 0 8px 20px rgba(0,0,0,.5); }
+  .virarDica { margin-top:14px; font-size:14px; line-height:1.45; opacity:.88; }
+  /* O envoltório do giro: FORA do modo manual é display:contents —
+     ou seja, NÃO EXISTE caixa: as telas participam do layout do
+     body exatamente como antes (byte a byte) e os position:fixed de
+     dentro ancoram na janela, como sempre. NO MODO MANUAL ele vira
+     a caixa fixa girada: largura = altura da janela (100vh), altura
+     = largura da janela (100vw), encostado no canto direito
+     (left:100vw) e girado 90° com a origem no canto — a conta fecha
+     e a caixa cobre a tela inteira, com o "topo" do jogo ao longo
+     da lateral direita do aparelho (a pessoa vira o celular com o
+     topo pra esquerda e lê certo). O fundo repete o do body na área
+     de jogo (verde padrão; na mesa, a foto com véu .82). */
+  #giroWrap { display:contents; }
+  body.giroManual { overflow:hidden; }
+  body.giroManual #giroWrap {
+    display:block; position:fixed; left:100vw; top:0;
+    width:100vh; height:100vw;
+    transform-origin:0 0; transform: rotate(90deg);
+    overflow:hidden; z-index:600;
+    background: #0b3d24;
+    background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
+  }
+  body.giroManual.naMesa #giroWrap {
+    background: #0b3d24;
+    background:
+      linear-gradient(rgba(3,26,14,.82), rgba(3,26,14,.82)),
+      url('fundo-inicial.jpg') center / cover no-repeat;
+  }
+  /* A barrinha de presença é do fluxo do body (fora do envoltório):
+     no modo manual ela some — quem mostra a contagem na mesa é a
+     pílula de dentro da tela, que gira junto. */
+  body.giroManual #barraOnline { display:none; }
+  /* Telas de fluxo (espera/código/fila/fim) rolam por dentro no
+     modo manual, já que o envoltório não rola: */
+  body.giroManual #telaCodigo, body.giroManual #telaFila, body.giroManual #fimJogo {
+    max-height:100%; overflow-y:auto;
+  }
+  /* SAÍDA discreta do modo manual: pílula pequena no canto inferior
+     direito da vista girada (abaixo da barra de ações, que ancora a
+     18px da base). Só existe visível dentro do modo manual. */
+  #btnSairGiro {
+    display:none; position:absolute; right:6px; bottom:3px; z-index:900;
+    padding:4px 9px; font-size:11px; font-weight:800; border-radius:999px;
+    background: rgba(0,0,0,.55); color:#ffe9a8; opacity:.85;
+    box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
+  }
+  body.giroManual #btnSairGiro { display:block; }
+
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
 
@@ -2701,6 +2770,8 @@
     <div class="virarFone">📱</div>
     <div class="virarTxt">Vire o celular pra jogar</div>
     <p class="pequeno">Aqui o truco é com a tela deitada 😄</p>
+    <button id="btnGirarTela" type="button">🔄 GIRAR A TELA</button>
+    <p class="virarDica">Não sabe virar a tela? Toca no botão:<br>o jogo vira sozinho, sem mexer<br>nas configurações do celular.</p>
   </div>
 </div>
 
@@ -2722,6 +2793,12 @@ const firebaseConfig = {
 
 /* ============================ UTILIDADES ============================ */
 const $ = id => document.getElementById(id);
+/* Estado do GIRO MANUAL (botão GIRAR A TELA do véu — ver o bloco
+   "GIRO MANUAL" perto do fim deste script): declarado CEDO porque
+   atualizarAvisoVirar/mostrarTela leem esta flag; as funções do
+   giro moram lá embaixo, junto da seção de paisagem. */
+let giroAtivo = false; // o app está exibindo a área de jogo girada por CSS?
+const GIRO_LS = 'truco_giro_manual'; // localStorage: '1' = já usou e quer entrar direto; '0' = saiu do giro
 const NAIPES = { paus:'♣', copas:'♥', espadas:'♠', ouros:'♦' };
 const VERMELHO = { copas:1, ouros:1 };
 const VALORES = ['4','5','6','7','Q','J','K','A','2','3'];           // baralho de 40 (sem 8, 9 e 10)
@@ -3528,6 +3605,17 @@ function pontoDentro(x, y, rc){ return !!rc && x >= rc.l && x <= rc.r && y >= rc
 const ARRASTO_MONTE_FOLGA = 12; // px de margem em volta do monte (brilho e soltura)
 function pontoDentroFolga(x, y, rc, folga){ return !!rc && x >= rc.l - folga && x <= rc.r + folga && y >= rc.t - folga && y <= rc.b + folga; }
 
+/* Deslocamento do dedo convertido pras coordenadas LOCAIS da vista:
+   fora do giro manual é o deslocamento cru da tela. NO GIRO MANUAL a
+   vista está rodada 90° (local → tela: (x,y) vira (−y,x)), então o
+   inverso é (dx,dy) da tela virar (dy,−dx) no local. Quem usa isto é
+   o ARRASTO da carta: o transform dela é local (gira junto), o gesto
+   de puxar pra baixo é "pra baixo" NA VISTA, e o limiar é distância
+   (a rotação não muda comprimento). Os testes de ALVO (monte/centro)
+   NÃO passam por aqui: eles comparam clientX/Y crus com
+   getBoundingClientRect — que já devolve o retângulo PÓS-rotação,
+   na mesma tela — e seguem certos nos dois modos. */
+function deltaLocalGiro(dx, dy){ return giroAtivo ? { x: dy, y: -dx } : { x: dx, y: dy }; }
 function iniciarArrasto(ev, id, el){
   if (arrasto) return;
   if (ev.button !== undefined && ev.button !== 0) return; // mouse: só o botão principal
@@ -3538,7 +3626,8 @@ function iniciarArrasto(ev, id, el){
 }
 function moverArrasto(ev){
   if (!arrasto) return;
-  const dx = ev.clientX - arrasto.x0, dy = ev.clientY - arrasto.y0;
+  const desl = deltaLocalGiro(ev.clientX - arrasto.x0, ev.clientY - arrasto.y0);
+  const dx = desl.x, dy = desl.y;
   if (!arrasto.ativo){
     if (Math.hypot(dx, dy) < ARRASTO_LIMIAR) return; // ainda é toque
     arrasto.ativo = true;
@@ -3598,7 +3687,9 @@ function soltarArrasto(ev){
     descarregarRenderAdiado();
     return;
   }
-  if (st.trickNum >= 2 && (y - a.y0) >= ARRASTO_BAIXO){
+  // Puxão pra baixo é medido no deslocamento LOCAL da vista (no giro
+  // manual, "pra baixo" na tela rodada não é o +Y do aparelho).
+  if (st.trickNum >= 2 && deltaLocalGiro(x - a.x0, y - a.y0).y >= ARRASTO_BAIXO){
     selCard = null; cobertaSel = false;
     executarJogadaCarta(st, meuAssento, a.id, { coberta: true }); // puxou pra baixo além do limiar: COBERTA
     descarregarRenderAdiado();
@@ -4537,8 +4628,16 @@ function aplicarCorMesa(el, cor){
    leques .06; alturas largura/0,69) — o leque sobreposto, as
    quinas quadradas e as bordas brancas ficaram. A LOGO é 22% do
    elemento da mesa e cresce junto com ele. */
+/* Janela EFETIVA do jogo: no modo manual (giro do app) a vista é a
+   paisagem TROCANDA — largura efetiva = altura da janela e altura
+   efetiva = largura da janela. Fora do modo manual é a janela real,
+   exatamente como sempre foi. TODA a geometria da mesa passa por
+   aqui (larguraVirtualMesa) pra mesa/carta nascerem iguais nas duas
+   paisagens: a de verdade e a do giro. */
+function largEfetiva(){ return giroAtivo ? window.innerHeight : window.innerWidth; }
+function altEfetiva(){ return giroAtivo ? window.innerWidth : window.innerHeight; }
 function larguraVirtualMesa(esp){
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = largEfetiva(), vh = altEfetiva();
   if (esp) return Math.max(176, Math.min((vh - 215) * 1.2576, vw - 70, 640)); // fórmula antiga do espectador
   return Math.max(176, Math.min((vh - 118) * 1.2576, vw - 244, 760)); // fórmula antiga do jogador
 }
@@ -8418,6 +8517,181 @@ $('inpFoto').addEventListener('change', e => {
 renderEmojiRow();
 renderPerfilPreview();
 
+/* ============================ GIRO MANUAL — o botão GIRAR A TELA ============================
+   Pedido do Loy (2026-12-14): muita gente do grupo dele é leiga com
+   celular — o giro automático está desligado (ou a pessoa não sabe
+   ligar) e ela fica TRAVADA no véu "Vire o celular pra jogar". A
+   saída: um botãozão 🔄 GIRAR A TELA no próprio véu. Quem toca, o
+   APP gira a área de jogo 90° por CSS — o celular continua em pé
+   nas configurações, a pessoa só vira o aparelho na mão e a mesa
+   aparece deitada e legível. Quem já tem giro automático (o Loy)
+   nunca vê o botão nem o modo: deitou de verdade, vale o caminho
+   de sempre, byte a byte.
+   COMO FUNCIONA:
+   - #giroWrap reúne as telas da área de jogo (espera, código, fila,
+     jogo, espectador, fim) + #modalConfirm + #balaoTruco (os dois
+     fixos que pertencem ao jogo). Fora do modo manual ele é
+     display:contents (sem caixa: layout e ancoragem dos fixed
+     idênticos ao de sempre). No modo manual vira a caixa fixa
+     girada (ver o CSS) e TUDO de dentro gira junto — mesa, coluna
+     esquerda, painéis ZOAR/SINAL, caixinha de placar, balão,
+     splashes e o modal de confirmação. Os modais do LOBBY
+     (perfil/criar/ranking/ajuda/instalar/campeonato) ficam FORA de
+     propósito: são da inicial, que é livre em pé.
+   - A geometria usa a janela EFETIVA (largEfetiva/altEfetiva): no
+     modo manual largura/altura trocam e a mesa nasce igual à da
+     paisagem de verdade (larguraVirtualMesa).
+   - As regras @media (orientation: landscape) NÃO casam com o
+     celular em pé — por isso gerarCssGiro() CLONA as regras de
+     mídia que valeriam na janela efetiva, com os seletores
+     amarrados em body.giroManual e as unidades dvh/dvw/vh/vw
+     trocadas por variáveis com a medida efetiva (--giroLarg/
+     --giroAlt). Sem clone, a mesa abriria com o layout de retrato.
+   - O arrasto da carta coberta converte o deslocamento pras
+     coordenadas locais (deltaLocalGiro); os testes de alvo usam
+     retângulos pós-rotação e não mudam.
+   - A trava de paisagem do sistema NÃO é tentada no modo manual
+     (guardas em tentarTravarPaisagem/Global): fullscreen +
+     orientation.lock brigariam com o giro do app.
+   - Se o aparelho deitar DE VERDADE com o modo manual ligado, o
+     modo sai de cena sozinho (passoAsideGiroManual, chamado pelo
+     atualizarAvisoVirar): sem giro duplo — e a PREFERÊNCIA fica,
+     pra próxima vez em pé entrar direto de novo.
+   - Preferência no localStorage (GIRO_LS): '1' = entrou no giro →
+     da próxima vez, em pé na área de jogo, entra direto (a saída
+     discreta continua lá); '0' = saiu pelo "↩ sair do giro" →
+     volta a ver o véu com o botão. */
+function giroPref(){ try { return localStorage.getItem(GIRO_LS); } catch(e){ return null; } }
+function giroSalvar(v){ try { localStorage.setItem(GIRO_LS, v); } catch(e){} }
+/* Avalia uma condição de mídia simples ("(orientation: landscape)
+   and (max-height: 404px)") contra uma janela w×h QUALQUER — usada
+   com a janela EFETIVA (trocada) pra decidir quais blocos @media
+   entram no clone do modo manual. Recurso desconhecido = não bate. */
+function avaliarCondicaoMidia(cond, w, h){
+  const partes = String(cond).split(/\s+and\s+/i);
+  for (const p of partes){
+    const m = p.trim().match(/^\(\s*([a-z-]+)\s*:\s*([^)]+)\)$/i);
+    if (!m) return false;
+    const feat = m[1].toLowerCase(), val = m[2].trim().toLowerCase();
+    if (feat === 'orientation'){ if ((h > w ? 'portrait' : 'landscape') !== val) return false; }
+    else if (feat === 'max-width'){ if (!(w <= parseFloat(val))) return false; }
+    else if (feat === 'min-width'){ if (!(w >= parseFloat(val))) return false; }
+    else if (feat === 'max-height'){ if (!(h <= parseFloat(val))) return false; }
+    else if (feat === 'min-height'){ if (!(h >= parseFloat(val))) return false; }
+    else return false;
+  }
+  return true;
+}
+/* Prefixa cada seletor de uma lista com body.giroManual (a vírgula
+   só separa fora de parênteses — :not() e cia. não quebram). */
+function prefixarSeletoresGiro(sel){
+  const partes = []; let prof = 0, ini = 0;
+  for (let i = 0; i < sel.length; i++){
+    const c = sel[i];
+    if (c === '(') prof++;
+    else if (c === ')') prof--;
+    else if (c === ',' && prof === 0){ partes.push(sel.slice(ini, i)); ini = i + 1; }
+  }
+  partes.push(sel.slice(ini));
+  return partes.map(s => 'body.giroManual ' + s.trim()).join(', ');
+}
+/* Unidades de janela (dvh/dvw/vh/vw) dentro das regras clonadas
+   apontariam pra janela REAL (em pé) — trocamos pelas variáveis da
+   janela efetiva, publicadas pelo gerarCssGiro no :root. */
+function trocarUnidadesGiro(css){
+  return css
+    .replace(/(-?\d*\.?\d+)dvh/g, 'calc(var(--giroAlt) * $1 / 100)')
+    .replace(/(-?\d*\.?\d+)dvw/g, 'calc(var(--giroLarg) * $1 / 100)')
+    .replace(/(-?\d*\.?\d+)vh/g, 'calc(var(--giroAlt) * $1 / 100)')
+    .replace(/(-?\d*\.?\d+)vw/g, 'calc(var(--giroLarg) * $1 / 100)');
+}
+/* (Re)gera a folha de clones do modo manual: percorre as folhas do
+   próprio documento, pega os blocos @media que valeriam na janela
+   EFETIVA (paisagem trocada) e republica as regras deles amarradas
+   em body.giroManual. Roda ao entrar no modo e a cada resize com
+   ele ligado (a janela efetiva pode mudar). */
+function gerarCssGiro(){
+  let style = $('cssGiroManual');
+  if (!style){
+    style = document.createElement('style');
+    style.id = 'cssGiroManual';
+    document.head.appendChild(style);
+  }
+  const w = window.innerHeight, h = window.innerWidth; // janela efetiva do giro: trocada
+  document.documentElement.style.setProperty('--giroLarg', w + 'px');
+  document.documentElement.style.setProperty('--giroAlt', h + 'px');
+  let out = '';
+  for (const sheet of document.styleSheets){
+    let regras = null;
+    try { regras = sheet.cssRules; } catch(e){ /* folha de fora: sem acesso, pula */ }
+    if (!regras) continue;
+    for (const r of regras){
+      if (r.type !== CSSRule.MEDIA_RULE) continue;
+      if (!avaliarCondicaoMidia(r.conditionText, w, h)) continue;
+      for (const ir of r.cssRules){
+        if (ir.type !== CSSRule.STYLE_RULE) continue;
+        out += prefixarSeletoresGiro(ir.selectorText) + ' { ' + trocarUnidadesGiro(ir.style.cssText) + ' }\n';
+      }
+    }
+  }
+  style.textContent = out;
+}
+function ativarGiroManual(){
+  if (giroAtivo) return;
+  giroAtivo = true;
+  giroSalvar('1');
+  gerarCssGiro();
+  document.body.classList.add('giroManual');
+  if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  requestAnimationFrame(atualizarEscalaMesa);
+}
+function sairGiroManual(){
+  if (!giroAtivo) return;
+  giroAtivo = false;
+  giroSalvar('0'); // saiu porque quis: da próxima vez, véu com o botão
+  document.body.classList.remove('giroManual');
+  if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  requestAnimationFrame(atualizarEscalaMesa);
+}
+function passoAsideGiroManual(){
+  // O aparelho deitou DE VERDADE (ou saiu da área de jogo): o modo
+  // manual sai de cena SEM apagar a preferência — não é uma saída,
+  // é a paisagem real assumindo.
+  if (!giroAtivo) return;
+  giroAtivo = false;
+  document.body.classList.remove('giroManual');
+  requestAnimationFrame(atualizarEscalaMesa);
+}
+window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
+/* Montagem do envoltório: move as telas da área de jogo pra dentro
+   do #giroWrap (display:contents fora do modo = layout idêntico),
+   cria a saída discreta e liga o botão do véu. O pointerdown do
+   botão NÃO pode vazar pro handler global da trava de paisagem
+   (stopPropagation): o toque que liga o giro não tenta travar o
+   sistema. */
+(function iniciarGiroManual(){
+  const wrap = document.createElement('div');
+  wrap.id = 'giroWrap';
+  const ancora = $('telaEspera');
+  if (!ancora) return;
+  ancora.parentNode.insertBefore(wrap, ancora);
+  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco']){
+    const el = $(id);
+    if (el) wrap.appendChild(el);
+  }
+  const sair = document.createElement('button');
+  sair.id = 'btnSairGiro';
+  sair.type = 'button';
+  sair.textContent = '↩ sair do giro';
+  sair.addEventListener('click', sairGiroManual);
+  wrap.appendChild(sair);
+  const btn = $('btnGirarTela');
+  if (btn){
+    btn.addEventListener('pointerdown', ev => ev.stopPropagation());
+    btn.addEventListener('click', ativarGiroManual);
+  }
+})();
+
 /* ============================ PAISAGEM OBRIGATÓRIA no app inteiro ============================
    Pedido do Loy: o app só funciona com o celular DEITADO, em TODAS as
    telas (lobby, espera, jogo, espectador, fim e modais). Três camadas:
@@ -8463,6 +8737,9 @@ function tentarTravarPaisagem(){
   // esta NÃO chama a API de novo — e vice-versa. Quem roda primeiro
   // marca as duas flags: no total é UMA tentativa por abertura do app.
   if (paisagemTentada || paisagemGlobalTentada) return; // nunca por toque ou render
+  // NO GIRO MANUAL NÃO TRAVA: o app já girou a vista por CSS —
+  // fullscreen + orientation.lock do sistema brigariam com ele.
+  if (giroAtivo) return;
   try {
     if (!('ontouchstart' in window)) return; // foco em celular/tablet
     paisagemTentada = true;
@@ -8480,6 +8757,9 @@ function tentarTravarPaisagemGlobal(){
   // NAS DAMAS TAMBÉM NÃO TRAVA (2026-12-14): damas é em pé — um toque
   // lá dentro não pode disparar a trava de paisagem do truco.
   if (document.body.classList.contains('naDamas')) return;
+  // NO GIRO MANUAL TAMBÉM NÃO (2026-12-14): a vista já está girada
+  // pelo app; travar o sistema por cima daria giro duplo.
+  if (document.body.classList.contains('giroManual')) return;
   try {
     if (!('ontouchstart' in window)) return; // foco em celular/tablet
     paisagemGlobalTentada = true;
@@ -8509,7 +8789,22 @@ function atualizarAvisoVirar(){
   // classe naDamas no body (menu ou jogo das damas abertos) o véu
   // NUNCA aparece, igual ao lobby.
   const naDamas = document.body.classList.contains('naDamas');
-  el.style.display = (retrato && !noLobby && !naDamas) ? 'flex' : 'none';
+  // GIRO MANUAL (2026-12-14): deitou DE VERDADE, o modo manual sai
+  // de cena sozinho (sem giro duplo e sem apagar a preferência);
+  // fora da área de jogo (lobby/damas) ele também recolhe. Em pé na
+  // área de jogo: quem já apertou GIRAR A TELA uma vez entra direto
+  // no modo (a saída discreta fica na vista girada); senão, o véu
+  // aparece — agora COM o botão. Com o modo ligado, véu nunca.
+  if (!retrato || noLobby || naDamas){
+    if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual();
+    el.style.display = 'none';
+    return;
+  }
+  if (!giroAtivo && typeof giroPref === 'function' && giroPref() === '1' && typeof ativarGiroManual === 'function'){
+    ativarGiroManual(); // ele reavalia o véu ao final (some com o modo ligado)
+    return;
+  }
+  el.style.display = giroAtivo ? 'none' : 'flex';
 }
 window.addEventListener('resize', atualizarAvisoVirar);
 window.addEventListener('orientationchange', () => setTimeout(atualizarAvisoVirar, 60));
