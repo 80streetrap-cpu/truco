@@ -107,11 +107,11 @@
      sem cobrir nada. NA MESA (jogo/espectador) ela SOME — pedido do
      Loy, 2026-12-13: o avatar do parceiro de cima cobria o texto no
      meio da faixa. Quem mostra a contagem na mesa é a pílula
-     .onlinePilula, logo acima da caixinha do Tento. A barra some via
+     .onlinePilula, na mesma faixa invisível, à direita. A barra some via
      visibility (NÃO display): a CAIXA continua ocupando os ~27px no
-     fluxo, então NENHUMA medida da mesa muda — o Tento fica
-     pixel a pixel onde estava e a pílula mora justamente nessa
-     faixa invisível, sem cobrir mesa nem SAIR. */
+     fluxo, então NENHUMA medida da mesa muda — a pílula e a barra
+     de placar nova moram justamente nessa faixa invisível, sem
+     cobrir mesa nem SAIR. */
   #barraOnline {
     display:none; text-align:center; font-size:13px; font-weight:700; color:#c8f7d4;
     background: rgba(0,0,0,.38); border-bottom: 1px solid rgba(255,255,255,.14);
@@ -119,12 +119,13 @@
   }
   body.naMesa #barraOnline { visibility: hidden; }
   /* PÍLULA DE ONLINE DA MESA (pedido do Loy, 2026-12-13): "🟢 N
-     online" compacta, alinhada à borda direita da caixinha do Tento
-     (right:8px, como ela) e colada ACIMA dela: bottom:100% encosta
-     a base da pílula no topo da tela do jogo/espectador — que é
-     exatamente o rodapé da faixa da barra (invisível na mesa) — e o
-     Tento, em top:5px, fica 5px abaixo da pílula, sem encostar.
-     Altura ~19px < os ~27px da faixa: não vaza pro topo da tela. */
+     online" compacta, encostada na direita (right:8px) e colada
+     ACIMA da tela: bottom:100% encosta a base da pílula no topo da
+     tela do jogo/espectador — que é exatamente o rodapé da faixa
+     da barra de presença (invisível na mesa). A barra de PLACAR
+     nova é centrada (largura min(560px, vw−216px)) e termina antes
+     da pílula nos modelos — folga de ~80px no 915×412 e ~11px no
+     740×360. Altura ~19px < os ~27px da faixa: não vaza pro topo. */
   .onlinePilula {
     position:absolute; right:8px; bottom:100%; z-index:41; display:none;
     background: rgba(0,0,0,.55); color:#c8f7d4; border:1px solid rgba(255,255,255,.25);
@@ -341,8 +342,8 @@
   }
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
   /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
-     mandou ele pra tela do JOGO, na coluna direita embaixo do
-     Tento — o estilo dele agora é o da .barraDir, ver
+     mandou ele pra tela do JOGO, no canto superior direito — hoje
+     é o botãozinho só de ícone embaixo da barra de placar, ver
      #encerrarTopo. O handler continua o mesmo, por id.) */
   /* Centro: botões largos (Criar Mesa / Jogo Rápido) + entrar por código */
   #lobbyMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
@@ -540,7 +541,7 @@
      3), a linha de evento ("Dj sai jogando") e o texto do cronômetro
      ("⏱ Vez de … — Xs") FORAM REMOVIDAS da tela do jogo e do
      espectador — em momento nenhum da partida. Quem mostra placar é a
-     barrinha TENTO; o tempo aparece SÓ como o anel no avatar e, nos
+     barra de PLACAR do topo; o tempo aparece SÓ como o anel no avatar e, nos
      últimos 5s, o número vermelho contando sobre a foto de quem joga
      (.contagemVez). NA RODADA DA TELA LIMPA (modelo do print) saíram
      também: o "Sua vez de jogar 👇", o "⏳ Aguardando a resposta
@@ -553,51 +554,48 @@
      de zoação voltou a pedido do Loy, 2026-12-12 — o botão "Zoar"
      com painel escondido durou uma rodada; em 2026-12-13 as
      provocações soltas viraram os botões ZOAR e DAR SINAL.) */
-  /* ===== BARRINHA TENTO (modelo do print, refino do Loy 2026-12-12) =====
-     A caixinha virou uma BARRINHA fina no canto superior direito:
-     faixinha "Tento: {valor da mão}" no topo; embaixo, NÓS no lado
-     PRETO (esquerda) × ELES no lado VERMELHO (direita) com nome e
-     pontos NA MESMA LINHA, e as 3 BOLINHAS das vazas numa fileira
-     embaixo de cada placar (verde = ganhou a vaza, vermelha = perdeu,
-     cinza = empate, apagada = vaza ainda não jogada). Bem mais baixa
-     que a caixa antiga (~52px no total) — tela limpa, mesa maior. */
-  /* TENTO MENOR E MAIS PRA CIMA (pedido do Loy, 2026-12-13): a
-     barrinha encolheu (178→150px de largura, fontes e bolinhas um
-     degrau menores, ~44px de altura no total) e encostou mais no
-     topo (top 10→5px, right 10→8px). Vale pro jogo e pro espectador
-     (a classe é a mesma). O SAIR acompanhava: ver #encerrarTopo.
-     TENTO MAIS ESTREITO (pedido do Loy, 2026-12-13): "encolhe um
-     pouco o botão tento, a altura a mesma, encolhe os lados" — a
-     largura caiu 150→132px e a ALTURA ficou EXATAMENTE a mesma
-     (as fontes, as bolinhas e os respiros internos não mudaram;
-     o nome de cada lado é curto — NÓS/ELES no jogo — e segue
-     cabendo sem apertar nem quebrar linha). A pílula de online
-     continua alinhada na MESMA borda direita (right:8px, como a
-     caixinha) — nada muda nela.
-     TENTO DE VOLTA AOS 150px (pedido do Loy, 2026-12-13, print
-     anotado item 6): no desenho dele a caixinha é MAIS LARGA que
-     os 132px — a largura voltou pra 150px, com a ALTURA
-     EXATAMENTE a mesma de sempre (nada interno mudou). O 🔄
-     Atualizar, que mora logo embaixo, acompanhou: a coluna do
-     #encerrarTopo tem os mesmos 150px e a barrinha ocupa a
-     largura inteira da caixinha. */
-  .tentoBox {
-    position:absolute; top:5px; right:8px; z-index:40; width:150px;
-    border-radius:9px; overflow:hidden; border:2px solid #d8c690;
-    box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
+  /* (A antiga barrinha/caixinha TENTO do canto superior direito —
+     faixa dourada "Tento: N", NÓS preto × ELES vermelho e as
+     bolinhas das vazas embaixo de cada placar — SAIU nesta rodada:
+     o placar virou a BARRA DE PLACAR larga do topo, logo abaixo.
+     As classes .tVaza das bolinhas sobrevivem: são os pontinhos
+     das vazas no centro da barra nova.) */
+  /* ===== BARRA DE PLACAR (modelo do print do Clube, pedido do Loy,
+     2026-12-13): a caixinha do Tento do canto direito SAIU — no lugar
+     entra uma BARRINHA ESCURA LARGA atravessando o TOPO da tela,
+     centrada: 🛡️ NÓS + placar da partida bem grande à esquerda; no
+     centro, "PLACA" pequenininho, o placar das VAZAS da mão ("N - N")
+     e a fileira de 3 pontinhos das vazas (as cores de sempre das
+     bolinhas: verde ganhou, vermelha perdeu, cinza empate, apagado
+     não jogou); à direita, o placar deles + ELES + 👑. O VALOR DA
+     MÃO (tento 1/3/6/9/12) mora no centro, em dourado, embaixo dos
+     pontinhos ("Tento: 3") — sem segunda caixinha. A barra NÃO
+     recebe toque (pointer-events:none): é só placar.
+     GEOMETRIA: a barra mora na faixa do topo (top:-23px da tela —
+     metade na faixa invisível da barra de presença, metade no
+     respiro do padding) e a MESA DESCEU o tanto dela (ver a regra
+     #mesa em paisagem): o bloco do jogador do topo (foto + nome +
+     anel, ~80px acima da borda da mesa) fica INTEIRO abaixo da
+     barra, sem encostar. Vale igual pro jogo e pro espectador (a
+     classe é a mesma; no espectador os nomes são os dos times). */
+  .placarBar {
+    position:absolute; top:-23px; left:50%; transform:translateX(-50%); z-index:45;
+    width:min(560px, calc(100vw - 216px)); height:50px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:2px 14px; border-radius:14px; color:#fff; pointer-events:none;
+    background: linear-gradient(180deg,#2e2e33,#131316);
+    border:1px solid rgba(255,255,255,.20);
+    box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
   }
-  .tentoTopo {
-    background: linear-gradient(180deg,#f6d67c,#dfae35); color:#3a2700;
-    text-align:center; font-size:11px; line-height:1.25; padding:1px 4px; letter-spacing:.4px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
-  }
-  .tentoCorpo { display:flex; }
-  .tentoLado { flex:1; text-align:center; padding:1px 2px 2px; min-width:0; }
-  .tentoLado.nos { background: linear-gradient(180deg,#2b2b2e,#0e0e10); }
-  .tentoLado.eles { background: linear-gradient(180deg,#c0271f,#8f1710); }
-  .tentoLado .tNome { display:inline-block; vertical-align:baseline; max-width:56%; font-size:9px; letter-spacing:.6px; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tentoLado .tPts { display:inline-block; vertical-align:baseline; font-size:15px; line-height:1; margin-left:4px; }
-  .tentoVazas { display:flex; justify-content:center; gap:3px; margin-top:1px; min-height:7px; }
+  .placarLado { display:flex; align-items:center; gap:7px; min-width:0; }
+  .placarIco { font-size:20px; line-height:1; flex:0 0 auto; }
+  .placarNome { font-size:12px; font-weight:800; letter-spacing:.8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:118px; }
+  .placarPts { font-size:25px; font-weight:800; line-height:1; flex:0 0 auto; }
+  .placarCentro { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.5px; flex:0 0 auto; }
+  .placarPlaca { font-size:9px; font-weight:700; letter-spacing:1.6px; opacity:.72; line-height:1; }
+  .placarVazaPts { font-size:15px; font-weight:800; line-height:1.05; }
+  .placarDots { display:flex; justify-content:center; gap:3px; min-height:7px; }
+  .placarTento { font-size:9.5px; font-weight:800; letter-spacing:.4px; color:#f6d67c; line-height:1; white-space:nowrap; }
   .tVaza { width:7px; height:7px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
@@ -1109,45 +1107,37 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* COLUNA DO TOPO DIREITO (pedido do Loy, 2026-12-13): embaixo
-     da caixinha do Tento mora SÓ a barrinha 🔄 Atualizar — a
-     válvula de escape de tela travada ou antiga (o handler é o
-     de sempre, por id). Na rodada do PRINT ANOTADO (2026-12-13,
-     item 3) o Loy desenhou a barrinha do TAMANHO DA CAIXINHA:
-     a coluna tem os mesmos 150px do Tento restaurado e a
-     barrinha ocupa a largura inteira, com 34px de altura — ela
-     é a companheira da caixinha, não uma pílula solta.
-     O 🏁 SAIR NÃO mora mais aqui (nem na quina inferior direita,
-     onde ficou por uma rodada): no mesmo print (item 5) ele
-     voltou a ser REDONDO e subiu pro CANTO SUPERIOR ESQUERDO,
-     no topo da #lateralJogo — ver o CSS dela. Histórico rápido:
-     o SAIR já foi botão redondo de 56px com a palavra embaixo,
-     barrinha nesta coluna e barrinha na quina de baixo.
+  /* CANTO SUPERIOR DIREITO (rodada da BARRA DE PLACAR, 2026-12-13):
+     a caixinha do Tento SAIU (o placar virou a barra larga do topo —
+     ver .placarBar) e o 🔄 Atualizar, que morava embaixo dela como
+     barrinha de 150px, virou um BOTÃOZINHO SÓ DE ÍCONE (34×34, só o
+     símbolo 🔄, sem a palavra — pedido do Loy) logo ABAIXO da barra
+     nova, encostado na direita: a válvula de escape de tela travada
+     ou antiga (o handler é o de sempre, por id). A pílula de online
+     segue onde sempre morou — na faixa invisível acima da tela
+     (bottom:100%), à direita; a barra nova é centrada e termina
+     antes dela nos modelos (folga ≥ 11px no 740×360).
      GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo):
-     ATUALIZAR: x = vw−158..vw−8 (os 150px da caixinha), y =
-     54..88 — Tento (fundo ~51 com os 150px, altura idêntica) →
-     respiro de ~3px; a pílula de online mora ACIMA da tela
-     (bottom:100%), fora da coluna. O anel da vez do jogador da
-     direita (o que mais avança no topo) só começa em y ≈ 108+
-     em qualquer modelo — a barrinha acaba em 88, sem encostar;
-     a caixinha do nome dele começa em y ≈ 163+.
-     Higiene de toque: o invólucro é transparente; só a barrinha
-     recebe — a área de toque é EXATAMENTE a barrinha visível. */
+     BARRA: y −23..27, x centrado (largura min(560, vw−216));
+     ATUALIZAR: x = vw−42..vw−8, y = 31..65 — o anel da vez do
+     jogador da direita, com a mesa descida, só começa em
+     y ≈ 180+, e o bloco dele fica a ≥ 34px à esquerda do botão.
+     Higiene de toque: o invólucro é transparente; só o botãozinho
+     recebe — a área de toque é EXATAMENTE o botão visível. */
   #encerrarTopo {
-    position:absolute; top:54px; right:8px; z-index:70; width:150px;
+    position:absolute; top:31px; right:8px; z-index:70; width:34px;
     pointer-events:none;
   }
-  /* A BARRINHA DO ATUALIZAR: pílula discreta de largura cheia
-     (a da caixinha do Tento), emoji pequeno + texto numa linha. */
-  .barraDir {
-    pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:4px;
-    width:100%; height:34px; min-height:34px; padding:0 3px; border:none; border-radius:999px;
+  /* O BOTÃOZINHO DO ATUALIZAR: quadradinho arredondado discreto,
+     SÓ o símbolo 🔄 (a palavra "Atualizar" saiu — pedido do Loy). */
+  #btnAtualizar {
+    pointer-events:auto; display:flex; align-items:center; justify-content:center;
+    width:34px; height:34px; min-height:34px; padding:0; border:none; border-radius:10px;
     background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
-    color:#fff; font-family:inherit; font-size:11px; font-weight:700; letter-spacing:.3px;
-    white-space:nowrap; cursor:pointer;
+    color:#fff; font-family:inherit; font-size:16px; line-height:1;
+    cursor:pointer;
   }
-  .barraDir:active { background: rgba(0,0,0,.78); }
-  .barraDir .be { font-size:13px; line-height:1; }
+  #btnAtualizar:active { background: rgba(0,0,0,.78); }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -1422,11 +1412,11 @@
      1/2/4/5): ele desenhou os botões GRANDES no print — as
      barrinhas finas de 26px ficaram pequenas demais. A coluna
      agora é, de cima pra baixo:
-     1) 🏁 SAIR REDONDO (~60px) no CANTO SUPERIOR ESQUERDO —
-        o mesmo id/handler/modal de confirmação de sempre; ele
-        já foi redondo no passado, virou barrinha no topo
-        direito e na quina de baixo, e agora voltou redondo
-        pra cá (o invólucro da quina ACABOU);
+     1) 🏁 SAIR REDONDO (36px, com o nome dentro do círculo)
+        no CANTO SUPERIOR ESQUERDO — o mesmo id/handler/modal
+        de confirmação de sempre; ele já foi redondo de 60px
+        só com a bandeira, barrinha no topo direito e barrinha
+        na quina de baixo;
      2) ZOAR — botão GRANDE quadrado arredondado PRETO (64×72),
         😂 em cima e a palavra ZOAR embaixo (o rosto que ele
         aprovou num print anterior); abre o #zoaPainel;
@@ -1446,16 +1436,19 @@
     display: flex; flex-direction: column; gap: 5px; pointer-events: none;
     justify-content: flex-start;
   }
-  /* O 🏁 SAIR REDONDO do canto: círculo de 60px, só a bandeira —
-     a palavra SAIR mora no aria-label e no modal de confirmação.
+  /* O 🏁 SAIR REDONDO do canto: círculo de 36px (encolheu 40% do
+     60px da rodada do print anotado — pedido do Loy, 2026-12-13) e
+     agora COM NOME: a bandeira 🏁 em cima e a palavra SAIR
+     embaixo, os dois DENTRO do círculo, apertadinhos mas legíveis.
      (Regra própria pra ele NÃO herdar o flex de crescimento da
      regra dos botões diretos da coluna, logo abaixo.) */
   #lateralJogo > #btnEncerrarTopo {
     flex: 0 0 auto; pointer-events: auto;
-    width: 60px; height: 60px; min-height: 60px; padding: 0; border-radius: 50%;
-    font-size: 27px; line-height: 1;
+    width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.45);
   }
+  #lateralJogo > #btnEncerrarTopo .sairIco { font-size: 13px; line-height: 1; }
+  #lateralJogo > #btnEncerrarTopo .sairTxt { font-size: 7.5px; font-weight: 800; letter-spacing: .4px; line-height: 1; }
   #lateralJogo > #btnEncerrarTopo:active { background: rgba(0,0,0,.78); }
   /* O grupinho ZOAR/DAR SINAL: os dois botões grandes empilhados
      LOGO ABAIXO do SAIR redondo (a margem de 24dvh da rodada das
@@ -1611,11 +1604,12 @@
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
 
-  /* Paisagem: mesa dominando a tela, mão embaixo dela, caixinha
-     TENTO no canto superior direito com o 🔄 Atualizar da mesma
-     largura logo embaixo dela; na lateral esquerda, de cima pra
-     baixo: o 🏁 SAIR redondo no canto, os botões grandes ZOAR /
-     DAR SINAL e o botão dividido da voz — nada sobre nada. */
+  /* Paisagem: mesa dominando a tela, mão embaixo dela, a BARRA
+     DE PLACAR larga atravessando o topo com o botãozinho 🔄
+     (só ícone) no canto superior direito, embaixo dela; na
+     lateral esquerda, de cima pra baixo: o 🏁 SAIR redondo no
+     canto, os botões grandes ZOAR / DAR SINAL e o botão
+     dividido da voz — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
@@ -1709,8 +1703,19 @@
        ~581×276 (era ~351×237), pilha ~410; 890×400 → ~558×267,
        pilha ~398; 915×345 (Chrome com barra) → ~557×223, pilha
        ~343 — tudo dentro da tela, sem rolar e sem cortar, com o
-       Tento/SAIR no canto e a coluna de botões livres. */
-    #mesa { aspect-ratio:auto; height: calc(100dvh * 0.79375 - 50.9px); min-height:0; width: min(calc(100dvw * 0.93 - 270px), calc((100dvh * 0.79375 - 50.9px) * 2.5), 720px); min-width: 176px; margin: 36px auto 0; left: -3.5vw; }
+       Tento/SAIR no canto e a coluna de botões livres.
+       MESA DESCE PRA BARRA DE PLACAR (2026-12-13): a barra larga
+       do topo (ver .placarBar) mora na faixa de cima e o bloco do
+       jogador do topo (foto+nome+anel ≈ 80px acima da borda da
+       mesa) precisa caber INTEIRO entre a barra e a mesa — a
+       margem do topo subiu 36→110px e a altura descontou os
+       mesmos 74px (a pilha fecha igual: a fileira da mão segue
+       montada na borda de baixo, no mesmo lugar). A mesa fica
+       ~202px de altura no 915×412 e ~161px no 740×360; as CARTAS
+       não mudam (a referência virtual é a mesma) e os slots em %
+       seguem dentro do tampo (a carta do topo, a mais apertada,
+       fica a ~7px/~5px da borda nos dois modelos). */
+    #mesa { aspect-ratio:auto; height: calc(100dvh * 0.79375 - 124.9px); min-height:0; width: min(calc(100dvw * 0.93 - 270px), calc((100dvh * 0.79375 - 124.9px) * 2.5), 720px); min-width: 176px; margin: 110px auto 0; left: -3.5vw; }
     /* Espectador: a mesa usa a largura quase toda; a altura desconta
        o respiro de baixo (jogador pendurado sob a mesa) pra caber sem
        rolagem. Mesmo passo de aumento da rodada da tela limpa:
@@ -1728,7 +1733,15 @@
        (o que os laterais deixam livre: 100dvw − 196px; sanidade
        2,5× a altura; 700px). Modelos: 915×412 → ~445×178;
        890×400 → ~415×166. */
-    #espMesa { aspect-ratio:auto; height: calc(100dvh - 234px); min-height:0; width: min(calc(100dvw - 196px), calc((100dvh - 234px) * 2.5), 700px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
+    /* ESPELHO DA BARRA DE PLACAR (2026-12-13): o espectador ganha
+       a MESMA barra larga do topo (ver .placarBar) — ela mora na
+       faixa de cima (top:-23px) e a faixa do voltar/selo desce
+       32px pra não ficar embaixo dela; a altura da mesa desconta
+       esses 32px (234→266). O bloco do jogador do topo segue
+       cabendo inteiro entre a barra e a mesa (topo do bloco a
+       ~10px da barra nos modelos). */
+    #espTopo { margin-top: 34px; }
+    #espMesa { aspect-ratio:auto; height: calc(100dvh - 266px); min-height:0; width: min(calc(100dvw - 196px), calc((100dvh - 266px) * 2.5), 700px); min-width: 176px; margin: 38px auto 100px; left: -3.5vw; }
     /* FILEIRA DA MÃO CENTRADA NO ESPAÇO LIVRE (pedido do Loy,
        2026-12-12): a fileira de baixo (meu avatar+nome + cartas)
        NÃO encosta mais na esquerda — ela CENTRA na zona
@@ -1890,7 +1903,7 @@
       <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
            pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
            Atualizar, que morava abaixo dele, foi pra tela do JOGO
-           em 2026-12-13, na coluna de barrinhas da direita). -->
+           em 2026-12-13, no canto superior direito). -->
       <button id="btnAjuda" type="button" class="btn-lado btnImg"><img src="btn-img-ajuda.jpg" alt="Ajuda"></button>
     </div>
 
@@ -2005,34 +2018,34 @@
 <!-- ================= JOGO ================= -->
 <div id="telaJogo">
   <!-- Pílula de ONLINE da mesa (pedido do Loy, 2026-12-13): fica
-       ACIMA da caixinha do Tento, na faixa onde a barrinha do topo
-       some na mesa — quem pinta é o listener da presença. -->
+       na faixa invisível ACIMA da tela, à direita — a barra de
+       placar nova é centrada e termina antes dela. Quem pinta é o
+       listener da presença. -->
   <div class="onlinePilula" id="onlinePilula"></div>
-  <!-- Caixinha TENTO (modelo do print): valor da mão no topo, NÓS preto ×
-       ELES vermelho, bolinhas das vazas embaixo de cada placar -->
-  <div class="tentoBox" id="tentoBox">
-    <div class="tentoTopo">Tento: <span id="tentoValor">1</span></div>
-    <div class="tentoCorpo">
-      <div class="tentoLado nos"><div class="tNome">NÓS</div><div class="tPts" id="ptsNos">0</div><div class="tentoVazas" id="tentoVazasNos"></div></div>
-      <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
+  <!-- BARRA DE PLACAR (modelo do print do Clube, pedido do Loy,
+       2026-12-13): 🛡️ NÓS + placar da partida à esquerda; no
+       centro, PLACA + o placar das vazas da mão ("N - N") + os 3
+       pontinhos das vazas + o valor da mão em dourado; à direita,
+       o placar deles + ELES + 👑. Substitui a caixinha TENTO. -->
+  <div class="placarBar" id="placarBar">
+    <div class="placarLado"><span class="placarIco">🛡️</span><span class="placarNome">NÓS</span><span class="placarPts" id="ptsNos">0</span></div>
+    <div class="placarCentro">
+      <div class="placarPlaca">PLACA</div>
+      <div class="placarVazaPts" id="placarVazaPts">0 - 0</div>
+      <div class="placarDots" id="placarVazaDots"></div>
+      <div class="placarTento">Tento: <span id="placarTento">1</span></div>
     </div>
+    <div class="placarLado"><span class="placarPts" id="ptsEles">0</span><span class="placarNome">ELES</span><span class="placarIco">👑</span></div>
   </div>
-  <!-- COLUNA DO TOPO DIREITO (pedido do Loy, 2026-12-13): embaixo
-       da caixinha do Tento mora SÓ a barrinha 🔄 Atualizar, no
-       estilo quieto .barraDir (ver o CSS do #encerrarTopo):
-       🔄 Atualizar — a válvula de escape de tela travada ou
-       antiga MORAVA na lateral do lobby; o Loy mandou pro jogo
-       ("coloca o botão de atualizar a tela embaixo dele, não na
-       tela inicial"). Na rodada do PRINT ANOTADO (item 3) a
-       barrinha cresceu pra LARGURA INTEIRA da caixinha do Tento
-       (150px, a companheira dela) e 34px de altura. Vale em mesa
-       de 2 e de 4.
-       (O 🏁 SAIR, que já morou nesta coluna e na quina inferior
-       direita, voltou a ser REDONDO e subiu pro canto superior
-       ESQUERDO, no topo da #lateralJogo — item 5 do print.)
-       O invólucro é transparente pro toque; só a barrinha recebe. -->
+  <!-- CANTO SUPERIOR DIREITO: embaixo da barra de placar mora SÓ
+       o botãozinho 🔄 Atualizar — SÓ O ÍCONE, sem a palavra
+       (pedido do Loy, 2026-12-13): a válvula de escape de tela
+       travada ou antiga (o id e o handler são os de sempre).
+       (O 🏁 SAIR mora no canto superior ESQUERDO, redondo e com
+       nome, no topo da #lateralJogo.)
+       O invólucro é transparente pro toque; só o botão recebe. -->
   <div id="encerrarTopo">
-    <button type="button" id="btnAtualizar" class="barraDir"><span class="be">🔄</span><span>Atualizar</span></button>
+    <button type="button" id="btnAtualizar" aria-label="Atualizar">🔄</button>
   </div>
   <div id="jogoGrid">
     <div id="mesa">
@@ -2085,11 +2098,12 @@
        do Loy, 2026-12-13): ele desenhou os botões GRANDES no
        print — as barrinhas finas ficaram pequenas demais. A
        coluna agora é, de cima pra baixo:
-       - 🏁 SAIR REDONDO (item 5): círculo de ~60px no CANTO
-         SUPERIOR ESQUERDO, só a bandeira; abre o MESMO modal de
-         confirmação de sempre (o id #btnEncerrarTopo e o handler
-         são os mesmos de quando ele morava no topo direito e na
-         quina de baixo — aquele invólucro ACABOU).
+       - 🏁 SAIR REDONDO (item 5): círculo de 36px no CANTO
+         SUPERIOR ESQUERDO, com a bandeira e o nome SAIR dentro
+         (encolheu 40% e ganhou o nome na rodada da barra de
+         placar); abre o MESMO modal de confirmação de sempre
+         (o id #btnEncerrarTopo e o handler são os mesmos de
+         quando ele morava no topo direito e na quina de baixo).
        - ZOAR (item 1): botão GRANDE PRETO (64×72), 😂 em cima e
          ZOAR embaixo; abre o #zoaPainel com as 10 zoeiras
          (emoji + palavra); tocar numa manda na hora (grava
@@ -2106,7 +2120,7 @@
          (#vozUnico): 🔊 Som na metade de cima, 🎚️ Volume na de
          baixo, partidos por uma linha — ver o invólucro. -->
   <div id="lateralJogo">
-    <button type="button" id="btnEncerrarTopo" aria-label="Encerrar partida">🏁</button>
+    <button type="button" id="btnEncerrarTopo" aria-label="Encerrar partida"><span class="sairIco">🏁</span><span class="sairTxt">SAIR</span></button>
     <div id="esqAcoes">
       <button type="button" id="btnZoar" class="botaoEsq"><span class="be2">😂</span><span class="bt2">ZOAR</span></button>
       <button type="button" id="btnDarSinal" class="botaoEsq" style="display:none"><span class="be2">🃏</span><span class="bt2">DAR SINAL</span></button>
@@ -2204,17 +2218,22 @@
     <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
     <div id="espSelo">👀 Assistindo</div>
   </div>
-  <!-- Pílula de ONLINE do espectador: gêmea da do jogo, acima da
-       caixinha do Tento dele (o listener da presença pinta as duas) -->
+  <!-- Pílula de ONLINE do espectador: gêmea da do jogo, na faixa
+       invisível acima da tela, à direita da barra de placar -->
   <div class="onlinePilula" id="espOnlinePilula"></div>
-  <!-- Caixinha TENTO do público: mesmo modelo do jogo (dupla A no preto,
-       dupla B no vermelho, bolinhas das vazas) -->
-  <div class="tentoBox" id="espTentoBox">
-    <div class="tentoTopo">Tento: <span id="espTentoValor">1</span></div>
-    <div class="tentoCorpo">
-      <div class="tentoLado nos"><div class="tNome" id="espNomeA"></div><div class="tPts" id="espPtsA">0</div><div class="tentoVazas" id="espTentoVazasA"></div></div>
-      <div class="tentoLado eles"><div class="tNome" id="espNomeB"></div><div class="tPts" id="espPtsB">0</div><div class="tentoVazas" id="espTentoVazasB"></div></div>
+  <!-- BARRA DE PLACAR do público: o MESMO modelo do jogo (🛡️ +
+       nome do time A + placar à esquerda; PLACA + vazas "N - N" +
+       pontinhos + Tento no centro; placar + nome do time B + 👑
+       à direita). Substitui a caixinha TENTO do espectador. -->
+  <div class="placarBar" id="espPlacarBar">
+    <div class="placarLado"><span class="placarIco">🛡️</span><span class="placarNome" id="espNomeA"></span><span class="placarPts" id="espPtsA">0</span></div>
+    <div class="placarCentro">
+      <div class="placarPlaca">PLACA</div>
+      <div class="placarVazaPts" id="espPlacarVazaPts">0 - 0</div>
+      <div class="placarDots" id="espPlacarVazaDots"></div>
+      <div class="placarTento">Tento: <span id="espPlacarTento">1</span></div>
     </div>
+    <div class="placarLado"><span class="placarPts" id="espPtsB">0</span><span class="placarNome" id="espNomeB"></span><span class="placarIco">👑</span></div>
   </div>
   <div id="espMesa">
     <!-- Mesa = A FOTO do Loy (mesmo fundo do jogo, cor do estado) com a logo no centro do tampo -->
@@ -3992,22 +4011,24 @@ window.addEventListener('orientationchange', () => setTimeout(atualizarEscalaMes
 // Voltou pra aba do jogo (trocou de app e voltou): remede a mesa na hora.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(atualizarEscalaMesa); });
 
-/* Bolinhas das vazas da caixinha TENTO: 3 posições por lado — verde pra
-   quem ganhou a vaza, vermelha pra quem perdeu, cinza no empate e
-   apagada enquanto a vaza não sai. winners: array de 'A'|'B'|'T'. */
-function bolinhasTento(elLado1, elLado2, winners, timeLado1){
+/* Centro da BARRA DE PLACAR: o placar das VAZAS da mão ("N - N",
+   relativo ao lado 1) e a fileira ÚNICA de 3 pontinhos das vazas —
+   verde pra vaza do lado 1, vermelha pra do lado 2, cinza no empate
+   e apagado enquanto a vaza não sai. winners: array de 'A'|'B'|'T'.
+   (Substitui as bolinhas da antiga caixinha, que tinha uma
+   fileira espelhada por lado.) */
+function placarVazas(elPts, elDots, winners, timeLado1){
   const timeLado2 = timeLado1 === 'A' ? 'B' : 'A';
-  const monta = (el, time) => {
-    if (!el) return;
-    let h = '';
-    for (let i = 0; i < 3; i++){
-      const w = (winners || [])[i];
-      const cls = !w ? '' : (w === 'T' ? ' cinza' : (w === time ? ' verde' : ' vermelha'));
-      h += '<span class="tVaza' + cls + '"></span>';
-    }
-    el.innerHTML = h;
-  };
-  monta(elLado1, timeLado1); monta(elLado2, timeLado2);
+  let n1 = 0, n2 = 0, dots = '';
+  for (let i = 0; i < 3; i++){
+    const w = (winners || [])[i];
+    if (w === timeLado1) n1++;
+    else if (w === timeLado2) n2++;
+    const cls = !w ? '' : (w === 'T' ? ' cinza' : (w === timeLado1 ? ' verde' : ' vermelha'));
+    dots += '<span class="tVaza' + cls + '"></span>';
+  }
+  if (elPts) elPts.textContent = n1 + ' - ' + n2;
+  if (elDots) elDots.innerHTML = dots;
 }
 
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
@@ -4136,12 +4157,12 @@ function renderJogo(){
   const p = placarRelativo();
   $('ptsNos').textContent = p.nos;
   $('ptsEles').textContent = p.eles;
-  // Caixinha TENTO: o valor da mão no topo e as bolinhas das vazas
-  // embaixo de cada placar (verde/vermelha/cinza, relativas a mim)
-  $('tentoValor').textContent = st.bet.value;
-  bolinhasTento($('tentoVazasNos'), $('tentoVazasEles'), st.trickWinners, timeDoAssento(meuAssento));
+  // Barra de PLACAR: pontos da partida nos lados e, no centro, o
+  // valor da mão + o placar das vazas ("N - N") com os pontinhos
+  $('placarTento').textContent = st.bet.value;
+  placarVazas($('placarVazaPts'), $('placarVazaDots'), st.trickWinners, timeDoAssento(meuAssento));
   // (Sem linhas de texto no topo: "Mão X • …" e a barra da partida
-  // saíram a pedido do Loy — o placar mora na caixinha TENTO.)
+  // saíram a pedido do Loy — o placar mora na barra de placar.)
   // (Sem selo da aposta durante o jogo: tela limpa — a aposta mora no
   // aviso de entrada/espera e no acerto da tela de fim.)
   // (A linha de evento/status também saiu: nada de letrinhas no topo.)
@@ -4200,7 +4221,7 @@ function renderJogo(){
     centro.appendChild(slot);
   }
 
-  // (O histórico das vazas mora na caixinha TENTO — bolinhasTento, acima.)
+  // (O histórico das vazas mora na barra de PLACAR — placarVazas, acima.)
 
   // Minha mão
   limparAlvosArrasto(); // se um render chegou no meio de um arrasto, nenhum alvo fica aceso
@@ -4410,9 +4431,10 @@ $('btnZerarAposta').onclick = () => {
 /* ============================ PRESENÇA (quantas pessoas online) ============================
    Barrinha fina no topo das telas fora da mesa: "🟢 X pessoas online
    agora". NA MESA (jogo/espectador) a barrinha fica invisível e a
-   contagem aparece nas pílulas .onlinePilula, acima da caixinha do
-   Tento (pedido do Loy, 2026-12-13) — o listener abaixo pinta os
-   três lugares com o mesmo número.
+   contagem aparece nas pílulas .onlinePilula, na faixa invisível
+   acima da tela, à direita da barra de placar (pedido do Loy,
+   2026-12-13) — o listener abaixo pinta os três lugares com o
+   mesmo número.
    Cada aparelho se registra num nó reservado dentro de /mesas —
    /mesas/_online/{deviceId} — porque as regras publicadas do banco só
    liberam leitura/escrita em /mesas/{codigo} (e "_online" entra como um
@@ -4451,7 +4473,8 @@ function iniciarPresenca(){
     barra.textContent = online === 1 ? '🟢 1 pessoa online agora' : '🟢 ' + online + ' pessoas online agora';
     // Pílulas da MESA (jogo/espectador): na mesa a barrinha do topo
     // some (o avatar do parceiro cobria o texto) e a contagem mora
-    // nelas, acima da caixinha do Tento — texto curto pra caber.
+    // nelas, na faixa acima da tela, à direita da barra de placar
+    // — texto curto pra caber.
     const txtPilula = online === 1 ? '🟢 1 online' : '🟢 ' + online + ' online';
     ['onlinePilula', 'espOnlinePilula'].forEach(pid => {
       const p = $(pid);
@@ -4701,9 +4724,10 @@ $('btnInstalar').onclick = () => { $('modalInstalar').style.display = 'flex'; };
 $('btnFecharInstalar').onclick = () => { $('modalInstalar').style.display = 'none'; };
 $('modalInstalar').addEventListener('click', e => { if (e.target === $('modalInstalar')) $('modalInstalar').style.display = 'none'; });
 
-/* Atualizar 🔄 (pedido do Loy, 2026-12-13): a barrinha da coluna
-   direita da tela do JOGO (embaixo do SAIR; morava na lateral do
-   lobby e ele mandou pra cá). Recarrega o app buscando a
+/* Atualizar 🔄 (pedido do Loy, 2026-12-13): o botãozinho SÓ DE
+   ÍCONE do canto superior direito da tela do JOGO, embaixo da
+   barra de placar (morava na lateral do lobby e ele mandou pra
+   cá). Recarrega o app buscando a
    versão MAIS NOVA publicada — a válvula de escape dele quando a tela
    parece antiga ou travada. Duas pernas: (1) pede a atualização do
    service worker (best effort, sem travar esperando); (2) recarrega a
@@ -6796,12 +6820,13 @@ function renderEspectador(){
   $('espNomeB').textContent = nomeTime(base, 'B');
   $('espPtsA').textContent = base.scores.A;
   $('espPtsB').textContent = base.scores.B;
-  // Caixinha TENTO do público: valor da mão + bolinhas (A no preto, B no vermelho)
-  $('espTentoValor').textContent = base.bet.value;
-  bolinhasTento($('espTentoVazasA'), $('espTentoVazasB'), base.trickWinners, 'A');
+  // Barra de PLACAR do público: valor da mão + vazas ("N - N") e
+  // pontinhos no centro (A à esquerda, B à direita)
+  $('espPlacarTento').textContent = base.bet.value;
+  placarVazas($('espPlacarVazaPts'), $('espPlacarVazaDots'), base.trickWinners, 'A');
   // (Sem linhas de texto no topo do espectador também: "Mão X • …", a
   // barra da partida e a linha de evento/status saíram — o público vê
-  // a mesa, a caixinha TENTO, o anel e a contagem vermelha.)
+  // a mesa, a barra de placar, o anel e a contagem vermelha.)
 
   // Vira (só paulista)
   const vb = $('espViraBox');
@@ -6849,7 +6874,7 @@ function renderEspectador(){
     centro.appendChild(slot);
   }
 
-  // (As vazas do público moram na caixinha TENTO dele — bolinhasTento, acima.)
+  // (As vazas do público moram na barra de PLACAR dele — placarVazas, acima.)
 
   atualizarTimerEsp();
 }
