@@ -1132,32 +1132,40 @@
      2026-12-13): a barra larga do topo SAIU (o Loy achou que ela
      diminuía a tela de jogo) e o placar voltou a ser a caixinha
      compacta do canto direito (ver .placarBox) — o 🔄 Atualizar
-     volta a morar EMBAIXO dela, como antes da barra: um
-     BOTÃOZINHO SÓ DE ÍCONE (34×34, só o símbolo 🔄, sem a
-     palavra — pedido do Loy), encostado na direita: a válvula
-     de escape de tela travada ou antiga (o handler é o de
-     sempre, por id). A pílula de online segue onde sempre
-     morou — na faixa invisível acima da tela (bottom:100%), à
-     direita, ACIMA da caixinha.
+     mora EMBAIXO dela, como antes da barra: um BOTÃO SÓ DE ÍCONE
+     (só o símbolo 🔄, sem a palavra — pedido do Loy), encostado
+     na direita: a válvula de escape de tela travada ou antiga
+     (o handler é o de sempre, por id). A pílula de online segue
+     onde sempre morou — na faixa invisível acima da tela
+     (bottom:100%), à direita, ACIMA da caixinha.
+     DOBRO DE TAMANHO (pedido do Loy, 2026-12-14, testando o
+     giro manual): o botão cresceu de 34×34 pra 68×68, no MESMO
+     lugar e com o MESMO ícone (a fonte do símbolo acompanha:
+     16→30px) — vale pros dois modos, paisagem de verdade e
+     giro manual.
      GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo):
      CAIXINHA: x = vw−148..vw−8, y = 6..~59 (140px de largura,
-     ~53px de altura); ATUALIZAR: x = vw−42..vw−8, y = 66..100 —
-     o bloco do jogador da direita (mesa de volta à geometria
-     antiga) só começa em y ≈ 108+ no pior caso (da-vez, 740×360)
-     e a plaquinha do nome dele termina bem à esquerda do botão.
-     Higiene de toque: o invólucro é transparente; só o botãozinho
-     recebe — a área de toque é EXATAMENTE o botão visível. */
+     ~53px de altura); ATUALIZAR: x = vw−76..vw−8, y = 66..134 —
+     NÃO encosta na caixinha (folga de ~7px entre o fundo dela e
+     o topo do botão) e NÃO cobre o jogador da direita: nos
+     modelos 915×412, 890×400 e 740×360 o avatar dele termina
+     sempre ≥18px antes do botão começar e a plaquinha do nome
+     dele só aparece em y ≈ 159+, abaixo do botão (que acaba
+     em 134). Higiene de toque: o invólucro é transparente; só
+     o botão recebe — a área de toque é EXATAMENTE o botão
+     visível. */
   #encerrarTopo {
-    position:absolute; top:66px; right:8px; z-index:70; width:34px;
+    position:absolute; top:66px; right:8px; z-index:70; width:68px;
     pointer-events:none;
   }
-  /* O BOTÃOZINHO DO ATUALIZAR: quadradinho arredondado discreto,
-     SÓ o símbolo 🔄 (a palavra "Atualizar" saiu — pedido do Loy). */
+  /* O BOTÃO DO ATUALIZAR: quadrado arredondado SÓ com o símbolo
+     🔄 (a palavra "Atualizar" saiu — pedido do Loy), no DOBRO do
+     tamanho original desde 2026-12-14. */
   #btnAtualizar {
     pointer-events:auto; display:flex; align-items:center; justify-content:center;
-    width:34px; height:34px; min-height:34px; padding:0; border:none; border-radius:10px;
+    width:68px; height:68px; min-height:68px; padding:0; border:none; border-radius:16px;
     background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
-    color:#fff; font-family:inherit; font-size:16px; line-height:1;
+    color:#fff; font-family:inherit; font-size:30px; line-height:1;
     cursor:pointer;
   }
   #btnAtualizar:active { background: rgba(0,0,0,.78); }
@@ -1686,13 +1694,25 @@
      e a caixa cobre a tela inteira, com o "topo" do jogo ao longo
      da lateral direita do aparelho (a pessoa vira o celular com o
      topo pra esquerda e lê certo). O fundo repete o do body na área
-     de jogo (verde padrão; na mesa, a foto com véu .82). */
+     de jogo (verde padrão; na mesa, a foto com véu .82).
+     AJUSTE DE ENCAIXE (teste do Loy, 2026-12-14: "funcionou
+     perfeitamente, porém a tela engoliu alguns detalhes"): com a
+     caixa colada nas bordas, o SAIR do canto cortava, a plaquinha
+     do jogador da direita cortava e a caixinha de placar ficava
+     encostada na borda. Agora a caixa entra com ESCALA .96 em
+     volta do centro (left:98vw; top:2vh; rotate(90deg)
+     scale(.96), origem no canto): sobra uma margem de 2% de cada
+     lado (~18px nas pontas da vista, ~8px em cima/embaixo no
+     aparelho dele) e TUDO da vista girada aparece inteiro, na
+     mesma proporção — é só ajuste de tamanho: o layout de dentro
+     não muda (a geometria segue calculada na janela efetiva
+     cheia, e os testes de toque usam retângulos pós-transform). */
   #giroWrap { display:contents; }
   body.giroManual { overflow:hidden; }
   body.giroManual #giroWrap {
-    display:block; position:fixed; left:100vw; top:0;
+    display:block; position:fixed; left:98vw; top:2vh;
     width:100vh; height:100vw;
-    transform-origin:0 0; transform: rotate(90deg);
+    transform-origin:0 0; transform: rotate(90deg) scale(.96);
     overflow:hidden; z-index:600;
     background: #0b3d24;
     background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
@@ -1712,9 +1732,13 @@
   body.giroManual #telaCodigo, body.giroManual #telaFila, body.giroManual #fimJogo {
     max-height:100%; overflow-y:auto;
   }
-  /* SAÍDA discreta do modo manual: pílula pequena no canto inferior
-     direito da vista girada (abaixo da barra de ações, que ancora a
-     18px da base). Só existe visível dentro do modo manual. */
+  /* PÍLULA DO CANTO da vista girada (canto inferior direito, abaixo
+     da barra de ações, que ancora a 18px da base): a pílula, o
+     lugar, o estilo e a FUNÇÃO são os da primeira versão do giro
+     (sair do modo manual, voltando ao véu) — a ÚNICA mudança é o
+     texto, encurtado a pedido do Loy (2026-12-14): em vez de
+     "sair do giro" por extenso, diz só "🔄 GIRAR TELA". Só
+     aparece dentro do modo manual. */
   #btnSairGiro {
     display:none; position:absolute; right:6px; bottom:3px; z-index:900;
     padding:4px 9px; font-size:11px; font-weight:800; border-radius:999px;
@@ -2293,9 +2317,10 @@
     <div class="placarBoxTento">Tento: <span id="placarTento">1</span></div>
   </div>
   <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar mora SÓ
-       o botãozinho 🔄 Atualizar — SÓ O ÍCONE, sem a palavra
-       (pedido do Loy, 2026-12-13): a válvula de escape de tela
-       travada ou antiga (o id e o handler são os de sempre).
+       o 🔄 Atualizar — SÓ O ÍCONE, sem a palavra (pedido do Loy,
+       2026-12-13; DOBROU de tamanho em 2026-12-14, também a pedido
+       dele: 68×68): a válvula de escape de tela travada ou antiga
+       (o id e o handler são os de sempre).
        (O 🏁 SAIR mora no canto superior ESQUERDO, redondo e com
        nome, no topo da #lateralJogo.)
        O invólucro é transparente pro toque; só o botão recebe. -->
@@ -8558,9 +8583,10 @@ renderPerfilPreview();
      atualizarAvisoVirar): sem giro duplo — e a PREFERÊNCIA fica,
      pra próxima vez em pé entrar direto de novo.
    - Preferência no localStorage (GIRO_LS): '1' = entrou no giro →
-     da próxima vez, em pé na área de jogo, entra direto (a saída
-     discreta continua lá); '0' = saiu pelo "↩ sair do giro" →
-     volta a ver o véu com o botão. */
+     da próxima vez, em pé na área de jogo, entra direto (a pílula
+     "🔄 GIRAR TELA" continua no canto, pra sair quando quiser);
+     '0' = saiu pela pílula do canto → volta a ver o véu com o
+     botão. */
 function giroPref(){ try { return localStorage.getItem(GIRO_LS); } catch(e){ return null; } }
 function giroSalvar(v){ try { localStorage.setItem(GIRO_LS, v); } catch(e){} }
 /* Avalia uma condição de mídia simples ("(orientation: landscape)
@@ -8679,10 +8705,16 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
     const el = $(id);
     if (el) wrap.appendChild(el);
   }
+  /* A pílula do canto da vista girada: a MESMA pílula, no MESMO
+     canto, com o MESMO estilo e a MESMA função da primeira
+     versão (sair do modo manual, voltando ao véu) — a única
+     mudança é o texto, encurtado a pedido do Loy (2026-12-14):
+     em vez de "sair do giro" por extenso, diz só "🔄 GIRAR
+     TELA". */
   const sair = document.createElement('button');
   sair.id = 'btnSairGiro';
   sair.type = 'button';
-  sair.textContent = '↩ sair do giro';
+  sair.textContent = '🔄 GIRAR TELA';
   sair.addEventListener('click', sairGiroManual);
   wrap.appendChild(sair);
   const btn = $('btnGirarTela');
