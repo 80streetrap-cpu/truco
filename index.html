@@ -565,9 +565,17 @@
      barrinha encolheu (178→150px de largura, fontes e bolinhas um
      degrau menores, ~44px de altura no total) e encostou mais no
      topo (top 10→5px, right 10→8px). Vale pro jogo e pro espectador
-     (a classe é a mesma). O SAIR acompanha: ver #encerrarTopo. */
+     (a classe é a mesma). O SAIR acompanhava: ver #encerrarTopo.
+     TENTO MAIS ESTREITO (pedido do Loy, 2026-12-13): "encolhe um
+     pouco o botão tento, a altura a mesma, encolhe os lados" — a
+     largura caiu 150→132px e a ALTURA ficou EXATAMENTE a mesma
+     (as fontes, as bolinhas e os respiros internos não mudaram;
+     o nome de cada lado é curto — NÓS/ELES no jogo — e segue
+     cabendo sem apertar nem quebrar linha). A pílula de online
+     continua alinhada na MESMA borda direita (right:8px, como a
+     caixinha) — nada muda nela. */
   .tentoBox {
-    position:absolute; top:5px; right:8px; z-index:40; width:150px;
+    position:absolute; top:5px; right:8px; z-index:40; width:132px;
     border-radius:9px; overflow:hidden; border:2px solid #d8c690;
     box-shadow: 0 4px 12px rgba(0,0,0,.45); font-weight:800; color:#fff;
   }
@@ -757,24 +765,28 @@
      A regra que punha topo/baixo em LINHA (nome do lado da foto)
      ACABOU; vale a .cabeca base (flex-direction:column). */
   .jogador.pos-topo .mini, .jogador.pos-baixo .mini { margin-top:0; }
-  /* LEQUE ATRÁS DO BLOCO E MAIOR (pedido do Loy, 2026-12-13, modelo
-     do print do Clube): as cartas de costas dos OUTROS jogadores
-     ficam ATRÁS da foto+nome — z-order dentro do .jogador (que já é
-     contexto de empilhamento): .mini com z-index 1, .cabeca com
-     z-index 2 — e o leque virou absoluto nos assentos do topo e das
+  /* LEQUE ATRÁS DO BLOCO — HOJE SÓ NO ESPECTADOR (pedido do Loy,
+     2026-12-13): "tira as cartas de trás do nome dos outros
+     jogadores, deixa só a foto e o nome sem as cartas". Na tela
+     do JOGADOR os blocos dos outros (parceiro e adversários) são
+     SÓ foto + nome — o renderJogo nem cria mais o .mini deles.
+     No ESPECTADOR o leque segue como sempre (é assim que o
+     público vê QUANTAS cartas cada um tem): as cartas de costas
+     ficam ATRÁS da foto+nome — z-order dentro do .jogador (que já
+     é contexto de empilhamento): .mini com z-index 1, .cabeca com
+     z-index 2 — e o leque é absoluto nos assentos do topo e das
      laterais: no topo ele espia pela DIREITA do avatar; nas
      laterais, por CIMA do avatar, encostado na borda da mesa.
-     O tamanho cresceu junto (ver as regras de tamanho do leque:
-     .06→.085 da referência). O assento de BAIXO não entra aqui: no
-     jogo ele é o MEU bloco (sem leque) e no espectador o leque dele
+     O tamanho é o da rodada de 2026-12-13 (.085 da referência).
+     O assento de BAIXO do espectador não entra aqui: o leque dele
      segue no fluxo, pendurado sob a mesa, como sempre. */
   #mesa .jogador .cabeca, #espMesa .jogador .cabeca { position:relative; z-index:2; }
-  #mesa .jogador.pos-topo .mini, #espMesa .jogador.pos-topo .mini,
-  #mesa .jogador.pos-esq .mini, #espMesa .jogador.pos-esq .mini,
-  #mesa .jogador.pos-dir .mini, #espMesa .jogador.pos-dir .mini { position:absolute; z-index:1; margin-top:0; }
-  #mesa .jogador.pos-topo .mini, #espMesa .jogador.pos-topo .mini { top:-2px; left:56%; }
-  #mesa .jogador.pos-esq .mini, #espMesa .jogador.pos-esq .mini { top:-12px; left:42%; }
-  #mesa .jogador.pos-dir .mini, #espMesa .jogador.pos-dir .mini { top:-12px; right:42%; }
+  #espMesa .jogador.pos-topo .mini,
+  #espMesa .jogador.pos-esq .mini,
+  #espMesa .jogador.pos-dir .mini { position:absolute; z-index:1; margin-top:0; }
+  #espMesa .jogador.pos-topo .mini { top:-2px; left:56%; }
+  #espMesa .jogador.pos-esq .mini { top:-12px; left:42%; }
+  #espMesa .jogador.pos-dir .mini { top:-12px; right:42%; }
   /* Área da vaza: NÃO é mais uma fileira no meio — cada carta jogada fica
      NA FRENTE de quem jogou (pedido do Loy: "a carta ficar na frente do
      nome de cada pessoa que jogou — não na mesma linha"), em volta do
@@ -826,16 +838,26 @@
      brancas/neutras (sem amarelo) e o leque sobreposto da mão.
      A carta preenche o slot; as fontes acompanham a largura.
      SEM PONTILHADO (pedido do Loy, 2026-12-12): o espaço vazio não
-     desenha NADA — a carta jogada aparece direto sobre o tampo. */
-  .slot { position:absolute; width: calc(var(--tampoW) * .14); height: calc(var(--tampoW) * .203); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
-  #espCentro .slot { width: calc(var(--tampoWEsp) * .14); height: calc(var(--tampoWEsp) * .203); border-radius: 1px; }
+     desenha NADA — a carta jogada aparece direto sobre o tampo.
+     CARTAS JOGADAS +10% (pedido do Loy, 2026-12-13): "aumenta 10%
+     o tamanho das cartas da mesa" — SÓ as jogadas cresceram:
+     .14→.154 de largura e .203→.223 de altura (a proporção ~0,69
+     segue: .154/0,69 ≈ .223), com as fontes internas (.v/.n/.big)
+     crescendo junto na mesma escala. Mão, monte, vira e leques
+     NÃO mudaram. Geometria conferida nos modelos: os 4 slots
+     seguem sem se encostar (folgas ≥ 30px entre vizinhos no
+     915×412) e o slot de baixo mantém ~10px pro monte (2px no
+     740×360, o padrão mínimo da casa); a vira segue só encostando
+     no cantinho do slot esquerdo no 4P paulista, como já era. */
+  .slot { position:absolute; width: calc(var(--tampoW) * .154); height: calc(var(--tampoW) * .223); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
+  #espCentro .slot { width: calc(var(--tampoWEsp) * .154); height: calc(var(--tampoWEsp) * .223); border-radius: 1px; }
   .slot .carta { width: 100%; height: 100%; }
-  #centro .carta .v { font-size: calc(var(--tampoW) * .052); top: calc(var(--tampoW) * .009); left: calc(var(--tampoW) * .013); }
-  #centro .carta .n { font-size: calc(var(--tampoW) * .04); top: calc(var(--tampoW) * .059); left: calc(var(--tampoW) * .013); }
-  #centro .carta .big { font-size: calc(var(--tampoW) * .086); right: calc(var(--tampoW) * .012); }
-  #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .052); top: calc(var(--tampoWEsp) * .009); left: calc(var(--tampoWEsp) * .013); }
-  #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .04); top: calc(var(--tampoWEsp) * .059); left: calc(var(--tampoWEsp) * .013); }
-  #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .086); right: calc(var(--tampoWEsp) * .012); }
+  #centro .carta .v { font-size: calc(var(--tampoW) * .057); top: calc(var(--tampoW) * .010); left: calc(var(--tampoW) * .014); }
+  #centro .carta .n { font-size: calc(var(--tampoW) * .044); top: calc(var(--tampoW) * .065); left: calc(var(--tampoW) * .014); }
+  #centro .carta .big { font-size: calc(var(--tampoW) * .095); right: calc(var(--tampoW) * .013); }
+  #espCentro .carta .v { font-size: calc(var(--tampoWEsp) * .057); top: calc(var(--tampoWEsp) * .010); left: calc(var(--tampoWEsp) * .014); }
+  #espCentro .carta .n { font-size: calc(var(--tampoWEsp) * .044); top: calc(var(--tampoWEsp) * .065); left: calc(var(--tampoWEsp) * .014); }
+  #espCentro .carta .big { font-size: calc(var(--tampoWEsp) * .095); right: calc(var(--tampoWEsp) * .013); }
   /* Posições DENTRO do #centro (a caixa do losango interno): os % são
      calculados pra o centro da carta cair nas coordenadas do tampo da
      foto — baixo (50%,63,6%), topo (50%,25,9%), esq (31%,44,7%),
@@ -894,15 +916,15 @@
     border: 2px solid #f5f5f0;
   }
   .carta.mini { width: 24px; height: 34px; border-radius: 1px; border-width: 2px; }
-  /* Leque de versos dos outros jogadores: amarrado à mesa. Foi 6% de
-     largura no sistema antigo (2026-12-12) e cresceu pra 8,5% em
-     2026-12-13 (pedido do Loy: leque MAIOR, atrás do bloco do
-     jogador — posicionamento no bloco "LEQUE ATRÁS DO BLOCO" junto
-     das posições dos assentos). Altura na proporção CLÁSSICA
+  /* Leque de versos — SÓ DO ESPECTADOR (na tela do jogador os
+     leques saíram em 2026-12-13, ver o bloco "LEQUE ATRÁS DO
+     BLOCO"): amarrado à mesa do público. Foi 6% de largura no
+     sistema antigo (2026-12-12) e cresceu pra 8,5% em 2026-12-13
+     (pedido do Loy: leque MAIOR, atrás do bloco do jogador —
+     posicionamento no bloco "LEQUE ATRÁS DO BLOCO" junto das
+     posições dos assentos). Altura na proporção CLÁSSICA
      ~0,69: .085/0,69 ≈ .123. */
-  #mesa .jogador .mini .carta { width: calc(var(--tampoW) * .085); height: calc(var(--tampoW) * .123); border-radius: 1px; }
   #espMesa .jogador .mini .carta { width: calc(var(--tampoWEsp) * .085); height: calc(var(--tampoWEsp) * .123); border-radius: 1px; }
-  #mesa .jogador .mini, #espMesa .jogador .mini { min-height: calc(var(--tampoW) * .09); }
   #espMesa .jogador .mini { min-height: calc(var(--tampoWEsp) * .09); }
   .carta.coberta { transform: rotate(180deg); }
   /* Minha mão amarrada à mesa: cada carta = 17% da largura de
@@ -1080,60 +1102,86 @@
   #fimJogo .trofeu { font-size: 64px; }
   .pequeno { font-size: 13px; opacity:.8; }
   button.btnDiscreto { padding: 9px 10px; font-size: 13.5px; opacity: .85; }
-  /* COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13): o
-     🏁 SAIR virou BARRINHA ("o de sair do jogo pode ser uma
-     barrinha também") e a coluna do canto superior direito virou
-     UMA pilha uniforme de barrinhas finas e DISCRETAS —
-     "não quero nada exagerado pra não poluir a tela": SAIR ·
-     🔄 Atualizar, com 70px de largura, 26px de altura e 5px de
-     respiro, no estilo quieto
-     da .barraDir (fundo escuro discreto, anel fininho, letra
-     pequena) — utilidade de canto de tela, sem disputar com a
-     mesa. (A barrinha 🤫 Sinais morou no meio da pilha por um dia:
-     em 2026-12-13 o Loy mandou os sinais pro botão DAR SINAL da
-     lateral ESQUERDA — ver #lateralJogo.) Histórico do SAIR: ele já foi botão redondo de 56px
-     com a palavra SAIR embaixo (a palavra sumiu como elemento:
-     agora o 🏁 e o SAIR moram NA barrinha, numa linha só), já
-     morou no canto esquerdo e voltou pra cá; a âncora é a de
-     sempre — top:54 (a Tento, menor, termina em ~49px: 5px de
-     respiro) e right:8, alinhada à borda direita da Tento.
-     GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo;
-     pilha x = vw−78..vw−8, y = 54..111 — SAIR + Atualizar,
-     iguais no 2P e no 4P):
-     - Tento (fundo ~49) → 5px de respiro até a 1ª barrinha;
-       pílula de online mora ACIMA da tela (bottom:100%), fora
-       da pilha.
-     - Bloco do jogador da DIREITA (pendurado da mesa): o
-       elemento visível que mais avança é o ANEL da vez (64px,
-       centrado no avatar) — borda direita do anel em ~821
-       (915×412), ~798 (890×400) e ~658 (740×360), contra a
-       borda esquerda da pilha em 837 / 812 / 662: folga de
-       16 / 14 / 4px. O LEQUE termina em ~796 / ~773 / ~634
-       (folga ≥ 28px) e a caixinha do nome só começa em
-       y ≈ 183 / 178 / 163 — a pilha acaba em y=111.
-     - Barra de ações (canto inferior direito): no pior caso
-       (2 fileiras) o topo dela fica em ~290 / ~286 / ~256 —
-       a pilha termina em 111, folga de mais de 140px.
-     Higiene de toque: o invólucro é transparente; só as
-     barrinhas recebem — a área de toque é EXATAMENTE a
-     barrinha visível, nada de caixa invisível comendo toque
-     da mesa ou do jogador da direita. */
+  /* BARRINHAS DA DIREITA (pedido do Loy, 2026-12-13): o 🏁 SAIR
+     virou BARRINHA ("o de sair do jogo pode ser uma barrinha
+     também") no estilo quieto da .barraDir (fundo escuro discreto,
+     anel fininho, letra pequena) — "não quero nada exagerado pra
+     não poluir a tela". Na MESMA noite o Loy separou as duas:
+     "aumenta o botão atualizar e coloca o sair maior um pouco e
+     na quina direita de baixo" —
+     1) 🔄 ATUALIZAR fica ONDE ESTAVA: na coluna do canto superior
+        direito, logo embaixo da caixinha do Tento (este
+        #encerrarTopo, que agora guarda SÓ ele);
+     2) 🏁 SAIR desceu SOZINHO pra QUINA INFERIOR DIREITA
+        (#sairBaixo), acima da barra de ações.
+     As duas barrinhas cresceram "um pouco": 70×26 → 84×32px.
+     (A barrinha 🤫 Sinais morou nesta coluna por um dia: em
+     2026-12-13 o Loy mandou os sinais pro botão DAR SINAL da
+     lateral ESQUERDA — ver #lateralJogo.) Histórico do SAIR: ele
+     já foi botão redondo de 56px com a palavra SAIR embaixo (a
+     palavra sumiu como elemento: o 🏁 e o SAIR moram NA
+     barrinha, numa linha só) e já morou no canto esquerdo e no
+     topo direito antes de descer pra quina de baixo.
+     GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo):
+     - ATUALIZAR (topo): x = vw−92..vw−8, y = 54..86 — Tento
+       (fundo ~49) → 5px de respiro; a pílula de online mora
+       ACIMA da tela (bottom:100%), fora da coluna. O anel da vez
+       do jogador da direita (o que mais avança no topo) só
+       começa em y ≈ 108+ em qualquer modelo — a barrinha acaba
+       em 86, sem encostar; a caixinha do nome dele começa em
+       y ≈ 163+.
+     - SAIR (quina inferior direita): x = vw−92..vw−8, ancorado
+       em bottom:120px — a âncora é RELATIVA ao fundo da
+       #telaJogo, igual à da barra de ações (bottom:6px), então a
+       folga entre os dois é ESTRUTURAL: no pior caso da barra
+       (2 fileiras = 110px: Aceitar + Correr-foto numa, Aumentar
+       na outra) o topo dela fica 4px abaixo da base do SAIR em
+       qualquer altura de tela (915×412: SAIR y 233..265, barra
+       desde ~269; 890×400: 221..253 × ~257; 915×345: 166..198 ×
+       ~202). Nas telas ≤840px os botões de ação encolhem (pior
+       caso 98px) e a âncora acompanha: bottom:108px (740×360:
+       SAIR y 193..225, barra desde ~229 — mesmos 4px).
+     - SAIR × bloco do jogador da DIREITA: a caixinha do nome
+       dele termina em y ≈ 206 no pior caso (ele na vez, bloco
+       crescido) — o SAIR começa em 233 (915×412) / 221 (890×400)
+       / 193 (740×360, nome até ~187): folga ≥ 6px sempre; no
+       915×345 a folga vertical some, mas aí quem salva é o X: a
+       plaquinha do nome (máx. 90px, centrada no bloco) termina
+       em x ≈ 822 e o SAIR começa em 823.
+     - SAIR × fileira da mão: a mão centra na zona livre e a
+       carta da direita fica em x ≤ ~659 — o SAIR mora em
+       x ≥ 823 (915) / 798 (890) / 648 (740, onde a mão vai até
+       ~565). Cartas JOGADAS: o slot da direita termina em
+       x ≈ 610. Nada encosta em nada.
+     Higiene de toque: os invólucros são transparentes; só as
+     barrinhas recebem — a área de toque é EXATAMENTE a barrinha
+     visível, nada de caixa invisível comendo toque da mesa, da
+     mão ou dos botões de ação. */
   #encerrarTopo {
-    position:absolute; top:54px; right:8px; z-index:70; width:70px;
+    position:absolute; top:54px; right:8px; z-index:70; width:84px;
     display:flex; flex-direction:column; gap:5px;
     pointer-events:none;
   }
-  /* A BARRINHA: pílula fina e discreta, igual pras três (SAIR,
-     Sinais, Atualizar): emoji pequeno + texto numa linha só. */
+  /* SAIR SOZINHO NA QUINA INFERIOR DIREITA: mesma barrinha
+     (.barraDir), acima da barra de ações — a âncora bottom:120px
+     é a reserva do pior caso da barra (6 de base + 110 das duas
+     fileiras + folga); na paisagem ≤840px a reserva encolhe
+     junto (ver a media query da barra de ações). */
+  #sairBaixo {
+    position:absolute; right:8px; bottom:120px; z-index:70; width:84px;
+    pointer-events:none;
+  }
+  /* A BARRINHA: pílula fina e discreta, igual pras duas (SAIR e
+     Atualizar): emoji pequeno + texto numa linha só. */
   .barraDir {
     pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:4px;
-    width:100%; height:26px; min-height:26px; padding:0 3px; border:none; border-radius:999px;
+    width:100%; height:32px; min-height:32px; padding:0 3px; border:none; border-radius:999px;
     background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
-    color:#fff; font-family:inherit; font-size:10.5px; font-weight:700; letter-spacing:.3px;
+    color:#fff; font-family:inherit; font-size:11px; font-weight:700; letter-spacing:.3px;
     white-space:nowrap; cursor:pointer;
   }
   .barraDir:active { background: rgba(0,0,0,.78); }
-  .barraDir .be { font-size:12px; line-height:1; }
+  .barraDir .be { font-size:13px; line-height:1; }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -1438,7 +1486,7 @@
     white-space:nowrap; cursor:pointer;
   }
   #lateralJogo button.barraEsq:active { background: rgba(0,0,0,.78); }
-  /* Cada posição da coluna (botões soltos + a fileira Som/Volume)
+  /* Cada posição da coluna (botões soltos + a pilha Som/Volume)
      cresce por igual até o teto — é o flex que preenche a altura;
      o piso de cada botão é o próprio conteúdo (min-height auto),
      então ninguém encolhe a ponto de cortar o emoji. */
@@ -1478,22 +1526,21 @@
      pontinho; mora no fim do cartão de assentos da espera. */
   #btnVozEspera { width: 100%; margin-top: 8px; }
   #btnVozCancela { background: rgba(140,16,16,.7); }
-  /* SOM + VOLUME LADO A LADO no fim da coluna do jogo (pedido do
-     Loy, 2026-12-13): os dois botões saem da pilha vertical e viram
-     UMA fileira horizontal — cada um mantém o rosto de sempre
-     (ícone com o rotulozinho embaixo), e a coluna fica UMA posição
-     mais baixa no total, o que ajuda nas telas baixas. O contêiner
-     é transparente pro toque (só os botões recebem), igual ao
-     resto da coluna. Na rodada da coluna de altura cheia
-     (2026-12-13) a fileira acompanhou a largura nova dos botões:
-     132px (2 × 64px + gap de 4), avançando até x≈138px no canto
-     inferior esquerdo — região de feltro livre: a fileira da mão
-     é centrada no espaço livre e começa bem à direita disso
-     (~415px na tela do Loy), e a perna da mesa também. Como
-     posição da coluna, a fileira tem o mesmo flex das outras
-     (cresce junto, teto de 60px — ver a regra #lateralJogo). */
-  #vozLinha { display: flex; gap: 4px; width: 132px; pointer-events: none; }
-  #vozLinha button { flex: 1 1 0; width: auto; }
+  /* SOM SOBRE O VOLUME no fim da coluna do jogo (pedido do Loy,
+     2026-12-13): "coloca o auto falante encima do volume bem na
+     lateral" — os dois botões, que viveram um dia LADO A LADO numa
+     fileira horizontal de 132px, voltam a EMPILHAR na vertical,
+     colados na borda esquerda: 🔊 Som EM CIMA, 🎚️ Volume LOGO
+     ABAIXO, cada um com o rosto e o tamanho de sempre (64px de
+     largura, ícone com o rotulozinho embaixo). A pilha tem ~98px
+     de altura no canto inferior esquerdo (x 6..70): feltro livre
+     — o bloco do jogador da esquerda termina bem acima dela
+     (fundo ~234 no 915×412) e a fileira da mão começa bem à
+     direita (~179). O contêiner é transparente pro toque (só os
+     botões recebem), igual ao resto da coluna. A SALA DE ESPERA
+     NÃO muda: lá os gêmeos seguem lado a lado (#espVozLinha). */
+  #vozLinha { display: flex; flex-direction: column; gap: 4px; width: 64px; pointer-events: none; }
+  #vozLinha button { flex: 0 0 auto; width: 64px; }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
      Volume LADO A LADO — a linha tem a mesma altura de quando era
@@ -1504,17 +1551,18 @@
   /* Painelzinho do volume: slider horizontal + a porcentagem, no
      mesmo padrão visual do painel de sinais (fundo escuro, borda
      dourada). COLADO NOS BOTÕES DE VOZ (pedido do Loy, 2026-12-13):
-     no JOGO ele encosta na fileira Som/Volume — com os dois LADO A
-     LADO e os botões maiores da coluna de altura cheia a fileira
-     vai até x≈138px, então o painel abre em left:144px, bottom:8px
-     (os painéis de ZOAR/SINAL moram na faixa do topo-esquerdo —
-     ver #zoaPainel/#sinalPainel);
+     no JOGO ele encosta na pilha Som/Volume — com os dois
+     EMPILHADOS na lateral (a pilha vai até x≈70px), o painel abre
+     em left:76px, bottom:8px, pro lado direito, sobre o feltro do
+     canto inferior esquerdo: não cobre os botões ZOAR/DAR SINAL
+     (moram na parte de cima-meio da coluna) nem o bloco do
+     jogador da esquerda (termina bem acima da faixa do painel);
      na ESPERA ele abre LOGO ACIMA da linha 🔊/🎚️, ancorado nela
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
   .volumePainel {
-    position: fixed; left: 144px; bottom: 8px; z-index: 85;
+    position: fixed; left: 76px; bottom: 8px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -1547,10 +1595,10 @@
   #jogoGrid { display:block; }
 
   /* Paisagem: mesa dominando a tela, mão embaixo dela, barrinha
-     TENTO no canto superior direito com o 🏁 Encerrar (SAIR) logo
-     embaixo dela; botões de ação no canto inferior direito,
-     alinhados à fileira da mão; botões ZOAR / DAR SINAL e a voz
-     na lateral esquerda — nada sobre nada. */
+     TENTO no canto superior direito com o 🔄 Atualizar logo
+     embaixo dela; 🏁 SAIR na quina inferior direita, acima dos
+     botões de ação (alinhados à fileira da mão); botões ZOAR /
+     DAR SINAL e a voz na lateral esquerda — nada sobre nada. */
   @media (orientation: landscape) {
     #telaJogo { max-width:none; padding: 4px 8px 6px 58px; }
     #telaEspectador { max-width:none; padding: 4px 8px 6px; }
@@ -1732,7 +1780,7 @@
   /* Paisagem BAIXA (≤404px de altura — os ~345px do Chrome com a
      barra de endereço visível e as telas de ~400px): a coluna
      aperta um fio (emoji 24→19px, padding e gap menores) pra
-     fileira Som/Volume continuar cabendo inteira com folga, sem
+     pilha Som/Volume continuar cabendo inteira com folga, sem
      rolar. (As barrinhas ZOAR/DAR SINAL são fixas de 26px e não
      entram nesse aperto.)
      O corte em 404px é a conta exata: acima dele o desenho cheio
@@ -1759,6 +1807,9 @@
   @media (orientation: landscape) and (max-width: 840px) {
     #maoLinha { padding-right: 0; }
     #acoesBar { bottom: 6px; }
+    /* A reserva do SAIR (quina inferior direita) encolhe junto
+       com o pior caso da barra nesta faixa: 6 + 98 + 4 = 108px. */
+    #sairBaixo { bottom: 108px; }
     #acoes button { min-width: 92px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
     #acoes .btn-truco { font-size: 16px; }
     #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
@@ -1952,27 +2003,22 @@
       <div class="tentoLado eles"><div class="tNome">ELES</div><div class="tPts" id="ptsEles">0</div><div class="tentoVazas" id="tentoVazasEles"></div></div>
     </div>
   </div>
-  <!-- COLUNA DIREITA DE BARRINHAS (pedido do Loy, 2026-12-13):
-       barrinhas FINAS e discretas empilhadas no canto superior
-       direito, logo abaixo da caixinha do Tento, TODAS no mesmo
-       estilo (.barraDir — ver o CSS do #encerrarTopo); nada de
-       exagerado, pra não poluir a tela:
-       1) 🏁 SAIR — era o botão redondo com a palavra escrita
-          embaixo; virou barrinha (palavras dele: "o de sair do
-          jogo pode ser uma barrinha também"). Abre o MESMO modal
-          de confirmação de sempre (fiação junto do
-          encerrarPartida; o id e o handler são os mesmos).
-       2) 🔄 Atualizar — a válvula de escape de tela travada ou
-          antiga MORAVA na lateral do lobby; o Loy mandou pra cá
-          ("coloca o botão de atualizar a tela embaixo dele, não
-          na tela inicial"). Vale em mesa de 2 e de 4.
-       (A barrinha 🤫 Sinais morou entre os dois por um dia: em
-       2026-12-13 o Loy mandou os sinais pro botão DAR SINAL da
-       lateral ESQUERDA — ver #lateralJogo/#sinalPainel.)
-       O invólucro é transparente pro toque; só as barrinhas
-       recebem. -->
+  <!-- COLUNA DO TOPO DIREITO (pedido do Loy, 2026-12-13): embaixo
+       da caixinha do Tento mora SÓ a barrinha 🔄 Atualizar, no
+       estilo quieto .barraDir (ver o CSS do #encerrarTopo); nada
+       de exagerado, pra não poluir a tela:
+       🔄 Atualizar — a válvula de escape de tela travada ou
+       antiga MORAVA na lateral do lobby; o Loy mandou pro jogo
+       ("coloca o botão de atualizar a tela embaixo dele, não na
+       tela inicial") e depois mandou AUMENTAR um pouco a
+       barrinha, que FICA aqui no topo. Vale em mesa de 2 e de 4.
+       (O 🏁 SAIR, que morava junto nesta coluna, desceu sozinho
+       pra quina inferior direita — ver o #sairBaixo, logo depois
+       da barra de ações. E a barrinha 🤫 Sinais morou aqui por um
+       dia: o Loy mandou os sinais pro botão DAR SINAL da lateral
+       ESQUERDA — ver #lateralJogo/#sinalPainel.)
+       O invólucro é transparente pro toque; só a barrinha recebe. -->
   <div id="encerrarTopo">
-    <button type="button" id="btnEncerrarTopo" class="barraDir" aria-label="Encerrar partida"><span class="be">🏁</span><span>SAIR</span></button>
     <button type="button" id="btnAtualizar" class="barraDir"><span class="be">🔄</span><span>Atualizar</span></button>
   </div>
   <div id="jogoGrid">
@@ -2015,6 +2061,19 @@
   <div id="acoesBar">
     <div id="acoes"></div>
   </div>
+  <!-- SAIR NA QUINA INFERIOR DIREITA (pedido do Loy, 2026-12-13):
+       a barrinha 🏁 SAIR desceu SOZINHA pra quina de baixo, ACIMA
+       da barra de ações (a âncora bottom:120px é a reserva do pior
+       caso da barra — ver o CSS do #sairBaixo). Era o botão redondo
+       com a palavra escrita embaixo; virou barrinha (palavras
+       dele: "o de sair do jogo pode ser uma barrinha também") e
+       depois ganhou um pouco de tamanho. Abre o MESMO modal de
+       confirmação de sempre (fiação junto do encerrarPartida; o
+       id e o handler são os mesmos de quando ele morava no topo).
+       O invólucro é transparente pro toque; só a barrinha recebe. -->
+  <div id="sairBaixo">
+    <button type="button" id="btnEncerrarTopo" class="barraDir" aria-label="Encerrar partida"><span class="be">🏁</span><span>SAIR</span></button>
+  </div>
   <div id="maoLinha">
     <div class="jogador pos-baixo" id="jogBaixo"></div>
     <!-- (Sem botão VIRAR — pedido do Loy, 2026-12-13: a coberta é
@@ -2041,9 +2100,9 @@
       <button type="button" id="btnZoar" class="barraEsq">ZOAR</button>
       <button type="button" id="btnDarSinal" class="barraEsq" style="display:none">DAR SINAL</button>
     </div>
-    <!-- SOM + VOLUME LADO A LADO (pedido do Loy, 2026-12-13): os
-         dois fecham a coluna numa fileira horizontal (#vozLinha) —
-         🔊 Som à esquerda, 🎚️ Volume à direita, juntinhos. -->
+    <!-- SOM SOBRE O VOLUME (pedido do Loy, 2026-12-13): os dois
+         fecham a coluna EMPILHADOS na vertical (#vozLinha), bem na
+         lateral — 🔊 Som EM CIMA, 🎚️ Volume LOGO ABAIXO. -->
     <div id="vozLinha">
     <!-- VOZ AUTOMÁTICA: a conversa liga SOZINHA em mesa com 2+
          humanos (ao vivo WebRTC, com reserva em pedacinhos); este
@@ -2053,10 +2112,10 @@
          coluna, e o alto-falante não é provocação. -->
     <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
     <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): botão 🎚️
-         ao lado do alto-falante; tocar abre o #volumePainel
-         (slider) encostado na fileira. Só regula quanto ELE ouve os
-         outros — microfone e corte (🔊/🔇) não mudam. SEM data-zoa
-         de propósito, igual ao alto-falante. -->
+         EMBAIXO do alto-falante, na pilha da lateral; tocar abre o
+         #volumePainel (slider) encostado na pilha. Só regula
+         quanto ELE ouve os outros — microfone e corte (🔊/🔇) não
+         mudam. SEM data-zoa de propósito, igual ao alto-falante. -->
     <button type="button" id="btnVolume"><span class="ze">🎚️</span><span class="zt">Volume</span></button>
     </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
@@ -3245,9 +3304,9 @@ $('modalBtnSim').onclick = () => { const fn = acaoConfirmar; fecharConfirmacao()
    Qualquer jogador pode encerrar: a partida INTEIRA acaba pra todo mundo
    (inclusive no meio de um melhor de 3), com o placar daquele momento.
    Diferente de "sair da mesa", que é individual. */
-/* Fiação da barrinha 🏁 SAIR do TOPO (#btnEncerrarTopo, embaixo do
-   Tento, na coluna de barrinhas da direita): o MESMO modal de
-   confirmação e a MESMA ação de sempre. */
+/* Fiação da barrinha 🏁 SAIR da QUINA INFERIOR DIREITA
+   (#btnEncerrarTopo, no #sairBaixo, acima da barra de ações):
+   o MESMO modal de confirmação e a MESMA ação de sempre. */
 $('btnEncerrarTopo').onclick = () => {
   abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
 };
@@ -4081,7 +4140,11 @@ function renderJogo(){
     const l = document.createElement('div'); l.textContent = 'VIRA'; vb.appendChild(l);
   }
 
-  // Jogadores ao redor da mesa (posições relativas a mim) — avatar + nome + cartas em leque
+  // Jogadores ao redor da mesa (posições relativas a mim) — SÓ avatar + nome
+  // (SEM LEQUE: pedido do Loy, 2026-12-13 — "tira as cartas de trás do nome
+  // dos outros jogadores, deixa só a foto e o nome sem as cartas". A contagem
+  // de cartas dos outros simplesmente não aparece mais na tela do jogador;
+  // o leque segue existindo só na tela do ESPECTADOR.)
   const posicoes = n === 2 ? { 1: 'jogTopo' } : { 1: 'jogDir', 2: 'jogTopo', 3: 'jogEsq' };
   for (const id of ['jogTopo','jogEsq','jogDir','jogBaixo']) $(id).innerHTML = '';
   mapaAssentos = {};
@@ -4090,12 +4153,8 @@ function renderJogo(){
     const assento = (meuAssento + rel) % n;
     const box = $(posicoes[rel]); if (!box) continue;
     mapaAssentos[assento] = posicoes[rel];
-    const qtd = ((st.hands && st.hands[assento]) || []).length;
     box.innerHTML = cabecaJogador(assento);
     box.classList.toggle('da-vez', daVez.indexOf(assento) >= 0);
-    const m = document.createElement('div'); m.className = 'mini';
-    for (let i = 0; i < qtd; i++) m.appendChild(elVerso(true));
-    box.appendChild(m);
   }
   // Eu, embaixo da mesa (meu avatar também ganha o anel quando é minha vez)
   mapaAssentos[meuAssento] = 'jogBaixo';
@@ -4192,7 +4251,7 @@ function renderAcoes(){
     box.appendChild(b);
   };
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
-  // lá em cima, embaixo do Tento — fiação junto do encerrarPartida.)
+  // na quina inferior direita, acima desta barra — fiação junto do encerrarPartida.)
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, false);
     return;
