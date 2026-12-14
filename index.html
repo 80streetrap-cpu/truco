@@ -250,6 +250,12 @@
      Tela de espera própria: status, variante e o contador regressivo de
      1 minuto bem grande — zerou sem parear, entra o 🤖 Bot. */
   #filaContagem { font-size:52px; font-weight:800; color:#ffd94d; text-align:center; margin:8px 0 2px; letter-spacing:2px; text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.5); }
+  /* Botãozinho de PULAR a espera da fila (pedido do Loy, 2026-12-14):
+     quem não quer esperar o minuto inteiro chama o robô na hora.
+     Pequeno e discreto de propósito (regra dele: nada exagerado na
+     tela) — a estrela da tela da fila continua sendo o contador. */
+  #btnPularEsperaFila { display:block; margin:12px auto 0; padding:6px 16px; font-size:13px; line-height:1.3; border-radius:999px; background: rgba(255,255,255,.10); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+  #btnPularEsperaFila .pularSub { display:block; font-size:11px; font-weight:400; opacity:.75; }
   /* ===== LOBBY NOVO (redesign do Loy, 2026-12-12) =====
      Página inicial LIMPA, layout inspirado na referência que ele
      mandou (coluna lateral + centro + Competições), mas com a
@@ -1206,44 +1212,73 @@
   /* CANTO SUPERIOR DIREITO (rodada da CAIXINHA DE PLACAR,
      2026-12-13): a barra larga do topo SAIU (o Loy achou que ela
      diminuía a tela de jogo) e o placar voltou a ser a caixinha
-     compacta do canto direito (ver .placarBox) — o 🔄 Atualizar
-     mora EMBAIXO dela, como antes da barra: um BOTÃO SÓ DE ÍCONE
-     (só o símbolo 🔄, sem a palavra — pedido do Loy), encostado
-     na direita: a válvula de escape de tela travada ou antiga
+     compacta do canto direito (ver .placarBox) — o Atualizar
+     mora EMBAIXO dela, como antes da barra, encostado na
+     direita: a válvula de escape de tela travada ou antiga
      (o handler é o de sempre, por id). A pílula de online segue
      onde sempre morou — na faixa invisível acima da tela
      (bottom:100%), à direita, ACIMA da caixinha.
-     DOBRO DE TAMANHO (pedido do Loy, 2026-12-14, testando o
-     giro manual): o botão cresceu de 34×34 pra 68×68, no MESMO
-     lugar e com o MESMO ícone (a fonte do símbolo acompanha:
-     16→30px) — vale pros dois modos, paisagem de verdade e
-     giro manual.
+     BOTÕES GÊMEOS DO CANTO (decisão final do Loy, 2026-12-14,
+     refinando ao vivo no giro manual): ele já foi 34×34 só de
+     ícone, dobrou pra 68×68, e no fim o Loy pediu MENOR que
+     68, com o NOME ESCRITO DENTRO e gêmeo do GIRAR TELA que
+     mora embaixo dele no modo manual: "um botão igualzinho
+     esse de atualizar, só que escrito dentro de cada um —
+     girar tela e atualizar", "diminui ele", "tira esse
+     quadrado preto que tem em volta dele" e "só setinha de
+     verde — o botão em si igual está aí, cinza". Formato
+     final: os dois com 54×54, o MESMO cinza translúcido de
+     sempre, SEM placa/preto extra em volta (o invólucro segue
+     transparente), setinha ↻ VERDE nos dois e o nome em
+     branco dentro: ATUALIZAR (este) e GIRAR TELA (embaixo,
+     só no giro manual — ver #btnGirarTelaMesa). Na paisagem
+     de verdade só existe o ATUALIZAR, neste mesmo formato.
      GEOMETRIA CONFERIDA nos modelos (coordenadas da #telaJogo):
-     CAIXINHA: x = vw−148..vw−8, y = 6..~59 (140px de largura,
-     ~53px de altura); ATUALIZAR: x = vw−76..vw−8, y = 66..134 —
-     NÃO encosta na caixinha (folga de ~7px entre o fundo dela e
-     o topo do botão) e NÃO cobre o jogador da direita: nos
-     modelos 915×412, 890×400 e 740×360 o avatar dele termina
-     sempre ≥18px antes do botão começar e a plaquinha do nome
-     dele só aparece em y ≈ 159+, abaixo do botão (que acaba
-     em 134). Higiene de toque: o invólucro é transparente; só
-     o botão recebe — a área de toque é EXATAMENTE o botão
-     visível. */
+     CAIXINHA: x = vw−148..vw−8, y = 6..~59; ATUALIZAR:
+     x = vw−62..vw−8, y = 66..120 (folga de ~7px pra caixinha);
+     GIRAR TELA (manual): y = 126..180. O jogador da direita
+     (.pos-dir, bloco de 92px pendurado a 2px da mesa, centro
+     vertical a 47% dela, nome EMBAIXO do avatar): a plaquinha
+     do nome vai até x ≈ vw−81 no 915×412 (botões começam em
+     vw−62: folga ≥19px) e até x ≈ 727 no 800×360 (botões em
+     738+: folga ≥11px — com os antigos 68px os botões
+     começariam em 724 e ENCOSTARIAM nela: o encolhimento
+     pros 54 é o que salva esse aparelho). Na vertical, o
+     topo da plaquinha fica em y ≈ 183 (915×412 paisagem),
+     ≈ 164 (800×360 paisagem), ≈ 210 (915×412 manual, mesa
+     descida) e ≈ 191 (800×360 manual) — contra a base do
+     ATUALIZAR em 120 e a do GIRAR em 180: folgas de 11px no
+     pior caso (800×360 manual) e 30px no aparelho do Loy.
+     Higiene de toque: o invólucro é transparente; só o botão
+     recebe — a área de toque é EXATAMENTE o botão visível. */
   #encerrarTopo {
-    position:absolute; top:66px; right:8px; z-index:70; width:68px;
+    position:absolute; top:66px; right:8px; z-index:70; width:54px;
     pointer-events:none;
   }
-  /* O BOTÃO DO ATUALIZAR: quadrado arredondado SÓ com o símbolo
-     🔄 (a palavra "Atualizar" saiu — pedido do Loy), no DOBRO do
-     tamanho original desde 2026-12-14. */
+  /* O BOTÃO DO ATUALIZAR: 54×54 (menor que os 68 da rodada do
+     dobro — pedido do Loy), o cinza translúcido de sempre, com a
+     palavra ATUALIZAR escrita dentro e a setinha ↻ VERDE
+     EMBAIXO dela ("a escrita em vez de ficar embaixo pode ficar
+     em cima dele" — Loy, 2026-12-14: a escrita vai em cima e a
+     setinha embaixo, nos DOIS gêmeos) — o formato que o
+     #btnGirarTelaMesa copia no giro manual. As pecinhas dos
+     dois moram nas classes .tgIco/.tgTxt logo abaixo, pra
+     ficarem idênticas. */
   #btnAtualizar {
-    pointer-events:auto; display:flex; align-items:center; justify-content:center;
-    width:68px; height:68px; min-height:68px; padding:0; border:none; border-radius:16px;
+    pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    width:54px; height:54px; min-height:54px; padding:2px; border:none; border-radius:14px;
     background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
-    color:#fff; font-family:inherit; font-size:30px; line-height:1;
+    color:#fff; font-family:inherit;
     cursor:pointer;
   }
   #btnAtualizar:active { background: rgba(0,0,0,.78); }
+  /* AS PECINHAS DOS BOTÕES GÊMEOS DO CANTO (ATUALIZAR e GIRAR
+     TELA): a setinha é o glifo de texto ↻ (com o seletor de
+     apresentação de texto, pra NÃO virar emoji colorido) pintado
+     de VERDE — "só setinha de verde" (Loy, 2026-12-14) — e o nome
+     vai em branco, no mesmo peso/tamanho nos dois botões. */
+  .tgIco { font-size:17px; line-height:1; color:#35e065; }
+  .tgTxt { font-size:9.5px; font-weight:800; letter-spacing:0; line-height:1.15; text-align:center; color:#fff; white-space:nowrap; }
 
   /* ===== MODAL DE CONFIRMAÇÃO (Encerrar partida / Correr da mão) ===== */
   #modalConfirm {
@@ -1827,6 +1862,18 @@
     box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
   }
   body.giroManual #btnSairMesaGiro { display:block; }
+  /* SAIR DOBRADO NO GIRO (teste do Loy, 2026-12-14: "tem o sair
+     lá de cima que você não removeu ele e tem o sair novo que
+     você colocou embaixo"): no modo manual a saída ÚNICA da mesa
+     é a pílula SAIR DA MESA do canto da mão (com a confirmação
+     dela) — o 🏁 SAIR redondo do topo da coluna esquerda SOME
+     neste modo. Na paisagem de verdade ele segue sendo a saída
+     (lá a pílula nem existe). A coluna é flex com space-between:
+     sem o SAIR, ZOAR / DAR SINAL / Som-Volume redistribuem as
+     distâncias sozinhos, sem deixar buraco. A especificidade
+     (2 IDs) vence a regra genérica dos botões da coluna e
+     qualquer clone de tempo de execução do giro. */
+  body.giroManual #lateralJogo > #btnEncerrarTopo { display:none; }
   /* PLAQUINHA DO PARCEIRO CORTADA NO GIRO (teste do Loy, 2026-12-14:
      "não estou vendo o nome do meu parceiro, parece que está
      cortando ainda"): a causa NÃO era a borda do palco — a escala
@@ -1850,27 +1897,34 @@
   body.giroManual #telaJogo .jogador .nome,
   body.giroManual #telaEspectador .jogador .nome { max-width: 210px; }
 
-  /* PÍLULA GIRAR TELA EMBAIXO DO ATUALIZAR (decisão final do Loy,
-     2026-12-14): a saída do giro manual mudou de lugar — saiu do
-     canto da barra de ações (que virou SAIR DA MESA, ver
-     #btnSairMesaGiro) e virou esta pílula discreta na coluna do
-     canto superior direito, LOGO ABAIXO do 🔄 Atualizar
-     (#encerrarTopo: top:66px + 68px de altura → a pílula nasce em
-     top:140px, com 6px de folga). A função é a de sempre
-     (sairGiroManual: sai do modo manual, volta ao véu, grava a
-     preferência '0'). Texto curto e seco, "GIRAR TELA" — sem o
-     emoji, pra pílula ficar estreita (~74px) e nunca encostar no
-     avatar do jogador da direita (conferido por geometria nos
-     modelos 915×412 e 800×360, inclusive com ele "da vez"). Só
-     aparece dentro do modo manual. */
+  /* GIRAR TELA EMBAIXO DO ATUALIZAR (a saída do giro manual mora
+     nesta coluna do canto superior direito desde a decisão do
+     Loy de 2026-12-14; a função é a de sempre — sairGiroManual:
+     sai do modo manual, volta ao véu, grava a preferência '0').
+     FORMATO FINAL (Loy, ao vivo, 2026-12-14): ele era uma
+     pílulazinha dourada de top:140px e o Loy achou os dois
+     parecidos demais/confusos — a saída NÃO foi diferenciar, e
+     sim fazer GÊMEOS: "um botão igualzinho esse de atualizar,
+     só que escrito dentro de cada um — girar tela e atualizar".
+     Então este botão é a CÓPIA do #btnAtualizar: mesmo 54×54,
+     mesmo cinza, mesma setinha ↻ verde (.tgIco) e o nome em
+     branco (.tgTxt) — o dele em duas linhas (GIRAR / TELA) pra
+     caber no mesmo quadrado. Posição: logo abaixo do gêmeo de
+     cima (#encerrarTopo: top:66 + 54 de altura + 6 de folga →
+     top:126px; base em 180). Geometria da pilha inteira
+     conferida nos modelos 915×412 e 800×360 — ver a conta no
+     comentário do #btnAtualizar (folga ≥11px pra plaquinha do
+     jogador da direita no pior caso). Só aparece no modo
+     manual. */
   #btnGirarTelaMesa {
-    display:none; position:absolute; top:140px; right:8px; z-index:70;
-    padding:3px 8px; font-size:10px; font-weight:800; letter-spacing:.3px;
-    border:none; border-radius:999px; white-space:nowrap; cursor:pointer;
-    background: rgba(0,0,0,.55); color:#ffe9a8; font-family:inherit;
-    box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
+    display:none; position:absolute; top:126px; right:8px; z-index:70;
+    width:54px; height:54px; min-height:54px; padding:2px; border:none; border-radius:14px;
+    flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background: rgba(0,0,0,.55); color:#fff; font-family:inherit; cursor:pointer;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
   }
-  body.giroManual #btnGirarTelaMesa { display:block; }
+  body.giroManual #btnGirarTelaMesa { display:flex; }
+  #btnGirarTelaMesa:active { background: rgba(0,0,0,.78); }
 
   /* BLOCO DO PARCEIRO CORTADO NO TOPO DO GIRO (teste do Loy,
      2026-12-14, print 10:02 — o avatar do parceiro aparecia
@@ -1920,9 +1974,11 @@
      pixel opaco da foto da mesa (x=725). 800×360 — TRUCO!
      y[278,324] × pílula y[335,357]: 11px de folga; barra a
      partir de x=636, fora da mão (termina ~580) e da caixa da
-     mesa (termina em 634). A pílula GIRAR TELA embaixo do
-     Atualizar (top:140px) fica longe da pilha nos dois tamanhos
-     — NÃO foi mexida. */
+     mesa (termina em 634). O botão GIRAR TELA embaixo do
+     Atualizar (top:126px, base em 180 — virou o gêmeo de 54×54
+     do Atualizar na rodada dos gêmeos) fica longe da pilha nos
+     dois tamanhos (o topo dela, no estado de 2 linhas, é ≥214
+     no 800×360). */
   body.giroManual #telaJogo #acoesBar { bottom: 36px; }
 
   /* ===== LAYOUT DA PARTIDA ===== */
@@ -2314,8 +2370,14 @@
            ABAIXO do COMO INSTALAR e ACIMA do Ajuda, do MESMO tamanho
            do Instalar (.btn-lado), com a etiqueta TESTE — abre o menu
            das DAMAS (#telaDamasMenu). Com ele na pilha, o Ajuda
-           diminuiu um pouco (ver #btnAjuda no CSS). -->
-      <button id="btnOutrosJogos" type="button" class="btn-lado"><span>🎲 OUTROS JOGOS</span><span class="testeBadge">TESTE</span></button>
+           diminuiu um pouco (ver #btnAjuda no CSS).
+           ACESSO SÓ DO LOY (pedido dele, 2026-12-14: "deixa ele só
+           pra mim, as outras pessoas não"): o botão nasce ESCONDIDO
+           (display:none) e só aparece quando o nome do perfil salvo
+           é "Loy 244" — quem decide é atualizarBotaoOutrosJogos(),
+           reavaliada a cada render do perfil/lobby. Sem o botão, a
+           pilha da lateral fecha sem buraco (ele sai do fluxo). -->
+      <button id="btnOutrosJogos" type="button" class="btn-lado" style="display:none"><span>🎲 OUTROS JOGOS</span><span class="testeBadge">TESTE</span></button>
       <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
            pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
            Atualizar, que morava abaixo dele, foi pra tela do JOGO
@@ -2498,6 +2560,7 @@
     <p class="pequeno" id="filaQtd" style="display:none"></p>
     <div id="filaContagem">1:00</div>
     <p class="pequeno">Se não fechar nesse tempo, o 🤖 Bot completa a mesa.</p>
+    <button id="btnPularEsperaFila" type="button"><span class="pularTitulo">⏩ Pular espera</span><span class="pularSub">jogar com o robô agora</span></button>
     <button id="btnCancelarFila" class="btn-ghost mt" style="width:100%">Cancelar</button>
   </div>
 </div>
@@ -2527,25 +2590,27 @@
     </div>
     <div class="placarBoxTento">Tento: <span id="placarTento">1</span></div>
   </div>
-  <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar mora SÓ
-       o 🔄 Atualizar — SÓ O ÍCONE, sem a palavra (pedido do Loy,
-       2026-12-13; DOBROU de tamanho em 2026-12-14, também a pedido
-       dele: 68×68): a válvula de escape de tela travada ou antiga
-       (o id e o handler são os de sempre).
+  <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar moram
+       os BOTÕES GÊMEOS do canto (54×54, cinza, setinha ↻ verde e o
+       NOME escrito dentro — formato final do Loy, 2026-12-14):
+       o ATUALIZAR (a válvula de escape de tela travada ou antiga;
+       o id e o handler são os de sempre) e, SÓ NO GIRO MANUAL,
+       o GIRAR TELA logo embaixo dele, idêntico.
        (O 🏁 SAIR mora no canto superior ESQUERDO, redondo e com
-       nome, no topo da #lateralJogo.)
+       nome, no topo da #lateralJogo — e no giro manual ele SOME:
+       lá a saída única é a pílula SAIR DA MESA.)
        O invólucro é transparente pro toque; só o botão recebe. -->
   <div id="encerrarTopo">
-    <button type="button" id="btnAtualizar" aria-label="Atualizar">🔄</button>
+    <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
   </div>
-  <!-- PÍLULA GIRAR TELA (só no GIRO MANUAL — decisão final do Loy,
-       2026-12-14): embaixo do 🔄 Atualizar, na mesma coluna do
-       canto. É a saída do modo girado (sairGiroManual): volta ao
-       véu de virar o celular, sem sair da mesa. Fora do modo
-       manual ela nem aparece (display:none; quem liga é o
-       body.giroManual — ver o CSS). A fiação mora no
-       iniciarGiroManual, junto da pílula SAIR DA MESA. -->
-  <button type="button" id="btnGirarTelaMesa">GIRAR TELA</button>
+  <!-- GIRAR TELA (só no GIRO MANUAL): o gêmeo do Atualizar, logo
+       embaixo dele na mesma coluna do canto. É a saída do modo
+       girado (sairGiroManual): volta ao véu de virar o celular,
+       sem sair da mesa. Fora do modo manual ele nem aparece
+       (display:none; quem liga é o body.giroManual — ver o CSS).
+       A fiação mora no iniciarGiroManual, junto da pílula
+       SAIR DA MESA. -->
+  <button type="button" id="btnGirarTelaMesa"><span class="tgTxt">GIRAR<br>TELA</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -8190,6 +8255,14 @@ renderCampeonato();
    uma mesa comum (sem aposta) que começa sozinha → se o relógio de
    1 minuto zerar sem fechar, o mais antigo monta a mesa com quem está
    esperando e os 🤖 Bots ocupam TODOS os assentos que faltam.
+   PULAR A ESPERA (pedido do Loy, 2026-12-14): a tela da fila tem o
+   botãozinho "⏩ Pular espera" — quem toca NÃO espera o minuto: o
+   toque grava `pular:true` na PRÓPRIA entrada da fila e esse snapshot
+   novo acorda o montador (o mais antigo), que monta a mesa com bots
+   pelo MESMO caminho da expiração do relógio (processarFila →
+   montarMesaRapida com comBots, mesa treino, fora do ranking). Se o
+   montador é quem tocou, o reprocessamento imediato já monta. Quem
+   não toca segue com o 1 minuto automático de sempre.
 
    DADOS — a fila mora em nó reservado dentro de /mesas (as regras do
    RTDB só liberam /mesas/{codigo}, mesmo truque do _online/_ranking):
@@ -8264,6 +8337,10 @@ function entrarNaFilaRapida(variante, tamanho){
   $('filaQtd').style.display = tamanho === 4 ? 'block' : 'none';
   $('filaQtd').textContent = '1 de 4 jogadores';
   $('filaContagem').textContent = '1:00';
+  // Botãozinho de pular a espera nasce pronto a cada entrada na fila
+  // (uma espera pulada antes não pode deixar ele travado nesta).
+  const btnPular = $('btnPularEsperaFila');
+  if (btnPular){ btnPular.disabled = false; const tp = btnPular.querySelector('.pularTitulo'); if (tp) tp.textContent = '⏩ Pular espera'; }
   fecharPainelRapida(); // entrou na fila: o painel do Jogo Rápido fecha, a tela da fila assume
   mostrarTela('telaFila');
   const refEu = refFilaOpcao(opcao).child(meuDeviceId);
@@ -8320,6 +8397,40 @@ $('btnCancelarFila').onclick = () => {
   encerrarFilaLocal();
   if (refEu){ refEu.onDisconnect().cancel().catch(function(){}); refEu.remove().catch(function(){}); }
   render(); // de volta ao lobby
+};
+
+/* ⏩ PULAR ESPERA (pedido do Loy, 2026-12-14): "Você coloca o
+   botãozinho pequenininho aí para pular o tempo. Aí eu não tenho que
+   estar esperando um minuto." O toque chama o robô NA HORA pelo mesmo
+   caminho da expiração do relógio — nada de segundo caminho:
+   1) grava `pular:true` na MINHA entrada da fila (conferindo antes
+      que ela ainda existe e não ganhou mesa — se o pareamento humano
+      fechou no mesmo instante, não há nada pra pular e nenhuma
+      entrada órfã nasce da escrita);
+   2) marca a MINHA fila como expirada e reprocessa na hora: se eu
+      sou o mais antigo (montador), a mesa de treino com bots monta
+      já; se o montador é outro aparelho, é o snapshot do passo 1 que
+      acorda o processarFila dele (a regra do `pular` mora lá).
+   montarMesaRapida cuida de apagar as entradas de todo mundo, então
+   pular não deixa lixo na fila. O botão desabilita no toque (sem
+   toque duplo) e some junto da tela quando a mesa monta — depois do
+   pareamento, `fila` é null e o handler não age mais. */
+$('btnPularEsperaFila').onclick = () => {
+  if (!fila || fila.pareando) return; // sem fila (ou mesa já montando): o botão não age
+  const f = fila;
+  const b = $('btnPularEsperaFila');
+  if (b){ b.disabled = true; const t = b.querySelector('.pularTitulo'); if (t) t.textContent = '⏩ Chamando o robô…'; }
+  $('filaStatus').textContent = '🤖 Chamando o robô…';
+  f.expirou = true; // pra mim, vale como se o relógio tivesse zerado
+  if (f.refEu){
+    const refEu = f.refEu;
+    refEu.once('value').then(s => {
+      const v = s.val();
+      if (!v || v.mesa) return null; // minha entrada sumiu ou já pareou: nada a pular
+      return refEu.update({ pular: true });
+    }).catch(function(){});
+  }
+  if (f.refVar) f.refVar.once('value').then(snap => processarFila(snap.val() || {})).catch(function(){});
 };
 
 /* Fechou a aba no meio da fila: tenta apagar a entrada e o convite (o onDisconnect é a rede de segurança) */
@@ -8447,7 +8558,7 @@ function entradasFrescas(dados){
       if (fila && dev !== meuDeviceId) refFilaOpcao(fila.opcao).child(dev).remove().catch(function(){}); // faxina da entrada morta
       return;
     }
-    if (!e.mesa) frescos.push({ dev: dev, nome: e.nome || 'Jogador', desde: e.desde || e.ts || 0 });
+    if (!e.mesa) frescos.push({ dev: dev, nome: e.nome || 'Jogador', desde: e.desde || e.ts || 0, pular: !!e.pular });
   });
   frescos.sort((a, b) => (a.desde - b.desde) || (a.dev < b.dev ? -1 : 1));
   return frescos;
@@ -8474,9 +8585,13 @@ function processarFila(dados){
   if (!frescos.length || frescos[0].dev !== meuDeviceId) return; // quem monta é o mais antigo da fila
   if (frescos.length >= fila.tamanho){
     // Fechou o número de jogadores: mesa só de gente de verdade.
+    // (Vem ANTES do pulo/expiração de propósito: se a mesa humana
+    // fechou no mesmo instante do toque no Pular, quem ganha é a
+    // mesa de gente — o robô só entra se faltar jogador.)
     montarMesaRapida(frescos.slice(0, fila.tamanho), false);
-  } else if (fila.expirou){
-    // 1 minuto sem fechar: monto com quem está esperando e os bots completam.
+  } else if (fila.expirou || frescos.some(x => x.pular)){
+    // 1 minuto sem fechar OU alguém na fila tocou em "⏩ Pular
+    // espera": monto com quem está esperando e os bots completam.
     montarMesaRapida(frescos, true);
   }
 }
@@ -8845,6 +8960,23 @@ function escolherCartaBot(base, assento){
 /* ============================ PERFIL: FOTO (galeria ou câmera) ============================
    A foto é recortada quadrada e comprimida AQUI no aparelho (canvas 96×96,
    JPEG) até caber em ~20 KB de base64 — nada de foto pesada no Firebase. */
+
+/* PORTÃO DO BOTÃO "OUTROS JOGOS" (pedido do Loy, 2026-12-14):
+   o botão das damas no lobby só aparece pra ELE — a regra é o nome
+   do perfil salvo ser "Loy 244" (comparação sem caixa e sem
+   espaços das pontas). É um portão de CORTESIA, não autenticação:
+   qualquer um que salve esse nome vê o botão; a ideia é só não
+   mostrar a área de teste pros amigos por enquanto. Reavaliado
+   em todo renderPerfilPreview (nome digitado/salvo, foto, emoji)
+   e na fiação das damas — renomeou pra outro nome, some; voltou
+   pra "Loy 244", aparece. Escondido = display:none (sai do fluxo
+   e a pilha da lateral fecha sem deixar buraco). */
+function atualizarBotaoOutrosJogos(){
+  const btn = $('btnOutrosJogos'); if (!btn) return;
+  const nome = ((($('inpNome') && $('inpNome').value) || '').trim() || meuNome || '')
+    .trim().replace(/\s+/g, ' ').toLowerCase();
+  btn.style.display = (nome === 'loy 244') ? '' : 'none';
+}
 function renderPerfilPreview(){
   const box = $('perfilAvatar'); if (!box) return;
   const nomeAtual = ($('inpNome').value || '').trim() || meuNome || '?';
@@ -8863,6 +8995,9 @@ function renderPerfilPreview(){
   // O cartão MEUS NÚMEROS da lateral é chaveado pelo nome do perfil:
   // nome mudou, recalcula a posição dele no ranking.
   if (typeof renderMeusNumeros === 'function') renderMeusNumeros();
+  // O botão OUTROS JOGOS é chaveado pelo nome também (só "Loy 244"
+  // vê — ver atualizarBotaoOutrosJogos): nome mudou, reavalia.
+  atualizarBotaoOutrosJogos();
 }
 /* Avatar por EMOJI (pedido do Loy): conjunto enxuto na pegada
    agressiva/personagens — caveira, zumbi, mago, coringa, ursinho…
@@ -9108,7 +9243,8 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
   /* A pílula do canto da vista girada: a MESMA pílula, no MESMO
      canto e com o MESMO estilo — mas texto e função NOVOS, pela
      decisão final do Loy (2026-12-14): diz "SAIR DA MESA" e o
-     toque SAI DA MESA pelo fluxo de sempre (sairDaMesa; quem está
+     toque pede CONFIRMAÇÃO no #modalConfirm e, confirmado, SAI DA
+     MESA pelo fluxo de sempre (sairDaMesa; quem está
      só assistindo sai pelo sairDoEspectador). Sair da área de
      jogo recolhe o giro junto (passoAsideGiroManual — SEM mexer
      na preferência: se ele tinha entrado no giro, a próxima mesa
@@ -9121,10 +9257,18 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
   sair.type = 'button';
   sair.textContent = 'SAIR DA MESA';
   sair.addEventListener('click', () => {
-    if (typeof modoEsp !== 'undefined' && modoEsp) sairDoEspectador();
-    else sairDaMesa();
-    passoAsideGiroManual();
-    if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+    /* Confirmação ANTES de sair (pedido do Loy, 2026-12-14): a
+       pílula fica do lado da mão e um toque sem querer não pode
+       tirar ninguém da mesa. Usa o modal de confirmação de sempre
+       (#modalConfirm, o mesmo do "Encerrar partida"); cancelar =
+       nada acontece e o jogo continua. Só no "Sair da mesa" roda o
+       fluxo de saída de sempre, idêntico ao de antes. */
+    abrirConfirmacao('Sair da mesa?', 'Você sai desta mesa e volta pro lobby.', 'Sair da mesa', 'Continuar jogando', () => {
+      if (typeof modoEsp !== 'undefined' && modoEsp) sairDoEspectador();
+      else sairDaMesa();
+      passoAsideGiroManual();
+      if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+    });
   });
   wrap.appendChild(sair);
   const girarMesa = $('btnGirarTelaMesa');
@@ -9560,6 +9704,7 @@ function encerrarDamas(vencedor){ // 1 = você · -1 = robô · 0 = empate
 
 /* Fiação do menu das damas e dos avisos */
 $('btnOutrosJogos').onclick = abrirDamasMenu;
+atualizarBotaoOutrosJogos(); // portão do botão: só o perfil "Loy 244" vê (ver a função)
 $('btnDamasVoltarMenu').onclick = sairDamas;
 $('btnDamasTreinar').onclick = novaPartidaDamas;
 $('btnDamasSair').onclick = () => { damasTelaAtiva = 'telaDamasMenu'; mostrarTela('telaDamasMenu'); };
