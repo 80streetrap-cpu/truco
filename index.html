@@ -1617,6 +1617,20 @@
   #lateralJogo > #btnEncerrarTopo .sairIco { font-size: 13px; line-height: 1; }
   #lateralJogo > #btnEncerrarTopo .sairTxt { font-size: 7.5px; font-weight: 800; letter-spacing: .4px; line-height: 1; }
   #lateralJogo > #btnEncerrarTopo:active { background: rgba(0,0,0,.78); }
+  /* SAIR REDONDO APOSENTADO — NAS DUAS TELAS (Loy, 2026-12-14:
+     "eu quero o sair embaixo" + "quero as 2 assim", as duas
+     telas iguais ao print girado): a saída da mesa é UMA SÓ —
+     a pílula SAIR DA MESA do canto da mão (a regra dela mora no
+     bloco do giro, mais abaixo). O redondo some na paisagem E
+     no giro: a coluna é flex com space-between, então sem ele
+     o ZOAR / DAR SINAL / Som-Volume redistribuem as distâncias
+     sozinhos, sem deixar buraco — o arranjo que o giro já usava
+     e a paisagem passa a usar também. O botão e o handler
+     (Encerrar partida) continuam no código, só invisíveis.
+     A especificidade (2 IDs) vence a regra genérica
+     #lateralJogo button (display:flex) e qualquer clone de
+     tempo de execução do giro. */
+  #lateralJogo > #btnEncerrarTopo { display:none; }
   /* O grupinho ZOAR/DAR SINAL: no DOM os dois botões grandes
      moram neste invólucro, mas ele é display:contents — ou
      seja, NÃO vira caixa própria: o ZOAR e o DAR SINAL entram
@@ -1842,38 +1856,40 @@
   body.giroManual #telaCodigo, body.giroManual #telaFila, body.giroManual #fimJogo {
     max-height:100%; overflow-y:auto;
   }
-  /* PÍLULA DO CANTO da vista girada (canto inferior direito, abaixo
-     da barra de ações, que ancora a 18px da base): o LUGAR e o
-     ESTILO são os da primeira versão — o que muda é o texto e a
-     FUNÇÃO, por decisão final do Loy (2026-12-14, depois de ver o
-     print: "no lugar que eu te pedi o botão sair está escrito
-     girar tela"): a pílula vira "SAIR DA MESA" e o toque faz o
-     MESMO que os botões "Sair da mesa" da espera/fim (sairDaMesa —
-     sai da mesa e volta pra inicial; no espectador, sai pela
-     saída de espectador). Sair da área de jogo recolhe o giro
-     junto (passoAsideGiroManual, sem apagar a preferência) — a
-     tela volta ao normal sozinha. Quem sai SÓ do giro, sem sair
-     da mesa, usa a pílula GIRAR TELA embaixo do Atualizar
-     (#btnGirarTelaMesa, logo abaixo). Só aparece no modo manual. */
+  /* PÍLULA SAIR DA MESA — A SAÍDA ÚNICA DA ÁREA DE JOGO, NAS DUAS
+     TELAS (decisão final do Loy, 2026-12-14: "eu quero o sair
+     embaixo" + "quero as 2 assim" — as duas telas iguais ao print
+     girado): a pílula mora no canto inferior direito, do lado da
+     mão, com o MESMO tamanho e o MESMO estilo na paisagem de
+     verdade e no giro manual — e o 🏁 SAIR redondo do topo some
+     nas duas (ver a regra dele). O toque pede a CONFIRMAÇÃO de
+     sempre ("Sair da mesa?" — fiação no iniciarGiroManual) e,
+     confirmado, sai pelo fluxo de sempre (sairDaMesa; quem está
+     só assistindo, sairDoEspectador); no giro, sair recolhe a
+     rotação junto (passoAsideGiroManual, SEM apagar a
+     preferência) — na paisagem, só volta pro lobby. Quem sai SÓ
+     do giro, sem sair da mesa, usa o GIRAR TELA embaixo do
+     Atualizar (#btnGirarTelaMesa, logo abaixo).
+     POSIÇÃO: fixed — dentro do #giroWrap transformado (modo
+     manual) o fixed ancora no próprio envoltório, ou seja, no
+     palco girado (o mesmo canto de quando era absolute); fora
+     dele (paisagem) o envoltório é display:contents e o fixed
+     ancora na janela. Nos dois casos: canto inferior direito da
+     vista, sempre visível, mesmo nas telas de fluxo que rolam.
+     VISIBILIDADE: aparece em TODA a área de jogo (espera, código,
+     fila, jogo, espectador, fim) e some no lobby e nas damas —
+     a mesma fronteira do véu de virar o celular. */
   #btnSairMesaGiro {
-    display:none; position:absolute; right:6px; bottom:3px; z-index:900;
+    display:none; position:fixed; right:6px; bottom:3px; z-index:900;
     padding:4px 9px; font-size:11px; font-weight:800; border-radius:999px;
     background: rgba(0,0,0,.55); color:#ffe9a8; opacity:.85;
     box-shadow: inset 0 0 0 1px rgba(255,217,77,.45);
   }
-  body.giroManual #btnSairMesaGiro { display:block; }
-  /* SAIR DOBRADO NO GIRO (teste do Loy, 2026-12-14: "tem o sair
-     lá de cima que você não removeu ele e tem o sair novo que
-     você colocou embaixo"): no modo manual a saída ÚNICA da mesa
-     é a pílula SAIR DA MESA do canto da mão (com a confirmação
-     dela) — o 🏁 SAIR redondo do topo da coluna esquerda SOME
-     neste modo. Na paisagem de verdade ele segue sendo a saída
-     (lá a pílula nem existe). A coluna é flex com space-between:
-     sem o SAIR, ZOAR / DAR SINAL / Som-Volume redistribuem as
-     distâncias sozinhos, sem deixar buraco. A especificidade
-     (2 IDs) vence a regra genérica dos botões da coluna e
-     qualquer clone de tempo de execução do giro. */
-  body.giroManual #lateralJogo > #btnEncerrarTopo { display:none; }
+  body:not(.noLobby):not(.naDamas) #btnSairMesaGiro { display:block; }
+  /* (O 🏁 SAIR redondo SOME nas duas telas desde a rodada das
+     DUAS TELAS IGUAIS — a regra display:none dele mora junto da
+     regra base dele, lá em cima: #lateralJogo > #btnEncerrarTopo.
+     A saída única é a pílula SAIR DA MESA, logo acima.) */
   /* PLAQUINHA DO PARCEIRO CORTADA NO GIRO (teste do Loy, 2026-12-14:
      "não estou vendo o nome do meu parceiro, parece que está
      cortando ainda"): a causa NÃO era a borda do palco — a escala
@@ -1954,32 +1970,25 @@
   body.giroManual #telaJogo #mesa { margin-top: 63px; }
   body.giroManual #telaJogo .pos-topo { bottom: calc(100% - 13px); }
 
-  /* TRUCO! EM CIMA DA PÍLULA SAIR DA MESA (teste do Loy,
-     2026-12-14, print 10:19: "o botão de trocar ficou em cima de
-     sair da mesa, tem que subir um pouco"): no giro, a #acoesBar
-     clonada da paisagem fica a bottom:6px — a base do TRUCO!
-     (foto de 54px) cai DENTRO da faixa da pílula do canto (topo
-     a ~25px da base: bottom:3 + ~22 de altura), e os dois brigam
-     pelo mesmo canto inferior direito. Correção SÓ no modo
-     manual: a barra sobe pra bottom:36px — a base dos botões
-     fica ~11px ACIMA do topo da pílula, folga visível, sem
-     encostar. A especificidade com #telaJogo (2 IDs) vence os
-     clones de tempo de execução (body.giroManual #acoesBar).
-     A paisagem de verdade NÃO muda: lá não existe pílula e a
-     barra segue a 6px, alinhada à fileira da mão.
-     Geometria conferida (caixas renderizadas, janela efetiva):
-     915×412 — TRUCO! y[340,376] × pílula y[387,409]: 11px de
-     folga; a barra (x a partir de 726) fica fora da zona das
-     cartas da mão (que termina em 659) e à direita do último
-     pixel opaco da foto da mesa (x=725). 800×360 — TRUCO!
-     y[278,324] × pílula y[335,357]: 11px de folga; barra a
-     partir de x=636, fora da mão (termina ~580) e da caixa da
-     mesa (termina em 634). O botão GIRAR TELA embaixo do
-     Atualizar (top:126px, base em 180 — virou o gêmeo de 54×54
-     do Atualizar na rodada dos gêmeos) fica longe da pilha nos
-     dois tamanhos (o topo dela, no estado de 2 linhas, é ≥214
-     no 800×360). */
-  body.giroManual #telaJogo #acoesBar { bottom: 36px; }
+  /* BARRA DE AÇÕES LEVANTADA — NAS DUAS TELAS (a regra
+     body.giroManual de bottom:36px que morava aqui SAIU: ela
+     existia pra barra não brigar com a pílula SAIR DA MESA, que
+     era só do giro; desde a rodada das DUAS TELAS IGUAIS a
+     pílula existe nas duas e a barra fica a 36px nas duas —
+     a regra mora nas paisagens de verdade, logo abaixo, e os
+     clones de tempo de execução trazem os mesmos 36px pra cá.
+     Geometria (medida na rodada do giro, janela efetiva — vale
+     igual pros dois modos, que compartilham a janela efetiva):
+     915×412 — barra com a base a 36px da base do palco, TRUCO!
+     y[340,376] × pílula y[387,409]: 11px de folga; a barra (x a
+     partir de 726) fica fora da zona das cartas da mão (que
+     termina em 659) e à direita do último pixel opaco da foto
+     da mesa (x=725). 800×360 — TRUCO! y[278,324] × pílula
+     y[335,357]: 11px de folga; barra a partir de x=636, fora da
+     mão (termina ~580) e da caixa da mesa (termina em 634).
+     O "Próxima mão ▶" do fim da mão nasce na MESMA barra
+     (#acoes, via renderAcoes) — sobe junto e ganha a mesma
+     folga da pílula nos dois modos. */
 
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
@@ -2129,11 +2138,15 @@
        direita fica a ~121px da zona da barra (~127px dos botões)
        — folga larga, sem encostar nem cobrir. */
     #maoLinha { padding-right: 248px; justify-content: center; }
-    /* Barra de ações na MESMA linha de base da fileira da mão: em
-       paisagem o padding-bottom da #telaJogo é 6px, então o bottom
-       da barra (absolute) é 6px — base dos botões = base das cartas
-       de baixo. */
-    #acoesBar { bottom: 6px; }
+    /* Barra de ações LEVANTADA (rodada das DUAS TELAS IGUAIS,
+       2026-12-14): a base da barra fica a 36px da base da tela —
+       ela NÃO alinha mais com a fileira da mão porque o canto
+       inferior direito agora tem dona nas duas telas: a pílula
+       SAIR DA MESA (topo a ~25px da base). A base dos botões fica
+       ~11px ACIMA do topo da pílula, a folga que o giro já tinha
+       conferido (ver a conta no bloco do giro). Vale pra barra
+       inteira: Correr, TRUCO! e o "Próxima mão ▶" do fim da mão. */
+    #acoesBar { bottom: 36px; }
     .contagemVez { font-size: 23px; }
     .jogador { width: 104px; }
     .jogador .nome { font-size: 12px; max-width: 102px; }
@@ -2200,19 +2213,22 @@
   }
 
   /* Paisagem ESTREITA (≤840px): a barra de ações fica na MESMA
-     altura da fileira da mão, como na paisagem larga (pedido do
-     Loy, 2026-12-12 — antes ela flutuava no meio da lateral
-     direita, bottom:106px). Quem libera o espaço é a reserva da
+     altura da paisagem larga (pedido do Loy, 2026-12-12 — antes
+     ela flutuava no meio da lateral direita, bottom:106px) e,
+     desde a rodada das DUAS TELAS IGUAIS (2026-12-14), LEVANTADA
+     igual à larga: bottom:36px, pra não brigar com a pílula SAIR
+     DA MESA do canto (folga de ~11px, ver a conta no bloco do
+     giro). Quem libera o espaço é a reserva da
      direita da fileira da mão (na paisagem estreita o padding-right
      zera, mas a fileira é estreita e centrada):
      mesmo com a tela estreita, a fileira termina bem antes da
-     zona da barra (244px à direita), então a barra desce pra
-     base das cartas sem cobrir a carta da direita — e volta a
+     zona da barra (244px à direita), então a barra não cobre a
+     carta da direita — e volta a
      quebrar pra segunda linha (regra base do #acoes) quando os
      3 botões não cabem numa linha só. Botões um pouco menores. */
   @media (orientation: landscape) and (max-width: 840px) {
     #maoLinha { padding-right: 0; }
-    #acoesBar { bottom: 6px; }
+    #acoesBar { bottom: 36px; }
     #acoes button { min-width: 92px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; }
     #acoes .btn-truco { font-size: 16px; }
     #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
@@ -2596,9 +2612,11 @@
        o ATUALIZAR (a válvula de escape de tela travada ou antiga;
        o id e o handler são os de sempre) e, SÓ NO GIRO MANUAL,
        o GIRAR TELA logo embaixo dele, idêntico.
-       (O 🏁 SAIR mora no canto superior ESQUERDO, redondo e com
-       nome, no topo da #lateralJogo — e no giro manual ele SOME:
-       lá a saída única é a pílula SAIR DA MESA.)
+       (O 🏁 SAIR redondo que morava no canto superior ESQUERDO,
+       no topo da #lateralJogo, foi APOSENTADO nas duas telas na
+       rodada das DUAS TELAS IGUAIS (2026-12-14): a saída única
+       da mesa é a pílula SAIR DA MESA do canto da mão, igual na
+       paisagem e no giro — ver a regra dela no CSS.)
        O invólucro é transparente pro toque; só o botão recebe. -->
   <div id="encerrarTopo">
     <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
@@ -2664,12 +2682,11 @@
        esquerda, com as distâncias entre os botões DIVIDIDAS
        POR IGUAL na altura inteira (space-between) — a
        organização que o Loy pediu. A coluna é, de cima pra baixo:
-       - 🏁 SAIR REDONDO (item 5): círculo de 36px no CANTO
-         SUPERIOR ESQUERDO, com a bandeira e o nome SAIR dentro
-         (encolheu 40% e ganhou o nome na rodada da barra de
-         placar); abre o MESMO modal de confirmação de sempre
-         (o id #btnEncerrarTopo e o handler são os mesmos de
-         quando ele morava no topo direito e na quina de baixo).
+       - 🏁 SAIR REDONDO (item 5): APOSENTADO nas duas telas
+         (rodada das DUAS TELAS IGUAIS, 2026-12-14) — o botão
+         segue no DOM, invisível (display:none na regra base), e
+         a coluna distribui ZOAR / DAR SINAL / voz sem ele.
+         A saída da mesa é a pílula SAIR DA MESA do canto da mão.
        - ZOAR (item 1): botão GRANDE PRETO (64×72), 😂 em cima e
          ZOAR embaixo; abre o #zoaPainel com as 10 zoeiras
          (emoji + palavra); tocar numa manda na hora (grava
@@ -4214,7 +4231,10 @@ $('modalBtnSim').onclick = () => { const fn = acaoConfirmar; fecharConfirmacao()
 /* Fiação do 🏁 SAIR REDONDO do CANTO SUPERIOR ESQUERDO
    (#btnEncerrarTopo, no topo da #lateralJogo — rodada do print
    anotado, 2026-12-13): o MESMO modal de confirmação e a MESMA
-   ação de sempre. */
+   ação de sempre. (Desde a rodada das DUAS TELAS IGUAIS,
+   2026-12-14, o botão está APOSENTADO — display:none nas duas
+   telas — e a saída da mesa é a pílula SAIR DA MESA; a fiação
+   fica, inerte, junto do botão.) */
 $('btnEncerrarTopo').onclick = () => {
   abrirConfirmacao('Encerrar a partida agora?', 'A partida acaba pra todo mundo, com o placar deste momento.', 'Encerrar', 'Continuar jogando', encerrarPartida);
 };
@@ -5274,8 +5294,9 @@ function renderAcoes(){
     b.className = cls; b.onclick = fn; b.setAttribute('aria-label', rotulo);
     box.appendChild(b);
   };
-  // (O 🏁 Encerrar NÃO nasce mais aqui: ele é o botão fixo #btnEncerrarTopo,
-  // redondo no canto superior esquerdo — fiação junto do encerrarPartida.)
+  // (O 🏁 Encerrar NÃO nasce mais aqui: ele era o botão fixo #btnEncerrarTopo,
+  // redondo no canto superior esquerdo — APOSENTADO nas duas telas em
+  // 2026-12-14; a saída da mesa é a pílula SAIR DA MESA do canto da mão.)
   if (st.phase === 'handEnd'){
     addBtn('Próxima mão ▶', 'btn-gold', proximaMao, transicaoLocalPendente); // já tocado neste aparelho: desabilitado até a fase andar (reforço local da reivindicação)
     return;
@@ -9226,7 +9247,9 @@ function passoAsideGiroManual(){
 window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
 /* Montagem do envoltório: move as telas da área de jogo pra dentro
    do #giroWrap (display:contents fora do modo = layout idêntico),
-   cria a saída discreta e liga o botão do véu. O pointerdown do
+   cria a pílula SAIR DA MESA (a saída da área de jogo — desde
+   2026-12-14 ela aparece nas DUAS telas, ver o CSS dela) e liga
+   o botão do véu. O pointerdown do
    botão NÃO pode vazar pro handler global da trava de paisagem
    (stopPropagation): o toque que liga o giro não tenta travar o
    sistema. */
@@ -9240,18 +9263,23 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
     const el = $(id);
     if (el) wrap.appendChild(el);
   }
-  /* A pílula do canto da vista girada: a MESMA pílula, no MESMO
-     canto e com o MESMO estilo — mas texto e função NOVOS, pela
-     decisão final do Loy (2026-12-14): diz "SAIR DA MESA" e o
-     toque pede CONFIRMAÇÃO no #modalConfirm e, confirmado, SAI DA
+  /* A pílula SAIR DA MESA: mora dentro do #giroWrap, mas desde a
+     rodada das DUAS TELAS IGUAIS (2026-12-14) ela aparece nas
+     DUAS telas — paisagem e giro — no mesmo canto e com o mesmo
+     estilo (a visibilidade e a posição são do CSS: fixed, canto
+     inferior direito; fora da área de jogo ela some). O toque
+     pede CONFIRMAÇÃO no #modalConfirm e, confirmado, SAI DA
      MESA pelo fluxo de sempre (sairDaMesa; quem está
-     só assistindo sai pelo sairDoEspectador). Sair da área de
-     jogo recolhe o giro junto (passoAsideGiroManual — SEM mexer
-     na preferência: se ele tinha entrado no giro, a próxima mesa
-     em pé gira de novo) e o véu é reavaliado. A saída SÓ do giro
-     (sem sair da mesa) é a pílula GIRAR TELA embaixo do 🔄
-     Atualizar (#btnGirarTelaMesa, elemento fixo da #telaJogo),
-     fiada logo abaixo com a função de sempre (sairGiroManual). */
+     só assistindo sai pelo sairDoEspectador). No giro, sair da
+     área de jogo recolhe a rotação junto (passoAsideGiroManual
+     — SEM mexer na preferência: se ele tinha entrado no giro, a
+     próxima mesa em pé gira de novo) e o véu é reavaliado; na
+     paisagem o passoAside não faz nada (não há giro ativo) e a
+     saída é só pro lobby — o MESMO handler serve pros dois
+     modos. A saída SÓ do giro (sem sair da mesa) é o botão
+     GIRAR TELA embaixo do 🔄 Atualizar (#btnGirarTelaMesa,
+     elemento fixo da #telaJogo), fiado logo abaixo com a função
+     de sempre (sairGiroManual). */
   const sair = document.createElement('button');
   sair.id = 'btnSairMesaGiro';
   sair.type = 'button';
