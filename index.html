@@ -726,6 +726,28 @@
   }
   #alertaRapidaTexto { font-weight: 800; font-size: 17px; line-height: 1.35; margin-bottom: 10px; }
   #alertaRapida .btn-ghost { background: rgba(74,47,0,.14); color: #4a2f00; box-shadow: inset 0 0 0 2px rgba(74,47,0,.45); }
+  /* POP-UP DE MESA ABERTA no topo do lobby (ideia do Loy,
+     2026-12-14): faixa COMPACTA escura de borda dourada — sem
+     pulsar, sem ocupar a tela (regra dele: nada exagerado pra
+     não poluir a tela). Aparece no topo da inicial quando tem
+     mesa criada esperando jogador; quem pinta/esconde é o
+     avaliarPopupMesa, com os MESMOS dados do bloco #blocoAbertas
+     (registro /mesas/_abertas). Os botões são Entrar na mesa
+     (dourado) e Agora não (fantasma, que lê bem no escuro), mais
+     o ✖ discreto no canto — dispensar e fechar fazem o mesmo. */
+  #popupMesa {
+    position: relative; margin-top: 12px; text-align: center; border-radius: 14px;
+    padding: 12px; background: rgba(8,42,20,.85);
+    border: 2px solid rgba(201,162,39,.85); color: #f3ecd8;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  }
+  #popupMesaTitulo { font-weight: 800; font-size: 16px; color: #ffd94d; margin-bottom: 4px; padding: 0 26px; }
+  #popupMesaTexto { font-size: 14px; line-height: 1.35; margin-bottom: 10px; }
+  #btnPopupMesaFechar {
+    position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0;
+    border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 13px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.3);
+  }
   /* Título da sala de espera: o tamanho morava inline no HTML e passou
      pra cá, pra compactação por altura (abaixo) poder reduzi-lo sem
      precisar de !important. */
@@ -2253,6 +2275,22 @@
   <!-- Título da inicial = a faixa que o Loy mandou (2026-12-12): a placa
        verde/dourada "COPO SUJO" sobre madeira, imagem inteira sem recorte -->
   <img class="faixaTitulo" src="faixa-copo-sujo.jpg" alt="COPO SUJO">
+
+  <!-- POP-UP DE MESA ABERTA (ideia do Loy, 2026-12-14): escondido
+       por padrão; quem pinta/esconde é o avaliarPopupMesa() —
+       aparece no TOPO da inicial quando tem mesa criada esperando
+       jogador, com quem está sentado, a variante e a ocupação.
+       [Entrar na mesa] é o entrarNaMesa de sempre; [Agora não] e
+       o ✖ dispensam — e aquela mesa não pipoca de novo na sessão. -->
+  <div id="popupMesa" style="display:none">
+    <button id="btnPopupMesaFechar" type="button" aria-label="Fechar aviso">✖</button>
+    <div id="popupMesaTitulo">🪑 Tem mesa esperando jogador!</div>
+    <div id="popupMesaTexto"></div>
+    <div class="row">
+      <button id="btnPopupMesaEntrar" class="btn-gold" type="button">Entrar na mesa</button>
+      <button id="btnPopupMesaDepois" class="btn-ghost" type="button">Agora não</button>
+    </div>
+  </div>
 
   <!-- ALERTA DE PARTIDA RÁPIDA (pedido do Loy, 00:26): escondido por
        padrão; quem pinta/esconde é o avaliarAlertaRapida() — aparece
@@ -4716,6 +4754,15 @@ function mostrarTela(id){
   // reaparece se o convite ainda estiver vivo (bloco dos convites
   // carrega depois; o typeof protege as primeiras chamadas).
   if (typeof avaliarAlertaRapida === 'function') avaliarAlertaRapida();
+  // Pop-up de mesa aberta: toda troca de tela reavalia — saiu do
+  // lobby, o aviso some; voltou pro lobby com mesa esperando, ele
+  // aparece (bloco POP-UP DE MESA ABERTA; o typeof protege as
+  // primeiras chamadas, o bloco carrega depois).
+  if (typeof avaliarPopupMesa === 'function') avaliarPopupMesa();
+  // Wake lock: tela acesa SÓ no jogo rolando (jogando ou
+  // assistindo) — a cada troca de tela reavalia: entrou no jogo
+  // pede o cadeado, saiu solta (bloco WAKE LOCK).
+  if (typeof atualizarWakeLock === 'function') atualizarWakeLock();
   // Véu global de paisagem: toda troca de tela reavalia na hora (em
   // retrato cobre qualquer tela FORA do lobby — a inicial é livre;
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
@@ -5608,12 +5655,14 @@ function iniciarAbertas(){
         variante: e.variante === 'paulista' ? 'paulista' : 'mineiro',
         nomes: Array.isArray(e.nomes) ? e.nomes : [],
         total: e.total || 0,
-        aposta: e.aposta || 0
+        aposta: e.aposta || 0,
+        ts: e.ts || 0 // o pop-up do topo usa pra destacar a mesa mais recente e não repetir aviso (bloco POP-UP DE MESA ABERTA)
       });
     });
     vivas.sort((a, b) => a.codigo < b.codigo ? -1 : (a.codigo > b.codigo ? 1 : 0)); // ordem estável dos códigos, igual em todo aparelho
     abertasMesas = vivas;
     renderAbertas();
+    avaliarPopupMesa(); // pop-up do topo do lobby: MESMA assinatura, nenhum listener novo (bloco POP-UP DE MESA ABERTA)
   });
   $('blocoAbertas').addEventListener('click', e => {
     const b = e.target && e.target.closest ? e.target.closest('[data-aberta]') : null;
@@ -5621,6 +5670,165 @@ function iniciarAbertas(){
   });
 }
 iniciarAbertas();
+
+/* ============================ POP-UP DE MESA ABERTA (topo do lobby) ============================
+   Ideia do Loy (ligação, 2026-12-14): quem abre o app (ou já
+   está no lobby) e tem mesa CRIADA esperando jogador recebe um
+   AVISO no topo da inicial — "🪑 Tem mesa esperando jogador!" +
+   quem está sentado, a variante e a ocupação ("Loy 244 e
+   Dalton · Paulista · 2 de 4") — com [Entrar na mesa] (o
+   entrarNaMesa de sempre, o mesmo do botão do bloco) e
+   [Agora não]/[✖] pra dispensar.
+
+   DADOS: os MESMOS do bloco #blocoAbertas — a assinatura ÚNICA
+   de /mesas/_abertas (iniciarAbertas) chama avaliarPopupMesa a
+   cada snapshot, e o mostrarTela reavalia a cada troca de tela
+   (voltou pro lobby, o aviso aparece se a mesa ainda espera).
+   NENHUM listener novo de Firebase.
+
+   UMA VEZ POR MESA: popupMesaVistas[codigo] guarda o MAIOR ts
+   daquela mesa que este aparelho já tratou (mostrou, dispensou
+   ou entrou). Mesa tratada NÃO pipoca de novo nesta sessão —
+   nem no batimento de 10s do anúncio (o ts novo só atualiza o
+   guardado). Mesa de código NOVO (outra mesa) pipoca de novo.
+
+   DESTAQUE: com várias esperando, vale a atualizada mais
+   recentemente (maior ts; desempate pelo código, igual em todo
+   aparelho) e a linha ganha "· +N mesa(s) esperando" — a lista
+   completa segue no bloco #blocoAbertas. A mesa em destaque
+   FICA em destaque enquanto existir no registro (o texto
+   acompanha quem entra nela); se ela enche/começa (sai do
+   registro), o aviso se esconde sozinho — ou assume a próxima
+   mesa ainda não tratada.
+
+   NUNCA APARECE: fora do lobby (jogo, sala de espera, fila,
+   espectador, código — a classe noLobby do <body> é o portão) e
+   pra mesa do PRÓPRIO jogador (codigo === meuCodigo). */
+let popupMesaVistas = {};   // codigo -> maior ts já tratado nesta sessão
+let popupMesaAtual = null;  // mesa em destaque no aviso agora (ou null)
+
+/* Linha de quem está sentado no formato do aviso: "Loy 244 e
+   Dalton · Paulista · 2 de 4" (+ "· 💰 vale R$ 5" com aposta). */
+function textoPopupMesa(m){
+  const nomes = m.nomes || [];
+  let quem;
+  if (nomes.length === 2) quem = nomes[0] + ' e ' + nomes[1];
+  else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+  else quem = nomes[0] || 'Mesa esperando';
+  let linha = quem + ' · ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') +
+    ' · ' + nomes.length + ' de ' + (m.total || nomes.length);
+  if (m.aposta) linha += ' · 💰 vale R$ ' + m.aposta;
+  return linha;
+}
+
+function esconderPopupMesa(){
+  const caixa = $('popupMesa');
+  if (caixa) caixa.style.display = 'none';
+  popupMesaAtual = null;
+}
+
+function avaliarPopupMesa(){
+  const caixa = $('popupMesa');
+  if (!caixa) return;
+  // Portão: só no lobby (nas outras telas a classe noLobby some do <body>)
+  if (!document.body.classList.contains('noLobby')){ esconderPopupMesa(); return; }
+  // Candidatas: mesas esperando de verdade, MENOS a minha própria mesa
+  const candidatas = abertasMesas.filter(m => m.codigo !== meuCodigo);
+  if (!candidatas.length){ esconderPopupMesa(); return; }
+  // O ts guardado acompanha o batimento das mesas já tratadas (sem re-pipocar)
+  candidatas.forEach(m => {
+    if (popupMesaVistas[m.codigo] !== undefined && m.ts > popupMesaVistas[m.codigo])
+      popupMesaVistas[m.codigo] = m.ts;
+  });
+  // A mesa em destaque SEGUE em destaque enquanto existir no registro
+  let destaque = null;
+  if (popupMesaAtual) destaque = candidatas.find(m => m.codigo === popupMesaAtual.codigo) || null;
+  if (!destaque){
+    // Sem destaque vivo: a NÃO tratada atualizada mais recentemente
+    candidatas.forEach(m => {
+      if (popupMesaVistas[m.codigo] !== undefined) return; // já pipocou nesta sessão
+      if (!destaque || m.ts > destaque.ts || (m.ts === destaque.ts && m.codigo < destaque.codigo)) destaque = m;
+    });
+  }
+  if (!destaque){ esconderPopupMesa(); return; }
+  popupMesaAtual = destaque;
+  // Mostrou = tratou: esta mesa não pipoca de novo nesta sessão
+  if (popupMesaVistas[destaque.codigo] === undefined || destaque.ts > popupMesaVistas[destaque.codigo])
+    popupMesaVistas[destaque.codigo] = destaque.ts;
+  let linha = textoPopupMesa(destaque);
+  const outras = candidatas.length - 1;
+  if (outras > 0) linha += ' · +' + outras + (outras === 1 ? ' mesa esperando' : ' mesas esperando');
+  $('popupMesaTexto').textContent = linha;
+  caixa.style.display = 'block';
+}
+
+/* Dispensar ([Agora não] ou [✖]): a mesa em destaque já está
+   marcada como tratada — some o aviso e reavalia: se OUTRA mesa
+   ainda não tratada está esperando, ela assume o aviso. */
+function dispensarPopupMesa(){
+  esconderPopupMesa();
+  avaliarPopupMesa();
+}
+
+$('btnPopupMesaEntrar').onclick = () => {
+  const m = popupMesaAtual;
+  esconderPopupMesa(); // entrar também trata a mesa (já marcada): ela não volta a pipocar
+  if (m) entrarNaMesa(m.codigo); // MESMO fluxo do botão ENTRAR NESSA MESA do bloco #blocoAbertas
+};
+$('btnPopupMesaDepois').onclick = dispensarPopupMesa;
+$('btnPopupMesaFechar').onclick = dispensarPopupMesa;
+
+/* ============================ WAKE LOCK — TELA ACESA SÓ NO JOGO ============================
+   Pedido do Loy (ligação, 2026-12-14, escopo ESTREITO dele):
+   "só na tela que tiver o jogo rolando — tanto para quem está
+   assistindo tanto para quem está jogando". A tela do celular
+   não pode apagar no meio da partida: quem está JOGANDO
+   (telaJogo) e quem está ASSISTINDO (telaEspectador) ficam com
+   a tela acesa; lobby, sala de espera, fila, código e menus
+   dormem NORMAL. Vale pras DUAS telas do jogo (paisagem real e
+   giro manual): o wake lock é da tela do aparelho, não do
+   layout, então este mesmo código cobre as duas.
+
+   COMO: o mostrarTela chama atualizarWakeLock a cada troca de
+   tela — a classe naMesa do <body> (que o próprio mostrarTela
+   liga só no jogo/espectador) é o portão. Entrando no jogo:
+   navigator.wakeLock.request('screen'); saindo (fim da partida
+   troca a tela, voltou pro lobby etc.): release. O navegador
+   solta o cadeado sozinho quando a aba some/apaga: no
+   visibilitychange de volta pro visível, pede de novo se ainda
+   estiver no jogo. Sem a API (navegador sem suporte) ou com
+   erro qualquer: try/catch e silêncio — o jogo NUNCA quebra
+   por causa do cadeado. */
+let wakeLockJogo = null;      // o WakeLockSentinel ativo (ou null)
+let wakeLockPedindo = false;  // pedido em andamento (não empilha)
+
+async function atualizarWakeLock(){
+  const noJogo = document.body.classList.contains('naMesa'); // telaJogo ou telaEspectador
+  if (noJogo){
+    if (wakeLockJogo || wakeLockPedindo) return; // já acesa (ou pedindo): nada a fazer
+    if (!('wakeLock' in navigator)) return;      // navegador sem a API: segue o jogo
+    wakeLockPedindo = true;
+    try {
+      const wl = await navigator.wakeLock.request('screen');
+      wakeLockPedindo = false;
+      // Entre o pedido e a resposta a tela pode ter trocado:
+      // se não é mais o jogo, solta na hora e não guarda.
+      if (!document.body.classList.contains('naMesa')){ try { await wl.release(); } catch(e){} return; }
+      wakeLockJogo = wl;
+      // O navegador soltou sozinho (aba escondida etc.): limpa
+      // a referência — o visibilitychange abaixo pede de novo.
+      wl.addEventListener('release', () => { if (wakeLockJogo === wl) wakeLockJogo = null; });
+    } catch(e){ wakeLockPedindo = false; /* documento escondido/sem gesto: silêncio */ }
+  } else if (wakeLockJogo){
+    const wl = wakeLockJogo; wakeLockJogo = null;
+    try { await wl.release(); } catch(e){}
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  // Voltou pra aba (ou a tela religou) ainda no jogo: o
+  // navegador já soltou o cadeado — pede de novo.
+  if (document.visibilityState === 'visible') atualizarWakeLock();
+});
 
 /* ============================ RANKING GLOBAL DA TURMA ============================
    Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
