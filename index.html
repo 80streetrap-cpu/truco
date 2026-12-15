@@ -3456,7 +3456,7 @@ function assinaturaDoJogo(v){
 function assinarMesa(){
   ultimaAssinaturaJogo = null; // mesa nova: o primeiro snapshot sempre renderiza
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
-  refMesa.on('value', snap => { st = snap.val(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
+  refMesa.on('value', snap => { st = snap.val(); verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
     if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // geração da sessão de voz: mesa/partida nova aposenta tentativas de entrada velhas
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
@@ -3507,6 +3507,19 @@ $('btnCopiar').onclick = () => {
 $('btnSairEspera').onclick = sairDaMesa;
 $('btnSairFim').onclick = sairDaMesa;
 function sairDaMesa(){
+  /* REGRA DO LOY (2026-12-14, refinada às 19:36 e 19:39) — DOIS
+     RAMOS: jogador sentado que sai NO MEIO de uma partida em
+     andamento encerra a partida na hora. Se o jogo já passou da
+     METADE (quem está ganhando tem 6+ pontos), vale a VITÓRIA de
+     quem está ganhando, com a contabilidade de sempre; antes disso
+     (ou empatado), a partida é ANULADA — ninguém ganha nada, nada
+     conta — e todo mundo volta pro lobby com a mensagem de que ele
+     saiu. A escrita do estado final vem ANTES de qualquer desmonte
+     local (off(), registros, sessão) — é ela que avisa os aparelhos
+     de quem ficou. Fora de partida (lobby/fim), em mesa de campeonato
+     e em treino contra bot, encerrarPartidaPorSaida não escreve nada
+     e a saída é a de sempre. */
+  if (typeof encerrarPartidaPorSaida === 'function') encerrarPartidaPorSaida();
   if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo(); // saí da mesa: ela sai do 👀 AO VIVO do lobby na hora
   if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas(); // e das 🪑 MESAS ABERTAS também
   // Se a tela do código estiver contando (anfitrião saiu no meio), para tudo
@@ -3588,7 +3601,7 @@ function avancarParaNovaMao(base){
    dentro da mesma janela de 60ms distribuem duas mãos. */
 function iniciarPartida(base){
   if (!base || base.phase !== 'lobby') return false;
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, corMesa: sortearCorMesa() };
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, corMesa: sortearCorMesa() };
   escrever(patch);
   // A distribuição da 1ª mão também é REIVINDICADA: dois inícios
   // quase juntos (botão do anfitrião + início automático) não
@@ -3621,7 +3634,7 @@ $('btnRevanche').onclick = () => {
   // zeram nem distribuem duas vezes.
   const base = st;
   reivindicarTransicao(identidadeTransicao(base), () => {
-    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
+    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
     escrever(patch);
     setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
   }, liberarTravaTransicaoLocal);
@@ -3679,7 +3692,7 @@ function novaMao(base){
     trickId: (base.trickId || 0) + 1,
     trickDoneAt: null, // instante em que a vaza atual completou (vigia da resolução)
     handEndAt: null, // mão nova começando: limpa o carimbo de fim da mão anterior
-    encerradaManual: null, encerradaPor: null, // mão nova limpa qualquer encerramento anterior
+    encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, // mão nova limpa qualquer encerramento anterior
     turnDeadline, // 15s pra quem sai jogando (na mão de dez com escolha: 15s pra DECIDIR)
     trickWinners: [],
     bet,
@@ -4041,7 +4054,7 @@ function iniciarProximoJogo(base){
   // avanço automático chamam aqui — só UM cliente executa.
   reivindicarTransicao(identidadeTransicao(base), () => {
     const jogos = (base.match ? (base.match.A || 0) + (base.match.B || 0) : 0) + 1;
-    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
+    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
     escrever(patch);
     setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
   }, liberarTravaTransicaoLocal);
@@ -4057,6 +4070,7 @@ function abrirConfirmacao(titulo, texto, rotuloSim, rotuloNao, fn){
   $('modalBtnSim').textContent = rotuloSim;
   $('modalBtnNao').textContent = rotuloNao;
   acaoConfirmar = fn;
+  $('modalBtnNao').style.display = ''; // o aviso de mesa anulada esconde o botão "Não"; toda abertura normal restaura
   $('modalConfirm').style.display = 'flex';
 }
 function fecharConfirmacao(){ $('modalConfirm').style.display = 'none'; acaoConfirmar = null; }
@@ -4095,6 +4109,153 @@ function encerrarPartida(){
     turnDeadline: null, trickDoneAt: null,
     handEndAt: null, // partida encerrada na mão: o avanço automático nunca dispara sobre mesa encerrada
     lastEvent: '🏁 Partida encerrada por ' + quem + '.'
+  });
+}
+
+/* ==================== SAIR NO MEIO DA PARTIDA ENCERRA ====================
+   Regra do Loy (chamada de voz, 2026-12-14): às 19:33 ele pediu "se
+   alguém sair da mesa, a partida encerra ali mesmo e quem está
+   melhor com ponto ganha"; às 19:36 CORRIGIU: "não precisa contar
+   ponto não, porque senão alguém vai usar isso a favor" — a partida
+   ANULA, aparece a mensagem "fulano de tal saiu da mesa", o jogo
+   para ali mesmo e todo mundo volta pro menu principal; às 19:39
+   refinou o meio-termo final: passou da METADE do jogo, aí sim vale
+   a vitória de quem está ganhando.
+
+   A REGRA TEM DOIS RAMOS (decididos no momento da saída, pelo placar
+   do JOGO atual — st.scores):
+   - METADE OU MAIS (quem está ganhando tem 6+ pontos — 50% dos 12
+     da partida — E está na frente; empatado não tem líder): VITÓRIA
+     de quem está ganhando, pelo caminho de sempre do encerramento
+     (phase gameEnd + encerradaManual + encerradaPorSaida): a aposta
+     anda uma vez só (guarda partidaSeq), o ranking dá +3 pro lado
+     vencedor nas partidas entre humanos e a tela de fim mostra
+     "🏁 {nome} saiu da mesa — partida encerrada" + quem venceu. No
+     melhor de 3, o teste dos 50% é sobre os pontos do jogo atual e
+     a régua do vencedor é a de sempre (jogos da partida, depois
+     pontos — timeNaFrente, lida por verificarAposta/verificarRanking).
+   - MENOS DA METADE (líder com 5 ou menos, ou empate em qualquer
+     placar): ANULAÇÃO. O cliente de quem sai grava um estado
+     terminal PRÓPRIO — phase 'encerradaSaida' + quemSaiu + saidaTs —
+     que NÃO passa pelo gameEnd: verificarAposta/verificarRanking
+     nem olham pra ele (só agem em phase 'gameEnd'), então a aposta
+     NÃO anda, o ranking NÃO ganha ponto e a partida NÃO conta como
+     jogada pra ninguém. Quem ficou (jogadores E espectador) vê a
+     mensagem "🏁 {nome} saiu da mesa — partida encerrada." e volta
+     pro LOBBY pelo desmonte de sempre (verificarSaidaEncerrada /
+     bloco do espectador), sem tela de fim e sem revanche. E a mesa
+     morta não ressuscita: quem abrir o app com o código dela salvo
+     cai no mesmo aviso e volta pro lobby.
+
+   COMO FUNCIONA: o único funil de saída de jogador SENTADO é o
+   sairDaMesa (pílula SAIR DA MESA nas duas telas, botão da sala de
+   espera e botão da tela de fim chamam ele) — e ele chama
+   encerrarPartidaPorSaida ANTES de desmontar qualquer coisa local.
+   A função grava o estado final da mesa (o ramo decide qual) e SÓ
+   DEPOIS o sairDaMesa segue o fluxo de sempre.
+
+   FORA DA REGRA (nada muda):
+   - mesa de CAMPEONATO (campConfronto/campId): sair continua sendo
+     desistência pelo painel do campeonato (W.O. de sempre) — aqui
+     não se escreve nada;
+   - TREINO contra o 🤖 Bot (treinoBot): sair é só sair, como hoje;
+   - sala de espera (phase lobby) e tela de fim (phase gameEnd): a
+     partida não está em andamento — saída comum;
+   - ESPECTADOR não passa por aqui (ele sai pelo sairDoEspectador e
+     nunca encerra a partida dos outros). */
+function partidaEmAndamentoParaSaida(base){
+  if (!base) return false;
+  if (base.phase !== 'playing' && base.phase !== 'handEnd') return false; // qualquer momento do jogo: jogando, decidindo a mão de dez, aposta pendente (tudo dentro de 'playing') ou entre mãos
+  if (base.campConfronto || base.campId) return false; // campeonato: regra própria (desistência/W.O.)
+  if (base.treinoBot) return false;                    // treino contra bot: sair é só sair
+  return true;
+}
+
+/* O líder já andou METADE do jogo? 6+ pontos (50% dos 12) E na
+   frente no placar do JOGO atual. Empate (6×6, 9×9, 11×11…) NÃO
+   tem líder: devolve null e a saída cai no ramo da anulação. */
+function liderComMetade(base){
+  if (!base || !base.scores) return null;
+  const a = base.scores.A || 0, b = base.scores.B || 0;
+  if (a === b) return null;
+  const lider = a > b ? 'A' : 'B';
+  return (lider === 'A' ? a : b) >= 6 ? lider : null;
+}
+
+let euEncerreiPorSaida = false; // ESTE aparelho gravou o fim por saída: o eco do próprio snapshot não mostra o aviso nele
+function encerrarPartidaPorSaida(){
+  if (!st || meuAssento === null || meuAssento === undefined) return false;
+  if (!partidaEmAndamentoParaSaida(st)) return false;
+  const quem = meuNome || nomeJogador(st, meuAssento);
+  euEncerreiPorSaida = true;
+  if (liderComMetade(st)){
+    /* RAMO VITÓRIA (metade ou mais): gameEnd com a marca do
+       encerramento manual, a MESMA contabilidade de sempre (aposta
+       uma vez só, ranking +3 pro vencedor) e a tela de fim dizendo
+       que o fim foi por SAÍDA e quem estava na frente venceu. */
+    escrever({
+      phase: 'gameEnd',
+      encerradaManual: true,   // mesma contabilidade do encerramento manual (aposta + ranking)
+      encerradaPor: quem,
+      encerradaPorSaida: quem, // marca da saída: a tela de fim mostra "🏁 {nome} saiu da mesa — partida encerrada"
+      'bet/pending': null,     // aposta de truco pendente morre com a partida
+      turnDeadline: null, trickDoneAt: null,
+      handEndAt: null, // partida encerrada: o avanço automático nunca dispara sobre mesa encerrada
+      lastEvent: '🏁 ' + quem + ' saiu da mesa — partida encerrada.'
+    });
+    return true;
+  }
+  /* RAMO ANULAÇÃO (menos da metade ou empate): estado terminal
+     PRÓPRIO, fora do gameEnd de propósito — verificarAposta e
+     verificarRanking só agem em phase 'gameEnd', então aqui NADA
+     conta: aposta não anda, ranking não ganha ponto e a partida
+     não entra como jogada pra ninguém. Quem ficou recebe o aviso
+     e volta pro lobby (verificarSaidaEncerrada). */
+  escrever({
+    phase: 'encerradaSaida',
+    quemSaiu: quem,
+    saidaTs: Date.now(), // carimbo da anulação: chave do "aviso uma vez só" nos outros aparelhos
+    'bet/pending': null,     // aposta de truco pendente morre com a partida
+    turnDeadline: null, trickDoneAt: null,
+    handEndAt: null, // partida anulada: o avanço automático nunca dispara sobre mesa encerrada
+    lastEvent: '🏁 ' + quem + ' saiu da mesa — partida encerrada.'
+  });
+  return true;
+}
+
+/* ==================== AVISO DA MESA ANULADA POR SAÍDA ====================
+   Quem ficou numa mesa ANULADA (phase 'encerradaSaida') vê UMA vez
+   a mensagem curta do Loy — "🏁 {nome} saiu da mesa — partida
+   encerrada." — no modal de confirmação de sempre, com um botão só
+   ("Voltar ao menu"); ao tocar, sai pelo desmonte de sempre e cai
+   no lobby. A guarda é por mesa+carimbo (codigo|saidaTs): snapshot
+   repetido da mesma mesa morta não mostra de novo; uma anulação
+   NOVA (outra mesa, outro carimbo) mostra de novo. O modal mora no
+   #giroWrap: na tela girada ele aparece girado junto, e a saída
+   recolhe a rotação — as DUAS telas têm o mesmo fluxo. */
+let avisoSaidaChave = '';    // chave (codigo|saidaTs) da anulação já avisada pro jogador sentado NESTE aparelho
+let avisoSaidaEspChave = ''; // a mesma guarda, pro ESPECTADOR
+function avisarMesaEncerradaPorSaida(nome, aoConfirmar){
+  abrirConfirmacao('Partida encerrada', '🏁 ' + nome + ' saiu da mesa — partida encerrada.', 'Voltar ao menu', '', aoConfirmar);
+  $('modalBtnNao').style.display = 'none'; // aviso é de um botão só (a próxima abertura normal restaura — ver abrirConfirmacao)
+}
+
+/* Jogador SENTADO: chamado na corrente de verificar* da assinarMesa.
+   A fase 'encerradaSaida' não é jogável nem retomável: quem está
+   sentado nela (inclusive quem reabriu o app com o código salvo —
+   a sessão restaura a assinatura e o primeiro snapshot já traz a
+   fase morta) recebe o aviso e sai pro lobby. */
+function verificarSaidaEncerrada(){
+  if (!st || st.phase !== 'encerradaSaida') return;
+  if (meuAssento === null || meuAssento === undefined) return;
+  if (euEncerreiPorSaida) return; // quem gravou a anulação já saiu pelo próprio sairDaMesa
+  const chave = meuCodigo + '|' + (st.saidaTs || 0);
+  if (avisoSaidaChave === chave) return; // esta mesa morta já foi avisada neste aparelho
+  avisoSaidaChave = chave;
+  avisarMesaEncerradaPorSaida(st.quemSaiu || 'Um jogador', () => {
+    sairDaMesa(); // desmonte local de sempre — NÃO grava nada (a fase já não é playing/handEnd)
+    if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual(); // no giro, sair da área de jogo recolhe a rotação (sem mexer na preferência)
+    if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
   });
 }
 
@@ -4905,6 +5066,7 @@ function render(){
   }
   if (st) faseAnteriorRender = st.phase;
   if (!st || meuAssento === null){ mostrarTela('telaLobby'); return; }
+  if (st.phase === 'encerradaSaida') return; // mesa ANULADA por saída: nada renderiza — o aviso + a volta ao lobby são do verificarSaidaEncerrada
   if (st.phase === 'lobby') return renderEspera();
   if (st.phase === 'gameEnd') return renderFim();
   return renderJogo();
@@ -5213,9 +5375,25 @@ function renderFim(){
   if (st.encerradaManual){
     // Partida encerrada na mão por um jogador: sem vencedor — vale o placar do momento
     $('fimTitulo').textContent = '🏁 PARTIDA ENCERRADA';
-    $('fimTexto').textContent = 'Partida encerrada por ' + (st.encerradaPor || 'um jogador') + '. ' +
-      'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.' +
-      ((st.bestOf || 1) === 3 ? ' Jogos da partida: NÓS ' + mNos + ' × ' + mEles + ' ELES.' : '');
+    if (st.encerradaPorSaida){
+      // Fim por SAÍDA de jogador com METADE ou mais do jogo (regra do
+      // Loy, 2026-12-14 19:39): este ramo SÓ existe com líder a 6+
+      // pontos — ganha quem tinha mais pontos no momento da saída
+      // (timeNaFrente — a mesma régua da aposta e do ranking). Saída
+      // antes da metade NÃO chega aqui: é anulação (phase
+      // 'encerradaSaida'), sem tela de fim e sem vencedor.
+      const vencedorSaida = timeNaFrente(st);
+      $('fimTexto').textContent = '🏁 ' + st.encerradaPorSaida + ' saiu da mesa — partida encerrada. ' +
+        'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.' +
+        ((st.bestOf || 1) === 3 ? ' Jogos da partida: NÓS ' + mNos + ' × ' + mEles + ' ELES.' : '') +
+        (vencedorSaida
+          ? (vencedorSaida === meuTime ? ' Vocês estavam na frente e venceram a partida! 🏆' : ' Eles estavam na frente e venceram a partida.')
+          : ' Estava tudo empatado — partida sem vencedor.');
+    } else {
+      $('fimTexto').textContent = 'Partida encerrada por ' + (st.encerradaPor || 'um jogador') + '. ' +
+        'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.' +
+        ((st.bestOf || 1) === 3 ? ' Jogos da partida: NÓS ' + mNos + ' × ' + mEles + ' ELES.' : '');
+    }
     btn.textContent = 'Revanche';
     return;
   }
@@ -8065,6 +8243,19 @@ function assistirConfrontoCamp(codigo, origem){
   refEsp.on('value', snap => {
     stEsp = snap.val();
     if (!stEsp){ sairDoEspectador(); return; } // a mesa sumiu: volta pro painel
+    if (stEsp.phase === 'encerradaSaida'){
+      /* Mesa ANULADA por saída de jogador (menos da metade do jogo):
+         o público vê a MESMA mensagem curta e sai junto — ninguém
+         fica assistindo mesa morta. (Mesa de campeonato nunca ganha
+         esta fase: a saída lá é W.O. pelo caminho de sempre.) */
+      const chaveEsp = codigo + '|' + (stEsp.saidaTs || 0);
+      if (avisoSaidaEspChave !== chaveEsp){
+        avisoSaidaEspChave = chaveEsp;
+        if (typeof avisarMesaEncerradaPorSaida === 'function') avisarMesaEncerradaPorSaida(stEsp.quemSaiu || 'Um jogador', sairDoEspectador);
+        else sairDoEspectador();
+      }
+      return; // mesa morta: não renderiza o espectador
+    }
     verificarAnuncioEsp();
     verificarZoacaoEsp();
     renderEspectador();
@@ -9279,7 +9470,19 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
        (#modalConfirm, o mesmo do "Encerrar partida"); cancelar =
        nada acontece e o jogo continua. Só no "Sair da mesa" roda o
        fluxo de saída de sempre, idêntico ao de antes. */
-    abrirConfirmacao('Sair da mesa?', 'Você sai desta mesa e volta pro lobby.', 'Sair da mesa', 'Continuar jogando', () => {
+    /* Com partida em andamento (e eu SENTADO nela), a confirmação
+       avisa a regra do Loy (2026-12-14, 19:39): sair encerra a
+       partida pra todos — e, se já tiver metade do jogo (50%), vale
+       a vitória de quem está ganhando (antes disso, anula sem
+       contar nada). Espectador e fora de partida ficam com o texto
+       de sempre — assistir e sair não encerra nada. */
+    const emPartida = !(typeof modoEsp !== 'undefined' && modoEsp)
+      && typeof partidaEmAndamentoParaSaida === 'function'
+      && typeof st !== 'undefined' && st && partidaEmAndamentoParaSaida(st)
+      && typeof meuAssento !== 'undefined' && meuAssento !== null && meuAssento !== undefined;
+    abrirConfirmacao('Sair da mesa?', emPartida
+      ? 'Você sai desta mesa e volta pro lobby. A partida será encerrada para todos. Se já tiver metade do jogo (50%), vale a vitória de quem está ganhando.'
+      : 'Você sai desta mesa e volta pro lobby.', 'Sair da mesa', 'Continuar jogando', () => {
       if (typeof modoEsp !== 'undefined' && modoEsp) sairDoEspectador();
       else sairDaMesa();
       passoAsideGiroManual();
