@@ -2794,7 +2794,7 @@
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; vale 1 ponto a menos se ganhar a mão.</p>
       <p class="ajudaItem"><b>🔥 TRUCO! (Paulista)</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
-      <p class="ajudaItem"><b>🟡 Truco Mineiro</b> — mão normal vale 2; truco vale 4, depois seis e doze.</p>
+      <p class="ajudaItem"><b>🟡 Truco Mineiro</b> — mão normal vale 2; truco vale 4; o seis vale 8; e o doze vale 12.</p>
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
@@ -2986,13 +2986,17 @@ const AVANCO_GRACA_MS = 2000; // avanço automático: o anfitrião avança no pr
 const INICIO_AUTO_ESPERA_MS = 400; // mesa por link cheia: o cliente do anfitrião começa a partida sozinho após esta respirada (antes, confere o estado fresco)
 const INICIO_AUTO_GRACA_MS = 2000; // mesa por link cheia e anfitrião sumiu: outro cliente sentado começa depois desta carência (+ escalonamento por assento)
 const NOME_APOSTA = { 3:'TRUCO', 6:'SEIS', 9:'NOVE', 12:'DOZE' };
-/* TRUCO MINEIRO — REGRAS DA REGIÃO DO LOY (pedido dele, 2026-12-14):
-   lá a contagem é DE DOIS EM DOIS — mão normal vale 2, a escada é
-   2 → TRUCO 4 → SEIS 6 → DOZE 12 (sem degrau de 8/9/10) e quem chega
-   a 10 joga a MÃO DE DEZ (ver novaMao). O Paulista NÃO muda: segue
-   na ESCADA de sempre (1, 3, 6, 9, 12) com mão de 11/ferro. */
-const ESCADA_MINEIRA = [2,4,6,12];
-const NOME_APOSTA_MINEIRA = { 4:'TRUCO', 6:'SEIS', 12:'DOZE' };
+/* TRUCO MINEIRO — REGRAS DA REGIÃO DO LOY (pedido dele, 2026-12-14;
+   CORREÇÃO da escada na ligação das 20:32 do mesmo dia): lá a
+   contagem é DE DOIS EM DOIS — mão normal vale 2, a escada é
+   2 → TRUCO 4 → SEIS valendo 8 → DOZE 12. O degrau continua se
+   CHAMANDO "seis" (é o nome que a turma usa), mas a mão aceita
+   nesse degrau VALE 8: quem aceita o seis e perde, perde 8.
+   E quem chega a 10 joga a MÃO DE DEZ (ver novaMao). O Paulista
+   NÃO muda: segue na ESCADA de sempre (1, 3, 6, 9, 12) com mão
+   de 11/ferro. */
+const ESCADA_MINEIRA = [2,4,8,12];
+const NOME_APOSTA_MINEIRA = { 4:'TRUCO', 8:'SEIS', 12:'DOZE' };
 function escadaDe(base){ return base && base.variant === 'mineira' ? ESCADA_MINEIRA : ESCADA; }
 function proximoDegrauDe(base, valor){
   const e = escadaDe(base); const i = e.indexOf(valor);
@@ -3001,6 +3005,21 @@ function proximoDegrauDe(base, valor){
 function nomeApostaDe(base, nivel){
   if (base && base.variant === 'mineira') return NOME_APOSTA_MINEIRA[nivel] || 'TRUCO';
   return NOME_APOSTA[nivel] || 'TRUCO';
+}
+/* SEIS MINEIRO (correção 2026-12-14): o degrau de 8 se CHAMA "seis",
+   mas a mão nele vale 8. Nos textos de DECISÃO (botão de aumentar e
+   anúncio de quem pediu/aumentou) o valor vai junto — "seis (vale 8)"
+   / "SEIS (vale 8)" — pra ninguém na mesa achar que a mão vale 6.
+   O BALÃO segue só com o nome curto (SEIS!), como sempre; e o botão
+   "Aceitar (8)" já mostra o valor puro. */
+function rotuloAumentarDe(base, nivel){
+  if (base && base.variant === 'mineira' && nivel === 8) return 'seis (vale 8)';
+  return '' + nivel;
+}
+function nomeApostaAnuncioDe(base, nivel){
+  const nome = nomeApostaDe(base, nivel);
+  if (base && base.variant === 'mineira' && nivel === 8) return nome + ' (vale 8)';
+  return nome;
 }
 
 function novaCarta(v, s){ return v + '|' + s; }
@@ -4416,7 +4435,7 @@ function pedirTruco(){
     'bet/pending': { level: nivel, bySeat: meuAssento },
     'turnDeadline': Date.now() + TEMPO_JOGADA, // 15s pra outra dupla responder
     anuncio: { tipo: 'truco', assento: meuAssento, nivel: nivel, ts: Date.now() },
-    lastEvent: '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + nomeApostaDe(st, nivel) + '!'
+    lastEvent: '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + nomeApostaAnuncioDe(st, nivel) + '!'
   });
 }
 /* Caminho único de resposta a uma aposta pendente — usado pelos botões
@@ -4461,7 +4480,7 @@ function aplicarResposta(base, assento, acao, porTimeout){
       'bet/pending': { level: nivel, bySeat: assento },
       'turnDeadline': Date.now() + TEMPO_JOGADA, // 15s pra outra dupla responder ao aumento
       anuncio: { tipo: 'truco', assento: assento, nivel: nivel, ts: Date.now() },
-      lastEvent: '🔥🔥 ' + nomeJogador(base, assento) + ' aumentou pra ' + nomeApostaDe(base, nivel) + '!'
+      lastEvent: '🔥🔥 ' + nomeJogador(base, assento) + ' aumentou pra ' + nomeApostaAnuncioDe(base, nivel) + '!'
     });
   } else return false;
   return true;
@@ -5439,7 +5458,7 @@ function renderAcoes(){
     if (timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento)){
       addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
       addBtnFoto('btn-correr btnFoto btnFotoCorrer', () => responderAposta('correr'), 'Correr');
-      if (pend.level < 12) addBtn('🔥 Aumentar pra ' + proximoDegrauDe(st, pend.level), 'btn-truco', () => responderAposta('aumentar'), false);
+      if (pend.level < 12) addBtn('🔥 Aumentar pra ' + rotuloAumentarDe(st, proximoDegrauDe(st, pend.level)), 'btn-truco', () => responderAposta('aumentar'), false);
     }
     // (Quem pediu a aposta espera SEM letrinha nenhuma: o antigo
     // "⏳ Aguardando a resposta deles…" saiu — tela limpa a pedido do
@@ -9261,7 +9280,7 @@ function botPedirTruco(base, botSeat){
     'bet/pending': { level: nivel, bySeat: botSeat },
     'turnDeadline': Date.now() + TEMPO_JOGADA,
     anuncio: { tipo: 'truco', assento: botSeat, nivel: nivel, ts: Date.now() },
-    lastEvent: '🔥 ' + nomeJogador(base, botSeat) + ' pediu ' + nomeApostaDe(base, nivel) + '!'
+    lastEvent: '🔥 ' + nomeJogador(base, botSeat) + ' pediu ' + nomeApostaAnuncioDe(base, nivel) + '!'
   });
   return true;
 }
