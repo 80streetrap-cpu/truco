@@ -690,6 +690,28 @@
   .placarBoxVazaPts { font-size:11px; font-weight:800; line-height:1; }
   .placarDots { display:flex; justify-content:center; gap:3px; min-height:7px; }
   .placarBoxTento { text-align:center; margin-top:3px; font-size:10.5px; font-weight:800; letter-spacing:.4px; color:#f6d67c; line-height:1; white-space:nowrap; }
+  /* LINHA DA SÉRIE (v38 — melhor de 3, costume da mesa do Loy: quem
+     ganha uma partida bota uma CARTA na mesa): logo embaixo da linha
+     dos pontos, uma cartinha de VERSO (o mesmo verso dourado da logo
+     Street Rap das cartas, .carta.verso) de cada lado, uma por
+     partida ganha daquele time (0, 1 ou 2), com o textinho
+     "Série N × M" no meio. Só existe em mesa melhor de 3 — mesa de
+     partida única nem mostra a linha (display:none via render).
+     Vale igual pra caixinha do jogador e pra do espectador (a classe
+     é a mesma). Tamanho de brinquedo: 11×16px por cartinha, pra
+     caixinha continuar compacta e discreta. */
+  .placarBoxSerie { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:3px; }
+  .serieChips { display:flex; gap:2px; width:25px; min-height:16px; align-items:center; }
+  .serieChips.dir { justify-content:flex-end; }
+  .serieChip {
+    width:11px; height:16px; flex:0 0 auto; border-radius:1px;
+    background-color:#101010; background-image:url('mesa-logo.png');
+    background-size:85% auto; background-position:center; background-repeat:no-repeat;
+    border:1.5px solid #f5f5f0; box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  .serieChips .serieChip:first-child { transform:rotate(-6deg); }
+  .serieChips .serieChip:last-child { transform:rotate(5deg); }
+  .placarBoxSerieTxt { font-size:9.5px; font-weight:800; letter-spacing:.4px; opacity:.85; white-space:nowrap; line-height:1; }
   .tVaza { width:7px; height:7px; border-radius:50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .tVaza.verde { background:#39d353; box-shadow: 0 0 5px rgba(57,211,83,.85), inset 0 -2px 3px rgba(0,0,0,.25); }
   .tVaza.vermelha { background:#ff4438; box-shadow: 0 0 5px rgba(255,68,56,.75), inset 0 -2px 3px rgba(0,0,0,.25); }
@@ -2624,6 +2646,11 @@
       <span class="placarBoxX">×</span>
       <span class="placarBoxLado"><span class="placarBoxPts" id="ptsEles">0</span><span class="placarBoxNome">ELES</span></span>
     </div>
+    <div class="placarBoxSerie" id="serieRow" style="display:none">
+      <span class="serieChips" id="serieChipsNos"></span>
+      <span class="placarBoxSerieTxt" id="serieTxt">Série 0 × 0</span>
+      <span class="serieChips dir" id="serieChipsEles"></span>
+    </div>
     <div class="placarBoxL2">
       <span class="placarDots" id="placarVazaDots"></span>
       <span class="placarBoxVazaPts" id="placarVazaPts">0 - 0</span>
@@ -2866,6 +2893,11 @@
       <span class="placarBoxX">×</span>
       <span class="placarBoxLado"><span class="placarBoxPts" id="espPtsB">0</span><span class="placarBoxNome" id="espNomeB"></span></span>
     </div>
+    <div class="placarBoxSerie" id="espSerieRow" style="display:none">
+      <span class="serieChips" id="espSerieChipsA"></span>
+      <span class="placarBoxSerieTxt" id="espSerieTxt">Série 0 × 0</span>
+      <span class="serieChips dir" id="espSerieChipsB"></span>
+    </div>
     <div class="placarBoxL2">
       <span class="placarDots" id="espPlacarVazaDots"></span>
       <span class="placarBoxVazaPts" id="espPlacarVazaPts">0 - 0</span>
@@ -2946,7 +2978,8 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas, melhor de 3 e aposta.</p>
+      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
+      <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
@@ -3032,9 +3065,13 @@
 
 <!-- ================= CRIAR MESA (painel do botão Criar Mesa do lobby) =================
      É o NOSSO criar mesa de sempre, sem fluxo novo: os mesmos grupos
-     amarelos (variante, pessoas, partida única/melhor de 3, aposta) e
-     o mesmo botão Criar mesa, com os mesmos IDs e a mesma lógica —
-     só mudou de lugar (da inicial pra dentro deste painel). -->
+     amarelos (variante, pessoas e aposta) e o mesmo botão Criar mesa,
+     com os mesmos IDs e a mesma lógica — só mudou de lugar (da
+     inicial pra dentro deste painel). SEM seletor de formato (v38,
+     decisão do Loy, 2026-12-15): a turma dele NUNCA jogou partida
+     única, então mesa criada é SEMPRE melhor de 3, direto, sem
+     precisar marcar nada — o bestOf: 3 nasce no objeto da mesa
+     (ver btnCriar). -->
 <div id="modalCriar" style="display:none">
   <div class="modalCard criarCard">
     <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
@@ -3045,10 +3082,6 @@
     <div class="chipsCriar mt" id="chipsCriarQtd">
       <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
       <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
-    </div>
-    <div class="chipsCriar mt" id="chipsCriarPartida">
-      <button type="button" class="chipCriar sel" data-partida="1">Partida única</button>
-      <button type="button" class="chipCriar" data-partida="3">Melhor de 3</button>
     </div>
     <div class="chipsCriar mt" id="chipsCriarAposta">
       <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
@@ -3386,12 +3419,13 @@ function exigirDb(){
   return true;
 }
 
-/* Botões do CRIAR MESA: quatro grupos independentes, mesmo padrão dos
+/* Botões do CRIAR MESA: três grupos independentes, mesmo padrão dos
    da partida rápida — um toque troca só a escolha daquele grupo.
-   O selecionado é o AMARELO (.chipCriar.sel), diferente do verde da rápida. */
+   O selecionado é o AMARELO (.chipCriar.sel), diferente do verde da rápida.
+   (O grupo do FORMATO saiu na v38: mesa criada é sempre melhor de 3 —
+   decisão do Loy, 2026-12-15 — então não há o que escolher.) */
 let criarVariante = 'mineira'; // Mineira pré-selecionada
 let criarModo = 2;             // 2 pessoas pré-selecionado
-let criarPartida = 1;          // Partida única pré-selecionada
 let criarAposta = 0;           // Sem aposta pré-selecionada (0 = sem aposta)
 
 document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(ch => {
@@ -3406,13 +3440,6 @@ document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
     document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
     criarModo = parseInt(ch.getAttribute('data-modo'), 10) || 2;
-  };
-});
-document.querySelectorAll('#chipsCriarPartida .chipCriar').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsCriarPartida .chipCriar').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    criarPartida = parseInt(ch.getAttribute('data-partida'), 10) || 1;
   };
 });
 document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(ch => {
@@ -3463,7 +3490,7 @@ $('btnCriar').onclick = () => {
   if (!exigirDb()) return;
   const variant = criarVariante;
   const mode = criarModo;
-  const bestOf = criarPartida || 1;
+  const bestOf = 3; // v38: mesa criada é SEMPRE melhor de 3 (decisão do Loy, 2026-12-15 — a turma nunca jogou partida única; sem seletor)
   const apostaValor = criarAposta || 0; // 0 = sem aposta
   meuCodigo = codigoMesa();
   meuAssento = 0;
@@ -5400,6 +5427,26 @@ function placarVazas(elPts, elDots, winners, timeLado1){
   if (elDots) elDots.innerHTML = dots;
 }
 
+/* LINHA DA SÉRIE da caixinha de placar (v38): no melhor de 3, pinta
+   uma CARTINHA de verso (a .serieChip, mesmo verso dourado das
+   cartas) de cada lado, uma por partida ganha daquele lado — o
+   costume da mesa de verdade do Loy: ganhou a partida, bota uma
+   carta na mesa; a terceira decide. No meio, o textinho compacto
+   "Série N × M". Mesa de partida única: a linha some (display:none)
+   e a caixinha fica exatamente como sempre foi. A MESMA função pinta
+   a caixinha do jogador (lados relativos: NÓS/ELES) e a do
+   espectador (lados absolutos: A/B) — as duas telas (paisagem e
+   giro) dividem a mesma caixinha, então a paridade é por construção. */
+function pintarSerieChips(elRow, elLado1, elLado2, elTxt, n1, n2, ehSerie){
+  if (!elRow) return;
+  if (!ehSerie){ elRow.style.display = 'none'; return; }
+  elRow.style.display = 'flex';
+  const chip = '<span class="serieChip"></span>';
+  if (elLado1) elLado1.innerHTML = chip.repeat(n1 || 0);
+  if (elLado2) elLado2.innerHTML = chip.repeat(n2 || 0);
+  if (elTxt) elTxt.textContent = 'Série ' + (n1 || 0) + ' × ' + (n2 || 0);
+}
+
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
 function render(){
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
@@ -5548,6 +5595,14 @@ function renderJogo(){
   // (linha 3, dourado) vem do bet
   $('placarTento').textContent = st.bet.value;
   placarVazas($('placarVazaPts'), $('placarVazaDots'), st.trickWinners, timeDoAssento(meuAssento));
+  // Linha da SÉRIE (v38): cartinhas de verso por partida ganha, do
+  // lado de cada time, + "Série N × M" — só no melhor de 3.
+  const mtSerie = st.match || { A: 0, B: 0 };
+  const meuTimeSerie = timeDoAssento(meuAssento);
+  pintarSerieChips($('serieRow'), $('serieChipsNos'), $('serieChipsEles'), $('serieTxt'),
+    meuTimeSerie === 'A' ? (mtSerie.A || 0) : (mtSerie.B || 0),
+    meuTimeSerie === 'A' ? (mtSerie.B || 0) : (mtSerie.A || 0),
+    (st.bestOf || 1) === 3);
   // (Sem linhas de texto no topo: "Mão X • …" e a barra da partida
   // saíram a pedido do Loy — o placar mora na caixinha do canto.)
   // (Sem selo da aposta durante o jogo: tela limpa — a aposta mora no
@@ -5851,6 +5906,13 @@ function renderFim(){
 function renderApostaFim(){
   const box = $('apostaBox');
   if (!st || !st.apostaValor){ box.style.display = 'none'; return; }
+  /* Melhor de 3 EM ANDAMENTO (v38): o fim de um JOGO intermediário
+     NÃO é acerto — a caixinha (saldo + Copiar Pix) só aparece quando
+     a PARTIDA fecha de verdade: matchOver (série decidida) ou
+     encerradaManual (partida encerrada na mão / por saída, que
+     também encerra a série). Sem isso, o Pix vazava no fim do
+     1º jogo, com a série ainda aberta. */
+  if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){ box.style.display = 'none'; return; }
   box.style.display = 'block';
   const saldo = st.apostaSaldo || {};
   const ultimo = st.apostaUltimo;
@@ -9132,6 +9194,11 @@ function renderEspectador(){
   // da mão em dourado na linha 3
   $('espPlacarTento').textContent = base.bet.value;
   placarVazas($('espPlacarVazaPts'), $('espPlacarVazaDots'), base.trickWinners, 'A');
+  // Linha da SÉRIE do público (v38): as mesmas cartinhas da caixinha
+  // do jogador, por TIMES (A à esquerda, B à direita) — só no melhor de 3.
+  const mtEsp = base.match || { A: 0, B: 0 };
+  pintarSerieChips($('espSerieRow'), $('espSerieChipsA'), $('espSerieChipsB'), $('espSerieTxt'),
+    mtEsp.A || 0, mtEsp.B || 0, (base.bestOf || 1) === 3);
   // (Sem linhas de texto no topo do espectador também: "Mão X • …", a
   // barra da partida e a linha de evento/status saíram — o público vê
   // a mesa, a caixinha de placar, o anel e a contagem vermelha.)
