@@ -3117,6 +3117,42 @@ function salvarSessao(){
 }
 function escrever(patch){ if (refMesa) refMesa.update(patch); }
 
+/* ==================== GUARDA LOCAL DE SAÍDA (v31) ====================
+   Auditoria de saídas (relato do Loy, 2026-12-14 20:04: "Quando
+   encerrou a partida, eu coloquei sair da mesa e continuei lá
+   ainda"). A correção completa mora no sairDaMesa (assento apagado
+   ao sair + revanche exigindo mesa completa); esta é a peça da
+   CORRIDA: ao sair, o aparelho grava a marca da mesa deixada
+   (código|instante, no localStorage 'truco_saiu'). Enquanto a
+   marca vale, snapshot tardio DESSA mesa — a revanche de quem
+   ficou pousando neste aparelho no mesmo tique da saída — é
+   IGNORADO pelo assinarMesa: quem saiu não é puxado de volta pra
+   tela de jogo. A marca aposenta sozinha em dois casos: (1) a
+   mesa volta pra fase 'lobby' e ele entra nela de propósito
+   (assento novo, sessão nova — o handler limpa a marca e segue);
+   (2) passaram 24h (janela de qualquer corrida real; código de 4
+   letras reciclado depois disso não herda a guarda). A abertura
+   do app com o código de uma mesa já deixada também NÃO retoma a
+   sessão salva (ver o boot, logo abaixo do assinarMesa). */
+const SAIDA_GUARDA_VALIDADE_MS = 24 * 60 * 60 * 1000; // 24h
+let mesaSaiuCodigo = '', mesaSaiuTs = 0;
+try {
+  const g = (localStorage.getItem('truco_saiu') || '').split('|');
+  const ts = parseInt(g[1], 10) || 0;
+  if (g[0] && (Date.now() - ts) < SAIDA_GUARDA_VALIDADE_MS){ mesaSaiuCodigo = g[0]; mesaSaiuTs = ts; }
+} catch(e) {}
+function registrarSaidaLocal(codigo){
+  mesaSaiuCodigo = codigo || ''; mesaSaiuTs = codigo ? Date.now() : 0;
+  try {
+    if (codigo) localStorage.setItem('truco_saiu', codigo + '|' + mesaSaiuTs);
+    else localStorage.removeItem('truco_saiu');
+  } catch(e) {}
+}
+function euJaSaiDestaMesa(codigo){
+  if (!codigo || !mesaSaiuCodigo || codigo !== mesaSaiuCodigo) return false;
+  return (Date.now() - mesaSaiuTs) < SAIDA_GUARDA_VALIDADE_MS;
+}
+
 /* ============================ PERFIL (nome + foto) ============================
    Sem senha: é o perfil de jogador entre amigos. A foto (recortada e
    comprimida no aparelho, alvo ≤ ~20 KB em base64) fica salva no
@@ -3456,7 +3492,18 @@ function assinaturaDoJogo(v){
 function assinarMesa(){
   ultimaAssinaturaJogo = null; // mesa nova: o primeiro snapshot sempre renderiza
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
-  refMesa.on('value', snap => { st = snap.val(); verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
+  refMesa.on('value', snap => { const valSaida = snap.val();
+    /* GUARDA DE SAÍDA (v31): eu JÁ SAÍ desta mesa neste aparelho —
+       snapshot tardio dela (a revanche de quem ficou pousando no
+       mesmo tique da minha saída) NÃO me puxa de volta pra tela de
+       jogo: é ignorado por inteiro. Só aposenta se a mesa voltou
+       pra sala de espera e eu entrei de novo de propósito (aí a
+       marca limpa e o snapshot segue o fluxo normal). */
+    if (euJaSaiDestaMesa(meuCodigo)){
+      if (valSaida && valSaida.phase === 'lobby') registrarSaidaLocal('');
+      else return;
+    }
+    st = valSaida; verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
     if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // geração da sessão de voz: mesa/partida nova aposenta tentativas de entrada velhas
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
@@ -3478,6 +3525,15 @@ function assinarMesa(){
 (function(){
   const cod = new URLSearchParams(location.search).get('mesa');
   const codMesa = cod ? cod.toUpperCase() : null;
+  /* GUARDA DE SAÍDA (v31): o link ou a sessão salva apontam pra uma
+     mesa que ESTE aparelho já deixou? Então NÃO retoma: limpa a
+     sessão local e o app cai no lobby (a revanche dos outros não
+     ressuscita quem saiu — ver o bloco da guarda junto do
+     salvarSessao). Entrar de novo, se quiser, é pelo fluxo normal
+     (código/botão), que aposenta a marca na sala de espera. */
+  if (euJaSaiDestaMesa(codMesa) || euJaSaiDestaMesa(meuCodigo)){
+    meuCodigo = ''; meuAssento = null; salvarSessao();
+  }
   if (codMesa){
     $('inpCodigo').value = codMesa;
     consultarApostaEntrada(codMesa); // link de convite já mostra o valor da aposta antes de entrar
@@ -3518,14 +3574,43 @@ function sairDaMesa(){
      local (off(), registros, sessão) — é ela que avisa os aparelhos
      de quem ficou. Fora de partida (lobby/fim), em mesa de campeonato
      e em treino contra bot, encerrarPartidaPorSaida não escreve nada
-     e a saída é a de sempre. */
+     e a saída é a de sempre.
+     V31 (auditoria de saídas, 2026-12-14): este funil também APAGA
+     o assento de quem sai (ver o bloco da remoção, logo abaixo) e
+     grava a GUARDA LOCAL de saída (registrarSaidaLocal) — sair da
+     mesa passou a ser sair DE VERDADE, em qualquer tela. */
+  const codigoSaindo = meuCodigo, assentoSaindo = meuAssento;
   if (typeof encerrarPartidaPorSaida === 'function') encerrarPartidaPorSaida();
+  if (codigoSaindo && assentoSaindo !== null && assentoSaindo !== undefined) registrarSaidaLocal(codigoSaindo); // guarda da corrida: snapshot tardio desta mesa não me puxa de volta
   if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo(); // saí da mesa: ela sai do 👀 AO VIVO do lobby na hora
   if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas(); // e das 🪑 MESAS ABERTAS também
   // Se a tela do código estiver contando (anfitrião saiu no meio), para tudo
   if (codigoTelaTimerId){ clearInterval(codigoTelaTimerId); codigoTelaTimerId = null; }
   codigoTelaAtiva = false;
-  if (refMesa && meuAssento !== null && st && st.phase === 'lobby'){
+  /* ASSENTO APAGADO AO SAIR (v31 — a correção do "continuei lá
+     ainda"): antes o assento só era apagado na fase 'lobby' (sala
+     de espera); na TELA DE FIM (fase 'gameEnd') o desmonte era só
+     local e o assento ficava gravado na mesa pra sempre — a
+     revanche de quem ficou distribuía cartas pro fantasma, o
+     relógio dele estourava e os outros aparelhos jogavam a carta
+     mais fraca dele, e o 👀 AO VIVO seguia anunciando o nome dele
+     (os registros montam os nomes a partir dos assentos). Agora o
+     assento sai em TODA saída de jogador sentado: espera
+     ('lobby'), fim de partida ('gameEnd'), mesa anulada por
+     saída ('encerradaSaida') e meio de partida de mesa
+     comum/rápida (nessa, o encerrarPartidaPorSaida acima já
+     encerrou a partida — ou é treino contra bot, que morre com a
+     saída de quem o dirigia). ÚNICA exceção: meio de partida de
+     CAMPEONATO (campConfronto/campId) — lá a mesa segue valendo
+     pro adversário e pra chave (o W.O. é pelo painel,
+     desistirConfrontoCamp, intocado) e o assento fica, como
+     sempre foi. A contabilidade do fim (aposta e ranking) já
+     rodou na corrente do snapshot que pintou a tela de fim, antes
+     deste toque existir — apagar o assento agora não a desfaz. */
+  const faseSaida = st && st.phase;
+  const mesaDeCampeonato = !!(st && (st.campConfronto || st.campId));
+  const noMeioDaPartida = faseSaida === 'playing' || faseSaida === 'handEnd';
+  if (refMesa && meuAssento !== null && meuAssento !== undefined && st && (!noMeioDaPartida || !mesaDeCampeonato)){
     refMesa.child('seats/' + meuAssento).remove();
   }
   if (typeof pararEscutaVoz === 'function') pararEscutaVoz(); // desliga o listener de voz e cancela gravação em andamento
@@ -3619,6 +3704,18 @@ $('btnIniciar').onclick = () => {
 
 $('btnRevanche').onclick = () => {
   if (!st || transicaoLocalPendente) return;
+  if (!assentosCompletos(st)){
+    /* FALTA JOGADOR (v31): alguém saiu da mesa na tela de fim e o
+       assento dele foi apagado — a revanche (e o próximo jogo do
+       melhor de 3, que passa pelo mesmo botão) NÃO pode começar
+       sem ele, senão distribui cartas pro fantasma. Aviso curto
+       no modal de sempre; quem ficou decide: sai da mesa ou fica
+       na tela de fim (o acerto da aposta continua visível). O
+       botão NÃO trava: a trava local só entra quando a transição
+       de verdade começa. */
+    abrirConfirmacao('Falta um jogador', '🏁 Um jogador saiu da mesa — a revanche precisa de todos os jogadores na mesa.', 'Sair da mesa', 'Ficar aqui', () => sairDaMesa());
+    return;
+  }
   transicaoLocalPendente = true; // reforço local: desabilita já no 1º toque (o renderFim respeita a trava)
   $('btnRevanche').disabled = true;
   if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){
@@ -4045,10 +4142,25 @@ function proximaMao(){
   avancarParaNovaMao(st);
 }
 
+/* Mesa COMPLETA pra (re)começar (v31): TODOS os assentos do modo
+   ocupados. Desde a v31 o assento de quem sai é apagado do estado
+   (ver sairDaMesa) — então assento vazio na tela de fim é jogador
+   que FOI EMBORA, e revanche/próximo jogo NÃO pode nascer: a
+   novaMao distribui por ÍNDICE de assento, sem olhar ocupação, e
+   distribuiria cartas pro fantasma. (Na sala de espera a regra é
+   outra: lá assento vazio é lugar esperando gente, e o início tem
+   a guarda própria dele — mesaCheiaNaEspera.) */
+function assentosCompletos(base){
+  if (!base || !base.seats) return false;
+  for (let s = 0; s < (base.mode || 0); s++){ if (!base.seats[s]) return false; }
+  return true;
+}
+
 /* Próximo JOGO do melhor de 3 (a partida continua): zera os pontos do jogo,
    MANTÉM o placar da partida e já distribui a 1ª mão. Caminho único do
    botão "Próximo jogo" e do avanço automático. */
 function iniciarProximoJogo(base){
+  if (!assentosCompletos(base)) return; // v31: jogador saiu na tela de fim — o próximo jogo NÃO nasce com fantasma (o vigia automático também para aqui, sem reivindicar nada)
   // Transição REIVINDICADA (ver reivindicarTransicao): o botão
   // "Próximo jogo", a revanche do melhor de 3 e o vigia do
   // avanço automático chamam aqui — só UM cliente executa.
