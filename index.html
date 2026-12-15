@@ -1278,7 +1278,7 @@
      2026-12-13): a barra larga do topo SAIU (o Loy achou que ela
      diminuía a tela de jogo) e o placar voltou a ser a caixinha
      compacta do canto direito (ver .placarBox) — o Atualizar
-     mora EMBAIXO dela, como antes da barra, encostado na
+     morava EMBAIXO dela, como antes da barra, encostado na
      direita: a válvula de escape de tela travada ou antiga
      (o handler é o de sempre, por id). A pílula de online segue
      onde sempre morou — na faixa invisível acima da tela
@@ -1315,10 +1315,36 @@
      ATUALIZAR em 120 e a do GIRAR em 180: folgas de 11px no
      pior caso (800×360 manual) e 30px no aparelho do Loy.
      Higiene de toque: o invólucro é transparente; só o botão
-     recebe — a área de toque é EXATAMENTE o botão visível. */
-  #encerrarTopo {
-    position:absolute; top:66px; right:8px; z-index:70; width:54px;
-    pointer-events:none;
+     recebe — a área de toque é EXATAMENTE o botão visível.
+     RODADA v37 (pedido do Loy, 2026-12-14, 21:59): "coloca o
+     botão atualizar encima do botão zoar" — o ATUALIZAR SAIU
+     deste canto e foi morar na coluna da ESQUERDA (#lateralJogo),
+     como primeiro item visível, DIRETO EM CIMA do ZOAR, nas
+     DUAS telas (a coluna é a mesma na paisagem e no giro). O
+     invólucro #encerrarTopo APOSENTOU junto (some do DOM e
+     daqui). Quem fica neste canto é só a caixinha de placar
+     (intocada) e, no giro manual, o GIRAR TELA — EXATAMENTE
+     onde sempre esteve (top:126px, right:8px; o Loy só moveu
+     o Atualizar, ele NÃO subiu pro lugar vago). A geometria
+     acima (ATUALIZAR y 66..120 / GIRAR y 126..180) fica como
+     histórico do canto; a folga do GIRAR pra plaquinha do
+     jogador da direita (≥11px no pior caso) NÃO muda, porque
+     ele não se mexeu. */
+  /* O ATUALIZAR DENTRO DA COLUNA DA ESQUERDA (v37): a regra
+     genérica dos botões da coluna (#lateralJogo button: 64px
+     de largura, padding 6px 2px, raio 16px, anel .35, gap 1px)
+     venceria o #btnAtualizar sozinho na especificidade e
+     deformaria o formato gêmeo — esta regra (2 IDs) devolve o
+     formato EXATO de sempre: 54×54, padding 2px, raio 14px,
+     anel .28, gap 2px. O resto (fundo cinza, cor, flex de
+     coluna, pointer-events:auto) já vem da regra base do
+     #btnAtualizar, logo abaixo. Como filho direto da coluna,
+     ele ganha o flex:0 0 auto da regra #lateralJogo > button
+     e entra na divisão igual de distâncias (space-between)
+     como o item do topo. */
+  #lateralJogo > #btnAtualizar {
+    width:54px; height:54px; min-height:54px; padding:2px; border-radius:14px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); gap:2px;
   }
   /* O BOTÃO DO ATUALIZAR: 54×54 (menor que os 68 da rodada do
      dobro — pedido do Loy), o cinza translúcido de sempre, com a
@@ -1654,6 +1680,15 @@
         de confirmação de sempre; ele já foi redondo de 60px
         só com a bandeira, barrinha no topo direito e barrinha
         na quina de baixo;
+     1b) 🔄 ATUALIZAR (v37, pedido do Loy, 2026-12-14: "coloca
+        o botão atualizar encima do botão zoar") — o 54×54
+        gêmeo do GIRAR TELA, que morava no canto superior
+        DIREITO embaixo da caixinha de placar, virou o PRIMEIRO
+        item visível desta coluna, direto em cima do ZOAR, nas
+        DUAS telas (a coluna é uma só). Mesmo tamanho, mesmo
+        cinza, mesmo handler (recarrega o app na versão nova);
+        o formato dentro da coluna é garantido pela regra
+        #lateralJogo > #btnAtualizar, lá no bloco do canto.
      2) ZOAR — botão GRANDE quadrado arredondado PRETO (64×72),
         😂 em cima e a palavra ZOAR embaixo (o rosto que ele
         aprovou num print anterior); abre o #zoaPainel;
@@ -1685,13 +1720,21 @@
      fundo da foto, colados na borda (left:6px, as posições de
      antes da faixa), e a coluna ocupa a ALTURA INTEIRA da
      tela (top:8 → bottom:8) com justify-content:space-between:
-     o SAIR encosta no topo, o botão dividido da voz encosta
-     no fim, e o ZOAR/DAR SINAL ficam no meio com as
+     o primeiro item encosta no topo (era o SAIR, aposentado;
+     desde a v37 é o ATUALIZAR), o botão dividido da voz
+     encosta no fim, e o ZOAR/DAR SINAL ficam no meio com as
      distâncias DIVIDIDAS POR IGUAL entre todos — a
      organização que o Loy pediu ("só organiza os botões e a
      distância entre eles dividido igual"). A largura da
      coluna é a do botão mais largo (o dividido, 68px) e todo
-     mundo alinha pela esquerda (align-items:flex-start). */
+     mundo alinha pela esquerda (align-items:flex-start).
+     CONTA DA v37 (alturas somadas na coluna: ATUALIZAR 54 +
+     ZOAR 72 + voz dividida 112 = 238 no 2P; + DAR SINAL 72
+     = 310 no 4P): no 915×412 (coluna de 396px) sobram 158
+     (2P: 2 vãos de 79) ou 86 (4P: 3 vãos de ~29); no 800×360
+     (coluna de 344px) sobram 106 (2P: 2 vãos de 53) ou 34
+     (4P: 3 vãos de ~11) — vão sempre positivo, nada encosta
+     em nada, e o ritmo é o mesmo space-between de sempre. */
   #lateralJogo {
     position: fixed; left: 6px; top: 8px; bottom: 8px; width: 68px; z-index: 70;
     display: flex; flex-direction: column; align-items: flex-start; gap: 0; pointer-events: none;
@@ -1962,8 +2005,10 @@
      só assistindo, sairDoEspectador); no giro, sair recolhe a
      rotação junto (passoAsideGiroManual, SEM apagar a
      preferência) — na paisagem, só volta pro lobby. Quem sai SÓ
-     do giro, sem sair da mesa, usa o GIRAR TELA embaixo do
-     Atualizar (#btnGirarTelaMesa, logo abaixo).
+     do giro, sem sair da mesa, usa o GIRAR TELA do canto
+     superior direito (#btnGirarTelaMesa, logo abaixo; desde a
+     v37 o Atualizar mora na coluna da esquerda, em cima do
+     ZOAR — o GIRAR TELA não se mexeu).
      POSIÇÃO: fixed — dentro do #giroWrap transformado (modo
      manual) o fixed ancora no próprio envoltório, ou seja, no
      palco girado (o mesmo canto de quando era absolute); fora
@@ -2007,7 +2052,7 @@
   body.giroManual #telaJogo .jogador .nome,
   body.giroManual #telaEspectador .jogador .nome { max-width: 210px; }
 
-  /* GIRAR TELA EMBAIXO DO ATUALIZAR (a saída do giro manual mora
+  /* GIRAR TELA NO CANTO SUPERIOR DIREITO (a saída do giro manual mora
      nesta coluna do canto superior direito desde a decisão do
      Loy de 2026-12-14; a função é a de sempre — sairGiroManual:
      sai do modo manual, volta ao véu, grava a preferência '0').
@@ -2019,13 +2064,15 @@
      Então este botão é a CÓPIA do #btnAtualizar: mesmo 54×54,
      mesmo cinza, mesma setinha ↻ verde (.tgIco) e o nome em
      branco (.tgTxt) — o dele em duas linhas (GIRAR / TELA) pra
-     caber no mesmo quadrado. Posição: logo abaixo do gêmeo de
-     cima (#encerrarTopo: top:66 + 54 de altura + 6 de folga →
-     top:126px; base em 180). Geometria da pilha inteira
-     conferida nos modelos 915×412 e 800×360 — ver a conta no
-     comentário do #btnAtualizar (folga ≥11px pra plaquinha do
-     jogador da direita no pior caso). Só aparece no modo
-     manual. */
+     caber no mesmo quadrado. Posição: top:126px (base em 180) —
+     nasceu logo abaixo do gêmeo ATUALIZAR (top:66 + 54 de
+     altura + 6 de folga) e FICOU EXATAMENTE AÍ na v37: quando
+     o Loy moveu o ATUALIZAR pra cima do ZOAR (2026-12-14), só
+     o Atualizar se mexeu — este botão NÃO subiu pro lugar
+     dele. Geometria conferida nos modelos 915×412 e 800×360 —
+     ver a conta no comentário do #btnAtualizar (folga ≥11px
+     pra plaquinha do jogador da direita no pior caso, sem
+     mudança). Só aparece no modo manual. */
   #btnGirarTelaMesa {
     display:none; position:absolute; top:126px; right:8px; z-index:70;
     width:54px; height:54px; min-height:54px; padding:2px; border:none; border-radius:14px;
@@ -2583,25 +2630,24 @@
     </div>
     <div class="placarBoxTento">Tento: <span id="placarTento">1</span></div>
   </div>
-  <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar moram
-       os BOTÕES GÊMEOS do canto (54×54, cinza, setinha ↻ verde e o
-       NOME escrito dentro — formato final do Loy, 2026-12-14):
-       o ATUALIZAR (a válvula de escape de tela travada ou antiga;
-       o id e o handler são os de sempre) e, SÓ NO GIRO MANUAL,
-       o GIRAR TELA logo embaixo dele, idêntico.
+  <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar morava
+       o ATUALIZAR (a válvula de escape de tela travada ou antiga)
+       dentro do invólucro #encerrarTopo — na v37 (pedido do Loy,
+       2026-12-14: "coloca o botão atualizar encima do botão
+       zoar") ele foi pra coluna da ESQUERDA (#lateralJogo),
+       direto em cima do ZOAR, nas duas telas, e o invólucro
+       aposentou junto. O id e o handler são os de sempre.
        (O 🏁 SAIR redondo que morava no canto superior ESQUERDO,
        no topo da #lateralJogo, foi APOSENTADO nas duas telas na
        rodada das DUAS TELAS IGUAIS (2026-12-14): a saída única
        da mesa é a pílula SAIR DA MESA do canto da mão, igual na
-       paisagem e no giro — ver a regra dela no CSS.)
-       O invólucro é transparente pro toque; só o botão recebe. -->
-  <div id="encerrarTopo">
-    <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
-  </div>
-  <!-- GIRAR TELA (só no GIRO MANUAL): o gêmeo do Atualizar, logo
-       embaixo dele na mesma coluna do canto. É a saída do modo
-       girado (sairGiroManual): volta ao véu de virar o celular,
-       sem sair da mesa. Fora do modo manual ele nem aparece
+       paisagem e no giro — ver a regra dela no CSS.) -->
+  <!-- GIRAR TELA (só no GIRO MANUAL): o gêmeo do Atualizar, no
+       canto superior direito, EXATAMENTE onde sempre esteve
+       (top:126px) — na v37 só o Atualizar se mexeu; este NÃO
+       subiu pro lugar dele. É a saída do modo girado
+       (sairGiroManual): volta ao véu de virar o celular, sem
+       sair da mesa. Fora do modo manual ele nem aparece
        (display:none; quem liga é o body.giroManual — ver o CSS).
        A fiação mora no iniciarGiroManual, junto da pílula
        SAIR DA MESA. -->
@@ -2679,6 +2725,11 @@
          segue no DOM, invisível (display:none na regra base), e
          a coluna distribui ZOAR / DAR SINAL / voz sem ele.
          A saída da mesa é a pílula SAIR DA MESA do canto da mão.
+       - ATUALIZAR (v37, pedido do Loy, 2026-12-14): o 54×54
+         gêmeo do GIRAR TELA, primeiro item VISÍVEL da coluna,
+         direto em cima do ZOAR — morava no canto superior
+         direito, embaixo da caixinha de placar. Mesmo id,
+         mesmo handler (recarrega o app na versão mais nova).
        - ZOAR (item 1): botão GRANDE PRETO (64×72), 😂 em cima e
          ZOAR embaixo; abre o #zoaPainel com as 10 zoeiras
          (emoji + palavra); tocar numa manda na hora (grava
@@ -2697,6 +2748,12 @@
          baixo, partidos por uma linha — ver o invólucro. -->
   <div id="lateralJogo">
     <button type="button" id="btnEncerrarTopo" aria-label="Encerrar partida"><span class="sairIco">🏁</span><span class="sairTxt">SAIR</span></button>
+    <!-- ATUALIZAR (v37): o gêmeo do GIRAR TELA mora AQUI desde
+         esta rodada (pedido do Loy: em cima do ZOAR), como
+         primeiro item visível da coluna — o formato 54×54 é
+         garantido pela regra #lateralJogo > #btnAtualizar e o
+         handler é o de sempre, por id. -->
+    <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
     <div id="esqAcoes">
       <button type="button" id="btnZoar" class="botaoEsq"><span class="be2">😂</span><span class="bt2">ZOAR</span></button>
       <button type="button" id="btnDarSinal" class="botaoEsq" style="display:none"><span class="be2">🃏</span><span class="bt2">DAR SINAL</span></button>
@@ -2909,7 +2966,7 @@
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
-      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, do lado direito: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
+      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -6596,10 +6653,12 @@ $('btnInstalar').onclick = () => { $('modalInstalar').style.display = 'flex'; };
 $('btnFecharInstalar').onclick = () => { $('modalInstalar').style.display = 'none'; };
 $('modalInstalar').addEventListener('click', e => { if (e.target === $('modalInstalar')) $('modalInstalar').style.display = 'none'; });
 
-/* Atualizar 🔄 (pedido do Loy, 2026-12-13): o botãozinho SÓ DE
-   ÍCONE do canto superior direito da tela do JOGO, embaixo da
-   caixinha de placar (morava na lateral do lobby e ele mandou pra
-   cá). Recarrega o app buscando a
+/* Atualizar 🔄 (pedido do Loy, 2026-12-13): o botãozinho da tela
+   do JOGO — morava embaixo da caixinha de placar, no canto
+   superior direito, e na v37 (2026-12-14) o Loy mandou ele pra
+   coluna da ESQUERDA, em cima do ZOAR (o botão mora agora na
+   #lateralJogo; este handler é o de sempre, por id). Recarrega
+   o app buscando a
    versão MAIS NOVA publicada — a válvula de escape dele quando a tela
    parece antiga ou travada. Duas pernas: (1) pede a atualização do
    service worker (best effort, sem travar esperando); (2) recarrega a
@@ -10199,8 +10258,10 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
      paisagem o passoAside não faz nada (não há giro ativo) e a
      saída é só pro lobby — o MESMO handler serve pros dois
      modos. A saída SÓ do giro (sem sair da mesa) é o botão
-     GIRAR TELA embaixo do 🔄 Atualizar (#btnGirarTelaMesa,
-     elemento fixo da #telaJogo), fiado logo abaixo com a função
+     GIRAR TELA do canto superior direito (#btnGirarTelaMesa,
+     elemento fixo da #telaJogo — desde a v37 o 🔄 Atualizar
+     mora na coluna da esquerda, em cima do ZOAR; este botão
+     não se mexeu), fiado logo abaixo com a função
      de sempre (sairGiroManual). */
   const sair = document.createElement('button');
   sair.id = 'btnSairMesaGiro';
