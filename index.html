@@ -2793,7 +2793,7 @@
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; vale 1 ponto a menos se ganhar a mão.</p>
-      <p class="ajudaItem"><b>🔥 TRUCO! (Paulista)</b> — pede/aumenta o valor da mão (3, 6, 9, 12); o outro aceita, corre ou aumenta.</p>
+      <p class="ajudaItem"><b>🔥 TRUCO!</b> — na sua vez de jogar, você pede o truco e sobe o valor da mão um degrau (Paulista: 3, 6, 9, 12). Quem recebe só pode aceitar ou correr; pra aumentar de volta, primeiro aceita — aí, na vez de jogar, chama o próximo degrau.</p>
       <p class="ajudaItem"><b>🟡 Truco Mineiro</b> — mão normal vale 2; truco vale 4; o seis vale 8; e o doze vale 12.</p>
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
@@ -3007,15 +3007,11 @@ function nomeApostaDe(base, nivel){
   return NOME_APOSTA[nivel] || 'TRUCO';
 }
 /* SEIS MINEIRO (correção 2026-12-14): o degrau de 8 se CHAMA "seis",
-   mas a mão nele vale 8. Nos textos de DECISÃO (botão de aumentar e
-   anúncio de quem pediu/aumentou) o valor vai junto — "seis (vale 8)"
-   / "SEIS (vale 8)" — pra ninguém na mesa achar que a mão vale 6.
-   O BALÃO segue só com o nome curto (SEIS!), como sempre; e o botão
-   "Aceitar (8)" já mostra o valor puro. */
-function rotuloAumentarDe(base, nivel){
-  if (base && base.variant === 'mineira' && nivel === 8) return 'seis (vale 8)';
-  return '' + nivel;
-}
+   mas a mão nele vale 8. No texto de DECISÃO que anuncia o pedido
+   (lastEvent de quem pediu/aumentou na vez de jogar) o valor vai
+   junto — "SEIS (vale 8)" — pra ninguém na mesa achar que a mão
+   vale 6. O BALÃO segue só com o nome curto (SEIS!), como sempre;
+   e o botão "Aceitar (8)" já mostra o valor puro. */
 function nomeApostaAnuncioDe(base, nivel){
   const nome = nomeApostaDe(base, nivel);
   if (base && base.variant === 'mineira' && nivel === 8) return nome + ' (vale 8)';
@@ -4431,17 +4427,27 @@ function podePedirTruco(){
 function pedirTruco(){
   if (!podePedirTruco()) return;
   const nivel = proximoDegrauDe(st, st.bet.value);
+  /* Primeiro pedido da mão (valor ainda na base da escada) é "pediu
+     TRUCO"; os seguintes são AUMENTO de quem aceitou o anterior e
+     chama o próximo degrau na sua vez de jogar — anúncio "aumentou
+     pra SEIS (vale 8)!" (o mesmo texto que antes saía do contra-
+     aumento, removido na correção de 2026-12-14 21:14). */
+  const ehAumento = st.bet.value !== escadaDe(st)[0];
   escrever({
     'bet/pending': { level: nivel, bySeat: meuAssento },
     'turnDeadline': Date.now() + TEMPO_JOGADA, // 15s pra outra dupla responder
     anuncio: { tipo: 'truco', assento: meuAssento, nivel: nivel, ts: Date.now() },
-    lastEvent: '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + nomeApostaAnuncioDe(st, nivel) + '!'
+    lastEvent: ehAumento
+      ? '🔥🔥 ' + nomeJogador(st, meuAssento) + ' aumentou pra ' + nomeApostaAnuncioDe(st, nivel) + '!'
+      : '🔥 ' + nomeJogador(st, meuAssento) + ' pediu ' + nomeApostaAnuncioDe(st, nivel) + '!'
   });
 }
 /* Caminho único de resposta a uma aposta pendente — usado pelos botões
-   (Aceitar / Correr / Aumentar) e pelo timeout, que conta como CORRER e
-   pode ser executado por qualquer cliente da mesa (redundância). Recebe o
-   estado-base e o ASSENTO de quem responde. */
+   (Aceitar / Correr) e pelo timeout, que conta como CORRER e pode ser
+   executado por qualquer cliente da mesa (redundância). Recebe o
+   estado-base e o ASSENTO de quem responde. NÃO existe resposta
+   "aumentar" (correção do Loy, 2026-12-14 21:14): aumento só acontece
+   na vez de jogar, via pedirTruco/botPedirTruco, depois de aceitar. */
 function aplicarResposta(base, assento, acao, porTimeout){
   const pend = base && base.bet && base.bet.pending;
   if (!pend || timeDoAssento(pend.bySeat) === timeDoAssento(assento)) return false;
@@ -4472,15 +4478,6 @@ function aplicarResposta(base, assento, acao, porTimeout){
         ? msgTimeout + ' ' + nomeTime(base, timeTruco) + ' fez ' + base.bet.value + ' ponto' + (base.bet.value > 1 ? 's' : '') + '.'
         : nomeTime(base, meuTime) + ' correu! ' + nomeTime(base, timeTruco) + ' fez ' + base.bet.value + ' ponto' + (base.bet.value > 1 ? 's' : '') + '.',
       lastEvent: porTimeout ? msgTimeout : '🏃 ' + nomeTime(base, meuTime) + ' CORREU do ' + nomeApostaDe(base, pend.level) + '!'
-    });
-  } else if (acao === 'aumentar'){
-    const nivel = proximoDegrauDe(base, pend.level);
-    if (!nivel) return false;
-    escrever({
-      'bet/pending': { level: nivel, bySeat: assento },
-      'turnDeadline': Date.now() + TEMPO_JOGADA, // 15s pra outra dupla responder ao aumento
-      anuncio: { tipo: 'truco', assento: assento, nivel: nivel, ts: Date.now() },
-      lastEvent: '🔥🔥 ' + nomeJogador(base, assento) + ' aumentou pra ' + nomeApostaAnuncioDe(base, nivel) + '!'
     });
   } else return false;
   return true;
@@ -5456,9 +5453,12 @@ function renderAcoes(){
   const pend = st.bet.pending;
   if (pend){
     if (timeDoAssento(pend.bySeat) !== timeDoAssento(meuAssento)){
+      /* FLUXO DO TRUCO (correção do Loy, 2026-12-14 21:14): quem recebe
+         um pedido só responde ACEITAR ou CORRER — nada de "Aumentar"
+         junto. Aumentar é na VEZ DE JOGAR de quem aceitou (botão
+         TRUCO! via podePedirTruco), um degrau de cada vez. */
       addBtn('✅ Aceitar (' + pend.level + ')', 'btn-green', () => responderAposta('aceitar'), false);
       addBtnFoto('btn-correr btnFoto btnFotoCorrer', () => responderAposta('correr'), 'Correr');
-      if (pend.level < 12) addBtn('🔥 Aumentar pra ' + rotuloAumentarDe(st, proximoDegrauDe(st, pend.level)), 'btn-truco', () => responderAposta('aumentar'), false);
     }
     // (Quem pediu a aposta espera SEM letrinha nenhuma: o antigo
     // "⏳ Aguardando a resposta deles…" saiu — tela limpa a pedido do
@@ -9253,11 +9253,15 @@ function forcaMaoBot(base, assento){
   return { soma: soma, manilhas: manilhas, maior: maior };
 }
 
-/* Responder ao truco: mão forte aceita (e às vezes aumenta); mão fraca corre; meio-termo aceita na maioria das vezes */
+/* Responder ao truco: mão forte aceita; mão fraca corre; meio-termo
+   aceita na maioria das vezes. SEM contra-aumento na resposta
+   (correção do Loy, 2026-12-14 21:14): o bot, igual ao humano, só
+   aceita ou corre — a vontade de aumentar aparece na VEZ DE JOGAR
+   dele, via botQuerTruco/botPedirTruco, com a mesma trava do
+   lastRaiser. A mão forte que antes contra-aumentava cai no
+   'aceitar' abaixo e chama o próximo degrau quando jogar. */
 function decisaoBotResposta(base, botSeat){
   const fm = forcaMaoBot(base, botSeat);
-  const nivel = base.bet.pending.level;
-  if (fm.manilhas >= 1 && fm.soma >= 20 && nivel < 12 && Math.random() < 0.4) return 'aumentar';
   if (fm.manilhas >= 1 || fm.soma >= 17) return 'aceitar';
   if (fm.soma <= 9) return 'correr';
   return Math.random() < 0.6 ? 'aceitar' : 'correr';
@@ -9276,11 +9280,14 @@ function botQuerTruco(base, botSeat){
 function botPedirTruco(base, botSeat){
   const nivel = proximoDegrauDe(base, base.bet.value);
   if (!nivel) return false;
+  const ehAumento = base.bet.value !== escadaDe(base)[0]; // idem pedirTruco: 1º pedido = "pediu", seguintes = "aumentou pra"
   escrever({
     'bet/pending': { level: nivel, bySeat: botSeat },
     'turnDeadline': Date.now() + TEMPO_JOGADA,
     anuncio: { tipo: 'truco', assento: botSeat, nivel: nivel, ts: Date.now() },
-    lastEvent: '🔥 ' + nomeJogador(base, botSeat) + ' pediu ' + nomeApostaAnuncioDe(base, nivel) + '!'
+    lastEvent: ehAumento
+      ? '🔥🔥 ' + nomeJogador(base, botSeat) + ' aumentou pra ' + nomeApostaAnuncioDe(base, nivel) + '!'
+      : '🔥 ' + nomeJogador(base, botSeat) + ' pediu ' + nomeApostaAnuncioDe(base, nivel) + '!'
   });
   return true;
 }
