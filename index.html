@@ -1555,6 +1555,35 @@
   .jogador.da-vez .avatar { width:58px; height:58px; font-size:24px; }
   .jogador.da-vez .anel { width:74px; height:74px; }
   .jogador.da-vez .nome { box-shadow: 0 0 0 2px #ffd94d, 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,77,.3); }
+  /* ===== SELO DE QUEM ESTÁ FALANDO (v34 — pedido do Loy, 2026-12-14,
+     21:21: "um mini autofalante movimentando no cantinho da foto do
+     jogador. Mas pequeno. Nada grande, só pra saber quem tá falando")
+     Círculo verde PEQUENO no canto inferior direito da foto, com 3
+     barrinhas brancas que sobem e descem (o "alto-falante se mexendo").
+     O span.falandoBadge nasce DENTRO do wrap do avatar (cabecaJogador
+     na mesa, .wrapPq na sala de espera) e fica escondido; quem acende
+     e apaga é o medidor de voz, alternando SÓ a classe .falando no
+     wrap (data-falando-assento) — nenhum DOM é reconstruído quando
+     alguém começa/para de falar (lição do #86: render no meio do
+     arrasto quebra a carta). ===== */
+  .falandoBadge {
+    position:absolute; right:-3px; bottom:-3px; width:16px; height:16px;
+    border-radius:50%; background:#22b358; border:1.5px solid rgba(0,0,0,.45);
+    box-shadow:0 1px 4px rgba(0,0,0,.5); z-index:3; pointer-events:none;
+    display:none; align-items:flex-end; justify-content:center; gap:1.5px;
+    padding-bottom:4px; box-sizing:border-box;
+  }
+  .falando .falandoBadge { display:flex; animation:falandoPulso .9s ease-in-out infinite; }
+  .falandoBadge i { width:2.5px; height:3px; background:#fff; border-radius:1px; animation:falandoBarra .7s ease-in-out infinite; }
+  .falandoBadge i:nth-child(2) { animation-delay:.18s; }
+  .falandoBadge i:nth-child(3) { animation-delay:.36s; }
+  @keyframes falandoBarra { 0%,100% { height:3px; } 50% { height:9px; } }
+  @keyframes falandoPulso { 0%,100% { transform:scale(1); } 50% { transform:scale(1.14); } }
+  /* Sala de espera: o avatar pq (32px) mora num span posicionado e o
+     selo é um tico menor ainda, pra não poluir a lista de assentos. */
+  .wrapPq { position:relative; display:inline-flex; flex:0 0 auto; }
+  .wrapPq .falandoBadge { width:13px; height:13px; right:-2px; bottom:-2px; padding-bottom:3px; }
+  .wrapPq .falandoBadge i { width:2px; }
   /* (o antigo .pos-baixo absoluto saiu: o #jogBaixo agora mora no fluxo,
      dentro de #maoLinha — ver a regra #jogBaixo junto das cartas da mão) */
 
@@ -5215,7 +5244,10 @@ function renderEspera(){
     if (j) ocupados++;
     const div = document.createElement('div');
     div.className = 'assento' + (j ? '' : ' vazio');
-    div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;">' + avatarHtml(j, 'pq') + '<span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
+    // Selo de quem está falando (v34): a conversa já vive na sala de
+    // espera — o avatar pq ganha o mesmo selo da mesa, no seu wrap.
+    const falandoEsp = j && (typeof falandoAtual !== 'undefined') && !!falandoAtual[s];
+    div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;"><span class="wrapPq' + (falandoEsp ? ' falando' : '') + '" data-falando-assento="' + s + '">' + avatarHtml(j, 'pq') + '<span class="falandoBadge"><i></i><i></i><i></i></span></span><span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
     box.appendChild(div);
   }
   // Banner da aposta na sala de espera: bem visível pra quem entra (sem aposta = some)
@@ -5277,10 +5309,16 @@ function cabecaJogador(assento){
   const j = st.seats && st.seats[assento];
   const ativo = assentosDaVez().indexOf(assento) >= 0;
   const parceiro = assento !== meuAssento && st.mode === 4 && timeDoAssento(assento) === timeDoAssento(meuAssento);
+  // Selo de quem está falando (v34): o wrap nasce com a classe certa
+  // se o assento estiver falando neste instante — os renders no meio
+  // da fala não apagam o selo; entre renders, quem alterna a classe
+  // é o medidor de voz (pintarFalando), sem reconstruir nada.
+  const falando = (typeof falandoAtual !== 'undefined') && !!falandoAtual[assento];
   return '<div class="cabeca">' +
-    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
+    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + (falando ? ' falando' : '') + '" data-falando-assento="' + assento + '">' +
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProg" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
+      '<span class="falandoBadge"><i></i><i></i><i></i></span>' +
       (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
     '<div class="nome' + (timeDoAssento(assento) !== timeDoAssento(meuAssento) ? ' adv' : '') + '">' + escHtml(nomeJogador(st, assento)) + (parceiro ? ' (parceiro)' : '') + '</div>' +
@@ -6561,6 +6599,10 @@ function tocarVoz(v){
     if (p && p.catch) p.catch(function(){});
   } catch(e) {}
   mostrarSeloVoz(v.de || 'Jogador');
+  // Selo de quem está falando (v34): no modo conversa não há fluxo
+  // contínuo pra medir — o trecho DESTE assento está tocando agora,
+  // então o selo da foto dele fica aceso enquanto o trecho dura.
+  if (typeof falandoPedacinho === 'function') falandoPedacinho(v.assento);
 }
 
 /* Liga a escuta de áudios da mesa (chamado pelo assinarMesa). O que já
@@ -6820,6 +6862,7 @@ async function iniciarPedacinhosDireto(silencioso){
   pararTrilhasVoz(); // stream anterior (se sobrou algum) para ANTES de o novo entrar
   vozStream = stream;
   vozConversa = true;
+  if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: liga o medidor do selo de quem fala
   aplicarCorteVoz(); // nasce já respeitando o alto-falante (trilhas + botão)
   iniciarCicloConversa();
 }
@@ -7055,6 +7098,7 @@ async function entrarVozLive(silencioso){
   liveSalaOuvinte = snap => { reconciliarParesLive(snap ? snap.val() : null); };
   liveSalaRef.on('value', liveSalaOuvinte);
   aplicarCorteVoz(); // o stream nasce já respeitando o alto-falante (trilha + botão + ponto)
+  if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: liga o medidor do selo de quem fala
   /* Sem NENHUM outro humano sentado, par ao vivo é impossível:
      cai direto pros pedacinhos (o microfone segue aberto). */
   if (st && !temOutroHumanoSentadoLive()) cairParaPedacinhosLive();
@@ -7419,6 +7463,7 @@ function cairParaPedacinhosLive(){
     pararTrilhasVoz(); // stream de pedacinhos anterior (se existia) para ANTES de o reaproveitado entrar
     vozStream = stream;
     vozConversa = true;
+    if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: medidor do selo segue nos pedacinhos
     atualizarBotaoVoz();
     iniciarCicloConversa();
   } else {
@@ -7431,6 +7476,235 @@ function cairParaPedacinhosLive(){
    principal pode ter rodado ANTES deste módulo carregar — liga a
    escuta aqui nesse caso (o iniciarEscutaVoz é idempotente). */
 try { if (refMesa && meuAssento !== null && meuAssento !== undefined) iniciarEscutaVoz(); } catch(e) {}
+</script>
+<script>
+/* ================= SELO DE QUEM ESTÁ FALANDO (v34) =================
+   Pedido do Loy (2026-12-14, 21:21): "quando cada pessoa falar,
+   colocar um mini autofalante movimentando no cantinho da foto do
+   jogador. Mas pequeno. Nada grande, só pra saber quem tá falando."
+
+   O QUE É: um selo verde pequeno (16px na mesa, 13px na sala de
+   espera) com barrinhas animadas, no canto inferior direito da foto
+   de quem está falando — adversários, parceiro e a PRÓPRIA foto.
+   Some sozinho quando a pessoa para. Só VISUAL: nenhuma lógica de
+   jogo, aposta, saída ou da conexão de voz muda — este módulo só
+   ESCUTA os fluxos que já existem e alterna uma classe no DOM.
+
+   COMO DETECTA (por caminho da voz):
+   - AO VIVO (WebRTC): um AnalyserNode por par, ligado no fluxo
+     remoto do par (o srcObject do <audio> dele) — sem tocar na
+     reprodução: o analisador deriva pro ganho ZERO (não sai som
+     por ele; quem toca continua sendo o <audio> de sempre). O
+     assento de cada deviceId vem da presença da sala (liveUltimaSala:
+     /vozLive/{deviceId} = { nome, assento, ts }).
+   - MINHA VOZ: outro AnalyserNode no MEU microfone (liveStream no
+     ao vivo, vozStream nos pedacinhos) — eu também vejo meu selo.
+     Com o som CORTADO (🔇), minha trilha está desabilitada e o
+     medidor força meu selo apagado (vozCortada). Quem cortou do
+     outro lado manda silêncio na própria trilha, então o medidor
+     dele lê ~0 e o selo não acende em aparelho nenhum — o corte é
+     respeitado sem precisar publicar estado novo.
+   - PEDACINHOS (reserva): não há fluxo contínuo pra medir; o
+     tocarVoz chama falandoPedacinho(assento) e o selo daquele
+     assento fica aceso enquanto o trecho toca (~2,4s).
+   - ESPECTADOR: NÃO tem voz nenhuma (não entra na sala, não recebe
+     fluxo de ninguém — ver o cabeçalho do VOZ AO VIVO) — sem fonte
+     de nível, sem selo. Limitação conhecida, não simulada.
+
+   ANTI-PISCAR: envelope com ataque imediato e queda lenta, DOIS
+   limiares (acende em RMS 0,06; enquanto estiver acima de 0,035
+   prorroga) e segura aceso por 450ms após o último som — sílaba
+   pausada não apaga o selo, ruído curto não acende.
+   CUSTO: UM intervalo de 125ms, e SÓ enquanto a conversa está no ar
+   (ao vivo ou pedacinhos); desligou a voz, o laço para sozinho,
+   apaga os selos e desliga os analisadores. Por tique: no máximo
+   4 analisadores × 512 amostras — desprezível.
+   DOM: o selo nasce escondido dentro do wrap do avatar
+   (cabecaJogador/renderEspera, com data-falando-assento) e o laço
+   só alterna a classe .falando do wrap NAS MUDANÇAS de estado —
+   nada é reconstruído quando alguém fala (lição do #86: mexer no
+   DOM das cartas/assentos no meio do arrasto quebra o arrasto; aqui
+   nem as cartas nem os assentos são tocados, só a classe do wrap).
+   As DUAS telas (paisagem real e giro manual) usam o MESMO DOM
+   (#giroWrap) e o mesmo cabecaJogador — paridade por construção. */
+const FALANDO_TICK_MS = 125;    // ritmo do laço de medição
+const FALANDO_LIGAR = 0.06;     // RMS que ACENDE o selo
+const FALANDO_MANTER = 0.035;   // RMS acima disso PRORROGA o selo (histerese)
+const FALANDO_SEGURA_MS = 450;  // selo fica aceso até isso após o último som
+const FALANDO_PEDACO_MS = 2400; // trecho de pedacinho segura o selo por até isso
+let falandoCtx = null;          // AudioContext SÓ do medidor (nunca sai som dele)
+let falandoGanhoZero = null;    // ganho 0 -> destino: faz o navegador bombear o grafo, sem som extra
+let falandoFontes = {};         // chave ('eu' | deviceId) -> { fonte, an, dados, stream, nivel, aceso, ate, assento }
+let falandoAtePedaco = {};      // assento -> instante até quando um pedacinho segura o selo
+let falandoAtual = {};          // assento -> true enquanto falando (os renders nascem com a classe certa)
+let falandoTimer = null;        // o ÚNICO intervalo do medidor (null = parado)
+
+/* Liga o laço (idempotente). Quem chama: entrarVozLive,
+   cairParaPedacinhosLive, iniciarPedacinhosDireto e
+   falandoPedacinho. O laço se desliga sozinho quando a conversa
+   sai do ar (ver tickFalando). */
+function garantirLoopFalando(){
+  if (falandoTimer) return;
+  falandoTimer = setInterval(tickFalando, FALANDO_TICK_MS);
+}
+
+function pararLoopFalando(){
+  if (falandoTimer){ clearInterval(falandoTimer); falandoTimer = null; }
+  Object.keys(falandoFontes).forEach(desligarFonteFalando);
+  falandoFontes = {};
+  falandoAtePedaco = {};
+  aplicarFalando({}); // apaga todos os selos acesos
+}
+
+/* O AudioContext do medidor: criado na primeira fonte, retomado
+   quando suspenso (o navegador o deixa suspenso até um gesto — os
+   toques constantes do jogo o acordam; enquanto suspenso, os
+   analisadores leem silêncio e nenhum selo acende). */
+function ctxFalando(){
+  if (!falandoCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { falandoCtx = new AC(); } catch(e){ return null; }
+    try {
+      falandoGanhoZero = falandoCtx.createGain();
+      falandoGanhoZero.gain.value = 0;
+      falandoGanhoZero.connect(falandoCtx.destination);
+    } catch(e){ falandoGanhoZero = null; }
+  }
+  if (falandoCtx.state === 'suspended'){
+    const p = falandoCtx.resume(); if (p && p.catch) p.catch(function(){});
+  }
+  return falandoCtx;
+}
+
+/* Liga um analisador num fluxo (remoto de um par ou meu microfone).
+   Retorna null se o navegador/fluxo não deixar — o selo daquela
+   fonte simplesmente não acende, a voz segue normal. */
+function ligarFonteFalando(stream){
+  const ctx = ctxFalando();
+  if (!ctx || !stream) return null;
+  try {
+    const fonte = ctx.createMediaStreamSource(stream);
+    const an = ctx.createAnalyser();
+    an.fftSize = 512;
+    an.smoothingTimeConstant = 0; // quem suaviza é o envelope do medirFonteFalando
+    fonte.connect(an);
+    if (falandoGanhoZero) an.connect(falandoGanhoZero); // sem destino o Chrome não bombeia fluxo remoto
+    return { fonte: fonte, an: an, dados: new Uint8Array(an.fftSize), stream: stream, nivel: 0, aceso: false, ate: 0, assento: null };
+  } catch(e){ return null; }
+}
+
+function desligarFonteFalando(chave){
+  const f = falandoFontes[chave];
+  if (!f) return;
+  try { f.fonte.disconnect(); } catch(e){}
+  try { f.an.disconnect(); } catch(e){}
+  delete falandoFontes[chave];
+}
+
+/* A fonte de uma chave, ligada no fluxo CERTO: se o fluxo trocou
+   (par recriado, microfone reaproveitado ao vivo->pedacinhos),
+   desliga a velha e liga na nova. */
+function fonteFalando(chave, stream, assento){
+  let f = falandoFontes[chave];
+  if (f && f.stream !== stream){ desligarFonteFalando(chave); f = null; }
+  if (!f){
+    f = ligarFonteFalando(stream);
+    if (f) falandoFontes[chave] = f;
+  }
+  if (f) f.assento = assento;
+  return f || null;
+}
+
+/* Mede uma fonte neste tique: RMS do domínio do tempo sobre o
+   envelope (sobe na hora, desce multiplicando por 0,6) + histerese
+   + segura. Devolve se o selo da fonte está aceso AGORA. */
+function medirFonteFalando(f, agora){
+  try {
+    f.an.getByteTimeDomainData(f.dados);
+    let soma = 0;
+    for (let i = 0; i < f.dados.length; i++){
+      const v = (f.dados[i] - 128) / 128;
+      soma += v * v;
+    }
+    const rms = Math.sqrt(soma / f.dados.length);
+    f.nivel = Math.max(rms, f.nivel * 0.6);
+  } catch(e){ return false; }
+  if (!f.aceso && f.nivel >= FALANDO_LIGAR){ f.aceso = true; f.ate = agora + FALANDO_SEGURA_MS; }
+  else if (f.aceso && f.nivel >= FALANDO_MANTER){ f.ate = agora + FALANDO_SEGURA_MS; }
+  if (f.aceso && agora > f.ate) f.aceso = false;
+  return f.aceso;
+}
+
+/* Chamado pelo tocarVoz (modo conversa): o trecho DESTE assento
+   está tocando — o selo dele fica aceso enquanto o trecho dura. */
+function falandoPedacinho(assento){
+  if (assento === null || assento === undefined) return;
+  falandoAtePedaco[assento] = Date.now() + FALANDO_PEDACO_MS;
+  garantirLoopFalando();
+}
+
+/* O tique do medidor: junta as fontes (meu microfone, pares do ao
+   vivo, pedacinhos tocando) no retrato assento->falando e aplica
+   SÓ as mudanças. Conversa fora do ar = desliga tudo e para. */
+function tickFalando(){
+  const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
+  const conversa = (typeof vozConversa !== 'undefined') && vozConversa;
+  if (!aoVivo && !conversa){ pararLoopFalando(); return; }
+  const agora = Date.now();
+  const novo = {};
+  // MINHA voz: o microfone aberto da conversa (ao vivo ou pedacinhos)
+  const meuStream = aoVivo ? ((typeof liveStream !== 'undefined') ? liveStream : null)
+                           : ((typeof vozStream !== 'undefined') ? vozStream : null);
+  if (meuStream && meuAssento !== null && meuAssento !== undefined){
+    const f = fonteFalando('eu', meuStream, meuAssento);
+    const cortado = (typeof vozCortada !== 'undefined') && vozCortada;
+    if (f && !cortado && medirFonteFalando(f, agora)) novo[meuAssento] = true;
+  } else if (falandoFontes['eu']) desligarFonteFalando('eu');
+  // VOZ DOS OUTROS: um analisador por par do ao vivo
+  if (aoVivo && typeof livePares !== 'undefined' && livePares){
+    Object.keys(livePares).forEach(dev => {
+      const par = livePares[dev];
+      const stream = (par && !par.fechado && par.audioEl) ? par.audioEl.srcObject : null;
+      const pres = (typeof liveUltimaSala !== 'undefined' && liveUltimaSala) ? liveUltimaSala[dev] : null;
+      const assento = pres ? pres.assento : null;
+      if (stream && assento !== null && assento !== undefined){
+        const f = fonteFalando(dev, stream, assento);
+        if (f && medirFonteFalando(f, agora)) novo[assento] = true;
+      } else if (falandoFontes[dev]) desligarFonteFalando(dev);
+    });
+    // Par que sumiu do mapa (fechou/morreu): a fonte órfã desliga
+    Object.keys(falandoFontes).forEach(k => {
+      if (k !== 'eu' && !livePares[k]) desligarFonteFalando(k);
+    });
+  } else {
+    // Sem ao vivo (pedacinhos): nenhuma fonte remota fica ligada
+    Object.keys(falandoFontes).forEach(k => { if (k !== 'eu') desligarFonteFalando(k); });
+  }
+  // PEDACINHOS tocando: o selo fica aceso até o fim do trecho
+  Object.keys(falandoAtePedaco).forEach(s => {
+    if (agora <= falandoAtePedaco[s]) novo[s] = true;
+    else delete falandoAtePedaco[s];
+  });
+  aplicarFalando(novo);
+}
+
+/* Aplica o retrato novo: pinta SÓ quem mudou de estado — tiques
+   repetidos com o mesmo retrato não tocam no DOM (idempotente). */
+function aplicarFalando(novo){
+  Object.keys(falandoAtual).forEach(s => { if (!novo[s]) pintarFalando(s, false); });
+  Object.keys(novo).forEach(s => { if (!falandoAtual[s]) pintarFalando(s, true); });
+  falandoAtual = novo;
+}
+
+/* Alterna a classe .falando nos wraps daquele assento (mesa e sala
+   de espera compartilham o data-falando-assento). Classe apenas —
+   nenhum elemento é criado, movido ou reconstruído. */
+function pintarFalando(assento, aceso){
+  document.querySelectorAll('[data-falando-assento="' + assento + '"]').forEach(el => {
+    el.classList.toggle('falando', !!aceso);
+  });
+}
 </script>
 <script>
 /* ============================ CAMPEONATO MATA-MATA ============================
