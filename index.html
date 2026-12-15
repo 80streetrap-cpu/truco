@@ -5081,6 +5081,10 @@ function mostrarTela(id){
   // assistindo) — a cada troca de tela reavalia: entrou no jogo
   // pede o cadeado, saiu solta (bloco WAKE LOCK).
   if (typeof atualizarWakeLock === 'function') atualizarWakeLock();
+  // Tela cheia: na área de jogo (espera, jogo, fim, espectador) o
+  // jogo esconde as barras do sistema; voltou pro lobby, sai da
+  // tela cheia (bloco TELA CHEIA NA MESA).
+  if (typeof atualizarTelaCheia === 'function') atualizarTelaCheia(id);
   // Véu global de paisagem: toda troca de tela reavalia na hora (em
   // retrato cobre qualquer tela FORA do lobby — a inicial é livre;
   // em paisagem nunca aparece). A classe noLobby acima já foi ajustada
@@ -6176,6 +6180,93 @@ document.addEventListener('visibilitychange', () => {
   // navegador já soltou o cadeado — pede de novo.
   if (document.visibilityState === 'visible') atualizarWakeLock();
 });
+
+/* ============================ TELA CHEIA NA MESA (FULLSCREEN) ============================
+   Relato do Loy (2026-12-14, 21:35): com o celular deitado pra
+   jogar, as barras do sistema — os botões de navegação do Android
+   e as bordas da tela — ficavam aparecendo em volta do jogo:
+   "a tela gira e tá aparecendo os botões". Na mesa o jogo tem que
+   ser TELA CHEIA DE VERDADE, com as barras do sistema escondidas.
+
+   QUANDO: sala de espera, jogo, tela de fim e espectador (a área
+   de jogo inteira). Voltou pro LOBBY: sai da tela cheia — o lobby
+   é livre, como o Loy pediu pra trava de paisagem. Vale pras DUAS
+   telas (paisagem real e giro manual): o pedido é pro documento
+   inteiro, não pro layout. No giro manual só escondemos as barras,
+   SEM lock de orientação — a vista já está girada pelo CSS e
+   travar o sistema por cima daria giro duplo.
+
+   COMO: o mostrarTela chama atualizarTelaCheia a cada troca de
+   tela (o mesmo portão do wake lock, aqui do lado). Entrar na mesa
+   quase sempre nasce de um toque — criar mesa, entrar com código,
+   entrar na mesa aberta, assistir ao vivo — e a ativação do gesto
+   ainda vale quando a tela troca. Quando a entrada NÃO tem gesto
+   na cadeia (a partida rápida achou adversário sozinha, a sessão
+   salva foi restaurada na abertura, um snapshot trocou a tela), o
+   navegador RECUSA o pedido — sem erro e sem aviso: fica valendo o
+   RETOQUE, um ouvinte de pointerdown que, no próximo toque em
+   qualquer lugar da mesa, tenta de novo em silêncio. O mesmo
+   retoque cobre quem varre a barrinha do sistema pra fora no meio
+   do jogo (o Android devolve as barras e sai da tela cheia):
+   estando na mesa sem tela cheia, o próximo toque reentra. Fora
+   da mesa o ouvinte não faz nada — e nada disso mostra erro,
+   aviso ou "nag" na tela, nunca.
+
+   CONVIVÊNCIA: a tentativa antiga de fullscreen mora no bloco da
+   PAISAGEM OBRIGATÓRIA (executarTravaPaisagem: uma vez por
+   abertura, junto do lock de orientação). Os dois convivem sem
+   disparo duplo — quem entra primeiro deixa
+   document.fullscreenElement ocupado e o outro vê e não pede de
+   novo. A diferença: ESTE bloco repete a cada mesa, sai da tela
+   cheia no lobby e não mexe na rotação; o de lá é só a trava de
+   rotação da abertura do app. O wake lock também convive: um
+   segura a tela acesa, o outro esconde as barras.
+
+   SEM A API (iPhone/Safari, que não tem fullscreen de elemento,
+   navegador antigo): no-op silencioso, o jogo segue igual. O
+   pedido vai com navigationUI:'hide' onde o navegador aceita
+   (some até a barrinha de gestos); onde as opções não são
+   aceitas, cai pro pedido puro. TODA falha é try/catch + catch
+   da promise: a tela cheia NUNCA quebra o jogo. */
+let telaCheiaPedindo = false; // pedido em andamento (não empilha)
+let telaCheiaNaMesa = false;  // a tela atual é da área de jogo?
+
+function atualizarTelaCheia(id){
+  telaCheiaNaMesa = (id === 'telaEspera' || id === 'telaJogo' || id === 'fimJogo' || id === 'telaEspectador');
+  if (telaCheiaNaMesa) pedirTelaCheia();
+  else sairDaTelaCheia();
+}
+function pedirTelaCheia(){
+  if (telaCheiaPedindo) return;           // um pedido por vez
+  if (document.fullscreenElement) return; // já está em tela cheia
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;                       // sem a API (iPhone etc.): segue o jogo
+  telaCheiaPedindo = true;
+  const soltou = () => { telaCheiaPedindo = false; };
+  try {
+    const p = req.call(el, { navigationUI: 'hide' });
+    if (p && p.then) p.then(soltou, soltou); // recusou (sem gesto na cadeia): silêncio — o retoque tenta no próximo toque
+    else soltou();
+  } catch(e) {
+    // Navegador que não aceita as opções do pedido: tenta o pedido puro.
+    try { const p2 = req.call(el); if (p2 && p2.catch) p2.catch(function(){}); } catch(e2) {}
+    soltou();
+  }
+}
+function sairDaTelaCheia(){
+  if (!document.fullscreenElement) return;
+  try {
+    const p = document.exitFullscreen();
+    if (p && p.catch) p.catch(function(){});
+  } catch(e) { /* idem: silêncio sempre */ }
+}
+/* RETOQUE: na mesa sem tela cheia, qualquer toque tenta de novo
+   (em captura, pra valer até nos botões que seguram o pointerdown,
+   como o GIRAR TELA). Fora da mesa, não faz nada. */
+document.addEventListener('pointerdown', () => {
+  if (telaCheiaNaMesa && !document.fullscreenElement) pedirTelaCheia();
+}, true);
 
 /* ============================ RANKING GLOBAL DA TURMA ============================
    Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
