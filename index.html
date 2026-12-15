@@ -1209,8 +1209,65 @@
     border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.45);
     padding: 0; min-width: 0; min-height: 0; height: 54px;
   }
-  #acoes button.btnFotoCorrer { background-image: url('btn-foto-correr.jpg'); aspect-ratio: 145 / 138; }
-  #acoes button.btnFotoTruco { background-image: url('btn-foto-truco.jpg'); aspect-ratio: 293 / 138; }
+  #acoes button.btnFotoCorrer { background-image: url('btn-foto-correr.jpg'); aspect-ratio: 145 / 138; background-color: #f5b921; }
+  /* FUNDO DE RESERVA do TRUCO! (auditoria v36, item #0): se a fatia
+     btn-foto-truco.jpg falhar ao carregar neste aparelho (cache
+     velho, rede fraca), o botão NÃO some: o fundo verde aparece e,
+     com a classe .semFotoTruco no body (o JS testa a imagem uma vez
+     na abertura), o nome da aposta — que o renderAcoes grava como
+     texto do botão — fica visível em branco. Com a foto carregada,
+     ela cobre 100%×100% e o texto fica transparente: visual de
+     sempre, pixel a pixel. */
+  #acoes button.btnFotoTruco {
+    background-image: url('btn-foto-truco.jpg'); aspect-ratio: 293 / 138;
+    background-color: #177a3c; color: transparent; font-weight: 900; letter-spacing: .5px;
+  }
+  body.semFotoTruco #acoes button.btnFotoTruco { background-image: none; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+
+  /* ===== MÃO DE DEZ NO CENTRO DA MESA (pedido do Loy, 2026-12-14
+     21:49: "na hora da mão de 10 eu quero que aparece no centro da
+     mesa: MÃO DE 10 — jogar, correr") =====
+     O anúncio mora DENTRO da #mesa (que mora na #telaJogo, dentro
+     do #giroWrap): as duas telas veem igual, por construção. Família
+     visual do balão do TRUCO: placa amarela, título em vermelho,
+     ~38% da largura da mesa — presente, sem exagero. O contêiner
+     NÃO recebe toque (pointer-events:none); só os botões JOGAR/
+     CORRER recebem, e só nascem no aparelho de quem decide. Quem
+     não decide (e ninguém, na mão de dez dos dois lados) só vê o
+     anúncio — o arrasto das cartas não é bloqueado por ele. */
+  #maoDezCentro {
+    position:absolute; left:50%; top:44.7%; transform:translate(-50%,-50%);
+    z-index:7; pointer-events:none; display:none;
+    width: calc(var(--tampoW, 340px) * .44); max-width: 230px; min-width: 168px;
+  }
+  #maoDezCentro.mostrando { display:block; animation: maoDezPop .35s ease; }
+  @keyframes maoDezPop {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(.6) rotate(-3deg); }
+    60% { opacity:1; transform:translate(-50%,-50%) scale(1.05) rotate(1deg); }
+    100% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0deg); }
+  }
+  #maoDezPlaca {
+    background:#ffd21a; border:3px solid #d99400; border-radius:16px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.55);
+    padding:10px 10px 12px; text-align:center;
+  }
+  #maoDezTitulo {
+    color:#d40000; font-weight:900; letter-spacing:1px; line-height:1;
+    font-size: clamp(20px, calc(var(--tampoW, 340px) * .078), 34px);
+    text-shadow: 0 2px 0 rgba(255,255,255,.55); text-transform:uppercase;
+  }
+  #maoDezSub {
+    margin-top:4px; color:#6b4a00; font-weight:800; line-height:1.15;
+    font-size: clamp(11px, calc(var(--tampoW, 340px) * .036), 14px);
+  }
+  #maoDezBotoes { display:none; gap:8px; margin-top:9px; }
+  #maoDezCentro.comBotoes #maoDezBotoes { display:flex; }
+  #maoDezBotoes button {
+    pointer-events:auto; flex:1 1 0; min-height:46px; border-radius:12px;
+    font-size:16px; font-weight:900; letter-spacing:.5px; cursor:pointer;
+  }
+  #btnMaoDezJogar { background: linear-gradient(180deg,#43d463,#1d9e42); color:#fff; box-shadow: 0 3px 0 #146c2d; }
+  #btnMaoDezCorrer { background: linear-gradient(180deg,#ffe14d,#ffc400); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
@@ -2577,6 +2634,21 @@
       <div class="jogador pos-esq" id="jogEsq"></div>
       <div class="jogador pos-dir" id="jogDir"></div>
       <div id="centro"></div>
+      <!-- MÃO DE DEZ NO CENTRO DA MESA (pedido do Loy, 2026-12-14
+           21:49): o anúncio "MÃO DE 10" nasce aqui, no centro do
+           tampo, pra TODOS verem; os botões JOGAR/CORRER só ganham
+           vida (classe .comBotoes) no aparelho de quem é do time
+           dos 10 — quem decide é o renderMaoDezCentro. A decisão
+           em si é a de sempre (decidirMaoDez): o primeiro do time
+           que toca decide pelos dois. -->
+      <div id="maoDezCentro"><div id="maoDezPlaca">
+        <div id="maoDezTitulo">MÃO DE 10</div>
+        <div id="maoDezSub">Vale 4</div>
+        <div id="maoDezBotoes">
+          <button type="button" id="btnMaoDezJogar">JOGAR</button>
+          <button type="button" id="btnMaoDezCorrer">CORRER</button>
+        </div>
+      </div></div>
     </div>
   </div>
   <!-- BOTÕES DE AÇÃO: no canto inferior direito, ao lado das cartas
@@ -2821,7 +2893,7 @@
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
-      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; vale 1 ponto a menos se ganhar a mão.</p>
+      <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
       <p class="ajudaItem"><b>🔥 TRUCO!</b> — na sua vez de jogar, você pede o truco e sobe o valor da mão um degrau (Paulista: 3, 6, 9, 12). Quem recebe só pode aceitar ou correr; pra aumentar de volta, primeiro aceita — aí, na vez de jogar, chama o próximo degrau.</p>
       <p class="ajudaItem"><b>🟡 Truco Mineiro</b> — mão normal vale 2; truco vale 4; o seis vale 8; e o doze vale 12.</p>
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
@@ -2835,7 +2907,6 @@
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
-      <p class="ajudaItem"><b>🏁 Encerrar</b> — qualquer um pode encerrar a partida (pede confirmação).</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, do lado direito: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
@@ -3491,27 +3562,53 @@ $('inpCodigo').addEventListener('input', () => {
   else $('apostaAvisoEntrada').style.display = 'none';
 });
 
+let entrandoNaMesa = false; // uma entrada por vez NESTE aparelho (toque duplo, banner + botão juntos)
+/* OCUPAR ASSENTO COM REIVINDICAÇÃO (auditoria v36): o assento é
+   tomado por TRANSACTION sobre seats/<n> — se o assento já tem
+   dono quando a transaction roda, ela aborta (retorna undefined)
+   e tentamos o próximo livre com uma releitura fresca. Sem isso,
+   duas entradas simultâneas (dois jogadores tocando Entrar na
+   mesma mesa aberta, ou o toque duplo de um só) liam o mesmo
+   assento livre e o set() simples fazia um sobrescrever o outro —
+   ou o mesmo jogador ocupava DOIS assentos. */
+function tentarOcuparAssento(ref, codigo, tentativas){
+  ref.once('value').then(snap => {
+    const mesa = snap.val();
+    if (!mesa){ entrandoNaMesa = false; alert('Mesa ' + codigo + ' não encontrada.'); return; }
+    if (mesa.phase !== 'lobby'){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
+    let livre = -1;
+    for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
+    if (livre < 0){ entrandoNaMesa = false; alert('Mesa cheia!'); return; }
+    ref.child('seats/' + livre).transaction(atual => atual ? undefined : meuObjetoAssento(), (erro, confirmado) => {
+      if (!erro && confirmado){
+        meuCodigo = codigo; meuAssento = livre;
+        ref.update({ lastEvent: meuNome + ' entrou na mesa.' });
+        salvarSessao(); refMesa = ref; entrandoNaMesa = false; assinarMesa();
+        return;
+      }
+      // perdi a corrida por ESTE assento: tenta o próximo livre
+      if (tentativas + 1 < mesa.mode) tentarOcuparAssento(ref, codigo, tentativas + 1);
+      else { entrandoNaMesa = false; alert('Mesa cheia!'); }
+    });
+  }).catch(() => { entrandoNaMesa = false; });
+}
 function entrarNaMesa(codigo){
   if (!exigirNome() || !exigirDb()) return;
   if (!codigo || codigo.length !== 4){ alert('Digite o código da mesa (4 letras).'); return; }
+  if (entrandoNaMesa) return; // entrada já em andamento neste aparelho
+  entrandoNaMesa = true; // a trava liga JÁ no toque (síncrona): o toque duplo não espera a rede pra duplicar
+  setTimeout(() => { entrandoNaMesa = false; }, 8000); // válvula: entrada que morreu no caminho não trava as próximas
   const ref = db.ref('mesas/' + codigo);
   ref.once('value').then(snap => {
     const mesa = snap.val();
-    if (!mesa){ alert('Mesa ' + codigo + ' não encontrada.'); return; }
+    if (!mesa){ entrandoNaMesa = false; alert('Mesa ' + codigo + ' não encontrada.'); return; }
     // Já tenho assento salvo nessa mesa? (reconectar após recarregar)
     if (meuCodigo === codigo && meuAssento !== null && mesa.seats && mesa.seats[meuAssento] && mesa.seats[meuAssento].name === meuNome){
-      refMesa = ref; assinarMesa(); return;
+      entrandoNaMesa = false; refMesa = ref; assinarMesa(); return;
     }
-    if (mesa.phase !== 'lobby'){ alert('Essa mesa já está em jogo.'); return; }
-    let livre = -1;
-    for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
-    if (livre < 0){ alert('Mesa cheia!'); return; }
-    meuCodigo = codigo; meuAssento = livre;
-    ref.child('seats/' + livre).set(meuObjetoAssento()).then(() => {
-      ref.update({ lastEvent: meuNome + ' entrou na mesa.' });
-      salvarSessao(); refMesa = ref; assinarMesa();
-    });
-  });
+    if (mesa.phase !== 'lobby'){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
+    tentarOcuparAssento(ref, codigo, 0);
+  }).catch(() => { entrandoNaMesa = false; });
 }
 
 let ultimaAssinaturaJogo = null; // assinatura do subgrafo de JOGO do último snapshot (ver assinaturaDoJogo)
@@ -4447,12 +4544,57 @@ function correrDaMao(){
 function proximoDegrau(valor){ return ESCADA[ESCADA.indexOf(valor) + 1]; }
 
 function podePedirTruco(){
-  if (!st || st.phase !== 'playing' || st.bet.locked || st.bet.pending) return false;
-  if (st.turn !== meuAssento) return false;                       // só na sua vez de jogar
-  if (st.bet.value >= 12) return false;
-  if (st.bet.lastRaiser === timeDoAssento(meuAssento)) return false; // quem pediu o último aumento não pede o próximo
+  if (!st || st.phase !== 'playing' || !st.bet || st.bet.locked || st.bet.pending) return false;
+  if (meuAssento === null || meuAssento === undefined) return false;
+  if (Number(st.turn) !== Number(meuAssento)) return false;      // só na sua vez de jogar
+  if (Number(st.bet.value) >= 12) return false;
+  if (st.bet.lastRaiser && String(st.bet.lastRaiser) === timeDoAssento(meuAssento)) return false; // quem pediu o último aumento não pede o próximo
+  /* A vez tem que ser de JOGAR CARTA de verdade (auditoria v36,
+     item #0): vaza completa esperando a resolução (~2s) ou carta
+     minha já caída nesta vaza NÃO é vez de trucar — a régua é a
+     mesma do acaoPendenteDaMesa, que é quem enxerga a vez real. */
+  const pend = acaoPendenteDaMesa(st);
+  if (!pend || pend.tipo !== 'carta' || pend.assento !== meuAssento) return false;
   return true;
 }
+/* VIGIA DO BOTÃO TRUCO (auditoria v36, item #0 — relato do Loy,
+   2026-12-14 21:45/21:47: "na minha vez de jogar não aparece a
+   opção de trucar", e minutos depois "agora já apareceu"): o botão
+   nasce no renderAcoes, que é o ÚLTIMO passo do renderJogo e só
+   roda quando a assinatura do snapshot muda. Se aquele render não
+   pousa (snapshot engolido por um render adiado, exceção passageira
+   na cadeia de verificadores do snapshot, DOM reconstruído por
+   outro caminho), a barra de ações ficava com o conteúdo da vez
+   ANTERIOR até o próximo snapshot — o botão sumia numa vez e
+   voltava na seguinte, sem o estado estar errado. Agora o vigia
+   confere a barra 5× por segundo contra o estado: faltando o
+   TRUCO! numa vez com direito (ou sobrando ele numa vez sem
+   direito), ele redesenha SÓ a barra de ações na hora. No máximo
+   um reparo por segundo, e só na tela de jogo visível. */
+let trucoVigiaUltimoReparo = 0;
+function verificarBotaoTruco(){
+  if (!st || st.phase !== 'playing' || meuAssento === null || meuAssento === undefined) return;
+  const tela = $('telaJogo');
+  if (!tela || tela.style.display === 'none') return;
+  const box = $('acoes'); if (!box) return;
+  const temBotao = !!box.querySelector('.btnFotoTruco');
+  if (temBotao === podePedirTruco()) return;
+  const agora = Date.now();
+  if (agora - trucoVigiaUltimoReparo < 1000) return;
+  trucoVigiaUltimoReparo = agora;
+  renderAcoes();
+}
+/* TESTE DA FOTO DO TRUCO (v36, item #0): se a fatia do botão não
+   carregar neste aparelho, o body ganha .semFotoTruco e o CSS
+   mostra o nome da aposta sobre o fundo verde de reserva — o
+   botão nunca fica invisível. */
+(function testarFotoTruco(){
+  try {
+    const img = new Image();
+    img.onerror = () => document.body.classList.add('semFotoTruco');
+    img.src = 'btn-foto-truco.jpg';
+  } catch(e) {}
+})();
 function pedirTruco(){
   if (!podePedirTruco()) return;
   const nivel = proximoDegrauDe(st, st.bet.value);
@@ -5048,7 +5190,7 @@ function atualizarTimerUI(){
   document.querySelectorAll('.anelProg').forEach(c => { c.style.strokeDashoffset = off; c.style.stroke = cor; });
 }
 
-setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); verificarAvancoAutomatico(); verificarMaoDez(); }, 200);
+setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); verificarAvancoAutomatico(); verificarMaoDez(); verificarBotaoTruco(); }, 200);
 
 /* ============================ RENDER ============================ */
 function elCarta(id, extra){
@@ -5331,6 +5473,7 @@ function cabecaJogador(assento){
 
 function renderJogo(){
   mostrarTela('telaJogo');
+  renderMaoDezCentro(); // anúncio/decisão da mão de dez no centro da mesa (v36, item #0b)
   // Botão DAR SINAL: só existe em mesa de 4 (duplas) — em mesa de 2
   // não há parceiro, então o botão some e o painel fecha junto.
   const ehDupla = st && st.mode === 4;
@@ -5467,9 +5610,10 @@ function renderAcoes(){
   // Correr e TRUCO! com a CARA DA FOTO (recortes do print do Clube):
   // botão sem texto visível — a fatia é a face e o nome vai no
   // aria-label. Os handlers são os mesmos de sempre.
-  const addBtnFoto = (cls, fn, rotulo) => {
+  const addBtnFoto = (cls, fn, rotulo, texto) => {
     const b = document.createElement('button');
     b.className = cls; b.onclick = fn; b.setAttribute('aria-label', rotulo);
+    if (texto) b.textContent = texto; // no TRUCO!: texto de reserva (invisível com a foto no lugar — ver .btnFotoTruco/.semFotoTruco)
     box.appendChild(b);
   };
   // (O 🏁 Encerrar NÃO nasce mais aqui: ele era o botão fixo #btnEncerrarTopo,
@@ -5480,16 +5624,12 @@ function renderAcoes(){
     return;
   }
   if (st.phase !== 'playing') return;
-  /* MÃO DE DEZ (Mineiro): enquanto o time dos 10 não decide, a área de
-     ações mostra SÓ a escolha — e só no aparelho de quem é do time:
-     "Jogar a mão de dez (vale 4)" ou "Não jogar" (o adversário faz 2).
-     Nos outros aparelhos a área fica vazia (tela limpa): a decisão
-     aparece pelo lastEvent quando sai. */
+  /* MÃO DE DEZ (Mineiro): enquanto o time dos 10 não decide, a área
+     de ações fica VAZIA em todos os aparelhos — a decisão mudou pro
+     CENTRO DA MESA (pedido do Loy, 2026-12-14 21:49: o anúncio
+     "MÃO DE 10" com os botões JOGAR/CORRER mora no #maoDezCentro,
+     desenhado pelo renderMaoDezCentro). Um ponto de decisão só. */
   if (st.maoDez && !st.maoDez.decided){
-    if (timeDoAssento(meuAssento) === st.maoDez.team){
-      addBtn('▶ Jogar a mão de dez (vale 4)', 'btn-green', () => decidirMaoDez(true), false);
-      addBtn('✋ Não jogar', 'btn-ghost', () => decidirMaoDez(false), false);
-    }
     return;
   }
   const pend = st.bet.pending;
@@ -5515,11 +5655,62 @@ function renderAcoes(){
   }
   if (podePedirTruco()){
     const nivel = proximoDegrauDe(st, st.bet.value);
-    addBtnFoto('btn-truco btnFoto btnFotoTruco', pedirTruco, nomeApostaDe(st, nivel) + '!');
+    addBtnFoto('btn-truco btnFoto btnFotoTruco', pedirTruco, nomeApostaDe(st, nivel) + '!', nomeApostaDe(st, nivel) + '!');
   }
   // (Sem o texto "Sua vez de jogar 👇": tela limpa — quem está na vez
   // é o anel verde na foto, e nos últimos 5s o número vermelho nela.)
 }
+
+/* ================= MÃO DE DEZ NO CENTRO DA MESA (v36, item #0b) =================
+   Pedido do Loy (2026-12-14 21:49): "Na hora da mão de 10 eu quero
+   que aparece no centro da mesa: MÃO DE 10 — jogar, correr."
+   O anúncio (#maoDezCentro) mora dentro da #mesa — que mora na
+   #telaJogo, dentro do #giroWrap: as DUAS telas (paisagem real e
+   giro manual) mostram igual, por construção. Quem desenha é esta
+   função, chamada a cada renderJogo:
+   - UM time com 10 (decisão pendente): o anúncio fica no centro
+     até a decisão sair, pra mesa inteira ver. Os botões JOGAR /
+     CORRER (classe .comBotoes) só aparecem no aparelho de quem é
+     do time dos 10 — qualquer um dos dois decide, o primeiro que
+     tocar vale (a reivindicação é a de sempre, decidirMaoDez).
+     O adversário vê o anúncio sem botões, esperando.
+   - OS DOIS com 10: não há decisão (joga direto valendo 4) — o
+     anúncio aparece SEM botões só por um instante no começo da
+     mão (~2,6s, chave partida|mão pra não repetir a cada render)
+     e some sozinho; o timer redesenha pra esconder.
+   - Fora disso: escondido. O contêiner não recebe toque
+     (pointer-events:none; só os botões recebem), então o anúncio
+     nunca bloqueia o arrasto de carta de ninguém — e, enquanto a
+     decisão está pendente, a mão está travada pela regra de
+     sempre (executarJogadaCarta barra carta com maoDez pendente). */
+let maoDezAutoChave = '', maoDezAutoAte = 0, maoDezAutoTimer = null;
+function renderMaoDezCentro(){
+  const box = $('maoDezCentro'); if (!box) return;
+  const sub = $('maoDezSub');
+  let mostrar = false, comBotoes = false, subTxt = 'Vale 4';
+  if (st && st.phase === 'playing' && st.variant === 'mineira' && st.bet){
+    if (st.maoDez && !st.maoDez.decided){
+      mostrar = true;
+      comBotoes = meuAssento !== null && meuAssento !== undefined && timeDoAssento(meuAssento) === st.maoDez.team;
+      subTxt = comBotoes ? 'Vale 4 — seu time decide' : 'Vale 4 — o time dos 10 está decidindo';
+    } else if (!st.maoDez && st.bet.locked && Number(st.bet.value) === 4 && st.scores && st.scores.A === 10 && st.scores.B === 10){
+      const chave = (st.partidaSeq || 1) + '|' + (st.handNum || 0);
+      if (maoDezAutoChave !== chave){
+        maoDezAutoChave = chave;
+        maoDezAutoAte = Date.now() + 2600;
+        if (maoDezAutoTimer) clearTimeout(maoDezAutoTimer);
+        maoDezAutoTimer = setTimeout(() => { maoDezAutoTimer = null; renderMaoDezCentro(); }, 2750);
+      }
+      mostrar = Date.now() < maoDezAutoAte;
+      subTxt = 'Vale 4 — os dois com 10: joga direto';
+    }
+  }
+  box.classList.toggle('mostrando', mostrar);
+  box.classList.toggle('comBotoes', mostrar && comBotoes);
+  if (sub) sub.textContent = subTxt;
+}
+$('btnMaoDezJogar').onclick = () => decidirMaoDez(true);
+$('btnMaoDezCorrer').onclick = () => decidirMaoDez(false);
 
 let fimVozChave = null; // chave (partidaSeq|handNum|jogos) do fim de jogo cuja voz já foi desligada nesta tela
 function renderFim(){
@@ -6230,13 +6421,31 @@ document.addEventListener('visibilitychange', () => {
    da promise: a tela cheia NUNCA quebra o jogo. */
 let telaCheiaPedindo = false; // pedido em andamento (não empilha)
 let telaCheiaNaMesa = false;  // a tela atual é da área de jogo?
+/* SAIU DA TELA CHEIA NO MEIO DA MESA (auditoria v36, item #0c —
+   relato do Loy, 2026-12-14 21:52): o Chrome mostra o banner
+   próprio dele ("Para sair da tela cheia, arraste de cima para
+   baixo…") a CADA entrada em tela cheia, e esse banner o site não
+   consegue desligar. Com o retoque da v35, quem varria as barras
+   pra fora no meio da partida via o banner DE NOVO no toque
+   seguinte (a reentrada) — banner no meio do jogo. Nova política:
+   se a tela cheia cai ENQUANTO o jogador segue numa tela da mesa
+   (fullscreenchange sem fullscreenElement com telaCheiaNaMesa
+   ligada — ou seja, NÃO foi a nossa saída pro lobby), a bandeira
+   marca e NENHUM pedido novo sai nesta sessão de mesa: nem o
+   retoque do toque, nem a troca de tela dentro da mesa. Entrar
+   numa mesa NOVA (ou voltar do lobby pra uma mesa) zera a
+   bandeira e a tela cheia volta a valer normalmente. */
+let telaCheiaSaiuNaMesa = false; // o usuário varreu pra fora NESTA mesa: sem reentrada até a próxima mesa
 
 function atualizarTelaCheia(id){
-  telaCheiaNaMesa = (id === 'telaEspera' || id === 'telaJogo' || id === 'fimJogo' || id === 'telaEspectador');
+  const naMesa = (id === 'telaEspera' || id === 'telaJogo' || id === 'fimJogo' || id === 'telaEspectador');
+  if (naMesa && !telaCheiaNaMesa) telaCheiaSaiuNaMesa = false; // mesa nova (ou volta do lobby): sessão de tela cheia nova
+  telaCheiaNaMesa = naMesa;
   if (telaCheiaNaMesa) pedirTelaCheia();
   else sairDaTelaCheia();
 }
 function pedirTelaCheia(){
+  if (telaCheiaSaiuNaMesa) return;        // ele varreu pra fora nesta mesa: sem reentrada (item #0c)
   if (telaCheiaPedindo) return;           // um pedido por vez
   if (document.fullscreenElement) return; // já está em tela cheia
   const el = document.documentElement;
@@ -6263,10 +6472,25 @@ function sairDaTelaCheia(){
 }
 /* RETOQUE: na mesa sem tela cheia, qualquer toque tenta de novo
    (em captura, pra valer até nos botões que seguram o pointerdown,
-   como o GIRAR TELA). Fora da mesa, não faz nada. */
+   como o GIRAR TELA). Fora da mesa, não faz nada. E respeita a
+   bandeira do item #0c: quem varreu pra fora nesta mesa não ganha
+   reentrada (nem banner) até entrar noutra mesa — a trava mora no
+   pedirTelaCheia, que é o funil de todos os pedidos. */
 document.addEventListener('pointerdown', () => {
   if (telaCheiaNaMesa && !document.fullscreenElement) pedirTelaCheia();
 }, true);
+/* QUEM SAIU DA TELA CHEIA (item #0c): o fullscreenchange sem
+   elemento em tela cheia ENQUANTO a tela atual é da mesa = o
+   usuário varreu as barras pra fora (a nossa própria saída pro
+   lobby chega aqui com telaCheiaNaMesa já desligada pelo
+   atualizarTelaCheia — não marca nada). Marcou: sem reentrada
+   nesta mesa. */
+function aoMudarTelaCheia(){
+  const emCheia = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (!emCheia && telaCheiaNaMesa) telaCheiaSaiuNaMesa = true;
+}
+document.addEventListener('fullscreenchange', aoMudarTelaCheia);
+document.addEventListener('webkitfullscreenchange', aoMudarTelaCheia);
 
 /* ============================ RANKING GLOBAL DA TURMA ============================
    Pedido do Loy: um ranking de quem mais ganhou — escondido atrás do
@@ -6285,12 +6509,16 @@ document.addEventListener('pointerdown', () => {
    jogador, mesmo critério do saldo da aposta. É GLOBAL: toda mesa
    alimenta o mesmo ranking.
 
-   GUARDA ANTI-DUPLA-CONTAGEM (mesmo espírito da aposta): o marcador
-   rankingContabilizado = partidaSeq fica no estado da mesa. Quem vê o
-   fim da partida tenta contar, mas relê a mesa antes de gravar (se o
-   marcador já está lá, aborta) e grava os valores ABSOLUTOS calculados
-   da mesma base fresca do _ranking — dois clientes gravando "ao mesmo
-   tempo" gravam exatamente os mesmos números, nunca dobrado. */
+   GUARDA ANTI-DUPLA-CONTAGEM: o marcador rankingContabilizado =
+   partidaSeq fica no estado da mesa — e, desde a auditoria v36, a
+   contagem é REIVINDICADA por transaction sobre o campo
+   rankingClaim da mesa (o mesmo padrão da resolucaoClaim das
+   vazas): só UM cliente conta cada partida. Sem a reivindicação,
+   existia uma janela real de contagem dobrada: o cliente B relia a
+   mesa ANTES do marcador do cliente A pousar, mas relia o _ranking
+   DEPOIS do update do A — e somava +3/+1 por cima dos números já
+   contados. Reivindicação com mais de RANKING_CLAIM_VALIDADE_MS é
+   órfã (quem reivindicou caiu no meio) e pode ser retomada. */
 const PONTOS_POR_VITORIA = 3;
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
@@ -6415,30 +6643,42 @@ function verificarRanking(){
   }
   if (!jogadores.length) return;
   rankingTentando = true;
-  // Relê a mesa antes de gravar: se outro cliente já contou esta partida, aborta.
-  refMesa.once('value').then(snap => {
-    const atual = snap.val();
-    if (!atual || atual.phase !== 'gameEnd' || (atual.partidaSeq || 1) !== seq || (atual.rankingContabilizado || 0) === seq){
-      rankingTentando = false; return;
-    }
-    return db.ref('mesas/_ranking').once('value').then(rsnap => {
-      const rk = rsnap.val() || {};
-      const patch = {};
-      jogadores.forEach(j => {
-        const r = rk[j.nome] || {};
-        patch[j.nome] = {
-          pontos: (r.pontos || 0) + (j.venceu ? PONTOS_POR_VITORIA : 0),
-          vitorias: (r.vitorias || 0) + (j.venceu ? 1 : 0),
-          partidas: (r.partidas || 0) + 1
-        };
+  /* REIVINDICAÇÃO (auditoria v36): transaction sobre rankingClaim
+     — um contador só por partida. Quem perde a reivindicação
+     aborta em silêncio; quem ganha relê a mesa (marcador ainda
+     ausente?), soma sobre o _ranking fresco e marca por último. */
+  const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+  refMesa.child('rankingClaim').transaction(atual => {
+    if (atual && (atual.seq || 0) === seq && atual.token !== token && (Date.now() - (atual.ts || 0)) < RANKING_CLAIM_VALIDADE_MS) return; // outro cliente está contando ESTA partida: aborta
+    if (atual && (atual.seq || 0) > seq) return; // uma partida mais nova já foi reivindicada: aborta
+    return { seq: seq, token: token, ts: Date.now() };
+  }, (erro, confirmado) => {
+    if (erro || !confirmado){ rankingTentando = false; return; } // perdi a reivindicação: quem ganhou conta
+    refMesa.once('value').then(snap => {
+      const atual = snap.val();
+      if (!atual || atual.phase !== 'gameEnd' || (atual.partidaSeq || 1) !== seq || (atual.rankingContabilizado || 0) === seq){
+        rankingTentando = false; return;
+      }
+      return db.ref('mesas/_ranking').once('value').then(rsnap => {
+        const rk = rsnap.val() || {};
+        const patch = {};
+        jogadores.forEach(j => {
+          const r = rk[j.nome] || {};
+          patch[j.nome] = {
+            pontos: (r.pontos || 0) + (j.venceu ? PONTOS_POR_VITORIA : 0),
+            vitorias: (r.vitorias || 0) + (j.venceu ? 1 : 0),
+            partidas: (r.partidas || 0) + 1
+          };
+        });
+        return db.ref('mesas/_ranking').update(patch).then(() => {
+          escrever({ rankingContabilizado: seq }); // o marcador vai por último: contou, marca
+          rankingTentando = false;
+        });
       });
-      return db.ref('mesas/_ranking').update(patch).then(() => {
-        escrever({ rankingContabilizado: seq }); // o marcador vai por último: contou, marca
-        rankingTentando = false;
-      });
-    });
-  }).catch(() => { rankingTentando = false; });
+    }).catch(() => { rankingTentando = false; });
+  });
 }
+const RANKING_CLAIM_VALIDADE_MS = 20000; // reivindicação órfã do ranking (quem contava caiu no meio) pode ser retomada depois disso
 
 /* Presença e ranking começam com a página (valem pro lobby e pro jogo) */
 iniciarPresenca();
