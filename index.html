@@ -1296,6 +1296,62 @@
   }
   #btnMaoDezJogar { background: linear-gradient(180deg,#43d463,#1d9e42); color:#fff; box-shadow: 0 3px 0 #146c2d; }
   #btnMaoDezCorrer { background: linear-gradient(180deg,#ffe14d,#ffc400); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
+  /* ===== PERNA NO CENTRO DA MESA (v41, pedido do Loy, 2026-12-15):
+     no melhor de 3, o fim de um JOGO (uma "perna" da partida) NÃO
+     abre mais a tela de fim — no lugar dela, esta placa breve no
+     centro da mesa, da mesma família da MÃO DE 10: "PERNA NOSSA"
+     pra quem ganhou o jogo, "PERNA DELES" pra quem perdeu, e o
+     público vê "PERNA" + o nome do time vencedor. Sem nomes de
+     jogadores na tela do jogador, sem botões: a placa mora na mesa
+     durante a pausa normal do avanço automático (AVANCO_JOGO_MS,
+     sem encurtar) e a próxima perna começa sozinha. A cartinha da
+     série na caixinha de placar é quem registra a perna ganha. */
+  #pernaCentro, #espPernaCentro {
+    position:absolute; left:50%; top:44.7%; transform:translate(-50%,-50%);
+    z-index:7; pointer-events:none; display:none;
+    width: calc(var(--tampoW, 340px) * .44); max-width: 230px; min-width: 168px;
+  }
+  #espPernaCentro { width: calc(var(--tampoWEsp, 340px) * .44); }
+  #pernaCentro.mostrando, #espPernaCentro.mostrando { display:block; animation: maoDezPop .35s ease; }
+  #pernaPlaca, #espPernaPlaca {
+    background:#ffd21a; border:3px solid #d99400; border-radius:16px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.55);
+    padding:10px 10px 12px; text-align:center;
+  }
+  #pernaTitulo, #espPernaTitulo {
+    color:#d40000; font-weight:900; letter-spacing:1px; line-height:1.05;
+    font-size: clamp(20px, calc(var(--tampoW, 340px) * .078), 34px);
+    text-shadow: 0 2px 0 rgba(255,255,255,.55); text-transform:uppercase;
+  }
+  #espPernaTitulo { font-size: clamp(18px, calc(var(--tampoWEsp, 340px) * .07), 30px); }
+  /* ===== CELEBRAÇÃO DO VENCEDOR DA PARTIDA (v41, pedido do Loy,
+     2026-12-15): SÓ no fim da partida do melhor de 3 (matchOver) e
+     SÓ na tela de quem VENCEU a partida: um balão que estoura, a
+     palavra VENCEDOR e a posição nova dele no ranking da temporada.
+     Quem perdeu e quem assiste veem a tela de fim de sempre, sem
+     nada disso. Animação curta (~1,5s) e o bloco some do caminho:
+     o resto da tela de fim (acerto da aposta, Copiar Pix, revanche
+     e sair) fica intacto embaixo. A classe .jaVisto é o estado pós-
+     estouro das re-renderizações (ex.: quando a contagem do ranking
+     pousa e a posição se confirma): sem repetir a animação. */
+  #fimCelebracao { text-align:center; margin:4px 0 0; }
+  #fimCelebracao .balaoPop { font-size:52px; line-height:1.1; display:inline-block; transform-origin:50% 100%; animation: balaoEstoura 1.5s ease forwards; }
+  @keyframes balaoEstoura {
+    0% { transform: scale(.2); opacity:0; }
+    25% { transform: scale(1.15); opacity:1; }
+    45% { transform: scale(1); opacity:1; }
+    70% { transform: scale(1.28); opacity:1; }
+    78% { transform: scale(2); opacity:0; }
+    100% { transform: scale(2); opacity:0; }
+  }
+  #fimCelebracao .celebVencedor {
+    font-size:30px; font-weight:900; letter-spacing:2px; color:#1d9e42;
+    text-shadow: 0 2px 0 rgba(0,0,0,.12); animation: celebSobe .5s ease .95s both;
+  }
+  #fimCelebracao .celebPosicao { margin-top:2px; font-size:16px; font-weight:800; color:#6b4a00; animation: celebSobe .5s ease 1.1s both; }
+  @keyframes celebSobe { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+  #fimCelebracao.jaVisto .balaoPop { display:none; }
+  #fimCelebracao.jaVisto .celebVencedor, #fimCelebracao.jaVisto .celebPosicao { animation:none; }
   .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.25); margin:0 3px; vertical-align:middle; }
   .dot.nos { background:#39d353; } .dot.eles { background:#ff6b5e; } .dot.emp { background:#ffd94d; }
   #fimJogo { display:none; text-align:center; padding: 34px 16px; }
@@ -2728,6 +2784,13 @@
           <button type="button" id="btnMaoDezCorrer">CORRER</button>
         </div>
       </div></div>
+      <!-- PERNA (v41): placa breve do fim de um JOGO do melhor de 3 —
+           "PERNA NOSSA" / "PERNA DELES" conforme o time de quem vê;
+           quem desenha é o renderPernaCentro. Sem botões: a próxima
+           perna começa sozinha no tempo normal do avanço. -->
+      <div id="pernaCentro"><div id="pernaPlaca">
+        <div id="pernaTitulo">PERNA NOSSA</div>
+      </div></div>
     </div>
   </div>
   <!-- BOTÕES DE AÇÃO: no canto inferior direito, ao lado das cartas
@@ -2928,12 +2991,21 @@
     <div class="jogador pos-dir" id="espJogDir"></div>
     <div class="jogador pos-baixo" id="espJogBaixo"></div>
     <div id="espCentro"></div>
+    <!-- PERNA pro público (v41): "PERNA" + o nome do time que levou
+         o jogo — quem desenha é o renderPernaCentroEsp. -->
+    <div id="espPernaCentro"><div id="espPernaPlaca">
+      <div id="espPernaTitulo"></div>
+    </div></div>
   </div>
 </div>
 
 <!-- ================= FIM DE JOGO ================= -->
 <div id="fimJogo" class="wrap">
   <div class="trofeu">🏆</div>
+  <!-- Celebração do vencedor da partida (v41): balão + VENCEDOR +
+       posição no ranking — SÓ na tela de quem venceu a partida do
+       melhor de 3; quem desenha é o renderCelebracaoFim. -->
+  <div id="fimCelebracao" style="display:none"></div>
   <h1 class="logo" style="font-size:32px" id="fimTitulo">FIM DE JOGO</h1>
   <p class="sub" id="fimTexto"></p>
   <!-- Acerto da aposta simbólica: acumulado da mesa + Copiar Pix de quem recebe -->
@@ -5546,8 +5618,32 @@ function render(){
   if (!st || meuAssento === null){ mostrarTela('telaLobby'); return; }
   if (st.phase === 'encerradaSaida') return; // mesa ANULADA por saída: nada renderiza — o aviso + a volta ao lobby são do verificarSaidaEncerrada
   if (st.phase === 'lobby') return renderEspera();
-  if (st.phase === 'gameEnd') return renderFim();
+  if (st.phase === 'gameEnd'){
+    /* Fim de JOGO intermediário do melhor de 3 (v41, pedido do Loy,
+       2026-12-15): a partida NÃO acabou — é só uma "perna". A tela
+       de fim NÃO aparece entre pernas: a mesa continua na tela com
+       a placa PERNA no centro (renderPernaCentro, dentro do
+       renderJogo) e a cartinha nova da série na caixinha de placar,
+       e o vigia do avanço automático começa a próxima perna no
+       tempo normal (AVANCO_JOGO_MS). A fase continua 'gameEnd', a
+       contabilidade continua a mesma (fim de jogo não conta nada)
+       e o desligamento da voz é o de todo fim de jogo. O fim de
+       verdade (matchOver ou partida encerrada na mão/por saída)
+       segue pro renderFim de sempre. */
+    if (fimIntermediarioSerie()){
+      desligarVozFimDeJogo();
+      return renderJogo();
+    }
+    return renderFim();
+  }
   return renderJogo();
+}
+
+/* É o fim de um JOGO (uma perna) com a partida ainda aberta?
+   Melhor de 3, ninguém fechou a partida e não foi encerramento
+   manual/por saída (esses têm a tela de fim própria). */
+function fimIntermediarioSerie(){
+  return !!st && (st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual;
 }
 
 function renderEspera(){
@@ -5649,6 +5745,7 @@ function cabecaJogador(assento){
 function renderJogo(){
   mostrarTela('telaJogo');
   renderMaoDezCentro(); // anúncio/decisão da mão de dez no centro da mesa (v36, item #0b)
+  renderPernaCentro(); // placa PERNA do fim de jogo intermediário da série (v41) — escondida fora dele
   // Botão DAR SINAL: só existe em mesa de 4 (duplas) — em mesa de 2
   // não há parceiro, então o botão some e o painel fecha junto.
   const ehDupla = st && st.mode === 4;
@@ -5895,21 +5992,146 @@ function renderMaoDezCentro(){
 $('btnMaoDezJogar').onclick = () => decidirMaoDez(true);
 $('btnMaoDezCorrer').onclick = () => decidirMaoDez(false);
 
+/* ================= PERNA NO CENTRO DA MESA (v41) =================
+   Pedido do Loy (2026-12-15): no melhor de 3, quando um JOGO (uma
+   "perna" da partida) termina e a partida continua, NADA de tela
+   de fim com "fulano ganhou" — só a placa no centro da mesa, da
+   família da MÃO DE 10, durante a pausa normal do avanço
+   automático (AVANCO_JOGO_MS, sem encurtar):
+   - aparelho de quem é do time que levou a perna: "PERNA NOSSA";
+   - aparelho do outro time: "PERNA DELES";
+   - público (sem time): "PERNA" + o nome do time vencedor.
+   Sem nomes de jogadores na placa do jogador, sem botões — a
+   próxima perna começa sozinha pelo vigia de sempre. Fora do fim
+   intermediário, as duas placas ficam escondidas. */
+function renderPernaCentro(){
+  const box = $('pernaCentro'); if (!box) return;
+  const tit = $('pernaTitulo');
+  let mostrar = false, txt = '';
+  if (st && st.phase === 'gameEnd' && fimIntermediarioSerie() && st.winner && meuAssento !== null && meuAssento !== undefined){
+    mostrar = true;
+    txt = st.winner === timeDoAssento(meuAssento) ? 'PERNA NOSSA' : 'PERNA DELES';
+  }
+  box.classList.toggle('mostrando', mostrar);
+  if (tit && mostrar) tit.textContent = txt;
+}
+function renderPernaCentroEsp(){
+  const box = $('espPernaCentro'); if (!box) return;
+  const tit = $('espPernaTitulo');
+  const base = stEsp;
+  let mostrar = false, txt = '';
+  if (base && base.phase === 'gameEnd' && (base.bestOf || 1) === 3 && !base.matchOver && !base.encerradaManual && base.winner){
+    mostrar = true;
+    txt = 'PERNA ' + nomeTime(base, base.winner);
+  }
+  box.classList.toggle('mostrando', mostrar);
+  if (tit && mostrar) tit.textContent = txt;
+}
+
+/* ================= CELEBRAÇÃO DO VENCEDOR (v41) =================
+   Pedido do Loy (2026-12-15): no fim da PARTIDA do melhor de 3
+   (matchOver), quem VENCEU ganha uma comemoração na tela de fim:
+   um balão 🎈 que estoura, a palavra VENCEDOR e a frase "Você foi
+   para a posição Xº do ranking" — a posição dele no ranking da
+   TEMPORADA atual já com os +3 desta vitória contados (a mesma
+   ordenação do painel do ranking, listaRankingOrdenada). Quem
+   perdeu e quem assiste NÃO veem nada disso: a tela de fim deles
+   é a de sempre. Partida única, campeonato e treino não têm
+   comemoração (não são fim de série).
+   A posição é recalculada a cada render, mas o DOM só é refeito
+   quando a chave do fim ou a posição muda: o estouro do balão
+   acontece UMA vez por fim; quando a contagem do ranking pousa
+   (o ouvinte do _ranking chama esta função de novo) e a posição
+   se confirma/muda, o bloco se atualiza já no estado pós-estouro
+   (classe .jaVisto), sem repetir a animação. */
+let celebChave = null, celebPos = -1;
+function renderCelebracaoFim(){
+  const box = $('fimCelebracao'); if (!box) return;
+  const souVencedor = !!st && st.phase === 'gameEnd' && (st.bestOf || 1) === 3 && !!st.matchOver && !st.encerradaManual
+    && meuAssento !== null && meuAssento !== undefined && !!st.winner && st.winner === timeDoAssento(meuAssento);
+  if (!souVencedor){
+    box.style.display = 'none';
+    box.innerHTML = '';
+    celebChave = null; celebPos = -1;
+    return;
+  }
+  const pos = minhaPosicaoRanking();
+  const chave = (st.partidaSeq || 1) + '|' + ((st.match && (st.match.A || 0)) || 0) + '-' + ((st.match && (st.match.B || 0)) || 0);
+  if (chave === celebChave && pos === celebPos) return; // nada mudou: não reinicia a animação
+  const primeira = chave !== celebChave;
+  celebChave = chave; celebPos = pos;
+  box.style.display = 'block';
+  box.className = primeira ? '' : 'jaVisto';
+  box.innerHTML = '<div class="balaoPop">🎈</div>' +
+    '<div class="celebVencedor">VENCEDOR</div>' +
+    (pos > 0 ? '<div class="celebPosicao">Você foi para a posição ' + pos + 'º do ranking</div>' : '');
+}
+/* Minha posição no ranking da temporada DEPOIS desta partida:
+   sobre o ranking ao vivo (rankingGlobal) com a MESMA régua da
+   contagem de verdade (verificarRanking): se o marcador
+   rankingContabilizado ainda não virou pra esta partida, a
+   contagem é PROJETADA — +3 pontos e +1 vitória pros vencedores,
+   +1 partida pra todos os assentos — pra posição mostrada ser
+   a de depois da vitória, mesmo antes do snapshot do ranking
+   chegar neste aparelho. Se a vitória cruzou os 100 e a
+   temporada virou (o ranking zerou na contagem), minha posição
+   mora na foto do pódio da temporada encerrada. 0 = sem posição
+   (a linha da posição não aparece). */
+function minhaPosicaoRanking(){
+  if (!st || meuAssento === null || meuAssento === undefined) return 0;
+  const nome = ((($('inpNome') && $('inpNome').value) || '').trim()) || meuNome || nomeJogador(st, meuAssento);
+  if (!nome) return 0;
+  const seq = st.partidaSeq || 1;
+  const jaContou = (st.rankingContabilizado || 0) === seq || !!st.treinoBot;
+  let rk = rankingGlobal || {};
+  if (!jaContou){
+    rk = {};
+    for (const k in (rankingGlobal || {})) rk[k] = Object.assign({}, rankingGlobal[k]);
+    for (let s = 0; s < (st.mode || 0); s++){
+      if (!st.seats || !st.seats[s]) continue;
+      const nj = nomeJogador(st, s);
+      const r = rk[nj] || {};
+      const venceu = !!st.winner && timeDoAssento(s) === st.winner;
+      rk[nj] = {
+        pontos: (r.pontos || 0) + (venceu ? PONTOS_POR_VITORIA : 0),
+        vitorias: (r.vitorias || 0) + (venceu ? 1 : 0),
+        partidas: (r.partidas || 0) + 1
+      };
+    }
+  }
+  const lista = listaRankingOrdenada(rk);
+  const idx = lista.findIndex(j => j.nome === nome);
+  if (idx >= 0) return idx + 1;
+  const ult = (typeof temporadaInfo !== 'undefined' && temporadaInfo && temporadaInfo.ultima) || null;
+  if (ult && ult.top3){
+    const i2 = ult.top3.findIndex(t => t.nome === nome);
+    if (i2 >= 0) return i2 + 1;
+  }
+  return 0;
+}
+
 let fimVozChave = null; // chave (partidaSeq|handNum|jogos) do fim de jogo cuja voz já foi desligada nesta tela
-function renderFim(){
-  mostrarTela('fimJogo');
-  /* A conversa desliga UMA VEZ por fim de jogo — não a cada
-     render: os snapshots do fim da partida (aposta, ranking e
-     campeonato escrevem no estado) re-renderizavam esta tela e o
-     teardown repetido brigava com as tentativas de entrada,
-     deixando stream/listener órfãos (o áudio falhando na 3ª
-     partida do relato do Loy). A chave muda a cada fim novo e o
-     render() a reseta fora da fase gameEnd. */
+/* A conversa desliga UMA VEZ por fim de jogo — não a cada
+   render: os snapshots do fim da partida (aposta, ranking e
+   campeonato escrevem no estado) re-renderizavam esta tela e o
+   teardown repetido brigava com as tentativas de entrada,
+   deixando stream/listener órfãos (o áudio falhando na 3ª
+   partida do relato do Loy). A chave muda a cada fim novo e o
+   render() a reseta fora da fase gameEnd. Desde a v41 o fim
+   intermediário da série não abre a tela de fim, mas o
+   desligamento é o mesmo — por isso ele mora aqui, chamado pelo
+   renderFim E pelo desvio do fim intermediário no render(). */
+function desligarVozFimDeJogo(){
   const chaveFim = (st.partidaSeq || 1) + '|' + (st.handNum || 0) + '|' + ((st.match && (st.match.A || 0)) || 0) + '-' + ((st.match && (st.match.B || 0)) || 0);
   if (fimVozChave !== chaveFim){
     fimVozChave = chaveFim;
-    if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // tela de fim: a conversa desliga sozinha e libera o microfone
+    if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // fim de jogo: a conversa desliga sozinha e libera o microfone
   }
+}
+function renderFim(){
+  mostrarTela('fimJogo');
+  desligarVozFimDeJogo();
+  renderCelebracaoFim();
   renderApostaFim();
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
@@ -5944,15 +6166,10 @@ function renderFim(){
     btn.textContent = 'Revanche';
     return;
   }
-  if ((st.bestOf || 1) === 3 && !st.matchOver){
-    // Fim de um JOGO da partida — a partida continua
-    $('fimTitulo').textContent = ganhei ? 'JOGO NOSSO! 🎉' : 'JOGO DELES 😤';
-    $('fimTexto').textContent = (ganhei ? 'Vocês levaram esse jogo (' : 'Eles levaram esse jogo (') +
-      'NÓS ' + p.nos + ' × ' + p.eles + ' ELES). ' +
-      'Partida: NÓS ' + mNos + ' × ' + mEles + ' ELES — quem fizer 2 jogos vence a partida!';
-    btn.textContent = 'Próximo jogo ▶';
-    return;
-  }
+  // (O fim de um JOGO do melhor de 3 com a partida aberta NÃO
+  // chega mais aqui: desde a v41 o render() desvia ele pra mesa
+  // com a placa PERNA — ver fimIntermediarioSerie. Quem chega
+  // neste ponto é fim de PARTIDA de verdade ou encerramento.)
   // Fim da PARTIDA (ou partida única)
   $('fimTitulo').textContent = ganhei ? 'VOCÊS VENCERAM! 🎉' : 'FIM DE JOGO';
   $('fimTexto').textContent = (ganhei ? 'Deu NÓS! ' : 'Deu ELES dessa vez. ') +
@@ -6718,12 +6935,12 @@ let rankingTentando = false; // trava local: minha contagem desta partida já es
 
 function assinarRanking(){
   if (!db) return;
-  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); renderMeusNumeros(); });
+  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
 }
 
 function assinarTemporada(){
   if (!db) return;
-  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; renderRanking(); });
+  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
 }
 
 /* Ordenação ÚNICA do ranking — painel, Meus Números e a FOTO do pódio
@@ -9420,6 +9637,7 @@ function renderEspectador(){
 
   // (As vazas do público moram na caixinha de PLACAR dele — placarVazas, acima.)
 
+  renderPernaCentroEsp(); // placa PERNA do público no fim de jogo intermediário (v41) — escondida fora dele
   atualizarTimerEsp();
 }
 
