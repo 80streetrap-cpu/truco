@@ -414,13 +414,23 @@
      TAMANHO (correção do Loy, 2026-12-13): o botão estreou grande
      demais ("desproporcional, muito exagerado") — agora é um botão
      COMUM do lobby: largura do conteúdo (centrado, sem esticar a
-     coluna inteira), padding/fonte de botão normal e bloco compacto. */
+     coluna inteira), padding/fonte de botão normal e bloco compacto.
+     v56 — FORA O QUADRADO (pedido do Loy, ligação 2026-12-16:
+     "sem esse quadrado aí da demarcação... sem esse quadrado
+     preto aí"): o painel escuro (rgba(0,0,0,.45)) e a borda do
+     bloco MORRERAM — o bloco senta TRANSPARENTE no feltro da
+     inicial, como o resto da tela. Título e a linha de "nenhuma
+     mesa" seguem texto puro sobre o feltro; com mesa ao vivo
+     (.aoVivoOn) só o TÍTULO fica verde — quadrado escuro nenhum
+     atrás do botão. O respiro horizontal do bloco virou só o
+     padding (12+12 = 24px, sem os 2+2 da borda morta): é esse 24
+     que entra na conta da altura do botão dividido (ver a regra
+     do .aoVivoSplit). */
   #blocoAoVivo {
-    background: rgba(0,0,0,.45); border: 2px solid rgba(150,150,150,.55);
-    border-radius: 14px; padding: 10px 12px; text-align: center;
+    background: transparent; border: none;
+    padding: 10px 12px; text-align: center;
   }
   #blocoAoVivo .aoVivoTitulo { color:#bdbdbd; font-size:15px; font-weight:800; letter-spacing:.4px; margin-bottom:8px; }
-  #blocoAoVivo.aoVivoOn { background: rgba(8,42,20,.55); border-color: rgba(57,211,83,.85); }
   #blocoAoVivo.aoVivoOn .aoVivoTitulo { color:#4be07a; }
   .aoVivoVazio { font-size:12px; color:#a9a9a9; line-height:1.35; }
   .aoVivoItem { margin-top:10px; }
@@ -522,33 +532,50 @@
      absolutas (top:50% + translateY(-50%)) e a geometria
      horizontal é a de antes: left:14px (os antigos 2 de
      borda + 12 de respiro) e largura de 100% − 28px da
-     caixa. Divisória, rótulos e os três estados, intactos. */
+     caixa. Divisória, rótulos e os três estados, intactos.
+     v56 — SÓ O BOTÃO, LIMPO (pedido do Loy, ligação 2026-12-16:
+     "eu quero só o botão. O botão com as letras em cima. Sem
+     esse quadrado aí da demarcação... os botões ficam limpos
+     igual o outro botão que está em cima... a cor para ficar a
+     mesma cor desse aí que está Jogo Rápido... sem esse quadrado
+     preto aí"): a pílula flutuante e o miolo de feltro (::before)
+     MORRERAM. O dividido agora é UM botão só, com a pele do
+     .btnMoldura (a arte moldura-competicoes.jpg como fundo do
+     PRÓPRIO botão, na mesma declaração dos botões largos) e as
+     letras escritas DIRETO nele, no estilo do .molduraRotulo
+     (branco, 800, sombra de texto). As metades viraram ÁREAS da
+     superfície do botão — topo a fundo, 25%/75% da largura DELE,
+     fundo NENHUM (a arte aparece através delas): a divisória
+     segue sendo a linha de sempre, agora sobre a arte. Estado
+     desligado (sem mesa): o botão INTEIRO apaga — grayscale +
+     brilho menor na caixa (.aoVivoSplitOff) e o texto esmaecido;
+     na mesa sem fila, só o TEXTO da metade Fila esmaece — bloco
+     de cor nenhum repinta metade nenhuma. A ALTURA segue a dos
+     botões largos pela mesma construção da v55; só a constante
+     muda: sem a borda do #blocoAoVivo, o respiro horizontal do
+     bloco é 24px (12+12 de padding), então o padding-top vira
+     19,2308% + 4,6154px (= 24/5,2) na paisagem e 23,8095% +
+     5,7143px (= 24/4,2) no retrato (a linhazinha da media query
+     dele). Cliques, fila e o contrato do renderAoVivo, intactos. */
   .aoVivoSplit {
     position:relative; display:block; margin:0 auto; width:100%; max-width:100%;
-    height:0; padding-top:calc(19.2308% + 5.3846px);
+    height:0; padding-top:calc(19.2308% + 4.6154px);
     border:none; border-radius:12px; overflow:hidden; box-shadow:none;
-    background:#0b3d24 url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
-  }
-  .aoVivoSplit::before {
-    content:''; position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
-    border-radius:9px; pointer-events:none;
-    background:#0b3d24;
-    background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
+    background: url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
   }
   .aoVivoSplit .aoVivoMetade {
-    position:absolute; top:50%; transform:translateY(-50%);
-    box-sizing:border-box; border:none; border-radius:0; margin:0; color:#fff; cursor:pointer; font-family:inherit;
-    font-size:13px; font-weight:700; letter-spacing:.2px; line-height:18px;
-    padding:4px 0; white-space:nowrap;
-    background: linear-gradient(180deg,#39d353,#1f9d43);
+    position:absolute; top:0; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    box-sizing:border-box; border:none; border-radius:0; margin:0; padding:0;
+    background:none; color:#fff; cursor:pointer; font-family:inherit;
+    font-size:13px; font-weight:800; letter-spacing:.3px; white-space:nowrap;
+    text-shadow:0 2px 5px rgba(0,0,0,.65);
   }
-  .aoVivoSplit .aoVivoAssistir { left:14px; width:calc((100% - 28px) * .25); border-right:2px solid #0d3319; border-radius:6px 0 0 6px; }
-  .aoVivoSplit .aoVivoFila { left:calc(14px + (100% - 28px) * .25); width:calc((100% - 28px) * .75); border-left:1px solid rgba(255,226,150,.65); border-radius:0 6px 6px 0; }
+  .aoVivoSplit .aoVivoAssistir { left:0; width:25%; border-right:2px solid #0d3319; border-radius:12px 0 0 12px; }
+  .aoVivoSplit .aoVivoFila { left:25%; width:75%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 12px 12px 0; }
   .aoVivoSplit .aoVivoMetade:active { filter:brightness(.88); }
-  .aoVivoSplit .aoVivoMetade:disabled {
-    cursor:default; filter:none; color:#e6e6e6;
-    background: linear-gradient(180deg,#8d8d8d,#6e6e6e);
-  }
+  .aoVivoSplit .aoVivoMetade:disabled { cursor:default; color:rgba(255,255,255,.45); }
+  .aoVivoSplit.aoVivoSplitOff { filter: grayscale(.6) brightness(.7); }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -718,9 +745,10 @@
        ainda numa linha só (ver #btnInstalar). */
     #btnInstalar { font-size:10px; }
     .btnImgLargo { aspect-ratio: 4.2; }
-    /* v55: o dividido acompanha a altura dos largos no retrato
-       (a conta do 4,2 no padding-top — ver a regra do .aoVivoSplit) */
-    .aoVivoSplit { padding-top: calc(23.8095% + 6.6667px); }
+    /* v55/v56: o dividido acompanha a altura dos largos no retrato
+       (a conta do 4,2 no padding-top — ver a regra do .aoVivoSplit;
+       na v56 a constante virou 24/4,2, sem a borda do bloco) */
+    .aoVivoSplit { padding-top: calc(23.8095% + 5.7143px); }
     #blocoAbertas .molduraRotulo { font-size:13px; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
@@ -1181,9 +1209,28 @@
   #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .246); height: calc(var(--tampoW) * .357); border-radius: 1px; }
   #espViraBox { left: max(2px, calc(27.472% - var(--tampoWEsp) * .323 - 4px)); }
   #espViraBox .carta { width: calc(var(--tampoWEsp) * .246); height: calc(var(--tampoWEsp) * .357); border-radius: 1px; }
-  #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .102); top: calc(var(--tampoW) * .032); left: calc(var(--tampoW) * .049); }
-  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .078); top: calc(var(--tampoW) * .102); left: calc(var(--tampoW) * .049); }
-  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .132); right: calc(var(--tampoW) * .049); bottom: calc(var(--tampoW) * .016); }
+  #viraBox .carta .v { font-size: calc(var(--tampoW) * .102); top: calc(var(--tampoW) * .032); left: calc(var(--tampoW) * .049); }
+  #viraBox .carta .n { font-size: calc(var(--tampoW) * .078); top: calc(var(--tampoW) * .102); left: calc(var(--tampoW) * .049); }
+  #viraBox .carta .big { font-size: calc(var(--tampoW) * .132); right: calc(var(--tampoW) * .049); bottom: calc(var(--tampoW) * .016); }
+  /* v56 — A CARA DA VIRA DO PÚBLICO (correção do Loy, ligação
+     2026-12-16: "estava dando para ver a carta. Não dava para ver
+     QUAL carta que era"): a carta do #espViraBox é medida pelo
+     --tampoWEsp (a regra dela, logo acima), mas as fontes da cara
+     (.v/.n/.big) saíam das regras COMPARTILHADAS com o #viraBox,
+     medidas pelo --tampoW — a variável da OUTRA tela, que no
+     aparelho de quem só assiste nem é recalculada (a #telaJogo fica
+     escondida, então vale o padrão de 340px do :root ou um valor
+     velho de outra tela/orientação). Resultado: os glifos nasciam
+     fora de escala pra carta — grandes demais, com o valor e o
+     naipe do cantinho se imprimindo um por cima do outro (ou
+     miúdos demais, com um valor velho pequeno) — e a vira do
+     público não se lia. Agora a cara do público segue a MESMA
+     variável da carta dele, nas MESMAS frações da do jogador —
+     o mesmo padrão que o #espCentro e o #espMonte já usavam.
+     A carta e a cara do JOGADOR não mudam em nada. */
+  #espViraBox .carta .v { font-size: calc(var(--tampoWEsp) * .102); top: calc(var(--tampoWEsp) * .032); left: calc(var(--tampoWEsp) * .049); }
+  #espViraBox .carta .n { font-size: calc(var(--tampoWEsp) * .078); top: calc(var(--tampoWEsp) * .102); left: calc(var(--tampoWEsp) * .049); }
+  #espViraBox .carta .big { font-size: calc(var(--tampoWEsp) * .132); right: calc(var(--tampoWEsp) * .049); bottom: calc(var(--tampoWEsp) * .016); }
   /* Carta JOGADA amarrada à mesa: ~82% da largura da carta da mão
      (.14 da referência) na proporção CLÁSSICA (~0,69): a altura fica
      .203 porque .14/0,69 ≈ .203.
@@ -5405,7 +5452,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v55';
+const VERSAO_APP = 'v56';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
