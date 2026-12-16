@@ -955,24 +955,40 @@
     width: 64%; height: 56.5%;
     border-radius: 18px;
   }
-  /* A VIRA mora colada no monte (como na mesa de verdade: vira do lado do
-     baralho), sobre o tampo, na quina inferior-esquerda, junto do monte.
-     Lado ESQUERDO do monte (mudança desta rodada): com o monte maior e
-     mais pra quina, a vira à direita cairia bem embaixo do slot da
-     MINHA carta jogada (que cobre o centro-baixo do tampo) e ficaria
-     escondida a mão inteira; à esquerda ela fica livre em 2P e, em 4P,
-     só encosta no cantinho do slot esquerdo — como já acontecia. */
+  /* A VIRA (v43, pedido do Loy, 2026-12-15: "essa carta vira tá muito
+     pequena, aumenta ela 3x"): a carta TRIPLICOU — largura .082→.246,
+     altura .119→.357, fontes internas (.v/.n/.big) e o rótulo VIRA
+     (10px→30px) na mesma escala 3x, com os respiros internos da carta
+     (top/left do índice, right/bottom do naipe grande) também em 3x
+     dos valores efetivos de antes (4px/6px/6px/2px na referência).
+     POSIÇÃO: ao lado do monte ela não cabe mais em 3x — a geometria
+     dos modelos da casa (915×412, 890×400, 740×360, jogo e público)
+     mostra que, colada no monte, ela cobriria o monte inteiro
+     crescendo pra direita ou o slot da carta jogada da esquerda
+     inteiro crescendo pra esquerda (o corredor entre o slot esquerdo
+     e o monte tem ~71px no modelo grande do jogo e ~20px no do
+     público; a carta em 3x tem 91px/61px). Ela mudou pra ASA ESQUERDA
+     do tampo, na MESMA altura do monte (centro vertical em 57%), com
+     a borda direita a 4px da borda esquerda do slot esquerdo — sem
+     cobrir nenhuma carta jogada, nem o monte, nem as placas do centro
+     (MÃO DE 10/PERNA, que vão até ~230px centradas). A fórmula ancora
+     pela borda direita: left = centro do slot esquerdo (27,472% da
+     mesa = 18% + 14,8%×64% do #centro) − meia carta jogada (.077) −
+     a vira inteira (.246) − 4px de folga; o max(2px, …) só segura a
+     carta dentro da mesa em telas muito grandes, fora dos modelos da
+     casa. pointer-events:none como no monte: é enfeite de leitura,
+     não recebe toque (em 3x ela não pode roubar arrasto de ninguém). */
   #viraBox, #espViraBox {
-    position:absolute; left: calc(39.5% - var(--tampoW) * .155); top: 57%; transform: translateY(-50%);
-    text-align:center; font-size:10px; font-weight:800; color:#6b4a00;
-    text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1;
+    position:absolute; left: max(2px, calc(27.472% - var(--tampoW) * .323 - 4px)); top: 57%; transform: translateY(-50%);
+    text-align:center; font-size:30px; font-weight:800; color:#6b4a00;
+    text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1; pointer-events:none;
   }
-  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .082); height: calc(var(--tampoW) * .119); border-radius: 1px; }
-  #espViraBox { left: calc(39.5% - var(--tampoWEsp) * .155); }
-  #espViraBox .carta { width: calc(var(--tampoWEsp) * .082); height: calc(var(--tampoWEsp) * .119); border-radius: 1px; }
-  #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .034); }
-  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .026); top: calc(var(--tampoW) * .034); }
-  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .044); }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .246); height: calc(var(--tampoW) * .357); border-radius: 1px; }
+  #espViraBox { left: max(2px, calc(27.472% - var(--tampoWEsp) * .323 - 4px)); }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .246); height: calc(var(--tampoWEsp) * .357); border-radius: 1px; }
+  #viraBox .carta .v, #espViraBox .carta .v { font-size: calc(var(--tampoW) * .102); top: calc(var(--tampoW) * .032); left: calc(var(--tampoW) * .049); }
+  #viraBox .carta .n, #espViraBox .carta .n { font-size: calc(var(--tampoW) * .078); top: calc(var(--tampoW) * .102); left: calc(var(--tampoW) * .049); }
+  #viraBox .carta .big, #espViraBox .carta .big { font-size: calc(var(--tampoW) * .132); right: calc(var(--tampoW) * .049); bottom: calc(var(--tampoW) * .016); }
   /* Carta JOGADA amarrada à mesa: ~82% da largura da carta da mão
      (.14 da referência) na proporção CLÁSSICA (~0,69): a altura fica
      .203 porque .14/0,69 ≈ .203.
@@ -997,7 +1013,11 @@
      seguem sem se encostar (folgas ≥ 30px entre vizinhos no
      915×412) e o slot de baixo mantém ~10px pro monte (2px no
      740×360, o padrão mínimo da casa); a vira segue só encostando
-     no cantinho do slot esquerdo no 4P paulista, como já era. */
+     no cantinho do slot esquerdo no 4P paulista, como já era.
+     EXCEÇÃO v43 (2026-12-15): SÓ a vira saiu deste sistema — ela
+     TRIPLICOU (.082→.246 / .119→.357) e mudou pra asa esquerda do
+     tampo (ver o bloco #viraBox acima); mão, jogadas, monte e
+     leques seguem EXATAMENTE como descrito neste comentário. */
   .slot { position:absolute; width: calc(var(--tampoW) * .154); height: calc(var(--tampoW) * .223); border-radius: 1px; border: none; display:flex; align-items:center; justify-content:center; }
   #espCentro .slot { width: calc(var(--tampoWEsp) * .154); height: calc(var(--tampoWEsp) * .223); border-radius: 1px; }
   .slot .carta { width: 100%; height: 100%; }
@@ -4045,9 +4065,32 @@ $('btnRevanche').onclick = () => {
 function novaMao(base){
   const n = base.mode;
   const baralho = embaralhar(montarBaralho());
+  /* VIRA DO PAULISTA — UMA POR PERNA (regra do Loy, 2026-12-15:
+     "no truco paulista a carta virada tem de permanecer até o fim do
+     jogo" / "quando iniciar outra perna a carta virada muda" /
+     "até o fim da perna"): a vira nasce na PRIMEIRA mão da perna
+     (partida) e é A MESMA — mesma carta, na mesa — em TODAS as mãos
+     dela; as manilhas derivam dela (forcaCarta), então também não
+     mudam no meio da partida. Só na perna seguinte vira outra.
+     COMO A FUNÇÃO SABE: os caminhos de início de perna
+     (iniciarPartida, iniciarProximoJogo e a revanche) zeram o
+     handNum no patch antes de chamar aqui — base.handNum 0 = perna
+     nova, vira outra; o avanço de mão (avancarParaNovaMao) nunca
+     zera — base.handNum ≥ 1 com base.vira gravada = mesma perna,
+     a vira FICA. Na perna em andamento, a carta da vira SAI do
+     baralho antes de distribuir (baralho de 39): ninguém pode
+     receber na mão a carta que está virada na mesa. Mesa antiga
+     (pré-v43) no meio de uma perna: a vira vigente dela vira a vira
+     da perna — comportamento seguro, sem troca no meio. */
+  let vira = null;
+  if (base.variant === 'paulista' && (base.handNum || 0) > 0 && base.vira){
+    vira = base.vira;
+    const iv = baralho.indexOf(vira);
+    if (iv >= 0) baralho.splice(iv, 1);
+  }
   const hands = {};
   for (let s = 0; s < n; s++) hands[s] = [baralho.pop(), baralho.pop(), baralho.pop()];
-  const vira = base.variant === 'paulista' ? baralho.pop() : null;
+  if (base.variant === 'paulista' && !vira) vira = baralho.pop();
   const dealer = proximoAssento(base.dealer, n);
   const leader = proximoAssento(dealer, n);
   const numMao = (base.handNum || 0) + 1;
@@ -5470,10 +5513,11 @@ function mostrarTela(id){
 /* ESCALA DA MESA: publica nas variáveis --tampoW/--tampoWEsp a largura
    de REFERÊNCIA (larguraVirtualMesa), da qual TODOS os tamanhos de
    carta derivam (larguras: mão .17, jogadas .14, monte .092, vira
-   .082, leques .06; alturas CLÁSSICAS = largura/0,69 — o sistema
-   ANTIGO de tamanhos, restaurado a pedido do Loy em 2026-12-12:
-   "esse tamanho tava bom"). É a correção da causa do bug das
-   cartas gigantes: tamanho de carta não é mais px solto. */
+   .246 (3x desde a v43 — era .082), leques .06; alturas CLÁSSICAS
+   = largura/0,69 — o sistema ANTIGO de tamanhos, restaurado a
+   pedido do Loy em 2026-12-12: "esse tamanho tava bom"). É a
+   correção da causa do bug das cartas gigantes: tamanho de carta
+   não é mais px solto. */
 /* ============ COR DA MESA (a foto tem 3 cores) ============
    A cor é da PARTIDA e igual pra todos: sorteada quando uma partida
    começa — na criação da mesa, no Iniciar do anfitrião e na revanche
