@@ -483,12 +483,24 @@
      arredondados (6px) formando UMA pílula só dentro da moldura.
      A ALTURA NÃO MUDA: 5 + (4+18+4) + 5 = os mesmos 36px de
      sempre — quem encolheu foi o padding vertical das metades
-     (9px → 4px), compensando o respiro da moldura. */
+     (9px → 4px), compensando o respiro da moldura.
+     v54 — CORREÇÃO do Loy (ligação, 2026-12-16): NÃO é pra
+     pílula encostar na moldura — ela segue FLUTUANDO dentro
+     dela, do mesmo tamanho e com o mesmo respiro de sempre.
+     O que morre é o FILME PRETO: o miolo escuro da arte
+     (moldura-competicoes.jpg) que aparecia ao redor/atrás da
+     pílula. O contêiner perde o fundo da arte e fica
+     TRANSPARENTE (ao redor da pílula aparece o fundo da
+     própria tela inicial); a moldura vira uma BORDA dourada
+     de 2px com um filete interno na sombra — sem
+     preenchimento escuro nenhum. A borda entra na conta da
+     altura: o respiro vertical cai de 5px pra 3px e o total
+     SEGUE 36px: 2 (borda) + 3 + (4+18+4) + 3 + 2 (borda). */
   .aoVivoSplit {
     display:flex; gap:0; margin:0 auto; width:100%; max-width:100%;
-    border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c;
-    padding:5px 12px; box-sizing:border-box;
-    background: url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+    border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c, inset 0 0 0 1px rgba(255,217,77,.35);
+    padding:3px 12px; box-sizing:border-box;
+    border:2px solid #c9a227; background:transparent;
   }
   .aoVivoSplit .aoVivoMetade {
     box-sizing:border-box; border:none; border-radius:0; margin:0; color:#fff; cursor:pointer; font-family:inherit;
@@ -503,7 +515,7 @@
     cursor:default; filter:none; color:#e6e6e6;
     background: linear-gradient(180deg,#8d8d8d,#6e6e6e);
   }
-  .aoVivoSplit.aoVivoSplitOff { box-shadow: 0 3px 0 #4c4c4c; }
+  .aoVivoSplit.aoVivoSplitOff { box-shadow: 0 3px 0 #4c4c4c, inset 0 0 0 1px rgba(255,217,77,.35); }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -741,6 +753,15 @@
   #modalCriar #btnFecharCriar {
     background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
     box-shadow: inset 0 0 0 2px rgba(255,217,77,.40);
+  }
+  /* v54 — AVISO DAS ESCOLHAS FALTANDO no Criar Mesa: os três
+     grupos abrem APAGADOS (nada pré-marcado) e o "Criar mesa"
+     cobra as três marcas; sem elas, esta linhazinha aparece
+     dentro do diálogo (mesmo padrão visual do #perfilAviso —
+     o display é controlado pelo JS: block/none). */
+  #criarAviso {
+    background: rgba(224,52,44,.16); border:1px solid rgba(255,120,110,.65);
+    color:#ffd9d4; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45; text-align:center;
   }
   /* v53 — SELETOR DE APOSTA FECHADO (pedido do Loy, 2026-12-16):
      no lugar da grade de valores sempre aberta, UMA LINHA fechada
@@ -3385,23 +3406,28 @@
      precisar marcar nada — o bestOf: 3 nasce no objeto da mesa
      (ver btnCriar). v53 (2026-12-16): + o grupo do TIPO (Mesa
      livre × Mesa trancada) e a aposta virou seletor fechado com
-     setinha (os valores escondidos em #listaApostaCriar). -->
+     setinha (os valores escondidos em #listaApostaCriar).
+     v54 (2026-12-16): os três grupos nascem APAGADOS — nada
+     pré-marcado no HTML nem no estado; cada escolha só acende
+     no toque de quem cria, e o "Criar mesa" cobra as três
+     marcas (aviso em #criarAviso). -->
 <div id="modalCriar" style="display:none">
   <div class="modalCard criarCard">
     <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
     <div class="chipsCriar mt" id="chipsCriarVar">
-      <button type="button" class="chipCriar sel" data-var="mineira">Mineira</button>
+      <button type="button" class="chipCriar" data-var="mineira">Mineira</button>
       <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
     </div>
     <div class="chipsCriar mt" id="chipsCriarQtd">
-      <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
+      <button type="button" class="chipCriar" data-modo="2">2 pessoas</button>
       <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
     </div>
-    <!-- v53: o TIPO da mesa — livre (a de sempre, pré-selecionada)
-         ou TRANCADA (privada: fora da lista de mesas abertas e
-         sem fila de espera; só entra com código/link). -->
+    <!-- v53: o TIPO da mesa — livre (a de sempre) ou TRANCADA
+         (privada: fora da lista de mesas abertas e sem fila de
+         espera; só entra com código/link). v54: nasce APAGADO,
+         como os outros grupos — a marca é no toque. -->
     <div class="chipsCriar mt" id="chipsCriarTipo">
-      <button type="button" class="chipCriar sel" data-tipo="livre">Mesa livre</button>
+      <button type="button" class="chipCriar" data-tipo="livre">Mesa livre</button>
       <button type="button" class="chipCriar" data-tipo="trancada">Mesa trancada</button>
     </div>
     <!-- v53: a APOSTA virou um seletor FECHADO (pedido do Loy):
@@ -3418,6 +3444,10 @@
         <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
       </div>
     </div>
+    <!-- v54: aviso das marcas faltando — nasce escondido e só
+         aparece quando toca em "Criar mesa" sem marcar os três
+         grupos (variante, pessoas e tipo). -->
+    <div id="criarAviso" class="mt" style="display:none">Marca a variante, as pessoas e o tipo de mesa</div>
     <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
     <button id="btnFecharCriar" class="btn-ghost mt" style="width:100%">Fechar</button>
   </div>
@@ -3753,17 +3783,22 @@ function exigirDb(){
    (O grupo do FORMATO saiu na v38: mesa criada é sempre melhor de 3 —
    decisão do Loy, 2026-12-15 — então não há o que escolher.)
    v53: + o grupo do TIPO (livre × trancada) e a APOSTA como
-   seletor fechado (a lista de valores abre/fecha na setinha). */
-let criarVariante = 'mineira'; // Mineira pré-selecionada
-let criarModo = 2;             // 2 pessoas pré-selecionado
-let criarAposta = 0;           // Sem aposta pré-selecionada (0 = sem aposta)
-let criarTrancada = false;     // Mesa livre pré-selecionada (v53)
+   seletor fechado (a lista de valores abre/fecha na setinha).
+   v54 (pedido do Loy, 2026-12-16): os três grupos abrem
+   APAGADOS — os estados nascem VAZIOS (null) e nenhuma pílula
+   vem marcada; cada grupo só acende no toque de quem cria, e
+   o abrirPainelCriar zera tudo de novo a cada abertura. */
+let criarVariante = null; // v54: VAZIA — Mineira ou Paulista, só no toque
+let criarModo = null;     // v54: VAZIO — 2 ou 4 pessoas, só no toque
+let criarAposta = 0;      // Sem aposta pré-selecionada (0 = sem aposta) — a aposta NÃO mudou na v54
+let criarTrancada = null; // v54: VAZIO — livre (false) ou trancada (true), só no toque
 
 document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(ch => {
   ch.onclick = () => {
     document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
     criarVariante = ch.getAttribute('data-var') || 'mineira';
+    esconderAvisoCriarSeCompleto();
   };
 });
 document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
@@ -3771,6 +3806,7 @@ document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
     document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
     criarModo = parseInt(ch.getAttribute('data-modo'), 10) || 2;
+    esconderAvisoCriarSeCompleto();
   };
 });
 document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(ch => {
@@ -3778,8 +3814,31 @@ document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(ch => {
     document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
     criarTrancada = ch.getAttribute('data-tipo') === 'trancada';
+    esconderAvisoCriarSeCompleto();
   };
 });
+
+/* v54: o RESET das escolhas do Criar Mesa — roda a cada abertura
+   do diálogo (abrirPainelCriar): os três estados voltam a VAZIO
+   (null), o sel sai das seis pílulas e o aviso some. A APOSTA
+   fica de fora do reset: segue abrindo em "Sem aposta", como
+   sempre (o criarAposta só muda no seletor dela). */
+function resetarEscolhasCriar(){
+  criarVariante = null;
+  criarModo = null;
+  criarTrancada = null;
+  ['#chipsCriarVar .chipCriar', '#chipsCriarQtd .chipCriar', '#chipsCriarTipo .chipCriar'].forEach(sel => {
+    document.querySelectorAll(sel).forEach(c => c.classList.remove('sel'));
+  });
+  const av = $('criarAviso'); if (av) av.style.display = 'none';
+}
+/* v54: completou as três marcas, o aviso das faltantes some
+   sozinho (ele só aparece na tentativa frustrada de criar). */
+function esconderAvisoCriarSeCompleto(){
+  if (criarVariante !== null && criarModo !== null && criarTrancada !== null){
+    const av = $('criarAviso'); if (av) av.style.display = 'none';
+  }
+}
 
 /* SELETOR DE APOSTA FECHADO (v53, pedido do Loy): a linha
    "Valor da aposta: <escolha> ▾" mostra a escolha atual; tocar
@@ -3853,6 +3912,13 @@ $('btnCopiarCodigo').onclick = () => {
 $('btnCriar').onclick = () => {
   if (!exigirNome()){ fecharPainelCriar(); abrirPainelPerfil(); return; } // o nome mora no painel do Perfil
   if (!exigirDb()) return;
+  /* v54: sem as TRÊS marcas (variante, pessoas e tipo) NÃO cria
+     e NÃO chuta padrão nenhum — só mostra o aviso dentro do
+     diálogo e espera o toque de quem está criando. */
+  if (criarVariante === null || criarModo === null || criarTrancada === null){
+    const av = $('criarAviso'); if (av) av.style.display = 'block';
+    return;
+  }
   const variant = criarVariante;
   const mode = criarModo;
   const bestOf = 3; // v38: mesa criada é SEMPRE melhor de 3 (decisão do Loy, 2026-12-15 — a turma nunca jogou partida única; sem seletor)
@@ -3904,7 +3970,7 @@ function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
 function fecharPainelPerfil(){ if (cadastroBloqueado) return; $('modalPerfil').style.display = 'none'; }
-function abrirPainelCriar(){ apostaListaAberta = false; pintarApostaCriar(); $('modalCriar').style.display = 'flex'; } // v53: o painel sempre abre com a lista de aposta FECHADA
+function abrirPainelCriar(){ resetarEscolhasCriar(); apostaListaAberta = false; pintarApostaCriar(); $('modalCriar').style.display = 'flex'; } // v54: abre com os três grupos APAGADOS (reset) e a lista de aposta FECHADA
 function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
 function abrirPainelRapida(){ $('modalRapida').style.display = 'flex'; }
 function fecharPainelRapida(){ $('modalRapida').style.display = 'none'; }
@@ -5303,7 +5369,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v53';
+const VERSAO_APP = 'v54';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
