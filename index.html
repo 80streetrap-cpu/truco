@@ -150,6 +150,16 @@
   .rankUltima { border:1px solid rgba(255,217,77,.55); background:rgba(255,217,77,.08); border-radius:10px; padding:8px 10px; margin-bottom:10px; }
   .rankUltimaTit { font-weight:800; color:#ffd94d; font-size:14px; margin-bottom:4px; }
   .rankUltima .rankLinha:last-child { border-bottom:none; }
+  /* Divisões do ranking (v58): cabeçalho de cada divisão e a bolinha
+     colorida BEM PEQUENA na frente do nome — na 1ª divisão: verde
+     (1º–4º), amarela (5º–8º), vermelha (9º–12º, zona de rebaixamento);
+     na 2ª: verde só pros 4 primeiros (zona de acesso), o resto sem
+     bolinha. É só marcação visual, sem texto nem legenda na linha. */
+  .rankDivTit { font-weight:800; color:#ffd94d; font-size:14px; letter-spacing:.4px; margin:12px 0 2px; }
+  .rankBolinha { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .rankBolVerde { background:#2fd35f; }
+  .rankBolAmarela { background:#ffd94d; }
+  .rankBolVermelha { background:#ff5252; }
   /* Ajuda (botão ❓ do lobby): as explicações curtas moram AQUI dentro,
      pra tela inicial ficar limpa — mesmo padrão visual do modal do Ranking. */
   #modalAjuda {
@@ -3460,6 +3470,7 @@
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
+      <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. No fim de cada temporada, os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
@@ -5502,7 +5513,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v57';
+const VERSAO_APP = 'v58';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -7714,6 +7725,7 @@ const PONTOS_FECHA_TEMPORADA = 100; // TEMPORADA (v40, pedido do Loy 2026-12-15)
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
+let divisoesInfo = null; // espelho do nó /mesas/_divisoes: { primeira: [nomes da 1ª divisão], ciclo: N } — null = nenhum ciclo fechou ainda (1ª divisão dinâmica: top 12 do momento)
 let rankingTentando = false; // trava local: minha contagem desta partida já está em andamento
 
 function assinarRanking(){
@@ -7724,6 +7736,11 @@ function assinarRanking(){
 function assinarTemporada(){
   if (!db) return;
   db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+}
+
+function assinarDivisoes(){
+  if (!db) return;
+  db.ref('mesas/_divisoes').on('value', snap => { divisoesInfo = snap.val() || null; renderRanking(); });
 }
 
 /* Ordenação ÚNICA do ranking — painel, Meus Números e a FOTO do pódio
@@ -7741,6 +7758,114 @@ function listaRankingOrdenada(rk){
   return lista;
 }
 
+/* ================= DIVISÕES DO RANKING (v58, pedido do Loy 2026-12-16) =================
+   A lista do ranking vira DUAS divisões: a 1ª com 12 jogadores e a
+   2ª com todo o resto, cada uma numerada pela própria ordem de
+   pontos. A FILIAÇÃO à 1ª divisão é salva à parte dos pontos, em
+   /mesas/_divisoes = { primeira: [até 12 nomes], ciclo: N } — os
+   pontos zeram a cada ciclo (regra da temporada, v40), mas quem é
+   da 1ª CONTINUA na 1ª no ciclo seguinte, ajustado pela troca do
+   fim do ciclo: os 4 ÚLTIMOS da 1ª caem pra 2ª e os 4 MELHORES da
+   2ª sobem (ver calcularNovaPrimeira, chamada dentro do fechamento
+   da temporada, na mesma gravação atômica que salva o pódio e zera
+   os pontos). Antes do primeiro ciclo fechar (sem nó _divisoes), a
+   1ª divisão é DINÂMICA: os 12 primeiros do momento.
+   RÉGUA DO CORTE (pontos ↓, vitórias ↓, partidas ↓, nome A→Z):
+   é a régua de calcularNovaPrimeira E da exibição dentro de cada
+   divisão — a mesma ordem nas duas pontas, pra posição que a turma
+   vê ser exatamente a que decide quem cai e quem sobe no fim do
+   ciclo. (A régua da FOTO do pódio continua a da v40,
+   listaRankingOrdenada — não muda.) */
+const TAMANHO_PRIMEIRA_DIVISAO = 12;
+const VAGAS_TROCA_DIVISAO = 4; // sobem 4, descem 4 a cada fim de ciclo
+
+function cmpDivisao(a, b){
+  return (b.pontos - a.pontos) || (b.vitorias - a.vitorias) || (b.partidas - a.partidas) || (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0);
+}
+
+function statsRanking(rk, nome){
+  const r = (rk && rk[nome]) || {};
+  return { nome: nome, pontos: r.pontos || 0, vitorias: r.vitorias || 0, partidas: r.partidas || 0 };
+}
+
+/* As duas divisões a partir do ranking atual + filiação salva.
+   COM filiação: a 1ª lista TODOS os membros ordenados pelos pontos
+   de agora — membro sem partida neste ciclo entra com 0 e fica no
+   fim da seção, pra turma enxergar os 12 inteiros e a zona de
+   rebaixamento; a 2ª lista todos os outros jogadores do ranking.
+   SEM filiação: top 12 do momento na 1ª, o resto na 2ª. */
+function divisoesDoRanking(rk, membros){
+  const todos = Object.keys(rk || {}).map(n => statsRanking(rk, n)).filter(j => j.partidas > 0).sort(cmpDivisao);
+  if (!membros || !membros.length){
+    return { primeira: todos.slice(0, TAMANHO_PRIMEIRA_DIVISAO), segunda: todos.slice(TAMANHO_PRIMEIRA_DIVISAO) };
+  }
+  const setM = {};
+  membros.forEach(n => { setM[n] = true; });
+  const primeira = membros.map(n => statsRanking(rk, n)).sort(cmpDivisao);
+  const segunda = todos.filter(j => !setM[j.nome]);
+  return { primeira: primeira, segunda: segunda };
+}
+
+/* Nova filiação da 1ª divisão no FIM de um ciclo, calculada da
+   classificação FINAL (antes de zerar os pontos):
+   - sem filiação salva (primeiro ciclo): os 12 melhores da foto.
+   - com filiação: membros ordenados pela foto final (membro sem
+     entrada no ranking conta 0); os 4 últimos caem; os 4 melhores
+     de fora sobem. Se a 2ª tiver menos de 4, sobe o que tiver e a
+     vaga que sobrar é preenchida pelos próximos melhores (na
+     prática, os melhores entre os recém-rebaixados). Se o total de
+     jogadores conhecidos (membros + quem pontuou) for menor que
+     12, TODO MUNDO fica na 1ª. */
+function calcularNovaPrimeira(rk, membros){
+  const porNome = {};
+  Object.keys(rk || {}).forEach(n => {
+    const s = statsRanking(rk, n);
+    if (s.partidas > 0) porNome[n] = s;
+  });
+  if (!membros || !membros.length){
+    return Object.keys(porNome).map(n => porNome[n]).sort(cmpDivisao)
+      .slice(0, TAMANHO_PRIMEIRA_DIVISAO).map(j => j.nome);
+  }
+  const membrosLimpos = [];
+  membros.forEach(n => { if (membrosLimpos.indexOf(n) < 0) membrosLimpos.push(n); });
+  membrosLimpos.forEach(n => { if (!porNome[n]) porNome[n] = statsRanking(rk, n); }); // membro ausente no ciclo entra com 0
+  const todos = Object.keys(porNome).map(n => porNome[n]);
+  if (todos.length <= TAMANHO_PRIMEIRA_DIVISAO) return todos.sort(cmpDivisao).map(j => j.nome);
+  const setM = {};
+  membrosLimpos.forEach(n => { setM[n] = true; });
+  const membrosOrd = todos.filter(j => setM[j.nome]).sort(cmpDivisao);
+  const foraOrd = todos.filter(j => !setM[j.nome]).sort(cmpDivisao);
+  const ficam = membrosOrd.slice(0, Math.max(0, membrosOrd.length - VAGAS_TROCA_DIVISAO));
+  const nova = ficam.concat(foraOrd.slice(0, VAGAS_TROCA_DIVISAO));
+  if (nova.length < TAMANHO_PRIMEIRA_DIVISAO){
+    const dentro = {};
+    nova.forEach(j => { dentro[j.nome] = true; });
+    const resto = todos.filter(j => !dentro[j.nome]).sort(cmpDivisao);
+    while (nova.length < TAMANHO_PRIMEIRA_DIVISAO && resto.length) nova.push(resto.shift());
+  }
+  return nova.sort(cmpDivisao).map(j => j.nome);
+}
+
+/* Bolinha da posição DENTRO da divisão (1-based): na 1ª, 1º–4º
+   verde, 5º–8º amarela, 9º–12º vermelha; na 2ª, verde só pros 4
+   primeiros (zona de acesso) e nada daí pra baixo. */
+function bolinhaDivisao(pos, primeira){
+  if (pos <= 4) return '<span class="rankBolinha rankBolVerde"></span>';
+  if (!primeira) return '';
+  if (pos <= 8) return '<span class="rankBolinha rankBolAmarela"></span>';
+  return '<span class="rankBolinha rankBolVermelha"></span>';
+}
+
+function renderDivisaoRanking(titulo, jogadores, primeira){
+  let html = '<div class="rankDivTit">' + titulo + '</div>';
+  html += jogadores.map((j, i) => {
+    const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
+    return '<div class="rankLinha"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira) + escHtml(j.nome) + '</span>' +
+      '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span></div>';
+  }).join('');
+  return html;
+}
+
 function renderRanking(){
   const box = $('rankingLista');
   if (!box) return;
@@ -7756,16 +7881,18 @@ function renderRanking(){
       '<span class="rankNums"><span class="rankPts">' + (j.pontos || 0) + ' pts</span></span></div>').join('');
     html += '</div>';
   }
-  const lista = listaRankingOrdenada(rankingGlobal);
-  if (!lista.length){
+  /* DIVISÕES (v58): a classificação vira duas seções numeradas —
+     1ª DIVISÃO (12) e 2ª DIVISÃO (o resto) — cada uma com a sua
+     numeração pela ordem de pontos e a bolinha colorida na frente
+     do nome. TODO MUNDO aparece agora (o corte antigo de top 10
+     morreu: a 2ª divisão é justamente quem ficava de fora dele). */
+  const membros = (divisoesInfo && Array.isArray(divisoesInfo.primeira) && divisoesInfo.primeira.length) ? divisoesInfo.primeira : null;
+  const divs = divisoesDoRanking(rankingGlobal, membros);
+  if (!divs.primeira.length && !divs.segunda.length){
     html += '<p class="pequeno center" style="padding:6px 0">Ninguém venceu ainda — joguem a primeira! 🏆</p>';
   } else {
-    html += lista.slice(0, 10).map((j, i) => {
-      const pos = i < 3 ? MEDALHAS_RANKING[i] : (i + 1) + '.';
-      const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
-      return '<div class="rankLinha"><span class="rankNome">' + pos + ' ' + escHtml(j.nome) + '</span>' +
-        '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span></div>';
-    }).join('');
+    html += renderDivisaoRanking('1ª DIVISÃO', divs.primeira, true);
+    if (divs.segunda.length) html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false);
   }
   box.innerHTML = html;
 }
@@ -7953,15 +8080,27 @@ function fecharTemporadaSePreciso(){
           const numFecha = meuFech.temporada || 1;
           if ((temp.atual || 1) !== numFecha){ resolve(false); return; } // a temporada já virou: nada a fechar
           return db.ref('mesas/_ranking').once('value').then(rsnap2 => {
-            const lista = listaRankingOrdenada(rsnap2.val() || {});
+            const rkFinal = rsnap2.val() || {};
+            const lista = listaRankingOrdenada(rkFinal);
             if (!lista.length || (lista[0].pontos || 0) < PONTOS_FECHA_TEMPORADA){ resolve(false); return; } // já zerou: não fecha de novo
             const top3 = lista.slice(0, 3).map(j => ({ nome: j.nome, pontos: j.pontos }));
-            const upd = {};
-            upd['_temporada/atual'] = numFecha + 1;
-            upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
-            upd['_temporada/fechamento'] = null;
-            upd['_ranking'] = null; // zera TODO MUNDO: a temporada nova começa do zero
-            return db.ref('mesas').update(upd).then(() => resolve(true)).catch(() => resolve(false));
+            /* DIVISÕES (v58): a troca de divisão é calculada DESTA
+               classificação final (antes de zerar) e gravada na
+               MESMA atualização atômica do pódio e do zero — como o
+               fechamento inteiro é reivindicado uma única vez, a
+               troca também acontece uma única vez. */
+            return db.ref('mesas/_divisoes').once('value').then(dsnap => {
+              const divAtual = dsnap.val() || null;
+              const membrosAtuais = (divAtual && Array.isArray(divAtual.primeira)) ? divAtual.primeira : null;
+              const upd = {};
+              upd['_temporada/atual'] = numFecha + 1;
+              upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
+              upd['_temporada/fechamento'] = null;
+              upd['_divisoes/primeira'] = calcularNovaPrimeira(rkFinal, membrosAtuais);
+              upd['_divisoes/ciclo'] = ((divAtual && divAtual.ciclo) || 0) + 1;
+              upd['_ranking'] = null; // zera TODO MUNDO: a temporada nova começa do zero
+              return db.ref('mesas').update(upd).then(() => resolve(true)).catch(() => resolve(false));
+            });
           });
         }).catch(() => resolve(false));
       });
@@ -7973,6 +8112,7 @@ function fecharTemporadaSePreciso(){
 iniciarPresenca();
 assinarRanking();
 assinarTemporada();
+assinarDivisoes();
 renderRanking();
 </script>
 <script>
