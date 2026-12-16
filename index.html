@@ -4058,7 +4058,8 @@ function novaMao(base){
        - OS DOIS times com 10: sem escolha, joga direto valendo 4.
        - SÓ UM time com 10: esse time ESCOLHE jogar ou não (campo
          maoDez no estado; a decisão mora em decidirMaoDez/
-         aplicarDecisaoMaoDez; sem decisão em ~15s, vale ACEITOU).
+         aplicarDecisaoMaoDez; SEM relógio desde a v42 — o time
+         decide no tempo dele e ninguém aceita por ele).
        - Ninguém com 10: mão comum, bet.value = 2 e escada mineira. */
     const dezA = base.scores.A === 10, dezB = base.scores.B === 10;
     if (dezA && dezB){
@@ -4067,9 +4068,9 @@ function novaMao(base){
       lastEvent = '🔟 MÃO DE DEZ pros dois lados! Vale 4, sem truco.';
     } else if (dezA || dezB){
       const timeDez = dezA ? 'A' : 'B';
-      maoDez = { team: timeDez, decided: null, deadline: Date.now() + 15000 };
+      maoDez = { team: timeDez, decided: null }; // v42: SEM deadline — a decisão não tem contagem
       bet = { value: 4, pending: null, lastRaiser: null, locked: true };
-      turnDeadline = maoDez.deadline; // o relógio da vez é o prazo da decisão
+      turnDeadline = null; // v42: na janela da decisão NÃO corre relógio nenhum; o relógio da vez nasce na decisão (concluirDecisaoMaoDez renova pro 15s de quem sai jogando)
       lastEvent = '🔟 MÃO DE DEZ! ' + nomeTime(base, timeDez) + ' escolhe se joga (vale 4).';
     } else {
       bet = { value: 2, pending: null, lastRaiser: null, locked: false };
@@ -4094,7 +4095,7 @@ function novaMao(base){
     trickDoneAt: null, // instante em que a vaza atual completou (vigia da resolução)
     handEndAt: null, // mão nova começando: limpa o carimbo de fim da mão anterior
     encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, // mão nova limpa qualquer encerramento anterior
-    turnDeadline, // 15s pra quem sai jogando (na mão de dez com escolha: 15s pra DECIDIR)
+    turnDeadline, // 15s pra quem sai jogando (na mão de dez com escolha: null — sem relógio até o time decidir, v42)
     trickWinners: [],
     bet,
     maoDez, // null fora da mão de dez mineira (limpa qualquer resto de mão anterior)
@@ -4707,7 +4708,8 @@ function correrDaMao(){
      A placa já recusava certo (+2), mas o correr comum concedia
      bet.value (4) em dois furos: (1) na JANELA DA DECISÃO, se o correr
      chegasse por aqui; (2) DEPOIS da decisão "aceita" — inclusive a
-     aceitação automática do prazo (verificarMaoDez) — com o time dos
+     aceitação automática do prazo (que existiu até a v41; a v42
+     tirou o prazo da decisão) — com o time dos
      10 correndo ANTES de qualquer carta cair. Regra do Loy: mão de
      dez não jogada = recusa = adversário faz 2; aceita E jogada
      (qualquer carta caiu) = correr concede os 4, normal. */
@@ -4722,7 +4724,7 @@ function correrDaMao(){
       return;
     }
     if (meuTimeDez === timeDez && st.turn === meuAssento && nenhumaCartaJogada(st)){
-      // "Aceita" (pela placa ou sozinha pelo prazo) mas nenhuma carta
+      // "Aceitou" na placa mas nenhuma carta
       // caiu: correr agora ainda é NÃO JOGAR a mão de dez → conclui
       // pela MESMA recusa da placa (adversário +2, mesmo texto/fluxo).
       if (st.maoDez){ concluirDecisaoMaoDez(st, false); return; }
@@ -4892,9 +4894,10 @@ function responderAposta(acao, porTimeout){
    REIVINDICADA por transaction sobre maoDez/decided (o mesmo padrão
    da resolucaoClaim das vazas): só quem grava o campo primeiro
    conclui a decisão; o outro aborta em silêncio. Bots do time
-   decidem pela força da mão (forcaMaoBot). Sem decisão em ~15s
-   (prazo gravado em maoDez.deadline na novaMao), o vigia
-   verificarMaoDez aplica o padrão: ACEITOU. */
+   decidem pela força da mão (forcaMaoBot). SEM PRAZO (v42, pedido
+   do Loy, 2026-12-15: "tira a contagem de tempo pra decidir se vai
+   ou não na mão de 10"): a decisão NÃO tem contagem nenhuma — o
+   time dos 10 decide no tempo dele e nenhum vigia aceita por ele. */
 function decidirMaoDez(aceitar){
   if (!st || !st.maoDez || st.maoDez.decided) return;
   if (meuAssento === null || meuAssento === undefined) return;
@@ -4953,23 +4956,20 @@ function concluirDecisaoMaoDez(base, aceitar){
   });
 }
 /* Vigia da mão de dez (roda no mesmo intervalo dos outros vigias):
-   1) prazo da decisão estourou sem ninguém decidir → ACEITOU padrão
-      (qualquer cliente aplica, pela reivindicação);
-   2) decisão de RECUSA gravada mas a conclusão não saiu (quem
-      reivindicou caiu no meio) → conclui por ele depois de 2,5s. */
+   desde a v42 a decisão NÃO tem prazo — este vigia NÃO decide nada
+   por ninguém (o ramo que aceitava sozinho ao estourar os 15s foi
+   REMOVIDO a pedido do Loy). Ele só cobre UM furo: a decisão de
+   RECUSA gravada mas cuja conclusão não saiu (quem reivindicou
+   caiu no meio) → conclui por ele. Aceite NUNCA sai daqui: só do
+   toque no JOGAR (ou do bot do time, no treino). */
 let ultimaTentativaMaoDez = 0;
 function verificarMaoDez(){
   if (!st || !refMesa || st.phase !== 'playing' || !st.maoDez) return;
+  if (st.maoDez.decided !== 'recusou') return; // sem decisão (ou já aceita): nada a concluir — e NENHUM prazo corre
   const agora = Date.now();
   if (agora - ultimaTentativaMaoDez < 1500) return;
-  if (!st.maoDez.decided){
-    if (!st.maoDez.deadline || agora <= st.maoDez.deadline) return;
-    ultimaTentativaMaoDez = agora;
-    aplicarDecisaoMaoDez(st, true); // padrão: aceitou
-  } else if (st.maoDez.decided === 'recusou'){
-    ultimaTentativaMaoDez = agora;
-    concluirDecisaoMaoDez(st, false); // a fase ainda é "playing": a conclusão não saiu
-  }
+  ultimaTentativaMaoDez = agora;
+  concluirDecisaoMaoDez(st, false); // a fase ainda é "playing": a conclusão não saiu
 }
 
 /* ================= ANÚNCIOS: BALÃO DO TRUCO / BONEQUINHO DO CORREU =================
@@ -5306,6 +5306,7 @@ function verificarAvancoAutomatico(){
    - senão: o assento da vez. Fora da fase de jogo (ou sem prazo), ninguém. */
 function assentosDaVez(){
   if (!st || st.phase !== 'playing' || !st.turnDeadline || meuAssento === null || meuAssento === undefined) return [];
+  if (st.maoDez && !st.maoDez.decided) return []; // v42: janela da decisão da mão de dez — sem anel de tempo pra ninguém
   const pend = st.bet && st.bet.pending;
   if (pend){
     const timeResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
@@ -5405,6 +5406,7 @@ function pintarContagem(raiz, base, assentos){
 function atualizarTimerUI(){
   verificarTicTac(); // tic-tac dos últimos 5s — só na minha vez, só neste aparelho
   if (!st || st.phase !== 'playing' || !st.turnDeadline){ pintarContagem('#telaJogo', null, []); return; }
+  if (st.maoDez && !st.maoDez.decided){ pintarContagem('#telaJogo', null, []); return; } // v42: janela da decisão SEM relógio (cobre até estado antigo com turnDeadline sobrando)
   const pend = st.bet && st.bet.pending;
   if (!pend && (st.trick || []).length >= (st.mode || 0)){ pintarContagem('#telaJogo', null, []); return; } // vaza completa: só aguardando a resolução — nada de relógio
   pintarContagem('#telaJogo', st, assentosDaVez());
@@ -9532,6 +9534,7 @@ $('btnSairEsp').onclick = sairDoEspectador;
    assentosDaVez, mas sobre o snapshot assistido e sem meuAssento). */
 function assentosDaVezEsp(base){
   if (!base || base.phase !== 'playing' || !base.turnDeadline) return [];
+  if (base.maoDez && !base.maoDez.decided) return []; // v42: janela da decisão da mão de dez — sem anel no público também
   const pend = base.bet && base.bet.pending;
   if (pend){
     const timeResponde = timeDoAssento(pend.bySeat) === 'A' ? 'B' : 'A';
@@ -9648,6 +9651,7 @@ function renderEspectador(){
 function atualizarTimerEsp(){
   const base = stEsp;
   if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ pintarContagem('#telaEspectador', null, []); return; }
+  if (base.maoDez && !base.maoDez.decided){ pintarContagem('#telaEspectador', null, []); return; } // v42: janela da decisão SEM relógio no público
   const pend = base.bet && base.bet.pending;
   if (!pend && (base.trick || []).length >= (base.mode || 0)){ pintarContagem('#telaEspectador', null, []); return; } // vaza completa: aguardando a resolução
   pintarContagem('#telaEspectador', base, assentosDaVezEsp(base));
