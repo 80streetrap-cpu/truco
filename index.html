@@ -714,6 +714,50 @@
   .chipCriar { background: rgba(255,255,255,.12); color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.30); padding:8px 4px; font-size:14px; }
   .chipCriar.sel { background: linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
   .chipCriar.largo { grid-column: 1 / -1; }
+  /* v53 — CAPRICHO NOS BOTÕES DO CRIAR MESA (pedido do Loy,
+     2026-12-16): SÓ dentro do #modalCriar (o seletor de hora do
+     campeonato, que reusa .chipCriar, fica como está), as pílulas
+     ganham a língua premium verde/dourada do app — SEM mudar
+     tamanho, padding nem fonte (nada cresce): o NÃO selecionado
+     vira um verde profundo com filete dourado por dentro e brilho
+     no topo; o SELECIONADO é o dourado rico do .btn-gold com
+     anel interno e sombra de base mais funda. Os dois estados
+     seguem óbvios: verde × dourado. */
+  #modalCriar .chipCriar {
+    background: linear-gradient(180deg,#2e7d46,#155c2b);
+    box-shadow: inset 0 0 0 2px rgba(255,217,77,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 0 rgba(0,0,0,.35);
+    color:#fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); letter-spacing:.2px;
+  }
+  #modalCriar .chipCriar.sel {
+    background: linear-gradient(180deg,#ffe97a,#ffc61a 55%,#f0a90c);
+    box-shadow: inset 0 0 0 2px rgba(122,78,0,.45), inset 0 1px 0 rgba(255,255,255,.65), 0 3px 0 #b57f0e;
+    color:#4a2f00; text-shadow: 0 1px 0 rgba(255,255,255,.35);
+  }
+  #modalCriar #btnCriar {
+    background: linear-gradient(180deg,#ffe97a,#ffc61a 55%,#f0a90c);
+    box-shadow: inset 0 0 0 2px rgba(122,78,0,.35), inset 0 1px 0 rgba(255,255,255,.60), 0 4px 0 #b57f0e;
+    letter-spacing:.3px; text-shadow: 0 1px 0 rgba(255,255,255,.35);
+  }
+  #modalCriar #btnFecharCriar {
+    background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
+    box-shadow: inset 0 0 0 2px rgba(255,217,77,.40);
+  }
+  /* v53 — SELETOR DE APOSTA FECHADO (pedido do Loy, 2026-12-16):
+     no lugar da grade de valores sempre aberta, UMA LINHA fechada
+     "Valor da aposta: <escolha> ▾"; os valores moram escondidos
+     em #listaApostaCriar e só abrem no toque. A linha usa a mesma
+     língua verde/dourada das pílulas acima, com o valor escolhido
+     em dourado. */
+  .apostaSeletor {
+    width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 12px; font-size:14px; color:#fff; text-align:left;
+    background: linear-gradient(180deg,#2e7d46,#155c2b);
+    box-shadow: inset 0 0 0 2px rgba(255,217,77,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 0 rgba(0,0,0,.35);
+    text-shadow: 0 1px 2px rgba(0,0,0,.45); letter-spacing:.2px;
+  }
+  .apostaSeletor b { color:#ffd94d; font-weight:800; }
+  .apostaSeta { flex:0 0 auto; font-size:12px; color:#ffd94d; }
+  #listaApostaCriar { margin-top:8px; }
   /* Seletor de HORA do criar campeonato (pedido do Loy: nada de relógio
      nativo de disco — hora ESCRITA em botões, dentro do próprio app):
      grade 1–12 (6 por linha), minutos :00/:15/:30/:45 em fileira e o
@@ -3244,6 +3288,7 @@
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
       <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
+      <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
       <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar.</p>
@@ -3332,13 +3377,15 @@
 
 <!-- ================= CRIAR MESA (painel do botão Criar Mesa do lobby) =================
      É o NOSSO criar mesa de sempre, sem fluxo novo: os mesmos grupos
-     amarelos (variante, pessoas e aposta) e o mesmo botão Criar mesa,
+     (variante, pessoas e aposta) e o mesmo botão Criar mesa,
      com os mesmos IDs e a mesma lógica — só mudou de lugar (da
      inicial pra dentro deste painel). SEM seletor de formato (v38,
      decisão do Loy, 2026-12-15): a turma dele NUNCA jogou partida
      única, então mesa criada é SEMPRE melhor de 3, direto, sem
      precisar marcar nada — o bestOf: 3 nasce no objeto da mesa
-     (ver btnCriar). -->
+     (ver btnCriar). v53 (2026-12-16): + o grupo do TIPO (Mesa
+     livre × Mesa trancada) e a aposta virou seletor fechado com
+     setinha (os valores escondidos em #listaApostaCriar). -->
 <div id="modalCriar" style="display:none">
   <div class="modalCard criarCard">
     <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
@@ -3350,12 +3397,26 @@
       <button type="button" class="chipCriar sel" data-modo="2">2 pessoas</button>
       <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
     </div>
-    <div class="chipsCriar mt" id="chipsCriarAposta">
-      <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
-      <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
-      <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
-      <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
-      <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
+    <!-- v53: o TIPO da mesa — livre (a de sempre, pré-selecionada)
+         ou TRANCADA (privada: fora da lista de mesas abertas e
+         sem fila de espera; só entra com código/link). -->
+    <div class="chipsCriar mt" id="chipsCriarTipo">
+      <button type="button" class="chipCriar sel" data-tipo="livre">Mesa livre</button>
+      <button type="button" class="chipCriar" data-tipo="trancada">Mesa trancada</button>
+    </div>
+    <!-- v53: a APOSTA virou um seletor FECHADO (pedido do Loy):
+         uma linha só, "Valor da aposta: <escolha> ▾", e os valores
+         escondidos em #listaApostaCriar — abrem no toque da linha
+         e fecham sozinhos ao escolher. -->
+    <div class="mt" id="grupoApostaCriar">
+      <button type="button" class="apostaSeletor" id="btnApostaSeletor" aria-expanded="false"><span>Valor da aposta: <b id="apostaValorRotulo">Sem aposta</b></span><span class="apostaSeta" id="apostaSeta">▾</span></button>
+      <div class="chipsCriar" id="listaApostaCriar" style="display:none">
+        <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
+        <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
+        <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
+        <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
+        <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
+      </div>
     </div>
     <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
     <button id="btnFecharCriar" class="btn-ghost mt" style="width:100%">Fechar</button>
@@ -3686,14 +3747,17 @@ function exigirDb(){
   return true;
 }
 
-/* Botões do CRIAR MESA: três grupos independentes, mesmo padrão dos
+/* Botões do CRIAR MESA: grupos independentes, mesmo padrão dos
    da partida rápida — um toque troca só a escolha daquele grupo.
    O selecionado é o AMARELO (.chipCriar.sel), diferente do verde da rápida.
    (O grupo do FORMATO saiu na v38: mesa criada é sempre melhor de 3 —
-   decisão do Loy, 2026-12-15 — então não há o que escolher.) */
+   decisão do Loy, 2026-12-15 — então não há o que escolher.)
+   v53: + o grupo do TIPO (livre × trancada) e a APOSTA como
+   seletor fechado (a lista de valores abre/fecha na setinha). */
 let criarVariante = 'mineira'; // Mineira pré-selecionada
 let criarModo = 2;             // 2 pessoas pré-selecionado
 let criarAposta = 0;           // Sem aposta pré-selecionada (0 = sem aposta)
+let criarTrancada = false;     // Mesa livre pré-selecionada (v53)
 
 document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(ch => {
   ch.onclick = () => {
@@ -3709,13 +3773,47 @@ document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
     criarModo = parseInt(ch.getAttribute('data-modo'), 10) || 2;
   };
 });
-document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(ch => {
+document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(ch => {
   ch.onclick = () => {
-    document.querySelectorAll('#chipsCriarAposta .chipCriar').forEach(c => c.classList.remove('sel'));
+    document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(c => c.classList.remove('sel'));
     ch.classList.add('sel');
-    criarAposta = parseInt(ch.getAttribute('data-aposta'), 10) || 0;
+    criarTrancada = ch.getAttribute('data-tipo') === 'trancada';
   };
 });
+
+/* SELETOR DE APOSTA FECHADO (v53, pedido do Loy): a linha
+   "Valor da aposta: <escolha> ▾" mostra a escolha atual; tocar
+   nela abre a lista de valores (escondida de nascença); tocar
+   num valor escolhe E fecha a lista sozinha. O valor escolhido
+   segue no criarAposta de sempre — quem consome (btnCriar →
+   apostaValor da mesa) não mudou em nada. */
+let apostaListaAberta = false; // a lista de valores nasce FECHADA
+function rotuloApostaCriar(v){ return v ? 'R$ ' + v : 'Sem aposta'; }
+function pintarApostaCriar(){
+  const rot = $('apostaValorRotulo');
+  if (rot) rot.textContent = rotuloApostaCriar(criarAposta);
+  document.querySelectorAll('#listaApostaCriar .chipCriar').forEach(c => {
+    c.classList.toggle('sel', (parseInt(c.getAttribute('data-aposta'), 10) || 0) === criarAposta);
+  });
+  const lista = $('listaApostaCriar');
+  if (lista) lista.style.display = apostaListaAberta ? 'grid' : 'none';
+  const seta = $('apostaSeta');
+  if (seta) seta.textContent = apostaListaAberta ? '▴' : '▾';
+  const btn = $('btnApostaSeletor');
+  if (btn) btn.setAttribute('aria-expanded', apostaListaAberta ? 'true' : 'false');
+}
+function selecionarApostaCriar(v){
+  criarAposta = v || 0;
+  apostaListaAberta = false; // escolheu: a lista fecha sozinha
+  pintarApostaCriar();
+}
+$('btnApostaSeletor').onclick = () => { apostaListaAberta = !apostaListaAberta; pintarApostaCriar(); };
+$('listaApostaCriar').addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-aposta]') : null;
+  if (!b) return;
+  selecionarApostaCriar(parseInt(b.getAttribute('data-aposta'), 10) || 0);
+});
+pintarApostaCriar(); // pinta o estado inicial: Sem aposta, lista fechada, setinha ▾
 
 /* ================= TELA DO CÓDIGO (anfitrião) =================
    Mostra o código BEM GRANDE com o botão Copiar e segura a tela por
@@ -3767,7 +3865,7 @@ $('btnCriar').onclick = () => {
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf, match: { A: 0, B: 0 }, matchOver: false,
-    apostaValor, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
+    apostaValor, trancada: criarTrancada, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
     trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
@@ -3806,7 +3904,7 @@ function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
 function fecharPainelPerfil(){ if (cadastroBloqueado) return; $('modalPerfil').style.display = 'none'; }
-function abrirPainelCriar(){ $('modalCriar').style.display = 'flex'; }
+function abrirPainelCriar(){ apostaListaAberta = false; pintarApostaCriar(); $('modalCriar').style.display = 'flex'; } // v53: o painel sempre abre com a lista de aposta FECHADA
 function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
 function abrirPainelRapida(){ $('modalRapida').style.display = 'flex'; }
 function fecharPainelRapida(){ $('modalRapida').style.display = 'none'; }
@@ -5205,7 +5303,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v52';
+const VERSAO_APP = 'v53';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6828,7 +6926,7 @@ function verificarRegistroAoVivo(){
   if (!sentado || !st || !faseAoVivo(st.phase)){ removerRegistroAoVivo(); return; }
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
-  const filaOk = (!st.campId && !st.campConfronto && !st.rapida && !st.treinoBot) ? '1' : '0'; // v45: mesa elegível pra fila de espera (fora: campeonato, rápida e treino)
+  const filaOk = filaEsperaElegivel(st) ? '1' : '0'; // v45: mesa elegível pra fila de espera (fora: campeonato, rápida e treino — e v53: mesa trancada; a regra mora SÓ no filaEsperaElegivel)
   const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + (st.apostaValor || 0) + '|' + filaOk;
   if (meuCodigo === aoVivoRegCodigo && chave === aoVivoRegChave && Date.now() - aoVivoRegTs < AOVIVO_MIN_MS) return; // nada mudou e o registro está fresco: não escreve
   aoVivoRegCodigo = meuCodigo; aoVivoRegChave = chave; aoVivoRegTs = Date.now();
@@ -6959,7 +7057,8 @@ iniciarAoVivo();
    ordem], total:2|4, aposta:0|2|5|10|20, ts }.
 
    QUEM ESCREVE: só jogador SENTADO e humano, numa mesa CRIADA
-   comum (NÃO rápida — st.rapida; NÃO de campeonato — st.campId),
+   comum (NÃO rápida — st.rapida; NÃO de campeonato — st.campId;
+   NÃO trancada — st.trancada, v53: mesa privada não se anuncia),
    enquanto a mesa está na fase de espera ('lobby') E tem lugar
    livre. verificarRegistroAbertas roda na mesma corrente de
    verificar* da assinarMesa: grava quando os campos mudam ou a
@@ -6994,7 +7093,7 @@ function removerRegistroAbertas(){
 function verificarRegistroAbertas(){
   if (!db) return;
   const sentado = refMesa && meuCodigo && meuAssento !== null && meuAssento !== undefined;
-  const mesaComum = st && !st.rapida && !st.campId;
+  const mesaComum = st && !st.rapida && !st.campId && !st.trancada; // v53: mesa TRANCADA não se anuncia — fora da lista de mesas abertas (só entra com código/link)
   if (!sentado || !st || st.phase !== 'lobby' || !mesaComum){ removerRegistroAbertas(); return; }
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
@@ -10277,6 +10376,7 @@ function filaEsperaElegivel(base){
   if (base.campId || base.campConfronto) return false; // campeonato: a chave manda na mesa
   if (base.rapida) return false;                       // jogo rápido tem a fila própria dele
   if (base.treinoBot) return false;                    // treino contra bot não roda rodízio
+  if (base.trancada) return false;                     // v53: mesa TRANCADA é privada — sem fila (quem entra é por código/link)
   return true;
 }
 
