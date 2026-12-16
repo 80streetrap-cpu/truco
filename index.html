@@ -1324,14 +1324,53 @@
     margin-top:4px; color:#6b4a00; font-weight:800; line-height:1.15;
     font-size: clamp(11px, calc(var(--tampoW, 340px) * .036), 14px);
   }
-  #maoDezBotoes { display:none; gap:8px; margin-top:9px; }
+  /* PAR DE BOTÕES TRAVADO NA GEOMETRIA (v49, correção do Loy,
+     2026-12-15 23:57: "olha como esse botão tá feio / desajeitado"):
+     JOGAR e CORRER são um PAR SIMÉTRICO — mesma largura, mesma
+     altura, mesma linha de base, espaçamento par, centrados na
+     placa. A trava é por construção, não por olho: os dois dividem
+     a MESMA regra de tamanho (flex 1 1 0 com min-width:0 — sem
+     isso o flex respeita a largura mínima do conteúdo e o CORRER,
+     de texto mais comprido, nascia mais largo/torto que o JOGAR),
+     altura FIXA de 48px pros dois (nada de min-height solto),
+     padding zero, rótulo centrado por flex e nowrap (o texto
+     nunca quebra em duas linhas). O que muda de um pro outro é
+     SÓ a cor: JOGAR verde, CORRER vermelho-forte de letra branca
+     (v49: o amarelo sobre a placa amarela sumia no fundo). */
+  #maoDezBotoes { display:none; gap:8px; margin-top:10px; width:100%; align-items:stretch; justify-content:center; }
   #maoDezCentro.comBotoes #maoDezBotoes { display:flex; }
   #maoDezBotoes button {
-    pointer-events:auto; flex:1 1 0; min-height:46px; border-radius:12px;
-    font-size:16px; font-weight:900; letter-spacing:.5px; cursor:pointer;
+    pointer-events:auto; flex:1 1 0; min-width:0; width:0; height:48px; min-height:48px; max-height:48px;
+    margin:0; padding:0; box-sizing:border-box; border:none; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:900; letter-spacing:.5px; line-height:1; white-space:nowrap; cursor:pointer;
   }
   #btnMaoDezJogar { background: linear-gradient(180deg,#43d463,#1d9e42); color:#fff; box-shadow: 0 3px 0 #146c2d; }
-  #btnMaoDezCorrer { background: linear-gradient(180deg,#ffe14d,#ffc400); color:#4a2f00; box-shadow: 0 3px 0 #b57f0e; }
+  #btnMaoDezCorrer { background: linear-gradient(180deg,#e5322d,#b00d0d); color:#fff; box-shadow: 0 3px 0 #6e0606; }
+  /* ===== ESPIADA DO PARCEIRO NA MÃO DE DEZ (v49, regra mineira
+     dita pelo Loy em 2026-12-15 23:47): antes da rodada começar,
+     os parceiros do time dos 10 podem OLHAR as cartas um do outro
+     pra decidir. A faixinha mora DENTRO da placa, entre o subtítulo
+     e os botões — é onde o olho de quem decide já está. Cartinhas
+     em leque discreto, ~10,5% da largura de referência (menores
+     que as da mão, maiores que o lequinho do espectador: dá pra
+     LER o valor e o naipe, que é o que a decisão pede). Quem
+     preenche é o renderEspiadaMaoDez — e ele só preenche no
+     aparelho de quem é do time dos 10 (a porta é o
+     assentoEspiadaMaoDez); nos outros aparelhos a faixa nem
+     aparece (display:none, altura zero: a placa do adversário e
+     a do público ficam exatamente como sempre foram). ===== */
+  #maoDezEspiada { display:none; justify-content:center; align-items:flex-start; margin-top:9px; }
+  #maoDezEspiada .carta {
+    width: calc(var(--tampoW, 340px) * .105); height: calc(var(--tampoW, 340px) * .152);
+    margin: 0 -6px; box-shadow: 0 3px 8px rgba(0,0,0,.4);
+  }
+  #maoDezEspiada .carta:nth-child(1) { transform: rotate(-9deg) translateY(3px); }
+  #maoDezEspiada .carta:nth-child(2) { transform: rotate(0deg); z-index:1; }
+  #maoDezEspiada .carta:nth-child(3) { transform: rotate(9deg) translateY(3px); }
+  #maoDezEspiada .carta .v { font-size: calc(var(--tampoW, 340px) * .05); top:2px; left:4px; }
+  #maoDezEspiada .carta .n { font-size: calc(var(--tampoW, 340px) * .04); top: calc(var(--tampoW, 340px) * .054); left:4px; }
+  #maoDezEspiada .carta .big { font-size: calc(var(--tampoW, 340px) * .075); right:3px; bottom:0; }
   /* ===== PERNA NO CENTRO DA MESA (v41, pedido do Loy, 2026-12-15):
      no melhor de 3, o fim de um JOGO (uma "perna" da partida) NÃO
      abre mais a tela de fim — no lugar dela, esta placa breve no
@@ -2827,6 +2866,12 @@
       <div id="maoDezCentro"><div id="maoDezPlaca">
         <div id="maoDezTitulo">MÃO DE 10</div>
         <div id="maoDezSub">Vale 4</div>
+        <!-- ESPIADA DO PARCEIRO (v49): as cartas do parceiro, só no
+             aparelho de quem é do time dos 10 e só enquanto a
+             decisão está aberta — quem preenche/apaga é o
+             renderEspiadaMaoDez. Fora disso fica display:none,
+             sem ocupar espaço na placa de ninguém. -->
+        <div id="maoDezEspiada"></div>
         <div id="maoDezBotoes">
           <button type="button" id="btnMaoDezJogar">JOGAR</button>
           <button type="button" id="btnMaoDezCorrer">CORRER</button>
@@ -5078,7 +5123,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v48';
+const VERSAO_APP = 'v49';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6263,6 +6308,48 @@ function renderMaoDezCentro(){
   box.classList.toggle('mostrando', mostrar);
   box.classList.toggle('comBotoes', mostrar && comBotoes);
   if (sub) sub.textContent = subTxt;
+  renderEspiadaMaoDez(); // v49: a espiada do parceiro acompanha a janela (só nasce no aparelho do time dos 10)
+}
+
+/* ================= ESPIADA DO PARCEIRO NA MÃO DE DEZ (v49) =================
+   Regra mineira dita pelo Loy (2026-12-15 23:47): "antes de a rodada
+   começar, os parceiros podem olhar as cartas um do outro para
+   decidir se vão encarar a disputa ou fugir". Implementação SÓ DE
+   RENDER, sem tocar no estado: as mãos de todos já moram no estado
+   sincronizado (hands) — o que sempre escondeu a carta alheia foi
+   o desenho, nunca a rede. Então a espiada é uma questão de porta
+   de render, e a porta é UMA função só (assentoEspiadaMaoDez):
+   - janela da mão de dez MINEIRA aberta e sem decisão ainda;
+   - mesa de duplas (mode 4) — no 1x1 não há parceiro;
+   - quem vê é jogador DO TIME DOS 10 (meuAssento no time de
+     maoDez.team). Adversário (outro time) e público (sem assento)
+     recebem null — e null = faixa vazia e display:none, sempre.
+   A faixa mora dentro da placa (#maoDezEspiada), que só existe na
+   tela do JOGADOR — a tela do espectador nem tem esse elemento no
+   caminho de render dela, e o render() nem chama renderJogo pra
+   quem assiste. Decidiu (aceitou ou recusou), a porta fecha e a
+   faixa some no mesmo render. Os dois com 10 (sem janela, maoDez
+   null) = sem espiada. Paulista nem tem janela de decisão (a mão
+   de 11 nasce travada, sem escolha) — nada muda lá. Parceiro bot:
+   a mão dele está no estado igual à de qualquer um, então a faixa
+   mostra do mesmo jeito (é o humano quem usa a espiada). A lógica
+   de decisão do bot NÃO muda: ele decide como sempre decidiu. */
+function assentoEspiadaMaoDez(){
+  if (!st || st.phase !== 'playing' || st.variant !== 'mineira' || st.mode !== 4) return null;
+  if (!st.maoDez || st.maoDez.decided) return null; // janela fechada ou já decidida: nada
+  if (meuAssento === null || meuAssento === undefined) return null; // público/sem assento: nunca vê
+  if (timeDoAssento(meuAssento) !== st.maoDez.team) return null; // adversário: nunca vê
+  return (meuAssento + 2) % 4; // o parceiro: 0<->2, 1<->3
+}
+function renderEspiadaMaoDez(){
+  const box = $('maoDezEspiada'); if (!box) return;
+  const assento = assentoEspiadaMaoDez();
+  while (box.children && box.children.length) box.removeChild(box.children[0]);
+  box.innerHTML = '';
+  if (assento === null){ box.style.display = 'none'; return; }
+  const mao = (st.hands && st.hands[assento]) || [];
+  for (const id of mao) box.appendChild(elCarta(id));
+  box.style.display = mao.length ? 'flex' : 'none';
 }
 $('btnMaoDezJogar').onclick = () => decidirMaoDez(true);
 $('btnMaoDezCorrer').onclick = () => decidirMaoDez(false);
