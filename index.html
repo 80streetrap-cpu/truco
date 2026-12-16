@@ -5078,7 +5078,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v47';
+const VERSAO_APP = 'v48';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -5161,6 +5161,25 @@ function aplicarDecisaoMaoDez(base, aceitar, origem){
   return true;
 }
 function concluirDecisaoMaoDez(base, aceitar, origem){
+  /* CONCLUSÃO ÚNICA (v48 — o furo do vídeo do Loy, 2026-12-15: recusa
+     da placa cobrando 4 em vez de 2, duas vezes seguidas, no 1x1):
+     a DECISÃO é reivindicada por transaction, mas a CONCLUSÃO não
+     era — ela podia rodar DUAS vezes. O vigia verificarMaoDez via o
+     snapshot com decided='recusou' (fase ainda 'playing') e concluía
+     (+2, fase 'handEnd'); o callback da transaction de quem tocou
+     CORRER acordava DEPOIS, RELIA a mesa já concluída — a única
+     guarda dele é decided === valor gravado, que continua lá — e
+     concluía DE NOVO, somando +2 sobre o placar JÁ somado: 2→4→6,
+     6→8→10, os "+4" do vídeo. A auditoria da v47 não viu porque
+     raciocinou "placar absoluto da mesma base" — mas a base do
+     callback é uma RELEITURA fresca, não a mesma base. A trava é a
+     fase: quem conclui tira a fase de 'playing' NA MESMA escrita
+     dos pontos, então base com fase fora de 'playing' é base
+     PÓS-conclusão (ou de partida encerrada na mão) e concluir de
+     novo é sempre errado — aborta. Base 'playing', ao contrário,
+     nunca tem os pontos da conclusão somados: a conclusão continua
+     podendo sair do callback, do vigia ou do correr, uma vez só. */
+  if (!base || !base.maoDez || base.phase !== 'playing') return;
   const timeDez = base.maoDez.team;
   if (aceitar){
     // Mão confirmada: vale 4, travada (sem truco) — só renova o relógio
