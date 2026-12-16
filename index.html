@@ -450,14 +450,29 @@
      mesa ao vivo. Mesa sem fila (campeonato, rápida, treino): a
      metade da fila fica cinza/desligada sozinha. */
   .aoVivoMesa { font-size:12px; font-weight:700; color:#e8e2d0; line-height:1.35; margin-bottom:4px; }
+  /* v51 — CORREÇÃO DO BOTÃO DIVIDIDO (print do Loy, 2026-12-16):
+     no aparelho, as metades nasceram como DUAS pílulas separadas
+     (com um vão escuro no meio) e o "Assistir" cortou pra "Assi…".
+     Causas: (1) a regra global `button { border-radius:12px }`
+     arredondava os cantos INTERNOS de cada metade — o overflow do
+     contêiner só cortava os cantos de fora — então cada metade lia
+     como uma pílula própria; (2) a fonte de 15px não cabia nos 25%
+     do bloco real (estreito) e o text-overflow:ellipsis cortava a
+     palavra. Correção: metade com border-radius:0 explícito (a
+     pílula ÚNICA é a do contêiner, a única separação é a divisória
+     de 2px), gap:0 explícito no flex, fonte de 13px nas DUAS
+     metades (par combinando), padding horizontal ZERO e SEM
+     ellipsis — a palavra cabe inteira. A altura NÃO muda: o
+     line-height:18px segura os mesmos 36px de antes
+     (9 + 18 + 9). */
   .aoVivoSplit {
-    display:flex; margin:0 auto; width:100%; max-width:100%;
+    display:flex; gap:0; margin:0 auto; width:100%; max-width:100%;
     border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c;
   }
   .aoVivoSplit .aoVivoMetade {
-    box-sizing:border-box; border:none; margin:0; color:#fff; cursor:pointer; font-family:inherit;
-    font-size:15px; font-weight:700; letter-spacing:.2px; line-height:1.2;
-    padding:9px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    box-sizing:border-box; border:none; border-radius:0; margin:0; color:#fff; cursor:pointer; font-family:inherit;
+    font-size:13px; font-weight:700; letter-spacing:.2px; line-height:18px;
+    padding:9px 0; white-space:nowrap;
     background: linear-gradient(180deg,#39d353,#1f9d43);
   }
   .aoVivoSplit .aoVivoAssistir { flex:0 0 25%; border-right:2px solid rgba(0,0,0,.30); }
@@ -5169,7 +5184,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v50';
+const VERSAO_APP = 'v51';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
