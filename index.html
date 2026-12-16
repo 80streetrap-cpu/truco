@@ -433,6 +433,22 @@
   }
   .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
   .aoVivoQuem { margin-top:4px; font-size:12px; color:#e8e2d0; line-height:1.35; }
+  /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
+     no lobby (embaixo de cada mesa elegível do AO VIVO) e na
+     barrinha do espectador (entrar/sair da fila + os dois botões da
+     escolha do parceiro). Mesmo tamanho/família do Assistir, cor
+     própria pra não confundir com o verde do Assistir. */
+  .btn-filaEsp {
+    display:block; margin:8px auto 0; width:auto; max-width:100%;
+    padding:8px 18px; font-size:14px; font-weight:700; letter-spacing:.2px;
+    border-radius:12px; color:#231a00; cursor:pointer; font-family:inherit; border:none;
+    background: linear-gradient(180deg,#ffd94d,#e0a81c); box-shadow: 0 3px 0 #9c7410;
+  }
+  .btn-filaEsp:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c7410; }
+  #espFilaBar { text-align:center; margin:8px auto 2px; }
+  #espFilaLinha { font-size:13px; font-weight:700; color:#ffd94d; margin-bottom:2px; }
+  .espFilaPergunta { font-size:13px; font-weight:700; color:#fff; margin-top:8px; }
+  #espFilaEscolha .btn-filaEsp { display:inline-block; margin:6px 4px 0; }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
      👀 AO VIVO — lista as mesas CRIADAS esperando gente
      (registro /mesas/_abertas), cada uma com o seu botão de
@@ -2980,6 +2996,15 @@
     <button id="btnSairEsp" type="button" class="btn-ghost">← Voltar</button>
     <div id="espSelo">👀 Assistindo</div>
   </div>
+  <!-- FILA DE ESPERA (v45): barrinha de quem assiste — linha da
+       posição na fila (ou o valor da aposta), botão entrar/sair da
+       fila e, no fim da partida, os dois botões da escolha do
+       parceiro. Quem desenha é o renderFilaEsperaEsp. -->
+  <div id="espFilaBar" style="display:none">
+    <div id="espFilaLinha"></div>
+    <button id="btnEspFila" type="button" class="btn-filaEsp">🪑 Entrar na fila</button>
+    <div id="espFilaEscolha" style="display:none"></div>
+  </div>
   <!-- Pílula de ONLINE do espectador: gêmea da do jogo, na faixa
        invisível acima da tela, à direita (acima da caixinha) -->
   <div class="onlinePilula" id="espOnlinePilula"></div>
@@ -3047,6 +3072,9 @@
     <button id="btnZerarAposta" class="btn-ghost mt" style="width:100%; display:none">🧾 Zerar aposta</button>
     <p class="pequeno mt">Aposta simbólica entre amigos: o jogo só registra o saldo — o Pix é feito por fora, entre vocês.</p>
   </div>
+  <!-- FILA DE ESPERA (v45): com gente na fila, a revanche some —
+       quem perdeu sai e a fila entra sozinha (atualizarFimFila). -->
+  <p class="sub" id="fimFilaAviso" style="display:none">🪑 Tem gente na fila: quem perdeu sai e a fila entra sozinha.</p>
   <button id="btnRevanche" class="btn-gold mt" style="width:100%">Revanche</button>
   <button id="btnSairFim" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
@@ -3091,6 +3119,7 @@
       <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Entrar na fila pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -3822,6 +3851,7 @@ function assinaturaDoJogo(v){
   if (!v) return '';
   const c = Object.assign({}, v);
   delete c.voz; delete c.vozLive; delete c.rtc; delete c.transicaoClaim; delete c.resolucaoClaim;
+  delete c.filaEspera; // v45: o batimento da fila de espera (ts de 20s) não é mudança de jogo — não re-renderiza a mesa
   try { return JSON.stringify(c); } catch(e){ return ''; }
 }
 
@@ -3840,7 +3870,8 @@ function assinarMesa(){
       else return;
     }
     st = valSaida; if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
-    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
+    if (typeof verificarDemocaoFila === 'function' && verificarDemocaoFila()) return; // v45: a rotação da fila me tirou da mesa — a função já desmontou tudo e me abriu de público; este snapshot não segue
+    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila();
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
     ultimaAssinaturaJogo = assinatura;
@@ -5474,7 +5505,7 @@ function atualizarTimerUI(){
   document.querySelectorAll('.anelProg').forEach(c => { c.style.strokeDashoffset = off; c.style.stroke = cor; });
 }
 
-setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); verificarAvancoAutomatico(); verificarMaoDez(); verificarBotaoTruco(); }, 200);
+setInterval(() => { atualizarTimerUI(); verificarTimeout(); verificarResolucaoTravada(); verificarAvancoAutomatico(); verificarMaoDez(); verificarBotaoTruco(); if (typeof verificarRotacaoFila === 'function') verificarRotacaoFila(); }, 200);
 
 /* ============================ RENDER ============================ */
 function elCarta(id, extra){
@@ -6191,6 +6222,7 @@ function renderFim(){
   desligarVozFimDeJogo();
   renderCelebracaoFim();
   renderApostaFim();
+  if (typeof atualizarFimFila === 'function') atualizarFimFila(); // v45: com gente na fila, a revanche some e o aviso da rotação aparece
   const meuTime = timeDoAssento(meuAssento);
   const ganhei = st.winner === meuTime;
   const p = placarRelativo();
@@ -6433,7 +6465,8 @@ function verificarRegistroAoVivo(){
   if (!sentado || !st || !faseAoVivo(st.phase)){ removerRegistroAoVivo(); return; }
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
-  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0');
+  const filaOk = (!st.campId && !st.campConfronto && !st.rapida && !st.treinoBot) ? '1' : '0'; // v45: mesa elegível pra fila de espera (fora: campeonato, rápida e treino)
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + (st.apostaValor || 0) + '|' + filaOk;
   if (meuCodigo === aoVivoRegCodigo && chave === aoVivoRegChave && Date.now() - aoVivoRegTs < AOVIVO_MIN_MS) return; // nada mudou e o registro está fresco: não escreve
   aoVivoRegCodigo = meuCodigo; aoVivoRegChave = chave; aoVivoRegTs = Date.now();
   const ref = db.ref('mesas/_aovivo/' + meuCodigo);
@@ -6442,6 +6475,8 @@ function verificarRegistroAoVivo(){
     variante: st.variant === 'paulista' ? 'paulista' : 'mineiro',
     nomes: nomes,
     treinoBot: !!st.treinoBot,
+    aposta: st.apostaValor || 0, // v45: o valor aparece no lobby ANTES de entrar na fila (ninguém senta sem saber)
+    filaOk: filaOk === '1',
     ts: aoVivoRegTs
   }).catch(() => {});
 }
@@ -6455,7 +6490,7 @@ function textoQuemJogaAoVivo(m){
   if (nomes.length === 2) quem = nomes[0] + ' × ' + nomes[1];
   else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
   else quem = nomes[0] || 'Mesa em andamento';
-  return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '');
+  return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '') + (m.aposta ? ' · 💰 vale R$ ' + m.aposta : '');
 }
 
 function renderAoVivo(){
@@ -6474,6 +6509,10 @@ function renderAoVivo(){
     h += '<div class="aoVivoItem">' +
       '<button type="button" class="btn-aoVivo" data-aovivo="' + escHtml(m.codigo) + '">▶ Assistir ao vivo · Mesa ' + (i + 1) + '</button>' +
       '<div class="aoVivoQuem">' + escHtml(textoQuemJogaAoVivo(m)) + '</div>' +
+      /* FILA DE ESPERA (v45): o botão do Loy — só em mesa elegível
+         (criada comum; campeonato, rápida e treino ficam de fora).
+         Tocar = assistir JÁ dentro da fila daquela mesa. */
+      (m.filaOk ? '<button type="button" class="btn-filaEsp" data-fila="' + escHtml(m.codigo) + '">🪑 Entrar na fila</button>' : '') +
     '</div>';
   });
   if (lista) lista.innerHTML = h;
@@ -6498,7 +6537,9 @@ function iniciarAoVivo(){
         codigo: cod,
         variante: e.variante === 'paulista' ? 'paulista' : 'mineiro',
         nomes: Array.isArray(e.nomes) ? e.nomes : [],
-        treinoBot: !!e.treinoBot
+        treinoBot: !!e.treinoBot,
+        aposta: e.aposta || 0,
+        filaOk: !!e.filaOk
       });
     });
     vivas.sort((a, b) => a.codigo < b.codigo ? -1 : (a.codigo > b.codigo ? 1 : 0)); // ordem estável dos códigos: Mesa 1, 2, 3… iguais em todo aparelho
@@ -6506,6 +6547,8 @@ function iniciarAoVivo(){
     renderAoVivo();
   });
   $('blocoAoVivo').addEventListener('click', e => {
+    const bf = e.target && e.target.closest ? e.target.closest('[data-fila]') : null;
+    if (bf && typeof entrarAssistindoNaFila === 'function'){ entrarAssistindoNaFila(bf.getAttribute('data-fila')); return; } // v45: assistir já dentro da fila
     const b = e.target && e.target.closest ? e.target.closest('[data-aovivo]') : null;
     if (b && typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(b.getAttribute('data-aovivo'), 'lobby');
   });
@@ -9726,6 +9769,9 @@ function assistirConfrontoCamp(codigo, origem){
     verificarAnuncioEsp();
     verificarZoacaoEsp();
     renderEspectador();
+    if (typeof verificarPromocaoFila === 'function' && verificarPromocaoFila()) return; // v45: a rotação da fila me sentou — virei jogador desta mesa (a função já trocou a assinatura)
+    if (typeof verificarFilaEspAuto === 'function') verificarFilaEspAuto(); // v45: vim pelo botão 🪑 Entrar na fila do lobby — entra na fila ao chegar
+    if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); // v45: barrinha da fila (posição / escolha do parceiro)
   });
   espRelogioId = setInterval(atualizarTimerEsp, 200);
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // assistir também é deitado
@@ -9740,6 +9786,7 @@ function assistirConfrontoCamp(codigo, origem){
    respeita a mesma origem. */
 function sairDoEspectador(){
   if (!modoEsp) return;
+  if (typeof sairDaFilaEspera === 'function') sairDaFilaEspera(true); // v45: sair de público = sair da fila desta mesa (antes de o espCodigo sumir)
   if (refEsp){ refEsp.off(); refEsp = null; }
   if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
   stEsp = null; espCodigo = null; modoEsp = false;
@@ -9751,6 +9798,495 @@ function sairDoEspectador(){
   }
 }
 $('btnSairEsp').onclick = sairDoEspectador;
+
+/* ============================ FILA DE ESPERA DA MESA (v45) ============================
+   Pedido do Loy (2026-12-15): "quero que tenha um botão na tela
+   inicial pra quem tiver de fora esperando — a pessoa entra e fica
+   vendo quem tá jogando, e a equipe que perder sai da mesa e já
+   entra a equipe que tá esperando". Mesa de bar clássica: quem
+   perde sai, quem tá na fila senta, quem ganhou fica.
+
+   AS REGRAS (dele, na ordem em que ele ditou):
+   - O botão 🪑 Entrar na fila mora no bloco 👀 AO VIVO do lobby,
+     embaixo do Assistir de cada mesa elegível; tocar = entrar de
+     público JÁ na fila daquela mesa. Quem entrou só assistindo
+     também entra na fila pela barrinha do espectador (#espFilaBar).
+     Quem tá na fila ASSISTE ao jogo que tá rolando (é o espectador
+     de sempre) e vê a própria posição numa linha curta.
+   - Fila INDIVIDUAL, por ordem de chegada: "se tiver um ou 2
+     entram no lugar de quem perder" — 2 esperando sentam nos dois
+     lugares da dupla que perdeu e formam a dupla nova; o 3º vira o
+     1º da fila pra próxima partida.
+   - SÓ 1 esperando (mesa de 4): "ele escolhe qual da dupla que
+     perdeu vai ficar na mesa jogando com ele" — a barrinha mostra
+     os dois nomes e ele toca no parceiro; o outro perdedor sai.
+     Sem escolha dentro de FILA_ESP_ESCOLHA_MS, fica o perdedor do
+     PRIMEIRO assento da dupla (padrão da Muse — marcado pro Loy
+     mudar se quiser).
+   - A rotação é no FIM DA PARTIDA (matchOver do melhor de 3),
+     NUNCA no fim da perna. Quem perdeu vira PÚBLICO da mesma mesa
+     (e pode entrar no FIM da fila de novo); quem ganhou nem sai do
+     lugar. Sem ninguém na fila, nada muda: os lugares abrem pelo
+     fluxo de sempre.
+   - Mesa com APOSTA: o valor aparece na linha do lobby, na
+     barrinha do espectador e na linha da posição — ninguém é
+     sentado numa partida com aposta sem ter visto o valor.
+   - FORA da fila: CAMPEONATO (campId/campConfronto — a chave manda
+     na mesa), JOGO RÁPIDO (rapida — tem a fila própria dele) e
+     TREINO contra bot (treinoBot).
+
+   DADOS — filho da própria mesa (as regras do banco só liberam
+   /mesas/{codigo}): /mesas/{codigo}/filaEspera =
+   { entradas: { deviceId: { nome, emoji, foto, pix, ts } },
+     escolha:  { seq, porQuem, opcoes:[s1,s2], prazo, escolhido },
+     claim:    { seq, token, ts } }
+   A entrada é do ESPECTADOR: ele escreve a dele, renova o ts a
+   cada FILA_ESP_BATIDA_MS enquanto assiste e o onDisconnect apaga
+   sozinho (fechou o app = saiu da fila, sem travar ninguém).
+   Entrada com ts mais velho que FILA_ESP_FRESCOR_MS é morta:
+   ignorada por todos e apagada por quem vê (a faxina de sempre).
+   O subgrafo filaEspera fica FORA da assinatura do jogo
+   (assinaturaDoJogo) — batimento de fila não re-renderiza a mesa.
+
+   A ROTAÇÃO é UMA update só na mesa (assentos novos por caminho
+   'seats/N', placares zerados, partidaSeq +1, fase 'lobby',
+   marcador rotacaoFila) precedida de uma REIVINDICAÇÃO no claim
+   da fila (uma vez só, com órfã retomável) — qualquer cliente
+   pode executar (jogador sentado ou espectador da fila), porque é
+   escrita simples no ref da mesa, sem depender do refMesa de
+   ninguém. Antes de trocar os assentos, o executor espera a
+   CONTABILIDADE do fim pousar (rankingContabilizada e, com
+   aposta, apostaContabilizada da partida que acabou — ela lê os
+   nomes dos assentos que vão sair); passado FILA_ESP_CONTAB_MS de
+   fim, roda mesmo assim (mesa abandonada não trava a fila). Com a
+   mesa CHEIA na fase 'lobby', o início automático de sempre
+   (verificarInicioAutomatico) começa a partida nova sozinho;
+   faltando gente, a mesa fica na sala de espera como qualquer
+   mesa aberta (o registro de MESAS ABERTAS anuncia os lugares).
+
+   O marcador rotacaoFila { em, dentro:{assento:deviceId},
+   fora:[assentos] } é o sinal pros aparelhos trocarem de papel no
+   snapshot da rotação: quem está em "dentro" vira JOGADOR
+   (verificarPromocaoFila → promoverDaFila); quem está em "fora" e
+   o assento agora é de outro vira PÚBLICO da mesma mesa
+   (verificarDemocaoFila → demoverParaEspectador). A voz dos
+   recém-sentados entra pelo caminho de sempre (assinarMesa +
+   supervisor da v44); público continua fora da voz. */
+const FILA_ESP_FRESCOR_MS = 60000;  // ts da entrada dentro de 60s = gente esperando de verdade; mais velho = faxina
+const FILA_ESP_BATIDA_MS = 20000;   // de quanto em quanto quem espera renova o próprio ts
+const FILA_ESP_ROTACAO_MS = 12000;  // pausa do fim da partida antes de a fila sentar (dá pra ver o resultado e o acerto)
+const FILA_ESP_ESCOLHA_MS = 25000;  // janela pra quem espera sozinho escolher o parceiro entre os que perderam
+const FILA_ESP_CLAIM_MS = 15000;    // validade da reivindicação da rotação (órfã pode ser retomada)
+const FILA_ESP_CONTAB_MS = 25000;   // sem a contabilidade pousar até aqui, a rotação roda mesmo assim
+let filaEspBatidaId = null;         // intervalo do batimento da MINHA entrada (só de público na fila)
+let filaEspQueroEntrar = false;     // vim pelo botão 🪑 do lobby: entra na fila assim que o 1º snapshot do público chegar
+let filaEspFimChave = '';           // codigo|partidaSeq do fim de partida que este aparelho está cronometrando
+let filaEspFimEm = 0;               // quando este aparelho viu esse fim (a pausa da rotação é medida daqui)
+let filaEspFaxinaEm = 0;            // última faxina de entradas mortas feita por este aparelho
+let filaEspRotacionando = false;    // trava local: uma execução de rotação por vez neste aparelho
+let filaEspPromovidoEm = 0;         // carimbo (rotacaoFila.em) da última promoção já tratada neste aparelho
+let filaEspDemovidoEm = 0;          // carimbo (rotacaoFila.em) da última demoção já tratada neste aparelho
+
+/* Mesa pode ter fila? Só mesa CRIADA comum entre humanos. */
+function filaEsperaElegivel(base){
+  if (!base) return false;
+  if (base.campId || base.campConfronto) return false; // campeonato: a chave manda na mesa
+  if (base.rapida) return false;                       // jogo rápido tem a fila própria dele
+  if (base.treinoBot) return false;                    // treino contra bot não roda rodízio
+  return true;
+}
+
+/* As entradas VIVAS da fila, na ordem de chegada (ts, desempate
+   pelo deviceId — igual em todo aparelho). Entrada morta (sem ts
+   ou fora do frescor) fica de fora. */
+function filaEsperaEntradas(base){
+  const fe = (base && base.filaEspera && base.filaEspera.entradas) || {};
+  const agora = Date.now();
+  const lista = [];
+  for (const dev in fe){
+    const e = fe[dev] || {};
+    if (!e.ts || agora - e.ts > FILA_ESP_FRESCOR_MS) continue;
+    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts });
+  }
+  lista.sort((a, b) => (a.ts - b.ts) || (a.dev < b.dev ? -1 : (a.dev > b.dev ? 1 : 0)));
+  return lista;
+}
+
+/* Minha posição na fila desta mesa (1, 2, 3…) — 0 = não estou nela. */
+function minhaPosicaoFila(base){
+  const lista = filaEsperaEntradas(base);
+  for (let i = 0; i < lista.length; i++) if (lista[i].dev === meuDeviceId) return i + 1;
+  return 0;
+}
+
+/* Os assentos de um time, em ordem (0&2 = A, 1&3 = B; no 1x1, 0 = A e 1 = B). */
+function assentosDoTimeFila(base, time){
+  const r = [];
+  for (let s = 0; s < (base.mode || 0); s++) if (timeDoAssento(s) === time) r.push(s);
+  return r;
+}
+
+/* O fim que interessa pra fila: PARTIDA fechada (matchOver) com
+   vencedor, sem encerramento na mão nem anulação por saída. */
+function fimDePartidaPraFila(base){
+  return !!base && base.phase === 'gameEnd' && !!base.matchOver && !!base.winner &&
+    !base.encerradaManual && !base.encerradaPorSaida && filaEsperaElegivel(base);
+}
+
+/* ------------------------- entrar / sair da fila ------------------------- */
+
+/* O objeto da MINHA entrada: o retrato do perfil que vai virar
+   assento se a fila me sentar (mesmos campos do meuObjetoAssento,
+   + o ts do batimento). */
+function meuObjetoFilaEspera(){
+  const o = { nome: meuNome, ts: Date.now() };
+  if (meuEmoji) o.emoji = meuEmoji;
+  else if (minhaFoto) o.foto = minhaFoto;
+  if (minhaPix) o.pix = minhaPix;
+  return o;
+}
+
+function armarBatidaFilaEspera(){
+  if (filaEspBatidaId) return;
+  filaEspBatidaId = setInterval(() => {
+    if (!modoEsp || !espCodigo || !db){ pararBatidaFilaEspera(); return; }
+    if (minhaPosicaoFila(stEsp) > 0){
+      db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ ts: Date.now() }).catch(() => {});
+    }
+  }, FILA_ESP_BATIDA_MS);
+}
+function pararBatidaFilaEspera(){
+  if (filaEspBatidaId){ clearInterval(filaEspBatidaId); filaEspBatidaId = null; }
+}
+
+/* Entrar na fila da mesa que estou assistindo (botão da barrinha
+   ou a chegada pelo botão do lobby). Nome de perfil é obrigatório
+   — é ele que vira o assento quando a fila andar. */
+function entrarNaFilaEspera(){
+  if (!modoEsp || !espCodigo || !db) return;
+  if (!filaEsperaElegivel(stEsp)) return;
+  if (!exigirNome()) return; // sem cadastro, o portão de perfil abre (o de sempre)
+  const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
+  ref.onDisconnect().remove(); // fechou o app na fila: a entrada some sozinha
+  ref.set(meuObjetoFilaEspera()).catch(() => {});
+  armarBatidaFilaEspera();
+  renderFilaEsperaEsp();
+}
+
+/* Sair da fila (botão da barrinha, ou o sairDoEspectador, que
+   chama com silencioso=true: sair de público É sair da fila). */
+function sairDaFilaEspera(silencioso){
+  pararBatidaFilaEspera();
+  if (db && espCodigo){
+    const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
+    try { const od = ref.onDisconnect(); if (od && od.cancel) od.cancel().catch(() => {}); } catch (e) {}
+    ref.remove().catch(() => {});
+  }
+  if (!silencioso) renderFilaEsperaEsp();
+}
+
+/* O botão 🪑 Entrar na fila do lobby: abre o público da mesa e
+   marca a intenção — o 1º snapshot que chega entra na fila
+   (verificarFilaEspAuto), se o cadastro estiver completo. */
+function entrarAssistindoNaFila(codigo){
+  if (!codigo) return;
+  filaEspQueroEntrar = true;
+  assistirConfrontoCamp(codigo, 'lobby');
+}
+function verificarFilaEspAuto(){
+  if (!filaEspQueroEntrar) return;
+  filaEspQueroEntrar = false; // a intenção vale pra chegada — depois disso, a fila é pela barrinha
+  if (modoEsp && filaEsperaElegivel(stEsp) && cadastroCompleto()) entrarNaFilaEspera();
+}
+
+/* Sentei numa mesa pelo fluxo normal (código/botão) ainda com uma
+   entrada minha viva na fila dela? A entrada sai — sentado não
+   espera, e a fila não pode me sentar de novo como fantasma. */
+function verificarMinhaEntradaFila(){
+  if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (st.filaEspera && st.filaEspera.entradas && st.filaEspera.entradas[meuDeviceId]){
+    refMesa.child('filaEspera/entradas/' + meuDeviceId).remove().catch(() => {});
+  }
+}
+
+/* ------------------------- barrinha do espectador ------------------------- */
+
+/* A barrinha da fila na tela do público: posição de quem espera,
+   valor da aposta de quem ainda vai entrar, botão entrar/sair e —
+   no fim da partida, só pra quem é o 1º da fila — os dois botões
+   da escolha do parceiro. Texto curto, como o Loy gosta. */
+function renderFilaEsperaEsp(){
+  const bar = $('espFilaBar');
+  if (!bar) return;
+  if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){ bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha');
+  const pos = minhaPosicaoFila(stEsp);
+  if (pos > 0){
+    linha.textContent = '🪑 Você é o ' + pos + 'º da fila' + (stEsp.apostaValor ? ' · 💰 vale R$ ' + stEsp.apostaValor : '');
+    linha.style.display = 'block';
+    btn.textContent = 'Sair da fila';
+    btn.onclick = () => sairDaFilaEspera();
+  } else {
+    linha.textContent = stEsp.apostaValor ? ('💰 Essa mesa vale R$ ' + stEsp.apostaValor) : '';
+    linha.style.display = stEsp.apostaValor ? 'block' : 'none';
+    btn.textContent = '🪑 Entrar na fila';
+    btn.onclick = () => entrarNaFilaEspera();
+  }
+  /* A ESCOLHA DO PARCEIRO: partida acabou, só eu na fila — os dois
+     nomes de quem perdeu, um toque e tá escolhido. */
+  const e = stEsp.filaEspera && stEsp.filaEspera.escolha;
+  const minhaEscolha = !!e && e.porQuem === meuDeviceId && (e.escolhido === null || e.escolhido === undefined) && fimDePartidaPraFila(stEsp);
+  if (minhaEscolha){
+    esc.style.display = 'block';
+    esc.innerHTML = '<div class="espFilaPergunta">Quem fica de parceiro?</div>' +
+      (e.opcoes || []).map(s => '<button type="button" class="btn-filaEsp" data-parceiro="' + s + '">' + escHtml(nomeJogador(stEsp, s)) + '</button>').join('');
+    esc.querySelectorAll('[data-parceiro]').forEach(b => { b.onclick = () => escolherParceiroFila(parseInt(b.getAttribute('data-parceiro'), 10)); });
+  } else {
+    esc.style.display = 'none';
+    esc.innerHTML = '';
+  }
+}
+
+/* O toque num dos dois nomes da escolha: grava o assento que FICA. */
+function escolherParceiroFila(assento){
+  if (!modoEsp || !espCodigo || !db || !stEsp) return;
+  const esc = stEsp.filaEspera && stEsp.filaEspera.escolha;
+  if (!esc || esc.porQuem !== meuDeviceId) return;
+  if (esc.escolhido !== null && esc.escolhido !== undefined) return; // já escolhi
+  if (!esc.opcoes || esc.opcoes.indexOf(assento) < 0) return;
+  db.ref('mesas/' + espCodigo + '/filaEspera/escolha/escolhido').set(assento).catch(() => {});
+  renderFilaEsperaEsp();
+}
+
+/* ------------------------- tela de fim de quem joga ------------------------- */
+
+/* Com gente na fila no fim da partida, a REVANCHE some (a rotação
+   é o fluxo — ninguém pode furar a fila tocando nela) e o aviso
+   curto aparece. Chamado pelo renderFim e pelo vigia da rotação. */
+function atualizarFimFila(){
+  const aviso = $('fimFilaAviso'), btn = $('btnRevanche');
+  if (!aviso || !btn) return;
+  const vaiRodar = fimDePartidaPraFila(st) && filaEsperaEntradas(st).length > 0;
+  aviso.style.display = vaiRodar ? 'block' : 'none';
+  btn.style.display = vaiRodar ? 'none' : '';
+}
+
+/* ------------------------- o motorista da rotação ------------------------- */
+
+/* Roda em todo cliente que enxerga a mesa (sentado, no tick de
+   200ms; de público, no relógio do espectador): cronometra a pausa
+   do fim, cria a escolha do parceiro quando é o caso e, na hora,
+   reivindica e executa a rotação. Fora do fim de partida, só faz a
+   faxina das entradas mortas (no máximo a cada 5s por aparelho). */
+function processarFilaEspera(base, ref){
+  if (!base || !ref || !db) return;
+  /* Faxina: entrada morta (ts velho) sai — quem fechou o app sem o
+     onDisconnect limpar não bloqueia a fila de ninguém. */
+  const fe = base.filaEspera && base.filaEspera.entradas;
+  if (fe && Date.now() - filaEspFaxinaEm > 5000){
+    filaEspFaxinaEm = Date.now();
+    const agora = Date.now();
+    for (const dev in fe){
+      if (!fe[dev] || !fe[dev].ts || agora - fe[dev].ts > FILA_ESP_FRESCOR_MS){
+        ref.child('filaEspera/entradas/' + dev).remove().catch(() => {});
+      }
+    }
+  }
+  if (!fimDePartidaPraFila(base)){
+    if (base.phase !== 'gameEnd'){ filaEspFimChave = ''; filaEspFimEm = 0; }
+    return;
+  }
+  const seq = base.partidaSeq || 1;
+  const chaveFim = (ref.key || '') + '|' + seq;
+  if (filaEspFimChave !== chaveFim){ filaEspFimChave = chaveFim; filaEspFimEm = Date.now(); }
+  const fimHa = Date.now() - filaEspFimEm;
+  const entradas = filaEsperaEntradas(base);
+  if (!entradas.length){
+    /* Escolha órfã (quem ia escolher saiu da fila): limpa pra não
+       vazar pra próxima partida. */
+    const esc0 = base.filaEspera && base.filaEspera.escolha;
+    if (esc0 && esc0.seq === seq) ref.child('filaEspera/escolha').remove().catch(() => {});
+    return;
+  }
+  const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
+  if (entradas.length === 1 && perdedores.length === 2){
+    /* UM SÓ NA FILA, DUPLA PERDEDORA: a escolha do parceiro manda. */
+    const esc = base.filaEspera && base.filaEspera.escolha;
+    if (!esc || esc.seq !== seq || esc.porQuem !== entradas[0].dev){
+      gravarEscolhaFila(ref, seq, entradas[0].dev, perdedores);
+      return;
+    }
+    if (esc.escolhido === null || esc.escolhido === undefined){
+      if (Date.now() < (esc.prazo || 0)) return; // a janela dele ainda está aberta
+      if (fimHa < FILA_ESP_ROTACAO_MS) return;
+      executarRotacaoFila(ref, seq, perdedores[0]); // sem escolha: fica o do PRIMEIRO assento (padrão da Muse)
+      return;
+    }
+    if (fimHa < FILA_ESP_ROTACAO_MS) return; // escolheu cedo: a pausa do fim vale pra todos
+    executarRotacaoFila(ref, seq, esc.escolhido);
+    return;
+  }
+  if (fimHa < FILA_ESP_ROTACAO_MS) return;
+  executarRotacaoFila(ref, seq, null);
+}
+
+/* Grava a escolha do parceiro desta partida (transaction: a
+   primeira versão vale — prazo e opções não mudam no meio; se o
+   1º da fila TROCOU, a escolha é refeita pra pessoa certa). */
+function gravarEscolhaFila(ref, seq, dev, opcoes){
+  ref.child('filaEspera/escolha').transaction(atual => {
+    if (atual && atual.seq === seq && atual.porQuem === dev) return; // já é a escolha certa desta partida
+    return { seq: seq, porQuem: dev, opcoes: opcoes, prazo: Date.now() + FILA_ESP_ESCOLHA_MS, escolhido: null };
+  }, () => {});
+}
+
+/* Reivindica a rotação desta partida e, ganhando, relê a mesa
+   fresca e aplica. Quem perde a reivindicação não faz nada — o
+   vencedor escreve uma vez só. */
+function executarRotacaoFila(ref, seq, ficaSeat){
+  if (filaEspRotacionando) return;
+  filaEspRotacionando = true;
+  const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+  ref.child('filaEspera/claim').transaction(atual => {
+    if (atual && (atual.seq || 0) > seq) return; // uma partida mais nova já rodou a dela
+    if (atual && atual.seq === seq && atual.token !== token && (Date.now() - (atual.ts || 0)) < FILA_ESP_CLAIM_MS) return; // outro cliente está rodando ESTA
+    return { seq: seq, token: token, ts: Date.now() };
+  }, (erro, confirmado) => {
+    if (erro || !confirmado){ filaEspRotacionando = false; return; }
+    ref.once('value').then(snap => {
+      aplicarRotacaoFila(ref, snap.val(), seq, ficaSeat);
+      filaEspRotacionando = false;
+    }).catch(() => { filaEspRotacionando = false; });
+  });
+}
+
+/* O assento de quem entra pela fila: o retrato guardado na entrada
+   + o deviceId (é ele que o aparelho dele reconhece na promoção e
+   que o parceiro que saiu reconhece na demoção). */
+function objetoAssentoDaFila(e){
+  const o = { name: e.nome, dev: e.dev };
+  if (e.emoji) o.emoji = e.emoji;
+  else if (e.foto) o.photo = e.foto;
+  if (e.pix) o.pix = e.pix;
+  return o;
+}
+
+/* A rotação em si: valida tudo no estado FRESCO e grava a update
+   única (assentos + partida zerada + fase 'lobby' + marcador). */
+function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
+  if (!atual || !fimDePartidaPraFila(atual) || (atual.partidaSeq || 1) !== seq) return;
+  /* A contabilidade do fim lê os NOMES dos assentos que vão sair —
+     trocar antes de ela pousar apagaria a partida do ranking e da
+     aposta. Ela pousa em segundos; passado o teto, roda mesmo
+     assim (mesa abandonada não trava a fila). */
+  const contabOk = ((atual.rankingContabilizado || 0) === seq) && (!atual.apostaValor || (atual.apostaContabilizada || 0) === seq);
+  if (!contabOk && (Date.now() - filaEspFimEm) < FILA_ESP_CONTAB_MS) return;
+  const entradas = filaEsperaEntradas(atual);
+  if (!entradas.length) return;
+  const perdedores = assentosDoTimeFila(atual, atual.winner === 'A' ? 'B' : 'A');
+  const novos = {}, fora = [], consumidas = [];
+  if (entradas.length >= perdedores.length){
+    /* Fila cobre a dupla toda: os primeiros sentam, na ordem. */
+    perdedores.forEach((s, i) => { novos[s] = entradas[i]; fora.push(s); consumidas.push(entradas[i]); });
+  } else if (perdedores.length === 2){
+    /* Um só: ele senta no lugar de quem SAI; o escolhido fica. */
+    const fica = perdedores.indexOf(ficaSeat) >= 0 ? ficaSeat : perdedores[0];
+    const sai = perdedores.find(s => s !== fica);
+    novos[sai] = entradas[0]; fora.push(sai); consumidas.push(entradas[0]);
+  } else if (perdedores.length === 1){
+    novos[perdedores[0]] = entradas[0]; fora.push(perdedores[0]); consumidas.push(entradas[0]);
+  } else return;
+  const dentro = {};
+  const patch = {
+    phase: 'lobby',
+    scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0,
+    dealer: atual.mode - 1, winner: null,
+    encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null,
+    handEndAt: null, turnDeadline: null, trickDoneAt: null, 'bet/pending': null, trick: [],
+    partidaSeq: seq + 1, apostaUltimo: null, corMesa: sortearCorMesa(),
+    lastEvent: '🪑 Quem perdeu saiu e a fila entrou — mesa nova!'
+  };
+  for (const s in novos){
+    patch['seats/' + s] = objetoAssentoDaFila(novos[s]);
+    dentro[s] = novos[s].dev;
+  }
+  patch.rotacaoFila = { em: Date.now(), dentro: dentro, fora: fora };
+  patch['filaEspera/escolha'] = null;
+  consumidas.forEach(e => { patch['filaEspera/entradas/' + e.dev] = null; });
+  ref.update(patch);
+  /* Daqui pra frente é o fluxo de sempre: mesa cheia na 'lobby' →
+     o início automático começa a partida nova; faltando gente, a
+     sala de espera (e o anúncio de mesas abertas) cuida do resto. */
+}
+
+/* Os dois vigias: o do jogador sentado (tick de 200ms) e o do
+   público (relógio do espectador) — os dois alimentam o MESMO
+   motorista com o estado e o ref do seu ponto de vista. */
+function verificarRotacaoFila(){
+  if (st && refMesa) processarFilaEspera(st, refMesa);
+  if (st && st.phase === 'gameEnd' && typeof atualizarFimFila === 'function') atualizarFimFila(); // a revanche acompanha a fila sem esperar render
+}
+function verificarRotacaoFilaEsp(){
+  if (modoEsp && stEsp && espCodigo && db) processarFilaEspera(stEsp, db.ref('mesas/' + espCodigo));
+}
+
+/* ------------------------- trocar de papel ------------------------- */
+
+/* PROMOÇÃO: a rotação me sentou (meu deviceId está no "dentro" do
+   marcador) — desmonto o público SEM passar pelo lobby e assumo o
+   assento como jogador, pelo assinarMesa de sempre (a voz entra
+   pelo supervisor da v44 a partir daí). */
+function verificarPromocaoFila(){
+  if (!modoEsp || !stEsp) return false;
+  const rf = stEsp.rotacaoFila;
+  if (!rf || !rf.dentro || rf.em === filaEspPromovidoEm) return false;
+  let meu = null;
+  for (const s in rf.dentro){ if (rf.dentro[s] === meuDeviceId) meu = parseInt(s, 10); }
+  if (meu === null || isNaN(meu)) return false;
+  filaEspPromovidoEm = rf.em;
+  promoverDaFila(espCodigo, meu);
+  return true;
+}
+function promoverDaFila(codigo, assento){
+  if (refEsp){ refEsp.off(); refEsp = null; }
+  if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
+  pararBatidaFilaEspera();
+  stEsp = null; espCodigo = null; modoEsp = false; espOrigem = 'campeonato';
+  meuCodigo = codigo; meuAssento = assento;
+  salvarSessao();
+  refMesa = db.ref('mesas/' + codigo);
+  assinarMesa();
+}
+
+/* DEMOÇÃO: eu estava sentado, a rotação trocou o MEU assento e
+   quem está nele agora não sou eu — viro público da MESMA mesa
+   (sem apagar assento de ninguém: ele já é do próximo). Chamado
+   no topo do handler da assinarMesa; devolve true quando demoveu
+   (o snapshot que trouxe a notícia não segue o fluxo de jogador). */
+function verificarDemocaoFila(){
+  if (!st || meuAssento === null || meuAssento === undefined) return false;
+  const rf = st.rotacaoFila;
+  if (!rf || !rf.em || rf.em === filaEspDemovidoEm) return false;
+  if (!Array.isArray(rf.fora) || rf.fora.indexOf(meuAssento) < 0) return false;
+  const ocupante = st.seats && st.seats[meuAssento];
+  if (!ocupante) return false; // assento apagado é outro fluxo (saída de sempre), não rotação
+  const ehMeu = ocupante.dev ? (ocupante.dev === meuDeviceId) : (ocupante.name === meuNome);
+  if (ehMeu) return false;
+  filaEspDemovidoEm = rf.em;
+  demoverParaEspectador(meuCodigo);
+  return true;
+}
+function demoverParaEspectador(codigo){
+  if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo();
+  if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas();
+  if (typeof pararEscutaVoz === 'function') pararEscutaVoz();
+  if (typeof avancarGeracaoVoz === 'function') avancarGeracaoVoz();
+  if (refMesa) refMesa.off();
+  refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
+  history.replaceState(null, '', location.pathname);
+  assistirConfrontoCamp(codigo, 'lobby');
+}
 
 /* Quem deve agir agora — versão pura do espectador (espelho de
    assentosDaVez, mas sobre o snapshot assistido e sem meuAssento). */
@@ -9871,6 +10407,7 @@ function renderEspectador(){
    a foto de quem joga, via pintarContagem) — nenhuma escrita no
    Firebase e NENHUM texto no topo, igual ao jogo. */
 function atualizarTimerEsp(){
+  if (typeof verificarRotacaoFilaEsp === 'function') verificarRotacaoFilaEsp(); // v45: o relógio do público também toca a rotação da fila (prazos andam sem depender de snapshot)
   const base = stEsp;
   if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ pintarContagem('#telaEspectador', null, []); return; }
   if (base.maoDez && !base.maoDez.decided){ pintarContagem('#telaEspectador', null, []); return; } // v42: janela da decisão SEM relógio no público
