@@ -4601,8 +4601,72 @@ function verificarSaidaEncerrada(){
    naquele momento (1 ou o valor já aceito; na mão de 11/ferro, os 3 fixos)
    e a mão termina pelo fluxo normal de fim de mão. No 4 jogadores, quem
    corre concede a mão pela dupla inteira. */
+
+/* MÃO DE DEZ (Mineiro) — dono da mão: o time dos 10 que tem a DECISÃO
+   (só um time com 10; com os dois a 10 não há dono — a mão joga direto
+   valendo 4 e correr concede os 4, como qualquer mão travada).
+   Identifica pelo maoDez do estado; sem maoDez (estado antigo), cai
+   pro placar: mão travada valendo 4 com exatamente um time nos 10. */
+function timeMaoDezDez(base){
+  if (!base || base.variant !== 'mineira' || !base.bet || !base.bet.locked || Number(base.bet.value) !== 4) return null;
+  if (base.maoDez && base.maoDez.team) return base.maoDez.team;
+  const dezA = !!(base.scores && base.scores.A === 10), dezB = !!(base.scores && base.scores.B === 10);
+  if (dezA === dezB) return null;
+  return dezA ? 'A' : 'B';
+}
+/* Nenhuma carta caiu nesta mão: nenhuma vaza fechou e a vaza atual
+   está vazia. É a régua do "não jogou a mão de dez" da correção v39. */
+function nenhumaCartaJogada(base){
+  return !(base.trickWinners || []).length && !(base.trick || []).length;
+}
+
 function correrDaMao(){
   if (!st || st.phase !== 'playing' || (st.bet && st.bet.pending)) return;
+  /* MÃO DE DEZ (Mineiro) — CORREÇÃO v39 (relato do Loy, 2026-12-15:
+     a mão de dez era DELES, eles não jogaram — correram de mão fraca —
+     e o app deu 4 pra nós; o certo é 2, porque NÃO JOGARAM).
+     A placa já recusava certo (+2), mas o correr comum concedia
+     bet.value (4) em dois furos: (1) na JANELA DA DECISÃO, se o correr
+     chegasse por aqui; (2) DEPOIS da decisão "aceita" — inclusive a
+     aceitação automática do prazo (verificarMaoDez) — com o time dos
+     10 correndo ANTES de qualquer carta cair. Regra do Loy: mão de
+     dez não jogada = recusa = adversário faz 2; aceita E jogada
+     (qualquer carta caiu) = correr concede os 4, normal. */
+  const timeDez = timeMaoDezDez(st);
+  if (timeDez && meuAssento !== null && meuAssento !== undefined){
+    const meuTimeDez = timeDoAssento(meuAssento);
+    if (st.maoDez && !st.maoDez.decided){
+      // Janela da decisão: correr do time dos 10 = RECUSAR pela placa
+      // (decidirMaoDez reivindica e conclui com +2, gravando 'recusou').
+      // O OUTRO time não concede nada: a mão ainda nem é dele.
+      if (meuTimeDez === timeDez) decidirMaoDez(false);
+      return;
+    }
+    if (meuTimeDez === timeDez && st.turn === meuAssento && nenhumaCartaJogada(st)){
+      // "Aceita" (pela placa ou sozinha pelo prazo) mas nenhuma carta
+      // caiu: correr agora ainda é NÃO JOGAR a mão de dez → conclui
+      // pela MESMA recusa da placa (adversário +2, mesmo texto/fluxo).
+      if (st.maoDez){ concluirDecisaoMaoDez(st, false); return; }
+      // Sem maoDez no estado (só o placar diz quem tem 10): a mesma
+      // conclusão da recusa, escrita aqui com o time derivado.
+      const outroTimeDez = timeDez === 'A' ? 'B' : 'A';
+      const scoresDez = { A: st.scores.A, B: st.scores.B };
+      scoresDez[outroTimeDez] += 2;
+      const fimDeJogoDez = scoresDez.A >= 12 || scoresDez.B >= 12;
+      const fimDez = fimDeJogoDez ? dadosFimDeJogo(scoresDez) : null;
+      escrever({
+        scores: scoresDez, 'turnDeadline': null, 'trickDoneAt': null,
+        phase: fimDeJogoDez ? 'gameEnd' : 'handEnd',
+        handEndAt: (fimDez && fimDez.matchOver) ? null : Date.now(),
+        winner: fimDez ? fimDez.winner : null,
+        match: fimDez ? fimDez.match : (st.match || { A: 0, B: 0 }),
+        matchOver: fimDez ? fimDez.matchOver : !!st.matchOver,
+        handResult: nomeTime(st, timeDez) + ' não quis jogar a mão de dez — ' + nomeTime(st, outroTimeDez) + ' fez 2 pontos.',
+        lastEvent: '✋ ' + nomeTime(st, timeDez) + ' recusou a mão de dez. ' + nomeTime(st, outroTimeDez) + ' fez 2.'
+      });
+      return;
+    }
+  }
   if (st.turn !== meuAssento) return;
   if ((st.trick || []).length >= st.mode) return; // vaza completa: a resolução já está a caminho
   const meuTime = timeDoAssento(meuAssento);
