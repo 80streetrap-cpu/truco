@@ -1940,6 +1940,18 @@
     box-shadow: 0 0 0 2px rgba(0,0,0,.45);
   }
   #btnVoz.aoVivo .vozPonto, #btnVozEspera.aoVivo .vozPonto { display: block; }
+  /* Estados do pontinho (v44 — a voz NÃO falha mais em silêncio):
+     LIGANDO = âmbar pulsando (tentativa em voo ou o supervisor
+     tentando de novo); FALHOU = cinza com anel vermelho (as
+     tentativas do episódio acabaram — tocar no alto-falante tenta
+     de novo). Quem pinta é o estadoVozVisivel/atualizarBotaoVoz. */
+  #btnVoz.vozConectando .vozPonto, #btnVozEspera.vozConectando .vozPonto {
+    display: block; background: #ffb340; animation: vozPontoPulso 1.1s ease-in-out infinite;
+  }
+  #btnVoz.vozFalhou .vozPonto, #btnVozEspera.vozFalhou .vozPonto {
+    display: block; background: #9a9aa0; box-shadow: 0 0 0 2px rgba(255,59,48,.85);
+  }
+  @keyframes vozPontoPulso { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
   #btnVoz.cortado, #btnVozEspera.cortado { opacity: .55; }
   /* Alto-falante da SALA DE ESPERA (pedido do Loy, 23:13): gêmeo do
      🔊 do jogo — mesmo corte, mesma preferência salva, mesmo
@@ -3827,8 +3839,8 @@ function assinarMesa(){
       if (valSaida && valSaida.phase === 'lobby') registrarSaidaLocal('');
       else return;
     }
-    st = valSaida; verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
-    if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // geração da sessão de voz: mesa/partida nova aposenta tentativas de entrada velhas
+    st = valSaida; if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
+    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico();
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
     ultimaAssinaturaJogo = assinatura;
@@ -7350,6 +7362,9 @@ let vozSeloTimer = null;
    vozMicNegado: a entrada automática pediu o microfone e o navegador
    negou/bloqueou — a automática não insiste (nada de prompt a cada
    mudança de estado); só o toque no alto-falante tenta outra vez.
+   (v44: a marca agora só entra em negação DURA ou com as falhas do
+   episódio esgotadas — falha transitória de virada de perna/partida
+   NÃO marca mais; ver registrarFalhaMicAutomatica e o SUPERVISOR.)
    vozAutoTentando: uma tentativa de entrada está em andamento
    (getUserMedia pendente) — trava contra tentativas duplicadas. */
 let vozCortada = false;
@@ -7527,14 +7542,39 @@ function pararTrilhasVoz(){
    coluna lateral) e o da SALA DE ESPERA (#btnVozEspera, no cartão de
    assentos) — esta função pinta os dois. O ✖ (btnVozCancela) não
    aparece nunca: quem corta/religa é o próprio alto-falante. */
+/* Estado VISÍVEL da conversa (v44): a falha da voz era SILENCIOSA
+   (relato do Loy: "não aparece nada") — agora o pontinho do
+   alto-falante mostra em que pé a voz está, sem texto novo na tela:
+   'ar' = pontinho vermelho de sempre (ao vivo ou pedacinhos);
+   'conectando' = âmbar pulsando; 'falhou' = cinza com anel
+   vermelho (tentativas do episódio esgotadas — tocar no
+   alto-falante tenta de novo); 'cortado'/'off' = sem pontinho. */
+function estadoVozVisivel(){
+  if (vozCortada) return 'cortado';
+  const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
+  if (aoVivo || vozConversa) return 'ar';
+  let sup = 'ocioso';
+  try { sup = vozSupEstado; } catch(e) {} // o supervisor mora mais abaixo neste módulo
+  if (sup === 'falhou' || vozMicNegado) return 'falhou';
+  if (vozAutoTentando || sup === 'tentando') return 'conectando';
+  return 'off';
+}
+
 function atualizarBotaoVoz(){
   const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
   const ativo = aoVivo || vozConversa;
+  const estado = estadoVozVisivel();
   [['btnVoz', 'btnVozTxt'], ['btnVozEspera', 'btnVozEsperaTxt']].forEach(par => {
     const b = $(par[0]); if (!b) return;
     b.classList.toggle('aoVivo', ativo && !vozCortada);
     b.classList.toggle('cortado', vozCortada);
-    b.title = vozCortada ? 'Som cortado — toque pra religar a conversa' : 'Conversa ligada — toque pra cortar o som e seu microfone';
+    b.classList.toggle('vozConectando', estado === 'conectando');
+    b.classList.toggle('vozFalhou', estado === 'falhou');
+    b.title = vozCortada ? 'Som cortado — toque pra religar a conversa'
+      : estado === 'conectando' ? 'Ligando a conversa…'
+      : estado === 'falhou' ? 'A conversa não ligou — toque pra tentar de novo'
+      : ativo ? (vozConversa && !aoVivo ? 'Conversa ligada (modo reserva) — toque pra cortar o som e seu microfone' : 'Conversa ligada — toque pra cortar o som e seu microfone')
+      : 'Conversa desligada — toque pra ligar';
     const ze = b.querySelector('.ze'); if (ze) ze.textContent = vozCortada ? '🔇' : '🔊';
     const txt = $(par[1]); if (txt) txt.textContent = vozCortada ? 'Cortado' : 'Som';
   });
@@ -7622,8 +7662,9 @@ function verificarVozAutomatica(){
 /* Tenta ligar a conversa. manual=true quando veio do toque no
    alto-falante (religar): aí o pedido de microfone PODE aparecer e
    uma negação mostra o aviso de sempre. Na automática (manual=false)
-   a negação é silenciosa: marca vozMicNegado e a voz fica desligada
-   até o toque no alto-falante tentar de novo. */
+   a negação é silenciosa: falha transitória NÃO trava mais a
+   automática (o supervisor tenta de novo, com limite por episódio);
+   só a negação dura marca vozMicNegado — ver o SUPERVISOR DA VOZ. */
 function iniciarVozAutomatica(manual){
   if (vozAutoTentando) return;
   if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
@@ -7638,6 +7679,130 @@ function iniciarVozAutomatica(manual){
   iniciarPedacinhosDireto(!manual);
 }
 
+/* ===== SUPERVISOR DA VOZ (v44 — a religação depois do fim de jogo) =====
+   Relato do Loy (2026-12-15, na v42): "quando inicia uma nova perna
+   sempre vem sem áudio", "no fim da partida acontece mesma coisa",
+   "não aparece nada" e o atalho dele era apertar ATUALIZAR (recarregar
+   a página) pra voz voltar. A auditoria achou três defeitos:
+
+   1) TRAVA DA NEGAÇÃO: a entrada automática era TENTATIVA ÚNICA — se
+      o getUserMedia rejeitava UMA vez no meio da virada (o aparelho
+      ainda soltando o microfone que o teardown tinha acabado de
+      parar: erro transitório, tipo NotReadableError), o caminho
+      silencioso marcava vozMicNegado e o gatilho automático NUNCA
+      mais tentava naquela mesa. Os únicos destravadores eram o toque
+      no alto-falante e o gancho do primeiro toque — armado só ao
+      ENTRAR na mesa (assinarMesa), nunca nas viradas de perna/partida.
+      Silencioso por desenho = "não aparece nada".
+   2) CORRIDA DA GERAÇÃO NA REVANCHE: corrigida no assinarMesa (a
+      observação da sessão anda antes do gatilho desde a v44).
+   3) SALA VAZIA SEM RESERVA: quem entrava na sala ao vivo mas não
+      achava NENHUM par (a entrada dos outros falhou do lado deles)
+      ficava "ao vivo" sozinho pra sempre — avaliarReservaLive só age
+      quando EXISTE par e todos falharam; sala vazia era "esperando".
+
+   O supervisor é um vigia de 4s que garante o comportamento que o
+   caminho do recarregar tinha: enquanto eu estiver SENTADO numa fase
+   em que a conversa devia estar no ar (qualquer uma menos o fim de
+   jogo), com outro humano sentado, sem corte do alto-falante e com a
+   voz APAGADA, ele tenta ligar de novo — com LIMITE por episódio
+   (perna/partida: VOZ_SUP_MAX_TENTATIVAS) e o pontinho do botão
+   mostrando 'conectando'/'falhou' (ver estadoVozVisivel). Esgotadas
+   as tentativas, ele para: o toque no alto-falante vira a nova
+   tentativa (alternarCorteVoz trata voz apagada como religar).
+   Negação DURA (NotAllowedError com o microfone NUNCA tendo aberto
+   nesta página) continua travando na hora — insistir só repetiria o
+   pedido de permissão; quem já funcionou uma vez e falhou depois é
+   transitório e ganha as tentativas do episódio. */
+const VOZ_SUP_TICK_MS = 4000;          // ritmo do vigia
+const VOZ_SUP_MAX_TENTATIVAS = 3;      // tentativas automáticas por episódio (perna/partida)
+const VOZ_SUP_SALA_VAZIA_MS = 25000;   // ao vivo sozinho na sala por mais que isso (com humano sentado) → pedacinhos
+let vozMicJaFuncionou = false;         // o microfone JÁ abriu nesta página (separa negação dura de falha transitória)
+let vozFalhasSeguidas = 0;             // falhas seguidas de getUserMedia na entrada automática
+let vozSupChave = null;                // episódio atual: mesa|partidaSeq|jogos da série
+let vozSupTentativas = 0;              // tentativas automáticas do supervisor NESTE episódio
+let vozSupEstado = 'ocioso';           // ocioso | tentando | falhou (pinta o pontinho do botão)
+let vozSupSalaVaziaDesde = 0;          // desde quando estou ao vivo SEM nenhum par na sala
+
+/* O microfone ABRIU (qualquer caminho de entrada): zera as falhas e
+   destrava a negação antiga — se abriu agora, ela era transitória. */
+function registrarMicFuncionou(){
+  vozMicJaFuncionou = true;
+  vozFalhasSeguidas = 0;
+  vozMicNegado = false;
+}
+
+/* Falha do getUserMedia numa entrada AUTOMÁTICA (silenciosa):
+   negação dura trava na hora; falha transitória só trava quando as
+   falhas seguidas esgotam o limite do episódio — antes disso o
+   supervisor tenta de novo no ritmo dele. */
+function registrarFalhaMicAutomatica(e){
+  vozFalhasSeguidas++;
+  const negacaoDura = !!(e && e.name === 'NotAllowedError' && !vozMicJaFuncionou);
+  if (negacaoDura || vozFalhasSeguidas >= VOZ_SUP_MAX_TENTATIVAS) vozMicNegado = true;
+  atualizarBotaoVoz();
+}
+
+function chaveEpisodioVoz(){
+  if (!st) return '';
+  const jogos = st.match ? ((st.match.A || 0) + (st.match.B || 0)) : 0;
+  return (meuCodigo || '') + '|' + (st.partidaSeq || 1) + '|' + jogos;
+}
+
+function supervisionarVoz(){
+  // Sem mesa, sem assento (espectador) ou sem estado: nada a vigiar.
+  if (!refMesa || meuAssento === null || meuAssento === undefined || !st){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
+  // Fim de jogo: a voz desliga DE PROPÓSITO (teardown) — religar é
+  // trabalho do PRÓXIMO episódio, quando a fase andar.
+  if (st.phase === 'gameEnd'){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
+  if (vozCortada){ vozSupEstado = 'ocioso'; return; } // o corte do jogador manda: a automática não religa por cima
+  const chave = chaveEpisodioVoz();
+  if (chave !== vozSupChave){
+    // Episódio novo (perna nova, partida nova, mesa nova): as chances
+    // recomeçam — inclusive a trava de uma falha TRANSITÓRIA do
+    // episódio anterior não condena este (era o caso do Loy).
+    vozSupChave = chave;
+    vozSupTentativas = 0;
+    if (vozMicNegado && vozMicJaFuncionou) vozMicNegado = false;
+    if (vozSupEstado === 'falhou') vozSupEstado = 'ocioso';
+  }
+  const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
+  if (aoVivo){
+    vozSupTentativas = 0;
+    if (vozSupEstado !== 'ocioso') vozSupEstado = 'ocioso';
+    // SALA VAZIA: estou na sala mas nenhum par APARECE (a entrada dos
+    // outros falhou do lado deles). Esperar pra sempre não resolve:
+    // passado o prazo, cai pros pedacinhos — a mesa nunca fica muda.
+    const sala = (typeof liveUltimaSala !== 'undefined') ? liveUltimaSala : null;
+    const presentes = sala ? Object.keys(sala).filter(d => d !== meuDeviceId) : [];
+    if (presentes.length === 0 && typeof temOutroHumanoSentadoLive === 'function' && temOutroHumanoSentadoLive()){
+      if (!vozSupSalaVaziaDesde) vozSupSalaVaziaDesde = Date.now();
+      else if (Date.now() - vozSupSalaVaziaDesde >= VOZ_SUP_SALA_VAZIA_MS){
+        vozSupSalaVaziaDesde = 0;
+        if (typeof cairParaPedacinhosLive === 'function') cairParaPedacinhosLive();
+      }
+    } else vozSupSalaVaziaDesde = 0;
+    atualizarBotaoVoz();
+    return;
+  }
+  vozSupSalaVaziaDesde = 0;
+  if (vozConversa){ vozSupTentativas = 0; if (vozSupEstado !== 'ocioso') vozSupEstado = 'ocioso'; atualizarBotaoVoz(); return; }
+  // Daqui pra baixo a voz está APAGADA numa fase em que devia estar no ar:
+  if (typeof temOutroHumanoSentadoLive !== 'function' || !temOutroHumanoSentadoLive()){
+    if (vozSupEstado === 'tentando') vozSupEstado = 'ocioso'; // mesa de robô ou vazia: a voz não liga (regra de sempre)
+    atualizarBotaoVoz();
+    return;
+  }
+  if (vozAutoTentando){ vozSupEstado = 'tentando'; atualizarBotaoVoz(); return; } // uma tentativa já está em voo: só acompanha
+  if (vozMicNegado){ vozSupEstado = 'falhou'; atualizarBotaoVoz(); return; } // negação dura (ou falhas esgotadas): a automática para — o toque no alto-falante tenta de novo
+  if (vozSupTentativas >= VOZ_SUP_MAX_TENTATIVAS){ if (vozSupEstado !== 'falhou'){ vozSupEstado = 'falhou'; atualizarBotaoVoz(); } return; }
+  vozSupTentativas++;
+  vozSupEstado = 'tentando';
+  atualizarBotaoVoz();
+  iniciarVozAutomatica(false);
+}
+setInterval(supervisionarVoz, VOZ_SUP_TICK_MS);
+
 /* Toque no ALTO-FALANTE: corta ou religa a conversa.
    Cortar: som + microfone pausam na hora (aplicarCorteVoz) e a
    escolha fica lembrada no aparelho. Religar: desfaz o corte e, se
@@ -7650,9 +7815,18 @@ function iniciarVozAutomatica(manual){
    reconectar com ninguém. */
 function alternarCorteVoz(){
   const ativa = ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) || vozConversa;
-  if (!vozCortada && !ativa && vozMicNegado){
+  if (!vozCortada && !ativa){
+    /* Voz APAGADA sem corte nenhum (negação antiga, episódio
+       esgotado ou nunca ligou): tocar é TENTAR DE NOVO, não cortar —
+       senão o jogador nunca conseguiria religar pelo botão (v44:
+       vale pra qualquer voz apagada, não só pra negação marcada). O
+       episódio do supervisor recomeça junto. */
     vozMicNegado = false;
+    vozFalhasSeguidas = 0;
+    vozSupTentativas = 0;
+    vozSupEstado = 'tentando';
     iniciarVozAutomatica(true);
+    atualizarBotaoVoz();
     return;
   }
   vozCortada = !vozCortada;
@@ -7705,6 +7879,7 @@ function cancelarGravacaoVoz(){
   if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
   vozConversa = false;
   vozAutoTentando = false; // teardown no meio de uma tentativa: a trava da automática não fica presa
+  vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; // v44: o supervisor não herda 'tentando'/'falhou' de antes do teardown (as tentativas são do episódio, que a chave nova zera)
   if (vozCicloTimerId){ clearTimeout(vozCicloTimerId); vozCicloTimerId = null; }
   vozChunks = [];
   const rec = vozRec; vozRec = null;
@@ -7730,10 +7905,11 @@ async function iniciarPedacinhosDireto(silencioso){
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){
     vozAutoTentando = false;
-    if (silencioso){ vozMicNegado = true; atualizarBotaoVoz(); }
+    if (silencioso){ registrarFalhaMicAutomatica(e); } // v44: transitório não trava mais a automática (ver SUPERVISOR DA VOZ)
     else alert('Permita o microfone pra falar 🎤');
     return;
   }
+  registrarMicFuncionou(); // v44: o microfone abriu — negação antiga era transitória
   vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a sessão pode ter virado
      (teardown, troca de mesa/partida), a partida pode ter acabado
@@ -7939,7 +8115,8 @@ function temOutroHumanoSentadoLive(){
    sala — os pares nascem da reconciliação com quem estiver nela.
    Quem chama é o GATILHO AUTOMÁTICO (verificarVozAutomatica):
    silencioso=true = entrada automática, microfone negado NÃO mostra
-   aviso — marca vozMicNegado e só o alto-falante tenta de novo. */
+   aviso — a falha passa pelo registrarFalhaMicAutomatica (v44):
+   transitória não trava; dura marca vozMicNegado. */
 async function entrarVozLive(silencioso){
   if (!refMesa || meuAssento === null || meuAssento === undefined){ vozAutoTentando = false; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ vozAutoTentando = false; return; }
@@ -7949,10 +8126,11 @@ async function entrarVozLive(silencioso){
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch(e){
     vozAutoTentando = false;
-    if (silencioso){ vozMicNegado = true; atualizarBotaoVoz(); }
+    if (silencioso){ registrarFalhaMicAutomatica(e); } // v44: transitório não trava mais a automática (ver SUPERVISOR DA VOZ)
     else alert('Permita o microfone pra falar 🎤');
     return;
   }
+  registrarMicFuncionou(); // v44: o microfone abriu — negação antiga era transitória
   vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a sessão pode ter virado
      (teardown da tela de fim, troca de mesa/partida), a partida
