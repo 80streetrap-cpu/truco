@@ -3852,6 +3852,7 @@ function assinaturaDoJogo(v){
   const c = Object.assign({}, v);
   delete c.voz; delete c.vozLive; delete c.rtc; delete c.transicaoClaim; delete c.resolucaoClaim;
   delete c.filaEspera; // v45: o batimento da fila de espera (ts de 20s) não é mudança de jogo — não re-renderiza a mesa
+  delete c.registroMaoDez; // v47: a caixa-preta da mão de dez é diagnóstico puro — escrita dela não é mudança de jogo, não re-renderiza a mesa
   try { return JSON.stringify(c); } catch(e){ return ''; }
 }
 
@@ -4539,6 +4540,17 @@ function resolverVazaLocal(trickId){
     const campeao = resultadoMao(vazas); // 'A' | 'B' | null (ninguém)
     const scores = { A: st.scores.A, B: st.scores.B };
     if (campeao) scores[campeao] += st.bet.value;
+    /* CAIXA-PRETA (v47): mão de dez ACEITA e jogada até decidir — o
+       time dos 10 ganhou ('aceitou-ganhou') ou perdeu ('aceitou-
+       perdeu') os 4. Mão empatada não pontua e não gera registro.
+       Os dois com 10 não têm decisão (maoDez null): fora do registro. */
+    const tdVaza = campeao ? timeMaoDezDez(st) : null;
+    if (tdVaza && st.maoDez && st.maoDez.decided === 'aceitou'){
+      registrarMaoDez(campeao === tdVaza ? 'aceitou-ganhou' : 'aceitou-perdeu', st, {
+        timeDez: tdVaza, quemCorreu: null, pontos: st.bet.value,
+        scoresDepois: { A: scores.A, B: scores.B }
+      });
+    }
     const fimDeJogo = scores.A >= 12 || scores.B >= 12;
     const fim = fimDeJogo ? dadosFimDeJogo(scores) : null;
     escrever({
@@ -4867,19 +4879,20 @@ function correrDaMao(){
       // Janela da decisão: correr do time dos 10 = RECUSAR pela placa
       // (decidirMaoDez reivindica e conclui com +2, gravando 'recusou').
       // O OUTRO time não concede nada: a mão ainda nem é dele.
-      if (meuTimeDez === timeDez) decidirMaoDez(false);
+      if (meuTimeDez === timeDez) decidirMaoDez(false, 'correr'); // v47: origem 'correr' — a caixa-preta separa o correr-sem-carta da recusa da placa
       return;
     }
     if (meuTimeDez === timeDez && st.turn === meuAssento && nenhumaCartaJogada(st)){
       // "Aceitou" na placa mas nenhuma carta
       // caiu: correr agora ainda é NÃO JOGAR a mão de dez → conclui
       // pela MESMA recusa da placa (adversário +2, mesmo texto/fluxo).
-      if (st.maoDez){ concluirDecisaoMaoDez(st, false); return; }
+      if (st.maoDez){ concluirDecisaoMaoDez(st, false, 'correr'); return; }
       // Sem maoDez no estado (só o placar diz quem tem 10): a mesma
       // conclusão da recusa, escrita aqui com o time derivado.
       const outroTimeDez = timeDez === 'A' ? 'B' : 'A';
       const scoresDez = { A: st.scores.A, B: st.scores.B };
       scoresDez[outroTimeDez] += 2;
+      registrarMaoDez('correr-sem-carta', st, { timeDez: timeDez, quemCorreu: meuAssento, pontos: 2, scoresDepois: { A: scoresDez.A, B: scoresDez.B } }); // caixa-preta (v47)
       const fimDeJogoDez = scoresDez.A >= 12 || scoresDez.B >= 12;
       const fimDez = fimDeJogoDez ? dadosFimDeJogo(scoresDez) : null;
       escrever({
@@ -4901,6 +4914,21 @@ function correrDaMao(){
   const outroTime = meuTime === 'A' ? 'B' : 'A';
   const scores = { A: st.scores.A, B: st.scores.B };
   scores[outroTime] += st.bet.value;
+  /* CAIXA-PRETA (v47): correr dentro de uma mão de dez (mineira,
+     travada, valendo 4, com algum time nos 10) cai AQUI só quando a
+     régua do +2 não se aplica: o time dos 10 correndo com carta já na
+     mesa ('correr-com-carta'), o OUTRO time correndo da mão aceita
+     ('correr-outro-time') ou os dois com 10 (sem decisão: correr é
+     'correr-com-carta' de quem correu, valendo 4 como qualquer mão
+     travada). Fora da mão de dez, nenhum registro. */
+  if (st.variant === 'mineira' && st.bet && st.bet.locked && Number(st.bet.value) === 4 && (st.scores.A === 10 || st.scores.B === 10)){
+    const tdCorrida = timeMaoDezDez(st);
+    if (tdCorrida && meuTime !== tdCorrida){
+      registrarMaoDez('correr-outro-time', st, { timeDez: tdCorrida, quemCorreu: meuAssento, pontos: st.bet.value, scoresDepois: { A: scores.A, B: scores.B } });
+    } else {
+      registrarMaoDez('correr-com-carta', st, { timeDez: tdCorrida || meuTime, quemCorreu: meuAssento, pontos: st.bet.value, scoresDepois: { A: scores.A, B: scores.B } });
+    }
+  }
   const fimDeJogo = scores.A >= 12 || scores.B >= 12;
   const fim = fimDeJogo ? dadosFimDeJogo(scores) : null;
   escrever({
@@ -5034,6 +5062,65 @@ function responderAposta(acao, porTimeout){
   aplicarResposta(st, meuAssento, acao, porTimeout);
 }
 
+/* ==================== CAIXA-PRETA DA MÃO DE DEZ (v47) ====================
+   Loy relatou TRÊS vezes (2026-12-15) um correr da mão de dez cobrado
+   4 em vez de 2. A v39 fechou os dois furos conhecidos e a auditoria
+   da v47 releu TODOS os caminhos que pontuam numa mão de dez sem achar
+   contradição com a regra dele — mas de fora não dá pra saber se os
+   relatos seguintes foram (a) um aparelho da mesa rodando código
+   antigo (quem executa o correr é o cliente de quem corre), (b) carta
+   já na mesa (aí os 4 são certos) ou (c) um furo que escapou. Pra
+   ACABAR com o chute: toda conclusão ou fuga de mão de dez deixa UM
+   registro diagnóstico em /mesas/{codigo}/registroMaoDez (só os
+   ÚLTIMOS 5 ficam), gravado pelo cliente que EXECUTOU a pontuação,
+   com a versão DESSE cliente (VERSAO_APP), o caminho (tipo), quantas
+   cartas já tinham caído e os placares antes/depois. Escrita é
+   fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
+   quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
+   assinatura do jogo (ver assinaturaDoJogo). */
+const VERSAO_APP = 'v47';
+
+/* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
+   cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
+   do Loy — por isso ele vai carimbado em todo registro. */
+function cartasJogadasNaMao(base){
+  if (!base) return 0;
+  return (base.trickWinners || []).length * (base.mode || 0) + (base.trick || []).length;
+}
+
+function registrarMaoDez(tipo, base, dados){
+  try {
+    if (!refMesa || !base || !base.scores) return;
+    dados = dados || {};
+    const rec = {
+      ts: Date.now(),
+      tipo: tipo, // 'recusa-placa' | 'correr-sem-carta' | 'correr-com-carta' | 'aceitou-perdeu' | 'aceitou-ganhou' | 'correr-outro-time'
+      timeDez: dados.timeDez || null,
+      quemCorreu: (dados.quemCorreu === undefined || dados.quemCorreu === null) ? null : dados.quemCorreu,
+      cartasJogadas: cartasJogadasNaMao(base),
+      pontos: dados.pontos || 0,
+      scoresAntes: { A: base.scores.A, B: base.scores.B },
+      scoresDepois: dados.scoresDepois || null,
+      versao: VERSAO_APP // a versão de quem EXECUTOU a pontuação — é ela que denuncia aparelho desatualizado na mesa
+    };
+    const refReg = refMesa.child('registroMaoDez');
+    const gravou = refReg.push().set(rec);
+    const podar = () => {
+      refReg.once('value').then(snap => {
+        const v = snap.val() || {};
+        // mantém só os 5 mais recentes (por ts; a chave desempata)
+        const chaves = Object.keys(v).sort((a, b) => ((v[a].ts || 0) - (v[b].ts || 0)) || (a < b ? -1 : 1));
+        for (let i = 0; i < chaves.length - 5; i++){
+          const rem = refReg.child(chaves[i]).remove();
+          if (rem && typeof rem.catch === 'function') rem.catch(() => {});
+        }
+      }).catch(() => {});
+    };
+    if (gravou && typeof gravou.then === 'function') gravou.then(podar).catch(() => {});
+    else podar();
+  } catch(e) { /* caixa-preta é diagnóstico: a falha dela NUNCA quebra o jogo */ }
+}
+
 /* ============================ MÃO DE DEZ (MINEIRO) ============================
    A decisão do time dos 10 é COMPARTILHADA: o PRIMEIRO do time que
    toca decide pelos dois (no 1x1, ele mesmo). Pra dois aparelhos do
@@ -5045,18 +5132,18 @@ function responderAposta(acao, porTimeout){
    do Loy, 2026-12-15: "tira a contagem de tempo pra decidir se vai
    ou não na mão de 10"): a decisão NÃO tem contagem nenhuma — o
    time dos 10 decide no tempo dele e nenhum vigia aceita por ele. */
-function decidirMaoDez(aceitar){
+function decidirMaoDez(aceitar, origem){
   if (!st || !st.maoDez || st.maoDez.decided) return;
   if (meuAssento === null || meuAssento === undefined) return;
   if (timeDoAssento(meuAssento) !== st.maoDez.team) return; // só quem é do time dos 10 decide
-  aplicarDecisaoMaoDez(st, aceitar);
+  aplicarDecisaoMaoDez(st, aceitar, origem);
 }
-function aplicarDecisaoMaoDez(base, aceitar){
+function aplicarDecisaoMaoDez(base, aceitar, origem){
   if (!base || !base.maoDez || base.maoDez.decided) return false;
   const valor = aceitar ? 'aceitou' : 'recusou';
   if (!refMesa){ // sem nuvem (não acontece em jogo real): decide local
     st = Object.assign({}, base, { maoDez: Object.assign({}, base.maoDez, { decided: valor }) });
-    concluirDecisaoMaoDez(st, aceitar);
+    concluirDecisaoMaoDez(st, aceitar, origem);
     return true;
   }
   refMesa.child('maoDez/decided').transaction(atual => {
@@ -5068,12 +5155,12 @@ function aplicarDecisaoMaoDez(base, aceitar){
       const atual = snap.val();
       if (!atual || !atual.maoDez || atual.maoDez.decided !== valor) return;
       st = atual;
-      concluirDecisaoMaoDez(atual, aceitar);
+      concluirDecisaoMaoDez(atual, aceitar, origem);
     }).catch(() => {});
   });
   return true;
 }
-function concluirDecisaoMaoDez(base, aceitar){
+function concluirDecisaoMaoDez(base, aceitar, origem){
   const timeDez = base.maoDez.team;
   if (aceitar){
     // Mão confirmada: vale 4, travada (sem truco) — só renova o relógio
@@ -5089,6 +5176,17 @@ function concluirDecisaoMaoDez(base, aceitar){
   const outroTime = timeDez === 'A' ? 'B' : 'A';
   const scores = { A: base.scores.A, B: base.scores.B };
   scores[outroTime] += 2;
+  /* CAIXA-PRETA (v47): a recusa sai daqui venha ela da PLACA (origem
+     'placa'/indefinida — botões, bot do time, ou o vigia concluindo
+     uma recusa gravada) ou do CORRER sem carta (origem 'correr' —
+     correrDaMao na janela ou já aceita sem carta caída: aí quem
+     correu é quem está executando, meuAssento). */
+  registrarMaoDez(origem === 'correr' ? 'correr-sem-carta' : 'recusa-placa', base, {
+    timeDez: timeDez,
+    quemCorreu: origem === 'correr' ? meuAssento : null,
+    pontos: 2,
+    scoresDepois: { A: scores.A, B: scores.B }
+  });
   const fimDeJogo = scores.A >= 12 || scores.B >= 12;
   const fim = fimDeJogo ? dadosFimDeJogo(scores) : null;
   escrever({
