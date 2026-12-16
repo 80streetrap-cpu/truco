@@ -495,27 +495,60 @@
      de 2px com um filete interno na sombra — sem
      preenchimento escuro nenhum. A borda entra na conta da
      altura: o respiro vertical cai de 5px pra 3px e o total
-     SEGUE 36px: 2 (borda) + 3 + (4+18+4) + 3 + 2 (borda). */
+     SEGUE 36px: 2 (borda) + 3 + (4+18+4) + 3 + 2 (borda).
+     v55 — DO TAMANHO DOS OUTROS + A MOLDURINHA (ligação,
+     2026-12-16): "deixa o botão do tamanho dos outros e com
+     essa moldura dourada". A transparência da v54 mostrou o
+     painel preto do #blocoAoVivo (rgba(0,0,0,.45)) atrás da
+     pílula — o filme preto seguia lá. Agora o botão tem a
+     ALTURA dos botões largos do lobby (.btnImgLargo: a
+     altura deles é a largura da coluna ÷ 5,2 — 4,2 no
+     retrato) e veste a MESMA moldura deles (a arte a
+     100%×100%, como no .btnMoldura), com o miolo coberto
+     pelo FELTRO — filme preto nenhum em volta da pílula.
+     A altura exata sai do padding-top: % de padding resolve
+     contra a LARGURA do pai, e a largura do dividido é a
+     coluna − 28px (o respiro do #blocoAoVivo: 12+12 de
+     padding e 2+2 de borda) — então 19,2308% + 5,3846px
+     (= 100/5,2 % + 28/5,2 px) entrega coluna/5,2, a altura
+     EXATA dos vizinhos em qualquer tela (no retrato vale
+     23,8095% + 6,6667px, a conta do 4,2, na media query
+     dele). O miolo é o ::before com o FELTRO VERDE da
+     página (o MESMO radial-gradient do body) recortado nos
+     insets do .mesaMiolo (3,5% dos lados · 10% de cima e
+     de baixo, raio 9px): a arte aparece SÓ como moldura.
+     A pílula FLUTUA no meio, no tamanho de sempre (26px =
+     4+18+4), centrada na vertical — as metades viram
+     absolutas (top:50% + translateY(-50%)) e a geometria
+     horizontal é a de antes: left:14px (os antigos 2 de
+     borda + 12 de respiro) e largura de 100% − 28px da
+     caixa. Divisória, rótulos e os três estados, intactos. */
   .aoVivoSplit {
-    display:flex; gap:0; margin:0 auto; width:100%; max-width:100%;
-    border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c, inset 0 0 0 1px rgba(255,217,77,.35);
-    padding:3px 12px; box-sizing:border-box;
-    border:2px solid #c9a227; background:transparent;
+    position:relative; display:block; margin:0 auto; width:100%; max-width:100%;
+    height:0; padding-top:calc(19.2308% + 5.3846px);
+    border:none; border-radius:12px; overflow:hidden; box-shadow:none;
+    background:#0b3d24 url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+  }
+  .aoVivoSplit::before {
+    content:''; position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
+    border-radius:9px; pointer-events:none;
+    background:#0b3d24;
+    background: radial-gradient(ellipse at center, #177a45 0%, #0e5a32 55%, #083d21 100%);
   }
   .aoVivoSplit .aoVivoMetade {
+    position:absolute; top:50%; transform:translateY(-50%);
     box-sizing:border-box; border:none; border-radius:0; margin:0; color:#fff; cursor:pointer; font-family:inherit;
     font-size:13px; font-weight:700; letter-spacing:.2px; line-height:18px;
     padding:4px 0; white-space:nowrap;
     background: linear-gradient(180deg,#39d353,#1f9d43);
   }
-  .aoVivoSplit .aoVivoAssistir { flex:0 0 25%; border-right:2px solid #0d3319; border-radius:6px 0 0 6px; }
-  .aoVivoSplit .aoVivoFila { flex:0 0 75%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 6px 6px 0; }
+  .aoVivoSplit .aoVivoAssistir { left:14px; width:calc((100% - 28px) * .25); border-right:2px solid #0d3319; border-radius:6px 0 0 6px; }
+  .aoVivoSplit .aoVivoFila { left:calc(14px + (100% - 28px) * .25); width:calc((100% - 28px) * .75); border-left:1px solid rgba(255,226,150,.65); border-radius:0 6px 6px 0; }
   .aoVivoSplit .aoVivoMetade:active { filter:brightness(.88); }
   .aoVivoSplit .aoVivoMetade:disabled {
     cursor:default; filter:none; color:#e6e6e6;
     background: linear-gradient(180deg,#8d8d8d,#6e6e6e);
   }
-  .aoVivoSplit.aoVivoSplitOff { box-shadow: 0 3px 0 #4c4c4c, inset 0 0 0 1px rgba(255,217,77,.35); }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -685,6 +718,9 @@
        ainda numa linha só (ver #btnInstalar). */
     #btnInstalar { font-size:10px; }
     .btnImgLargo { aspect-ratio: 4.2; }
+    /* v55: o dividido acompanha a altura dos largos no retrato
+       (a conta do 4,2 no padding-top — ver a regra do .aoVivoSplit) */
+    .aoVivoSplit { padding-top: calc(23.8095% + 6.6667px); }
     #blocoAbertas .molduraRotulo { font-size:13px; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
@@ -5369,7 +5405,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v54';
+const VERSAO_APP = 'v55';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
