@@ -465,18 +465,39 @@
      ellipsis — a palavra cabe inteira. A altura NÃO muda: o
      line-height:18px segura os mesmos 36px de antes
      (9 + 18 + 9). */
+  /* v52 — DIVISÓRIA DE VERDADE + MOLDURA (print do Loy com a
+     divisória marcada em vermelho, 2026-12-16): (1) a separação
+     antiga (2px translúcidos + diferença de tom) quase não lia na
+     tela — agora a divisória é SÓLIDA e em dois tons: 2px de verde
+     bem escuro (#0d3319) fechando a metade do Assistir + 1px de
+     filete dourado claro (rgba(255,226,150,.65)) abrindo a metade
+     da Fila = 3px no costado dos 25%, legível no verde, no cinza
+     do desligado e no estado misto (as bordas moram DENTRO do
+     flex-basis — box-sizing:border-box — então o 25/75 segue
+     exato). (2) O botão ganhou a MOLDURA DOURADA dos botões
+     largos do lobby: o contêiner veste o MESMO fundo do
+     .btnMoldura (moldura-competicoes.jpg esticada a 100%×100%) e
+     as metades moram DENTRO do miolo, como o .mesaMiolo do botão
+     de mesa aberta: padding de 5px em cima/embaixo e 12px nas
+     laterais no contêiner, e as metades com os cantos de fora
+     arredondados (6px) formando UMA pílula só dentro da moldura.
+     A ALTURA NÃO MUDA: 5 + (4+18+4) + 5 = os mesmos 36px de
+     sempre — quem encolheu foi o padding vertical das metades
+     (9px → 4px), compensando o respiro da moldura. */
   .aoVivoSplit {
     display:flex; gap:0; margin:0 auto; width:100%; max-width:100%;
     border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c;
+    padding:5px 12px; box-sizing:border-box;
+    background: url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
   }
   .aoVivoSplit .aoVivoMetade {
     box-sizing:border-box; border:none; border-radius:0; margin:0; color:#fff; cursor:pointer; font-family:inherit;
     font-size:13px; font-weight:700; letter-spacing:.2px; line-height:18px;
-    padding:9px 0; white-space:nowrap;
+    padding:4px 0; white-space:nowrap;
     background: linear-gradient(180deg,#39d353,#1f9d43);
   }
-  .aoVivoSplit .aoVivoAssistir { flex:0 0 25%; border-right:2px solid rgba(0,0,0,.30); }
-  .aoVivoSplit .aoVivoFila { flex:0 0 75%; }
+  .aoVivoSplit .aoVivoAssistir { flex:0 0 25%; border-right:2px solid #0d3319; border-radius:6px 0 0 6px; }
+  .aoVivoSplit .aoVivoFila { flex:0 0 75%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 6px 6px 0; }
   .aoVivoSplit .aoVivoMetade:active { filter:brightness(.88); }
   .aoVivoSplit .aoVivoMetade:disabled {
     cursor:default; filter:none; color:#e6e6e6;
@@ -5184,7 +5205,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v51';
+const VERSAO_APP = 'v52';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
