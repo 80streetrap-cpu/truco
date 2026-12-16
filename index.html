@@ -407,6 +407,15 @@
     color:#fff; font-weight:800; font-size:17px; letter-spacing:.3px;
     text-shadow:0 2px 5px rgba(0,0,0,.65); white-space:nowrap;
   }
+  /* ENTRAR COM CÓDIGO (v59, print do Loy, 2026-12-16: "a escrita
+     entrar com código tá maior que o espaço"): o rótulo é o mais
+     comprido do lobby e, nos 17px padrão, ocupava ~93% da largura
+     do botão — colado na moldura dos dois lados (o Jogo Rápido
+     ocupa ~56%). Só ESTE rótulo desce pra 14,5px e perde o
+     letter-spacing: a linha inteira passa a ocupar ~75% do botão,
+     com margem clara dos dois lados da moldura. O botão, a
+     moldura, o fundo e os outros rótulos NÃO mudam. */
+  #btnAbrirCodigo .molduraRotulo { font-size:14.5px; letter-spacing:0; }
   /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
      mandou ele pra tela do JOGO, no canto superior direito — hoje
      é o botãozinho só de ícone embaixo da caixinha de placar, ver
@@ -628,10 +637,52 @@
   .aoVivoSplit .aoVivoMetade:disabled { cursor:default; color:rgba(255,255,255,.45); }
   /* v57: o desligado NÃO lava mais a moldura (o grayscale morreu):
      véu escuro SÓ no miolo, recortado nos insets do .mesaMiolo —
-     a moldura dourada fica por cima, inteira, em volta do véu. */
+     a moldura dourada fica por cima, inteira, em volta do véu.
+     v59 — A MOLDURA POR CIMA DE VERDADE (print do Loy, 2026-12-16:
+     "a moldura do ao vivo também tá embaixo da película" + "eu
+     quero todas molduras por cima"): os insets da v57 foram
+     medidos no OLHO e a película seguia comendo a moldura. Medido
+     o asset fundo-competicoes.jpg (956×174) pixel a pixel: o miolo
+     de espadas vai de y=14 a y=141 e de x=23 a x=915 — ou seja, a
+     faixa de baixo da moldura mora entre 81,6% e 89,7% da altura
+     (embaixo dela o asset ainda tem uma tirinha de feltro liso de
+     10,3%), e os ornamentos dos cantos avançam até 7,1% da largura
+     e 27,6% da altura. Com os insets antigos (3,5% lados · 10%
+     embaixo), a película cobria a faixa de baixo INTEIRA e boa
+     parte dos cantos. Novos insets, derivados da medida (o véu
+     fica ESTRITAMENTE dentro do miolo, com folga de ~2% em cada
+     lado): lados 9% · cima 10% · baixo 21%. A moldura — as quatro
+     faixas E os ornamentos — fica 100% descoberta, igual à do
+     Jogo Rápido, em qualquer estado. */
   .aoVivoSplit.aoVivoSplitOff::before {
-    content:''; position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
+    content:''; position:absolute; left:9%; right:9%; top:10%; bottom:21%;
     border-radius:9px; background:rgba(5,10,6,.55); pointer-events:none;
+  }
+  /* v59: no desligado, a LETRA sai do cinza-sobre-cinza: a regra
+     global `button:disabled { opacity:.45 }` somada à cor
+     rgba(255,255,255,.45) apagava o rótulo DUAS vezes (~20% de
+     branco efetivo — "essa letra encima da moldura aí?"). Aqui o
+     opacity volta a 1 e a cor é UM cinza-claro sólido escolhido
+     (#d6dad0): esmaecido em relação ao branco vivo do ligado, mas
+     legível de relance sobre o miolo velado. Só no desligado — a
+     metade Fila desligada de uma mesa SEM fila (estado ligado)
+     segue exatamente como estava. */
+  .aoVivoSplit.aoVivoSplitOff .aoVivoMetade:disabled { opacity:1; color:#d6dad0; }
+  /* v59: a DIVISÓRIA do desligado também fica DENTRO da moldura:
+     as bordas das metades atravessam o botão de cima a baixo —
+     inclusive a tirinha de feltro do asset ABAIXO da faixa de
+     baixo da moldura — e o filete dourado de 1px aparecia como
+     uma linhazinha pendurada embaixo do botão no print do Loy.
+     No desligado as bordas das metades somem (transparentes) e a
+     divisória é desenhada pelo ::after, recortada entre as faixas
+     (topo 9% · baixo 20% = miolo medido), nos mesmos 3px e tons
+     de sempre (2px #0d3319 + 1px de filete dourado no costado dos
+     40%). No ligado NADA muda: as bordas das metades seguem lá. */
+  .aoVivoSplit.aoVivoSplitOff .aoVivoMetade { border-color:transparent; }
+  .aoVivoSplit.aoVivoSplitOff::after {
+    content:''; position:absolute; left:calc(40% - 2px); top:9%; bottom:20%;
+    width:3px; pointer-events:none;
+    background:linear-gradient(90deg,#0d3319 0 2px, rgba(255,226,150,.65) 2px 3px);
   }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
@@ -697,7 +748,13 @@
     box-shadow: 0 0 16px rgba(57,255,20,.45), 0 0 4px rgba(57,255,20,.65);
   }
   #blocoAbertas .btnMesaAberta .mesaMiolo {
-    position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
+    /* v59 (regra do Loy: "todas molduras por cima"): os insets
+       viram os do miolo MEDIDO do fundo-competicoes.jpg (lados 9% ·
+       cima 10% · baixo 21% — ver a conta no .aoVivoSplitOff): o
+       painel verde fluorescente agora fica ESTRITAMENTE dentro da
+       moldura, sem cobrir a faixa de baixo nem os ornamentos dos
+       cantos, que aparecem dourados em volta dele. */
+    position:absolute; left:9%; right:9%; top:10%; bottom:21%;
     border-radius:9px; pointer-events:none;
     background: linear-gradient(180deg,#5cff2e,#17d63a);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,90,20,.35);
@@ -5513,7 +5570,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v58';
+const VERSAO_APP = 'v59';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
