@@ -282,8 +282,25 @@
      a barra ficou MAIS LARGA (98px → 130px) — mas os botões do menu
      ficaram um degrau MENORES (ver .btn-lado). */
   #lobbyLado {
-    flex:0 0 130px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
-    background: rgba(0,0,0,.28); border:1px solid rgba(201,162,39,.5); border-radius:16px; padding:12px 8px;
+    flex:0 0 164px; display:flex; flex-direction:column; gap:8px; align-items:stretch;
+    background: rgba(0,0,0,.28); border-radius:16px; padding:12px 8px;
+    /* v57 (pedido do Loy, ligação 2026-12-16): o retângulo da lateral
+       TAMBÉM ganha a moldura dourada ornamentada. Como o painel é
+       ALTO, a arte larga dos botões não é esticada sobre ele (os
+       cantos ornamentados deformariam): a moldura vem do asset
+       moldura-painel.png — os cantos e as bordas recortados da
+       própria arte das Competições — via border-image, com as
+       fatias dos cantos inteiras (48×62 da arte) e só as bordas
+       retas esticando. A flex-basis cresceu 34px (= o que a
+       moldura ocupa a mais que a bordinha de 1px antiga: 2×18 −
+       2×1) pra o CONTEÚDO do painel — os botões da lateral —
+       seguir EXATAMENTE do tamanho de sempre; posição, fundo e
+       padding do painel, intocados. */
+    border-style:solid; border-width:16px 18px; border-color:transparent;
+    border-image-source: url('moldura-painel.png');
+    border-image-slice: 48 62 48 62;
+    border-image-width: 16px 18px 16px 18px;
+    border-image-repeat: stretch;
   }
   /* Bloco central do perfil, logo embaixo do título COPO SUJO (pedido
      do Loy, 2026-12-12): a foto saiu da barra lateral e mora AQUI, um
@@ -360,9 +377,17 @@
      botões largos do lobby (Criar Mesa · Jogo Rápido · WhatsApp) —
      o rótulo é texto branco/dourado
      centrado POR CIMA da moldura. background-size 100% 100%: a
-     moldura acompanha a caixa do botão sem distorcer o miolo. */
+     moldura acompanha a caixa do botão sem distorcer o miolo.
+     v57 (pedido do Loy, ligação 2026-12-16): o fundo agora é o das
+     COMPETIÇÕES DE VERDADE — o miolo verde-escuro COM OS DESENHOS
+     DE ESPADAS (♠) da faixa (btn-img-competicoes.jpg), não mais o
+     miolo liso acinzentado. Como a faixa original tem o troféu e a
+     palavra "Competições" queimados na arte, o fundo dos botões é
+     o asset derivado fundo-competicoes.jpg: a MESMA moldura e o
+     MESMO miolo de espadas da faixa, sem troféu e sem palavra —
+     cada botão escreve o seu rótulo por cima, como sempre. */
   .btnMoldura {
-    background: url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+    background: url('fundo-competicoes.jpg') center / 100% 100% no-repeat;
     border:none; box-shadow:none; cursor:pointer; text-decoration:none;
     display:flex; align-items:center; justify-content:center;
     font-family:inherit; line-height:1.15; -webkit-tap-highlight-color: transparent;
@@ -556,12 +581,28 @@
      bloco é 24px (12+12 de padding), então o padding-top vira
      19,2308% + 4,6154px (= 24/5,2) na paisagem e 23,8095% +
      5,7143px (= 24/4,2) no retrato (a linhazinha da media query
-     dele). Cliques, fila e o contrato do renderAoVivo, intactos. */
+     dele). Cliques, fila e o contrato do renderAoVivo, intactos.
+     v57 (pedido do Loy, ligação 2026-12-16): (1) o fundo vira o
+     das Competições igual ao dos outros botões largos (a arte
+     fundo-competicoes.jpg, via a MESMA declaração do .btnMoldura);
+     (2) a divisão muda de 25/75 pra 40/60 — o Assistir "tá muito
+     apertadinho", nas palavras dele (aumento de ~60% sobre os
+     25%); a divisória de 3px segue no costado dos 40%; (3) a
+     MOLDURA FICA POR CIMA: morre TODO filtro sobre o botão — o
+     grayscale+brightness do desligado cobria a moldura de cinza
+     ("a moldura está por baixo desse fundo cinza... ajustar a
+     moldura") e o brightness do :active lavava a faixa da
+     moldura na fatia tocada. Desligado agora = um véu escuro SÓ
+     NO MIOLO (::before recortado nos mesmos insets do .mesaMiolo
+     — 3,5% dos lados, 10% de cima/baixo — a moldura de fora fica
+     de fora) + o texto esmaecido de sempre; o :active só doura a
+     letra. A moldura dourada aparece inteira e viva em TODOS os
+     estados. */
   .aoVivoSplit {
     position:relative; display:block; margin:0 auto; width:100%; max-width:100%;
     height:0; padding-top:calc(19.2308% + 4.6154px);
     border:none; border-radius:12px; overflow:hidden; box-shadow:none;
-    background: url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+    background: url('fundo-competicoes.jpg') center / 100% 100% no-repeat;
   }
   .aoVivoSplit .aoVivoMetade {
     position:absolute; top:0; height:100%;
@@ -571,11 +612,17 @@
     font-size:13px; font-weight:800; letter-spacing:.3px; white-space:nowrap;
     text-shadow:0 2px 5px rgba(0,0,0,.65);
   }
-  .aoVivoSplit .aoVivoAssistir { left:0; width:25%; border-right:2px solid #0d3319; border-radius:12px 0 0 12px; }
-  .aoVivoSplit .aoVivoFila { left:25%; width:75%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 12px 12px 0; }
-  .aoVivoSplit .aoVivoMetade:active { filter:brightness(.88); }
+  .aoVivoSplit .aoVivoAssistir { left:0; width:40%; border-right:2px solid #0d3319; border-radius:12px 0 0 12px; }
+  .aoVivoSplit .aoVivoFila { left:40%; width:60%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 12px 12px 0; }
+  .aoVivoSplit .aoVivoMetade:active { color:#ffe9a8; }
   .aoVivoSplit .aoVivoMetade:disabled { cursor:default; color:rgba(255,255,255,.45); }
-  .aoVivoSplit.aoVivoSplitOff { filter: grayscale(.6) brightness(.7); }
+  /* v57: o desligado NÃO lava mais a moldura (o grayscale morreu):
+     véu escuro SÓ no miolo, recortado nos insets do .mesaMiolo —
+     a moldura dourada fica por cima, inteira, em volta do véu. */
+  .aoVivoSplit.aoVivoSplitOff::before {
+    content:''; position:absolute; left:3.5%; right:3.5%; top:10%; bottom:10%;
+    border-radius:9px; background:rgba(5,10,6,.55); pointer-events:none;
+  }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -723,7 +770,7 @@
     #lobbyGrid { flex-wrap:wrap; }
     /* Em retrato a barra lateral afrouxa pra 112px (mais larga que os
        98px antigos, sem apertar a coluna central) */
-    #lobbyLado { order:1; flex-basis:112px; } #lobbyMain { order:2; }
+    #lobbyLado { order:1; flex-basis:146px; } #lobbyMain { order:2; } /* v57: 112+34 da moldura do painel (ver #lobbyLado) */
     /* Lateral de 112px: a frase "COMO INSTALAR" desce um degrau
        pra seguir cabendo numa linha só (ver #btnInstalar). */
     #btnInstalar { font-size:10.5px; }
@@ -740,7 +787,7 @@
      Nada é cortado: o que não couber rola a página. */
   @media (orientation: portrait) and (max-width: 600px) {
     #lobbyGrid { gap:8px; }
-    #lobbyLado { flex-basis:104px; padding:10px 6px; }
+    #lobbyLado { flex-basis:138px; padding:10px 6px; } /* v57: 104+34 da moldura do painel (ver #lobbyLado) */
     /* Lateral de 104px em pé: "COMO INSTALAR" no menor degrau,
        ainda numa linha só (ver #btnInstalar). */
     #btnInstalar { font-size:10px; }
@@ -2772,17 +2819,20 @@
     #acoes button.btnFoto { height: 46px; min-width: 0; min-height: 0; padding: 0; }
   }
 
-  /* CRIAR MESA AMARELO (pedido do Loy, 2026-12-14: "o botão criar
-     mesa pode ficar amarelo"): o botão de criar ganha um banho
-     AMARELO por cima da moldura — a mesma moldura, o mesmo
-     tamanho dos outros dois; a bordinha dourada continua
-     aparecendo através do banho translúcido e o miolo fica
-     amarelo vivo. O rótulo escurece (marrom) pra ler bem sobre o
-     amarelo. */
+  /* CRIAR MESA (v57, pedido do Loy, ligação 2026-12-16): o banho
+     AMARELO de 2026-12-14 MORREU — o Criar Mesa veste o MESMO
+     fundo das Competições dos outros botões largos (miolo verde
+     de espadas), mas com a moldura PRETA, só a dele ("a moldura
+     do botão criar mesa pode ser preta. Só do botão criar mesa.
+     Os outros continuam dourada."): a arte derivada
+     moldura-competicoes-preta.jpg é o fundo-competicoes.jpg com
+     SÓ a faixa da moldura recolorida pra preto (o miolo e as
+     espadas são os mesmos pixels). É assim que ele segue se
+     destacando na inicial. O rótulo volta a ser o branco padrão
+     do .molduraRotulo (a regra do rótulo marrom morreu junto). */
   #btnAbrirCriar {
-    background: linear-gradient(rgba(255,214,64,.72), rgba(255,183,28,.72)), url('moldura-competicoes.jpg') center / 100% 100% no-repeat;
+    background: url('moldura-competicoes-preta.jpg') center / 100% 100% no-repeat;
   }
-  #btnAbrirCriar .molduraRotulo { color:#4a2f00; text-shadow:0 1px 0 rgba(255,255,255,.35); }
 </style>
 </head>
 <body class="noLobby">
@@ -5452,7 +5502,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v56';
+const VERSAO_APP = 'v57';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
