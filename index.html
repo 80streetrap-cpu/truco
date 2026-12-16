@@ -3869,7 +3869,8 @@ function assinarMesa(){
       if (valSaida && valSaida.phase === 'lobby') registrarSaidaLocal('');
       else return;
     }
-    st = valSaida; if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
+    st = valSaida; if (typeof registrarVazaObservada === 'function') registrarVazaObservada(st); // v46: marca a 1ª vez que ESTE aparelho viu a vaza completa (âncora local do piso de visibilidade — imune a relógio adiantado/atrasado)
+    if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
     if (typeof verificarDemocaoFila === 'function' && verificarDemocaoFila()) return; // v45: a rotação da fila me tirou da mesa — a função já desmontou tudo e me abriu de público; este snapshot não segue
     verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila();
     const assinatura = assinaturaDoJogo(st);
@@ -4231,6 +4232,11 @@ function executarJogadaCarta(base, assento, cardId, opts){
     // estado só muda quando ela escreve. Se esse cliente cair, o
     // vigia verificarResolucaoTravada resolve por ele (limiar de
     // 2,5s sobre o trickDoneAt — nunca antes da pausa).
+    // V46: a pausa virou PISO GARANTIDO — resolverVaza exige o piso
+    // vencido nas âncoras compartilhada (trickDoneAt) e local (este
+    // aparelho ter visto a vaza completa pelo piso no próprio
+    // relógio); sem isso, um vigia de relógio adiantado recolhia a
+    // vaza na hora em que o snapshot chegava (ver VAZA_MIN_VISIVEL_MS).
     const tid = base.trickId;
     setTimeout(() => resolverVaza(tid), 2000);
     setTimeout(() => resolverVaza(tid), 4200); // reserva, caso o primeiro falhe
@@ -4425,11 +4431,65 @@ function assentoGanhandoVaza(base){
    RESOLUCAO_CLAIM_VALIDADE_MS é órfã (o dono caiu depois de
    reivindicar e antes de escrever) e o vigia pode retomá-la — a
    vaza nunca fica sem dono pra sempre. */
+/* PISO DE VISIBILIDADE DA VAZA (v46 — relato do Loy, 2026-12-15:
+   "às vezes a última carta jogada das 4 nem dá tempo de ver"). A
+   pausa pretendida sempre foi ~2s (o setTimeout de quem completou),
+   mas NADA a garantia: o vigia comparava o trickDoneAt — carimbado
+   pelo relógio de quem jogou a 4ª carta — com o Date.now() DELE.
+   Um vigia com o relógio ADIANTADO em ~2,5s+ em relação a quem
+   jogou via o limiar já vencido no instante em que o snapshot da
+   vaza completa chegava e resolvia na hora (a reivindicação só
+   arbitra QUEM resolve, nunca QUANDO) — a vaza sumia antes de
+   alguém ver a última carta. Era intermitente porque dependia do
+   desvio de relógio entre os aparelhos da mesa. Agora a resolução
+   — que só acontece por resolverVaza, o funil único — exige DUAS
+   âncoras vencidas: (1) a do estado compartilhado, trickDoneAt +
+   VAZA_MIN_VISIVEL_MS; (2) a LOCAL deste aparelho: ele precisa ter
+   VISTO a vaza completa por VAZA_MIN_VISIVEL_MS de tempo decorrido
+   no próprio relógio (registrarVazaObservada, alimentada pelos
+   snapshots) — duração local pura, imune a desvio: relógio
+   adiantado não recolhe cedo, relógio atrasado só recolhe um pouco
+   depois. Cedo demais, resolverVaza NÃO reivindica: arma um único
+   retry pro instante em que o piso vence e sai. Quem entra no meio
+   da janela recebe a vaza completa no estado (ela só sai do estado
+   quando a resolução escreve) e a vê pelo resto da janela. */
 const RESOLUCAO_CLAIM_VALIDADE_MS = 5000;
+const VAZA_MIN_VISIVEL_MS = 2000; // piso garantido da vaza completa na tela (a pausa de ~2s de sempre, agora garantida)
+const VIGIA_VAZA_MS = 2500;       // limiar do vigia da resolução (o papel de reserva de sempre)
+let vazaObservada = null;         // { trickId, em } — 1ª vez que ESTE aparelho viu ESTA vaza completa
+let vazaAdiada = null;            // { trickId, ate } — retry de resolução já armado pelo piso (um só por vaza)
+function registrarVazaObservada(base){
+  if (!base || base.phase !== 'playing' || !base.trickDoneAt) return;
+  if (!base.trick || base.trick.length < (base.mode || 0)) return;
+  if (vazaObservada && vazaObservada.trickId === base.trickId) return; // já marcada: vale a PRIMEIRA vista
+  vazaObservada = { trickId: base.trickId, em: Date.now() };
+}
+/* Quanto falta (ms) pra ESTE aparelho poder recolher a vaza —
+   o maior resto entre a âncora compartilhada e a local; 0 = pode. */
+function vazaFaltaResolverMs(base){
+  if (!base) return 0;
+  const agora = Date.now();
+  let falta = 0;
+  if (base.trickDoneAt) falta = Math.max(falta, VAZA_MIN_VISIVEL_MS - (agora - base.trickDoneAt));
+  if (vazaObservada && vazaObservada.trickId === base.trickId) falta = Math.max(falta, VAZA_MIN_VISIVEL_MS - (agora - vazaObservada.em));
+  return Math.max(0, falta);
+}
 
 function resolverVaza(trickId){
   if (resolvendo || !st || st.phase !== 'playing') return;
   if (st.trickId !== trickId || !st.trick || st.trick.length < st.mode) return;
+  /* PISO DA VAZA (v46): cedo demais pra recolher — arma UM retry pro
+     instante em que o piso vence e sai SEM reivindicar (reivindicar
+     cedo seguraria a vaza à toa; a reivindicação só acontece quando
+     a resolução pode mesmo escrever). */
+  const faltaVaza = vazaFaltaResolverMs(st);
+  if (faltaVaza > 0){
+    if (!vazaAdiada || vazaAdiada.trickId !== trickId || vazaAdiada.ate <= Date.now()){
+      vazaAdiada = { trickId: trickId, ate: Date.now() + faltaVaza + 40 };
+      setTimeout(() => { if (vazaAdiada && vazaAdiada.trickId === trickId) vazaAdiada = null; resolverVaza(trickId); }, faltaVaza + 40);
+    }
+    return;
+  }
   if (!refMesa){ resolverVazaLocal(trickId); return; } // sem nuvem não há disputa (não acontece em jogo real)
   resolvendo = true;
   const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
@@ -4445,6 +4505,7 @@ function resolverVaza(trickId){
       const atual = snap.val();
       if (!atual || atual.phase !== 'playing' || atual.trickId !== trickId || !atual.trick || atual.trick.length < atual.mode){ resolvendo = false; return; }
       st = atual;
+      registrarVazaObservada(atual); // v46: idempotente — se este aparelho ainda não tinha marcado a vista desta vaza, marca agora (nunca encurta um piso já correndo)
       resolverVazaLocal(trickId);
     }).catch(() => { resolvendo = false; });
   });
@@ -5327,13 +5388,20 @@ function verificarTimeout(){
 
 /* Vigia da resolução: se uma vaza ficou completa e ninguém resolveu (quem
    completou caiu, fechou o app ou a aba congelou), qualquer cliente presente
-   resolve por ele — a mesa não fica parada com a vaza cheia e o relógio em 0s. */
+   resolve por ele — a mesa não fica parada com a vaza cheia e o relógio em 0s.
+   V46: além do limiar sobre o trickDoneAt (carimbo do relógio de quem
+   jogou a 4ª carta), o vigia exige a âncora LOCAL — este aparelho ter
+   VISTO a vaza completa por VIGIA_VAZA_MS no próprio relógio. Sem ela,
+   um aparelho com o relógio adiantado via o limiar "já vencido" no
+   instante em que o snapshot chegava e recolhia a vaza antes de
+   qualquer um ver a última carta (o "às vezes" do Loy). */
 let ultimaTentativaResolucao = 0;
 function verificarResolucaoTravada(){
   if (!st || !refMesa || st.phase !== 'playing' || resolvendo) return;
   if (!st.trickDoneAt || (st.trick || []).length < st.mode) return;
   const agora = Date.now();
-  if (agora - st.trickDoneAt < 2500 || agora - ultimaTentativaResolucao < 1500) return;
+  if (agora - st.trickDoneAt < VIGIA_VAZA_MS || agora - ultimaTentativaResolucao < 1500) return;
+  if (!vazaObservada || vazaObservada.trickId !== st.trickId || agora - vazaObservada.em < VIGIA_VAZA_MS) return; // v46: relógio adiantado não recolhe a vaza
   ultimaTentativaResolucao = agora;
   const trickIdRef = st.trickId;
   refMesa.once('value').then(snap => {
@@ -5341,6 +5409,7 @@ function verificarResolucaoTravada(){
     if (!atual || atual.phase !== 'playing' || atual.trickId !== trickIdRef) return;
     if ((atual.trick || []).length < atual.mode || !atual.trickDoneAt) return;
     st = atual;
+    registrarVazaObservada(atual); // v46: idempotente — reforça a âncora local com o estado relido
     resolverVaza(trickIdRef);
   }).catch(() => {});
 }
