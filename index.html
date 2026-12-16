@@ -433,6 +433,41 @@
   }
   .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
   .aoVivoQuem { margin-top:4px; font-size:12px; color:#e8e2d0; line-height:1.35; }
+  /* BOTÃO DIVIDIDO DO AO VIVO (v50, pedido do Loy, 2026-12-16): no
+     lugar do botão único "▶ Assistir ao vivo · Mesa N", UM botão do
+     mesmo tamanho (mesma altura/fonte/preenchimento do .btn-aoVivo),
+     dividido em duas metades com divisória visível: ESQUERDA 25%
+     "Assistir" (só assiste, o clique de sempre) e DIREITA 75%
+     "Fila de espera" (assiste já dentro da fila — o botão dourado
+     🪑 do lobby morreu; a função mora nesta metade agora). A
+     divisão 25/75 só é exata com largura definida, então o botão
+     ocupa a largura do bloco, centrado como o antigo, com a MESMA
+     altura do botão de sempre. O "Mesa N" que ia no rótulo antigo
+     virou a linhazinha .aoVivoMesa acima do botão (quem joga +
+     variante + aposta segue na .aoVivoQuem, embaixo). SEM mesa
+     rolando, o botão segue presente no mesmo tamanho, CINZA e
+     DESLIGADO (as duas metades disabled) — verde e clique só com
+     mesa ao vivo. Mesa sem fila (campeonato, rápida, treino): a
+     metade da fila fica cinza/desligada sozinha. */
+  .aoVivoMesa { font-size:12px; font-weight:700; color:#e8e2d0; line-height:1.35; margin-bottom:4px; }
+  .aoVivoSplit {
+    display:flex; margin:0 auto; width:100%; max-width:100%;
+    border-radius:12px; overflow:hidden; box-shadow: 0 3px 0 #14662c;
+  }
+  .aoVivoSplit .aoVivoMetade {
+    box-sizing:border-box; border:none; margin:0; color:#fff; cursor:pointer; font-family:inherit;
+    font-size:15px; font-weight:700; letter-spacing:.2px; line-height:1.2;
+    padding:9px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background: linear-gradient(180deg,#39d353,#1f9d43);
+  }
+  .aoVivoSplit .aoVivoAssistir { flex:0 0 25%; border-right:2px solid rgba(0,0,0,.30); }
+  .aoVivoSplit .aoVivoFila { flex:0 0 75%; }
+  .aoVivoSplit .aoVivoMetade:active { filter:brightness(.88); }
+  .aoVivoSplit .aoVivoMetade:disabled {
+    cursor:default; filter:none; color:#e6e6e6;
+    background: linear-gradient(180deg,#8d8d8d,#6e6e6e);
+  }
+  .aoVivoSplit.aoVivoSplitOff { box-shadow: 0 3px 0 #4c4c4c; }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -712,6 +747,13 @@
   .placarBoxVazaPts { font-size:11px; font-weight:800; line-height:1; }
   .placarDots { display:flex; justify-content:center; gap:3px; min-height:7px; }
   .placarBoxTento { text-align:center; margin-top:3px; font-size:10.5px; font-weight:800; letter-spacing:.4px; color:#f6d67c; line-height:1; white-space:nowrap; }
+  /* LINHA DA FILA DE ESPERA (v50.1, pedido do Loy, 2026-12-16):
+     embaixo do Tento, só pra quem tá JOGANDO (a caixinha do
+     espectador é outro elemento) — "🪑 N na fila" pequenininha e
+     discreta enquanto tiver gente esperando nesta mesa. Some
+     (display:none) com a fila vazia. Quem pinta é o
+     renderIndicadorFila, a cada snapshot da mesa. */
+  .placarBoxFila { text-align:center; margin-top:3px; font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#d8dce2; line-height:1; white-space:nowrap; }
   /* LINHA DA SÉRIE (v38 — melhor de 3, costume da mesa do Loy: quem
      ganha uma partida bota uma CARTA na mesa): logo embaixo da linha
      dos pontos, uma cartinha de VERSO (o mesmo verso dourado da logo
@@ -2659,7 +2701,7 @@
            (renderAoVivo pinta a lista em #aoVivoLista e troca a cor). -->
       <div id="blocoAoVivo">
         <div class="aoVivoTitulo">👀 AO VIVO</div>
-        <div id="aoVivoLista"><div class="aoVivoVazio">Nenhuma mesa rolando agora</div></div>
+        <div id="aoVivoLista"><div class="aoVivoItem"><div class="aoVivoSplit aoVivoSplitOff"><button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button><button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button></div><div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div></div></div>
       </div>
       <!-- ENTRAR COM CÓDIGO (pedido do Loy, 2026-12-14): o campo de
            código NÃO fica mais sempre visível — no lugar dele entra
@@ -2805,6 +2847,10 @@
       <span class="placarBoxVazaPts" id="placarVazaPts">0 - 0</span>
     </div>
     <div class="placarBoxTento">Tento: <span id="placarTento">1</span></div>
+    <!-- Linha da fila de espera (v50.1): "🪑 N na fila" pra quem tá
+         jogando saber que tem gente esperando — nasce escondida e
+         só aparece com a fila viva (ver renderIndicadorFila). -->
+    <div class="placarBoxFila" id="placarFila" style="display:none"></div>
   </div>
   <!-- CANTO SUPERIOR DIREITO: embaixo da caixinha de placar morava
        o ATUALIZAR (a válvula de escape de tela travada ou antiga)
@@ -3164,7 +3210,7 @@
       <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Entrar na fila pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -3918,7 +3964,7 @@ function assinarMesa(){
     st = valSaida; if (typeof registrarVazaObservada === 'function') registrarVazaObservada(st); // v46: marca a 1ª vez que ESTE aparelho viu a vaza completa (âncora local do piso de visibilidade — imune a relógio adiantado/atrasado)
     if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
     if (typeof verificarDemocaoFila === 'function' && verificarDemocaoFila()) return; // v45: a rotação da fila me tirou da mesa — a função já desmontou tudo e me abriu de público; este snapshot não segue
-    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila();
+    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila(); if (typeof renderIndicadorFila === 'function') renderIndicadorFila(); // v50.1: a linhazinha "🪑 N na fila" de quem tá jogando — roda em TODO snapshot (a assinatura ignora a fila, então o render da mesa não é o relógio dela)
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
     ultimaAssinaturaJogo = assinatura;
@@ -5123,7 +5169,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v49';
+const VERSAO_APP = 'v50';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6712,7 +6758,15 @@ function iniciarPresenca(){
 
    O ESPECTADOR NUNCA ESCREVE AQUI: quem assiste não está sentado,
    assinarMesa não é dele e verificarRegistroAoVivo nunca roda pra
-   ele — assistir não registra nada. */
+   ele — assistir não registra nada.
+
+   v50 (pedido do Loy, 2026-12-16): o botão por mesa virou UM botão
+   DIVIDIDO do mesmo tamanho — esquerda 25% "Assistir" (o clique
+   data-aovivo de sempre) e direita 75% "Fila de espera" (o clique
+   data-fila do antigo botão dourado 🪑 do lobby, que saiu daqui;
+   o resto do sistema de fila da v45 não mudou em nada). Sem mesa
+   rolando, o dividido aparece CINZA e DESLIGADO no mesmo tamanho,
+   com a linha "Nenhuma mesa rolando agora" embaixo. */
 const AOVIVO_JANELA_MS = 90000;  // ts dentro de 90s = mesa viva pro lobby; mais velho = faxina
 const AOVIVO_MIN_MS = 10000;     // sem mudança nos campos, re-grava no máximo a cada 10s
 let aoVivoRegCodigo = '';        // código da mesa que ESTE aparelho está registrando ('' = nenhuma)
@@ -6773,19 +6827,40 @@ function renderAoVivo(){
   bloco.style.display = 'block'; // SEMPRE visível: quem muda é a cor e o conteúdo
   if (!aoVivoMesas.length){
     bloco.classList.remove('aoVivoOn'); // CINZA: nenhuma mesa rolando ("desligado")
-    if (lista) lista.innerHTML = '<div class="aoVivoVazio">Nenhuma mesa rolando agora</div>';
+    /* v50: sem mesa, o botão dividido segue presente no mesmo
+       tamanho — CINZA e DESLIGADO (as duas metades disabled, sem
+       clique) — com a linha de sempre embaixo dele. */
+    if (lista) lista.innerHTML = '<div class="aoVivoItem">' +
+      '<div class="aoVivoSplit aoVivoSplitOff">' +
+        '<button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button>' +
+        '<button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button>' +
+      '</div>' +
+      '<div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div>' +
+    '</div>';
     return;
   }
   bloco.classList.add('aoVivoOn'); // VERDE: tem mesa ao vivo ("ligado")
   let h = '';
   aoVivoMesas.forEach((m, i) => {
+    const cod = escHtml(m.codigo);
+    /* v50 — BOTÃO DIVIDIDO (pedido do Loy): um botão só por mesa,
+       do tamanho do antigo: ESQUERDA 25% "Assistir" (data-aovivo,
+       o clique de sempre: só assiste) e DIREITA 75% "Fila de
+       espera" (data-fila, o clique do antigo 🪑: assiste já dentro
+       da fila). O "Mesa N" do rótulo antigo virou a linhazinha
+       acima do botão; quem joga + variante + aposta segue na
+       linha de baixo. Mesa NÃO elegível pra fila (campeonato,
+       rápida, treino): a metade da fila nasce disabled/cinza —
+       a fila dela não existe. */
     h += '<div class="aoVivoItem">' +
-      '<button type="button" class="btn-aoVivo" data-aovivo="' + escHtml(m.codigo) + '">▶ Assistir ao vivo · Mesa ' + (i + 1) + '</button>' +
+      '<div class="aoVivoMesa">Mesa ' + (i + 1) + '</div>' +
+      '<div class="aoVivoSplit">' +
+        '<button type="button" class="aoVivoMetade aoVivoAssistir" data-aovivo="' + cod + '">Assistir</button>' +
+        (m.filaOk
+          ? '<button type="button" class="aoVivoMetade aoVivoFila" data-fila="' + cod + '">Fila de espera</button>'
+          : '<button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button>') +
+      '</div>' +
       '<div class="aoVivoQuem">' + escHtml(textoQuemJogaAoVivo(m)) + '</div>' +
-      /* FILA DE ESPERA (v45): o botão do Loy — só em mesa elegível
-         (criada comum; campeonato, rápida e treino ficam de fora).
-         Tocar = assistir JÁ dentro da fila daquela mesa. */
-      (m.filaOk ? '<button type="button" class="btn-filaEsp" data-fila="' + escHtml(m.codigo) + '">🪑 Entrar na fila</button>' : '') +
     '</div>';
   });
   if (lista) lista.innerHTML = h;
@@ -10321,6 +10396,37 @@ function renderFilaEsperaEsp(){
   }
 }
 
+/* INDICADOR DA FILA PRA QUEM TÁ JOGANDO (v50.1, pedido do Loy,
+   2026-12-16): quem tá SENTADO não via a fila durante a partida —
+   só descobria no fim, quando a revanche sumia. Agora a caixinha
+   de placar ganha uma linhazinha discreta embaixo do Tento,
+   "🪑 N na fila", enquanto tiver gente esperando. É SÓ display:
+   a contagem é a das entradas VIVAS de filaEsperaEntradas (o
+   mesmo frescor de 60s que o motorista da rotação usa — nenhuma
+   segunda regra de contagem) e NENHUM comportamento da fila muda.
+   Quem chama: o listener da mesa, a cada snapshot (a
+   assinaturaDoJogo ignora a fila de propósito — o batimento de
+   20s não pode re-renderizar a mesa — então o indicador tem
+   relógio próprio, mexendo numa div só), e o vigia de 200ms da
+   rotação (pra entrada que apodrece sem escrita nova sumir da
+   conta na hora). O ESPECTADOR não ganha esta linha: a caixinha
+   dele é outro elemento e a barrinha dele já mostra a posição
+   dele — aqui a guarda do modoEsp é só cinto de segurança. */
+function renderIndicadorFila(){
+  const el = $('placarFila');
+  if (!el) return;
+  let n = 0;
+  if (!modoEsp && meuAssento !== null && meuAssento !== undefined && st && filaEsperaElegivel(st))
+    n = filaEsperaEntradas(st).length;
+  if (n > 0){
+    const txt = '🪑 ' + n + ' na fila';
+    if (el.textContent !== txt) el.textContent = txt;
+    if (el.style.display === 'none') el.style.display = '';
+  } else if (el.style.display !== 'none'){
+    el.style.display = 'none';
+  }
+}
+
 /* O toque num dos dois nomes da escolha: grava o assento que FICA. */
 function escolherParceiroFila(assento){
   if (!modoEsp || !espCodigo || !db || !stEsp) return;
@@ -10497,6 +10603,7 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
    público (relógio do espectador) — os dois alimentam o MESMO
    motorista com o estado e o ref do seu ponto de vista. */
 function verificarRotacaoFila(){
+  if (typeof renderIndicadorFila === 'function') renderIndicadorFila(); // v50.1: a conta da fila de quem tá jogando acompanha o relógio (entrada que apodrece sem escrita nova some da conta aqui)
   if (st && refMesa) processarFilaEspera(st, refMesa);
   if (st && st.phase === 'gameEnd' && typeof atualizarFimFila === 'function') atualizarFimFila(); // a revanche acompanha a fila sem esperar render
 }
