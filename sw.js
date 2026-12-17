@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v63';
+var CACHE_NAME = 'truco-v64';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -75,6 +75,60 @@ self.addEventListener('fetch', function (event) {
         }
         return new Response('', { status: 504, statusText: 'offline' });
       });
+    })
+  );
+});
+
+/* PUSH DA FILA DE ESPERA (v64) — o aviso "é a sua vez" com o app
+   FECHADO. A inscrição é Web Push de verdade via ntfy.sh: o
+   navegador do jogador assina o tópico pessoal dele usando ESTE
+   service worker, o ntfy guarda o endpoint e, quando a chamada
+   publica no tópico, o serviço de push do sistema entrega aqui —
+   mesmo com o app fechado. O som é o da notificação do aparelho.
+   O clique abre (ou foca) o app já com o código da mesa: a faixa
+   com a contagem regressiva e o botão ENTRAR espera na tela do
+   público. */
+self.addEventListener('push', function (event) {
+  var titulo = '🪑 É a sua vez de entrar na mesa!';
+  var corpo = 'A partida acabou e a fila te chamou — você tem 30 segundos pra entrar.';
+  var alvo = './';
+  try {
+    var d = event.data ? event.data.json() : null;
+    if (d) {
+      if (d.title) titulo = String(d.title);
+      if (d.message) corpo = String(d.message);
+      if (d.click) alvo = String(d.click);
+    }
+  } catch (e) {
+    try { var t = event.data && event.data.text(); if (t) corpo = String(t); } catch (e2) { /* fica o texto padrão */ }
+  }
+  event.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: corpo,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: 'copo-sujo-fila',
+      renotify: true,
+      vibrate: [180, 90, 180, 90, 320],
+      data: { url: alvo }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var alvo = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
+      for (var i = 0; i < lista.length; i++) {
+        var c = lista[i];
+        if (c && 'focus' in c) {
+          if ('navigate' in c) { try { c.navigate(alvo); } catch (e) { /* segue só com o foco */ } }
+          return c.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(alvo);
+      return null;
     })
   );
 });

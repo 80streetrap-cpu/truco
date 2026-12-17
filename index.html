@@ -775,6 +775,12 @@
     margin-left:8px; background:rgba(0,0,0,.28); color:#fff; border:none; border-radius:8px;
     font-size:13px; font-weight:900; padding:2px 9px; cursor:pointer; vertical-align:middle;
   }
+  /* v64: o ENTRAR da chamada é o botão que importa na faixa —
+     dourado, grande, impossível de confundir com o ✕. */
+  #espFilaAlerta #btnEspFilaEntrar {
+    background:#ffd94d; color:#17351d; font-size:15px; padding:7px 18px; border-radius:10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
      👀 AO VIVO — lista as mesas CRIADAS esperando gente
      (registro /mesas/_abertas), cada uma com o seu botão de
@@ -3522,7 +3528,7 @@
        telefone vibra, toca um som e esta faixa fica na tela até a
        pessoa fechar ou a fila andar. Quem desenha é o
        verificarAlertaFilaFim (bloco da fila de espera). -->
-  <div id="espFilaAlerta" style="display:none"><span id="espFilaAlertaTxt"></span><button id="btnEspFilaAlertaFechar" type="button" aria-label="Fechar aviso">✕</button></div>
+  <div id="espFilaAlerta" style="display:none"><span id="espFilaAlertaTxt"></span><button id="btnEspFilaEntrar" type="button" style="display:none">ENTRAR</button><button id="btnEspFilaAlertaFechar" type="button" aria-label="Fechar aviso">✕</button></div>
   <!-- Pílula de ONLINE do espectador: gêmea da do jogo, na faixa
        invisível acima da tela, à direita (acima da caixinha) -->
   <div class="onlinePilula" id="espOnlinePilula"></div>
@@ -3647,7 +3653,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar. Seu lugar fica guardado mesmo se você fechar o app: quando for sua vez, o telefone avisa (ative as notificações) e você tem 30 segundos pra tocar em ENTRAR.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -5870,7 +5876,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v63';
+const VERSAO_APP = 'v64';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -11240,16 +11246,35 @@ $('btnSairEsp').onclick = sairDoEspectador;
 
    DADOS — filho da própria mesa (as regras do banco só liberam
    /mesas/{codigo}): /mesas/{codigo}/filaEspera =
-   { entradas: { deviceId: { nome, emoji, foto, pix, ts } },
+   { entradas: { deviceId: { nome, emoji, foto, pix, ts, entrouEm, topicoPush } },
      escolha:  { seq, porQuem, opcoes:[s1,s2], prazo, escolhido },
-     claim:    { seq, token, ts } }
-   A entrada é do ESPECTADOR: ele escreve a dele, renova o ts a
-   cada FILA_ESP_BATIDA_MS enquanto assiste e o onDisconnect apaga
-   sozinho (fechou o app = saiu da fila, sem travar ninguém).
-   Entrada com ts mais velho que FILA_ESP_FRESCOR_MS é morta:
-   ignorada por todos e apagada por quem vê (a faxina de sempre).
+     claim:    { seq, token, ts },
+     chamada:  { id, seq, criadaEm, duracaoMs, vagas, devs, nomes, status, resolvida } }
+   A entrada é do ESPECTADOR: ele escreve a dele e renova o ts a
+   cada FILA_ESP_BATIDA_MS enquanto assiste. NA v64 A ENTRADA
+   FICA (pedido do Loy, 2026-12-16: "a fila de espera segue até
+   com a pessoa fora do app"): fechar o app NÃO tira ninguém da
+   fila — sem onDisconnect, sem faxina por idade. A entrada só
+   sai quando (1) a pessoa sai da fila, (2) ela senta, (3) a mesa
+   some (a fila é filha da mesa) ou (4) ela é CHAMADA e não entra
+   em FILA_CHAMADA_MS (a chamada da v64, logo abaixo). A ordem da
+   fila é o entrouEm (o ts virou só "última vez visto").
    O subgrafo filaEspera fica FORA da assinatura do jogo
    (assinaturaDoJogo) — batimento de fila não re-renderiza a mesa.
+
+   A CHAMADA (v64, pedido do Loy, 2026-12-16): a rotação NÃO
+   senta mais ninguém no automático. Passada a pausa do fim, o
+   motorista grava a CHAMADA (transaction — uma só por vez) com
+   os primeiros da fila pras vagas dos perdedores, prazo de
+   FILA_CHAMADA_MS contado de um carimbo do SERVIDOR (criadaEm):
+   quem foi chamado tem 30s pra tocar em ENTRAR (a faixa dele
+   vira a contagem regressiva; com o app fechado, o push do ntfy
+   chama — ver o bloco PUSH no fim desta seção). Todos
+   confirmaram → a rotação roda (com a escolha do parceiro no
+   meio, quando é um só pra dupla). O prazo estourou → quem
+   resolveu a chamada tira da fila quem NÃO entrou e chama o
+   próximo (cascata); fila vazia e mesa sem formar → o
+   fechamento da v63 cuida das telas, aqui não se duplica nada.
 
    A ROTAÇÃO é UMA update só na mesa (assentos novos por caminho
    'seats/N', placares zerados, partidaSeq +1, fase 'lobby',
@@ -11275,17 +11300,17 @@ $('btnSairEsp').onclick = sairDoEspectador;
    (verificarDemocaoFila → demoverParaEspectador). A voz dos
    recém-sentados entra pelo caminho de sempre (assinarMesa +
    supervisor da v44); público continua fora da voz. */
-const FILA_ESP_FRESCOR_MS = 60000;  // ts da entrada dentro de 60s = gente esperando de verdade; mais velho = faxina
-const FILA_ESP_BATIDA_MS = 20000;   // de quanto em quanto quem espera renova o próprio ts
-const FILA_ESP_ROTACAO_MS = 12000;  // pausa do fim da partida antes de a fila sentar (dá pra ver o resultado e o acerto)
+const FILA_ESP_BATIDA_MS = 20000;   // de quanto em quanto quem espera renova o próprio ts (só "última vez visto" — v64: a entrada NÃO morre por idade)
+const FILA_ESP_ROTACAO_MS = 12000;  // pausa do fim da partida antes de a fila ser CHAMADA (dá pra ver o resultado e o acerto)
 const FILA_ESP_ESCOLHA_MS = 25000;  // janela pra quem espera sozinho escolher o parceiro entre os que perderam
 const FILA_ESP_CLAIM_MS = 15000;    // validade da reivindicação da rotação (órfã pode ser retomada)
 const FILA_ESP_CONTAB_MS = 25000;   // sem a contabilidade pousar até aqui, a rotação roda mesmo assim
+const FILA_CHAMADA_MS = 30000;      // v64: quem foi chamado tem 30s pra entrar (contagem regressiva na tela de todo mundo)
 let filaEspBatidaId = null;         // intervalo do batimento da MINHA entrada (só de público na fila)
 let filaEspQueroEntrar = false;     // vim pelo botão 🪑 do lobby: entra na fila assim que o 1º snapshot do público chegar
 let filaEspFimChave = '';           // codigo|partidaSeq do fim de partida que este aparelho está cronometrando
 let filaEspFimEm = 0;               // quando este aparelho viu esse fim (a pausa da rotação é medida daqui)
-let filaEspFaxinaEm = 0;            // última faxina de entradas mortas feita por este aparelho
+/* (a faxina de entradas mortas saiu na v64: a entrada não morre mais por idade) */
 let filaEspRotacionando = false;    // trava local: uma execução de rotação por vez neste aparelho
 let filaEspPromovidoEm = 0;         // carimbo (rotacaoFila.em) da última promoção já tratada neste aparelho
 let filaEspDemovidoEm = 0;          // carimbo (rotacaoFila.em) da última demoção já tratada neste aparelho
@@ -11293,6 +11318,10 @@ let filaAlertaChave = null;         // v60: codigo|partidaSeq do fim de partida 
 let filaAlertaEstava = false;       // v60: eu já estava na fila ANTES de o fim chegar (quem entra na fila com a partida já acabada não é avisado)
 let filaAlertaPendente = false;     // v60: aviso de fim na tela, esperando o desfecho (entrei / continuo na fila)
 let filaAlertaPosFim = 0;           // v60: minha posição na fila no instante do fim (decide o texto do aviso)
+let filaChamadaBuzzId = '';         // v64: id da chamada que já vibrou/tocou NESTE aparelho (o aviso da chamada é uma vez por chamada)
+let filaChamadaExpiradaId = '';     // v64: id da chamada expirada cujo aviso curto ("o tempo acabou") já foi mostrado neste aparelho
+let filaNotaExpirada = false;       // v64: o aviso curto de chamada expirada está na tela (some no próximo fim ou ao fechar)
+let pushInscricaoSessao = false;    // v64: a inscrição Web Push do ntfy já foi tentada nesta sessão (não repete a cada entrada na fila)
 
 /* Mesa pode ter fila? Só mesa CRIADA comum entre humanos. */
 function filaEsperaElegivel(base){
@@ -11304,19 +11333,22 @@ function filaEsperaElegivel(base){
   return true;
 }
 
-/* As entradas VIVAS da fila, na ordem de chegada (ts, desempate
-   pelo deviceId — igual em todo aparelho). Entrada morta (sem ts
-   ou fora do frescor) fica de fora. */
+/* As entradas da fila, na ordem de chegada (entrouEm — ou o ts
+   das entradas antigas, da época da v45–v63 —, desempate pelo
+   deviceId — igual em todo aparelho). NA v64 TODA entrada que
+   está no banco está VIVA: fechar o app não tira ninguém da
+   fila, então não há mais filtro de frescor — a entrada só some
+   pelas quatro regras do cabeçalho (saiu, sentou, a mesa sumiu
+   ou a chamada expirou sem ela entrar). */
 function filaEsperaEntradas(base){
   const fe = (base && base.filaEspera && base.filaEspera.entradas) || {};
-  const agora = Date.now();
   const lista = [];
   for (const dev in fe){
     const e = fe[dev] || {};
-    if (!e.ts || agora - e.ts > FILA_ESP_FRESCOR_MS) continue;
-    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts });
+    const ordem = e.entrouEm || e.ts || 0;
+    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts || 0, entrouEm: ordem, topicoPush: e.topicoPush || null });
   }
-  lista.sort((a, b) => (a.ts - b.ts) || (a.dev < b.dev ? -1 : (a.dev > b.dev ? 1 : 0)));
+  lista.sort((a, b) => (a.entrouEm - b.entrouEm) || (a.dev < b.dev ? -1 : (a.dev > b.dev ? 1 : 0)));
   return lista;
 }
 
@@ -11345,12 +11377,18 @@ function fimDePartidaPraFila(base){
 
 /* O objeto da MINHA entrada: o retrato do perfil que vai virar
    assento se a fila me sentar (mesmos campos do meuObjetoAssento,
-   + o ts do batimento). */
+   + o ts do batimento e o entrouEm, que é a minha ordem na fila).
+   Com a permissão de notificação dada, vai junto o meu tópico de
+   push (v64): é pra ele que a chamada manda o aviso quando o app
+   está fechado. */
 function meuObjetoFilaEspera(){
-  const o = { nome: meuNome, ts: Date.now() };
+  const agora = Date.now();
+  const o = { nome: meuNome, ts: agora, entrouEm: agora };
   if (meuEmoji) o.emoji = meuEmoji;
   else if (minhaFoto) o.foto = minhaFoto;
   if (minhaPix) o.pix = minhaPix;
+  const topico = topicoPushSalvo();
+  if (topico && permissaoPushDada()) o.topicoPush = topico;
   return o;
 }
 
@@ -11359,7 +11397,10 @@ function armarBatidaFilaEspera(){
   filaEspBatidaId = setInterval(() => {
     if (!modoEsp || !espCodigo || !db){ pararBatidaFilaEspera(); return; }
     if (minhaPosicaoFila(stEsp) > 0){
-      db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ ts: Date.now() }).catch(() => {});
+      const upd = { ts: Date.now() };
+      const topico = topicoPushSalvo();
+      if (topico && permissaoPushDada()) upd.topicoPush = topico; // permissão dada depois de entrar: o tópico chega na entrada pelo batimento
+      db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update(upd).catch(() => {});
     }
   }, FILA_ESP_BATIDA_MS);
 }
@@ -11375,9 +11416,11 @@ function entrarNaFilaEspera(){
   if (!filaEsperaElegivel(stEsp)) return;
   if (!exigirNome()) return; // sem cadastro, o portão de perfil abre (o de sempre)
   const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
-  ref.onDisconnect().remove(); // fechou o app na fila: a entrada some sozinha
+  /* v64: SEM onDisconnect — fechar o app NÃO tira da fila (o lugar
+     fica guardado até a chamada, a saída ou a mesa acabar). */
   ref.set(meuObjetoFilaEspera()).catch(() => {});
   armarBatidaFilaEspera();
+  talvezPedirPermissaoPush(); // v64: é aqui que o aviso com o app fechado nasce (uma pergunta só, nunca duas)
   renderFilaEsperaEsp();
 }
 
@@ -11437,7 +11480,19 @@ function renderFilaEsperaEsp(){
   if (btnFila) btnFila.style.display = 'block';
   const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha');
   const pos = minhaPosicaoFila(stEsp);
-  if (pos > 0){
+  /* v64: com a CHAMADA viva, a linha é dela — nome de quem foi
+     chamado + a contagem (o segundo anda pelo relógio de 200ms,
+     no span; o texto nasce aqui, nos snapshots). Vale pra quem
+     assiste, chamado ou não: todo mundo vê o tempo correndo. */
+  const chBar = fimDePartidaPraFila(stEsp) ? (stEsp.filaEspera && stEsp.filaEspera.chamada) : null;
+  if (chBar && !chBar.resolvida && chBar.seq === (stEsp.partidaSeq || 1) && (chBar.devs || []).length){
+    const nomesCh = (chBar.devs || []).map(d => (chBar.nomes && chBar.nomes[d]) || 'Jogador').join(' e ');
+    const segCh = chamadaRestanteSeg(chBar);
+    linha.innerHTML = '⏳ ' + escHtml(nomesCh) + ' chamado' + (chBar.devs.length > 1 ? 's' : '') + ' — <span id="espChamadaSeg">' + (segCh === null ? '…' : segCh) + '</span>s pra entrar';
+    linha.style.display = 'block';
+    if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
+    else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(); }
+  } else if (pos > 0){
     linha.textContent = '🪑 Você é o ' + pos + 'º da fila' + (stEsp.apostaValor ? ' · 💰 vale R$ ' + stEsp.apostaValor : '');
     linha.style.display = 'block';
     btn.textContent = 'Sair da fila';
@@ -11487,7 +11542,18 @@ function renderFilaEsperaEsp(){
    entrar na fila) não recebe nada. O som é WebAudio (dois tons,
    sem arquivo), no AudioContext que o primeiro toque já destrava
    — o mesmo do tic-tac; o app não tem um mudo geral de sons de
-   jogo (o 🔊 é só da voz), então o aviso segue o tic-tac. */
+   jogo (o 🔊 é só da voz), então o aviso segue o tic-tac.
+
+   NA v64 o aviso ganhou a segunda metade: quem está DENTRO das
+   vagas não recebe mais o "prepare-se" no fim — o aviso dele é a
+   CHAMADA (logo depois da pausa do fim): a faixa vira a contagem
+   regressiva de 30s com o botão ENTRAR, vibrando e tocando uma
+   vez por chamada. Quem está além das vagas segue com o aviso da
+   v60 acima (fim + posição, atualizando sem vibrar de novo). E
+   com o app FECHADO, quem ativou as notificações recebe o push
+   da chamada (bloco PUSH da fila) — o Loy tinha deixado o push
+   pra depois em 2026-12-14 e pediu exatamente este caso agora:
+   "só de quando a pessoa estiver esperando na fila". */
 function tocarAvisoFila(){
   try {
     if (!ticTacCtx) ticTacCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -11507,49 +11573,123 @@ function tocarAvisoFila(){
     });
   } catch(e) {}
 }
-function mostrarAlertaFilaFim(txt){
+function mostrarAlertaFilaFim(txt, comEntrar){
   const box = $('espFilaAlerta'); if (!box) return;
   const span = $('espFilaAlertaTxt'); if (span) span.textContent = txt;
+  const btnE = $('btnEspFilaEntrar'); if (btnE) btnE.style.display = comEntrar ? '' : 'none';
   box.style.display = 'block';
 }
 function esconderAlertaFilaFim(){
   const box = $('espFilaAlerta'); if (box) box.style.display = 'none';
+  const btnE = $('btnEspFilaEntrar'); if (btnE) btnE.style.display = 'none';
   filaAlertaPendente = false;
+  filaNotaExpirada = false;
 }
+
+/* A chamada VIVA que me inclui (ou null): nó da chamada desta
+   partida, sem resolução, com o meu deviceId entre os chamados —
+   e só enquanto o fim que a gerou segue de pé. */
+function minhaChamadaAtiva(){
+  if (!stEsp || !fimDePartidaPraFila(stEsp)) return null;
+  const ch = stEsp.filaEspera && stEsp.filaEspera.chamada;
+  if (!ch || ch.resolvida) return null;
+  if (ch.seq !== (stEsp.partidaSeq || 1)) return null;
+  if ((ch.devs || []).indexOf(meuDeviceId) < 0) return null;
+  return ch;
+}
+
+/* O relógio de 200ms do público chama isto: os SEGUNDOS da
+   contagem (na minha faixa e na linha da mesa) derivam do prazo
+   gravado no nó da chamada — o mesmo número em todo aparelho. */
+function atualizarContagemChamada(){
+  if (!modoEsp || !stEsp) return;
+  const ch = stEsp.filaEspera && stEsp.filaEspera.chamada;
+  const seg = (ch && !ch.resolvida) ? chamadaRestanteSeg(ch) : null;
+  if (seg === null) return;
+  const a = $('espFilaAlertaSeg'); if (a) a.textContent = seg;
+  const b = $('espChamadaSeg'); if (b) b.textContent = seg;
+}
+
 function verificarAlertaFilaFim(){
   if (!modoEsp || !stEsp || !espCodigo){ esconderAlertaFilaFim(); filaAlertaEstava = false; return; }
   const pos = minhaPosicaoFila(stEsp);
   const fim = fimDePartidaPraFila(stEsp);
   if (pos > 0 && !fim) filaAlertaEstava = true; // estava na fila com a partida rolando: o fim, quando vier, é comigo
   const chave = espCodigo + '|' + (stEsp.partidaSeq || 0);
-  if (fim && pos > 0 && filaAlertaEstava && filaAlertaChave !== chave){
+  const ch = (stEsp.filaEspera && stEsp.filaEspera.chamada) || null;
+
+  /* ---- CHAMADA (v64): a fila me chamou — a faixa É a contagem
+     regressiva com o botão ENTRAR. Vibra e toca UMA vez por
+     chamada (o push cobre quem está com o app fechado). ---- */
+  const minha = minhaChamadaAtiva();
+  if (minha){
+    const entrou = !!(minha.status && minha.status[meuDeviceId] === 'entrou');
+    if (!entrou && filaChamadaBuzzId !== minha.id){
+      filaChamadaBuzzId = minha.id;
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
+      tocarAvisoFila();
+    }
+    filaAlertaPendente = true;
+    filaNotaExpirada = false;
+    const box = $('espFilaAlerta'), span = $('espFilaAlertaTxt'), btnE = $('btnEspFilaEntrar');
+    if (box && span){
+      if (entrou){
+        span.textContent = '✅ Você confirmou! Aguardando a troca da mesa…';
+        if (btnE) btnE.style.display = 'none';
+      } else {
+        const seg = chamadaRestanteSeg(minha);
+        span.innerHTML = '🪑 É a sua vez de entrar! ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s';
+        if (btnE) btnE.style.display = '';
+      }
+      box.style.display = 'block';
+    }
+    return;
+  }
+  /* ---- A chamada expirou e eu era um chamado que NÃO entrou:
+     um aviso curto, uma vez por chamada, sem vibrar. ---- */
+  if (ch && ch.resolvida === 'expirada' && (ch.devs || []).indexOf(meuDeviceId) >= 0
+      && !(ch.status && ch.status[meuDeviceId] === 'entrou')){
+    if (filaChamadaExpiradaId !== ch.id){
+      filaChamadaExpiradaId = ch.id;
+      filaNotaExpirada = true;
+      mostrarAlertaFilaFim('⌛ O tempo acabou e você saiu da fila.');
+    }
+    return;
+  }
+  if (filaNotaExpirada && !fim){ esconderAlertaFilaFim(); return; } // a nota da expiração vive só até o próximo movimento da mesa
+
+  /* ---- Fim de partida (v60, mantido pros NÃO chamados): quem
+     tá na fila além das vagas é avisado do fim e da posição.
+     Quem está DENTRO das vagas não ganha este aviso: o dele é a
+     chamada, que chega na sequência (a pausa do fim). ---- */
+  const vagas = (stEsp.mode === 4) ? 2 : 1;
+  if (fim && pos > vagas && filaAlertaEstava && filaAlertaChave !== chave){
     filaAlertaChave = chave;
     filaAlertaPendente = true;
     filaAlertaPosFim = pos;
     try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
     tocarAvisoFila();
-    const vagas = (stEsp.mode === 4) ? 2 : 1;
-    if (pos <= vagas) mostrarAlertaFilaFim('🏁 A partida acabou! É a sua vez de entrar — prepare-se.');
-    else mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
+    mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
     return;
   }
   if (!filaAlertaPendente) return;
   if (pos === 0){ esconderAlertaFilaFim(); return; } // saí da fila (ou minha entrada caiu): o aviso perde o sentido
-  if (!fim && stEsp.phase !== 'gameEnd' && filaAlertaPosFim > ((stEsp.mode === 4) ? 2 : 1)){
+  if (!fim && stEsp.phase !== 'gameEnd' && filaAlertaPosFim > vagas){
     // a rotação terminou, eu continuo esperando: a faixa fica, com a posição nova (sem vibrar de novo)
     mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
   }
 }
 $('btnEspFilaAlertaFechar').onclick = () => { esconderAlertaFilaFim(); };
+$('btnEspFilaEntrar').onclick = () => { confirmarEntradaFila(); };
 
 /* INDICADOR DA FILA PRA QUEM TÁ JOGANDO (v50.1, pedido do Loy,
    2026-12-16): quem tá SENTADO não via a fila durante a partida —
    só descobria no fim, quando a revanche sumia. Agora a caixinha
    de placar ganha uma linhazinha discreta embaixo do Tento,
    "🪑 N na fila", enquanto tiver gente esperando. É SÓ display:
-   a contagem é a das entradas VIVAS de filaEsperaEntradas (o
-   mesmo frescor de 60s que o motorista da rotação usa — nenhuma
-   segunda regra de contagem) e NENHUM comportamento da fila muda.
+   a contagem é a das entradas de filaEsperaEntradas (a mesma
+   lista que o motorista da rotação usa — nenhuma segunda regra
+   de contagem) e NENHUM comportamento da fila muda.
    Quem chama: o listener da mesa, a cada snapshot (a
    assinaturaDoJogo ignora a fila de propósito — o batimento de
    20s não pode re-renderizar a mesa — então o indicador tem
@@ -11561,11 +11701,23 @@ $('btnEspFilaAlertaFechar').onclick = () => { esconderAlertaFilaFim(); };
 function renderIndicadorFila(){
   const el = $('placarFila');
   if (!el) return;
-  let n = 0;
-  if (!modoEsp && meuAssento !== null && meuAssento !== undefined && st && filaEsperaElegivel(st))
-    n = filaEsperaEntradas(st).length;
-  if (n > 0){
-    const txt = '🪑 ' + n + ' na fila';
+  let txt = '';
+  if (!modoEsp && meuAssento !== null && meuAssento !== undefined && st && filaEsperaElegivel(st)){
+    /* v64: com a CHAMADA viva nesta mesa, a linha mostra quem foi
+       chamado e a contagem do lado do nome — quem tá jogando vê o
+       tempo correndo igual a quem assiste. Fora da chamada, a
+       conta da fila de sempre. */
+    const ch = fimDePartidaPraFila(st) ? (st.filaEspera && st.filaEspera.chamada) : null;
+    if (ch && !ch.resolvida && ch.seq === (st.partidaSeq || 1) && (ch.devs || []).length){
+      const nomes = (ch.devs || []).map(d => (ch.nomes && ch.nomes[d]) || 'Jogador').join(' e ');
+      const seg = chamadaRestanteSeg(ch);
+      txt = '⏳ ' + nomes + ': ' + (seg === null ? '…' : seg + 's');
+    } else {
+      const n = filaEsperaEntradas(st).length;
+      if (n > 0) txt = '🪑 ' + n + ' na fila';
+    }
+  }
+  if (txt){
     if (el.textContent !== txt) el.textContent = txt;
     if (el.style.display === 'none') el.style.display = '';
   } else if (el.style.display !== 'none'){
@@ -11600,23 +11752,19 @@ function atualizarFimFila(){
 /* ------------------------- o motorista da rotação ------------------------- */
 
 /* Roda em todo cliente que enxerga a mesa (sentado, no tick de
-   200ms; de público, no relógio do espectador): cronometra a pausa
-   do fim, cria a escolha do parceiro quando é o caso e, na hora,
-   reivindica e executa a rotação. Fora do fim de partida, só faz a
-   faxina das entradas mortas (no máximo a cada 5s por aparelho). */
+   200ms; de público, no relógio do espectador). Na v64 ele toca a
+   CHAMADA: cronometra a pausa do fim, chama os primeiros da fila
+   (uma chamada só, por transaction), espera as confirmações,
+   expira quem não entrou (uma vez só) e, com todo mundo dentro,
+   reivindica e executa a rotação. Fora do fim de partida, só
+   limpa chamada órfã (chamada sem fim de partida não existe). */
 function processarFilaEspera(base, ref){
   if (!base || !ref || !db) return;
-  /* Faxina: entrada morta (ts velho) sai — quem fechou o app sem o
-     onDisconnect limpar não bloqueia a fila de ninguém. */
-  const fe = base.filaEspera && base.filaEspera.entradas;
-  if (fe && Date.now() - filaEspFaxinaEm > 5000){
-    filaEspFaxinaEm = Date.now();
-    const agora = Date.now();
-    for (const dev in fe){
-      if (!fe[dev] || !fe[dev].ts || agora - fe[dev].ts > FILA_ESP_FRESCOR_MS){
-        ref.child('filaEspera/entradas/' + dev).remove().catch(() => {});
-      }
-    }
+  const fe0 = base.filaEspera || {};
+  if (fe0.chamada && base.phase !== 'gameEnd'){
+    /* A mesa andou (a rotação da chamada pousou ou outra partida
+       começou) e a chamada ficou pra trás: apaga pra não travar. */
+    ref.child('filaEspera/chamada').remove().catch(() => {});
   }
   if (!fimDePartidaPraFila(base)){
     if (base.phase !== 'gameEnd'){ filaEspFimChave = ''; filaEspFimEm = 0; }
@@ -11627,33 +11775,308 @@ function processarFilaEspera(base, ref){
   if (filaEspFimChave !== chaveFim){ filaEspFimChave = chaveFim; filaEspFimEm = Date.now(); }
   const fimHa = Date.now() - filaEspFimEm;
   const entradas = filaEsperaEntradas(base);
+  const fe = base.filaEspera || {};
+  const ch = fe.chamada || null;
+
+  if (ch && !ch.resolvida && ch.seq === seq){
+    /* ---- CHAMADA VIVA desta partida ---- */
+    const devs = ch.devs || [];
+    const presentes = {};
+    entradas.forEach(e => { presentes[e.dev] = true; });
+    if (devs.some(d => !presentes[d])){
+      /* Um dos chamados SAIU da fila no meio da chamada: ela
+         desmancha (quem ficou mantém o lugar e é chamado de
+         novo) — ninguém é expulso por causa da saída do outro. */
+      desfazerChamadaFila(ref, ch);
+      return;
+    }
+    const todosDentro = devs.length > 0 && devs.every(d => ch.status && ch.status[d] === 'entrou');
+    if (todosDentro){
+      const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
+      if ((ch.vagas || devs.length) === 1 && perdedores.length === 2){
+        /* UM SÓ CHAMADO, DUPLA PERDEDORA: primeiro ele entrou;
+           agora a escolha do parceiro manda (o fluxo da v45,
+           com a janela e o padrão de sempre). */
+        const esc = fe.escolha;
+        if (!esc || esc.seq !== seq || esc.porQuem !== devs[0]){
+          gravarEscolhaFila(ref, seq, devs[0], perdedores);
+          return;
+        }
+        if (esc.escolhido === null || esc.escolhido === undefined){
+          if (Date.now() < (esc.prazo || 0)) return; // a janela dele ainda está aberta
+          executarRotacaoFila(ref, seq, perdedores[0]); // sem escolha: fica o do PRIMEIRO assento (padrão da Muse)
+          return;
+        }
+        executarRotacaoFila(ref, seq, esc.escolhido);
+        return;
+      }
+      executarRotacaoFila(ref, seq, null);
+      return;
+    }
+    const prazo = chamadaPrazo(ch);
+    if (prazo !== null && Date.now() > prazo) expirarChamadaFila(ref, ch); // estourou: quem resolve tira quem não entrou e o ciclo chama o próximo
+    return;
+  }
+  if (ch && ch.seq !== seq && !ch.resolvida){
+    /* Chamada órfã de uma partida que já virou: limpa. */
+    ref.child('filaEspera/chamada').remove().catch(() => {});
+    return;
+  }
+  if (ch && ch.resolvida){
+    /* Resolvida mas ainda no banco (quem resolveu caiu antes da
+       faxina): a limpeza é por id — ninguém apaga chamada alheia. */
+    limparChamadaFila(ref, ch.id);
+    return;
+  }
+  /* ---- SEM CHAMADA: ou chama, ou espera a pausa do fim ---- */
   if (!entradas.length){
     /* Escolha órfã (quem ia escolher saiu da fila): limpa pra não
        vazar pra próxima partida. */
-    const esc0 = base.filaEspera && base.filaEspera.escolha;
+    const esc0 = fe.escolha;
     if (esc0 && esc0.seq === seq) ref.child('filaEspera/escolha').remove().catch(() => {});
     return;
   }
+  if (fimHa < FILA_ESP_ROTACAO_MS) return; // a pausa do fim vale antes de chamar
+  criarChamadaFila(ref, base, entradas);
+}
+
+/* O prazo final da chamada, em ms do relógio: o criadaEm é
+   carimbo do SERVIDOR (ServerValue.TIMESTAMP), então todo
+   aparelho deriva a MESMA contagem do mesmo nó — nunca de um
+   timer local. Sem carimbo resolvido ainda, devolve null. */
+function chamadaPrazo(ch){
+  if (!ch || typeof ch.criadaEm !== 'number' || !isFinite(ch.criadaEm)) return null;
+  return ch.criadaEm + (ch.duracaoMs || FILA_CHAMADA_MS);
+}
+function chamadaRestanteSeg(ch){
+  const prazo = chamadaPrazo(ch);
+  if (prazo === null) return null;
+  return Math.max(0, Math.ceil((prazo - Date.now()) / 1000));
+}
+
+/* Carimbo de servidor pro criadaEm da chamada (o SDK resolve na
+   escrita; sem o namespace — ambiente de teste — cai pro relógio). */
+function timestampServidor(){
+  try { if (window.firebase && firebase.database && firebase.database.ServerValue) return firebase.database.ServerValue.TIMESTAMP; } catch (e) {}
+  return Date.now();
+}
+
+/* Cria a chamada desta partida: os primeiros da fila pras vagas
+   de quem perdeu. TRANSACTION no nó da chamada — com qualquer
+   nó presente (vivo ou resolvido esperando faxina) ninguém cria
+   outra: é UMA chamada por vez, e só quem criou manda os pushes
+   (uma vez por chamada). */
+function criarChamadaFila(ref, base, entradas){
   const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
-  if (entradas.length === 1 && perdedores.length === 2){
-    /* UM SÓ NA FILA, DUPLA PERDEDORA: a escolha do parceiro manda. */
-    const esc = base.filaEspera && base.filaEspera.escolha;
-    if (!esc || esc.seq !== seq || esc.porQuem !== entradas[0].dev){
-      gravarEscolhaFila(ref, seq, entradas[0].dev, perdedores);
+  if (!perdedores.length) return;
+  const seq = base.partidaSeq || 1;
+  const vagas = Math.min(perdedores.length, entradas.length);
+  if (vagas < 1) return;
+  const escolhidos = entradas.slice(0, vagas);
+  const devs = escolhidos.map(e => e.dev);
+  const nomes = {};
+  escolhidos.forEach(e => { nomes[e.dev] = e.nome; });
+  const nova = {
+    id: meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8),
+    seq: seq, criadaEm: timestampServidor(), duracaoMs: FILA_CHAMADA_MS,
+    vagas: vagas, devs: devs, nomes: nomes, status: {}, resolvida: null
+  };
+  ref.child('filaEspera/chamada').transaction(atual => {
+    if (atual) return; // já tem chamada (viva ou resolvida): uma por vez
+    return nova;
+  }, (erro, confirmado) => {
+    if (erro || !confirmado) return;
+    /* Só quem criou avisa — e avisa uma vez por chamada. Quem
+       está com o app aberto é avisado pela própria faixa; o push
+       é pra quem está com o app FECHADO (e só vai pra quem tem
+       tópico, ou seja, quem ativou as notificações). */
+    escolhidos.forEach(e => enviarPushChamada(e, ref.key));
+  });
+}
+
+/* O toque no ENTRAR da faixa: marca a MINHA confirmação na
+   chamada (transaction — vale só dentro do prazo, uma vez). */
+function confirmarEntradaFila(){
+  if (!modoEsp || !espCodigo || !db) return;
+  db.ref('mesas/' + espCodigo + '/filaEspera/chamada').transaction(atual => {
+    if (!atual || atual.resolvida) return;
+    if ((atual.devs || []).indexOf(meuDeviceId) < 0) return;
+    if (atual.status && atual.status[meuDeviceId] === 'entrou') return;
+    const prazo = chamadaPrazo(atual);
+    if (prazo !== null && Date.now() > prazo) return; // passou dos 30s: a expiração é quem resolve
+    const novo = Object.assign({}, atual);
+    novo.status = Object.assign({}, atual.status || {});
+    novo.status[meuDeviceId] = 'entrou';
+    return novo;
+  }, () => { if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); });
+}
+
+/* Estourou o prazo: UMA transação marca a chamada expirada e só
+   o vencedor age — tira da fila quem NÃO entrou (quem entrou
+   mantém o lugar e entra na próxima chamada) e apaga a chamada.
+   Fila vazia no fim da cascata: quem fecha as telas é o
+   fechamento da v63 (sem fila + assento vazio → inicial); aqui
+   não se duplica essa lógica. */
+function expirarChamadaFila(ref, ch){
+  ref.child('filaEspera/chamada').transaction(atual => {
+    if (!atual || atual.id !== ch.id || atual.resolvida) return;
+    const prazo = chamadaPrazo(atual);
+    if (prazo === null || Date.now() <= prazo) return; // ainda dá tempo (releitura fresca manda)
+    return Object.assign({}, atual, { resolvida: 'expirada' });
+  }, (erro, confirmado, snap) => {
+    if (erro || !confirmado) return;
+    const resolvida = (snap && snap.val()) || ch;
+    const patch = {};
+    (resolvida.devs || []).forEach(d => {
+      if (!(resolvida.status && resolvida.status[d] === 'entrou')) patch['filaEspera/entradas/' + d] = null;
+    });
+    const limpar = () => limparChamadaFila(ref, resolvida.id);
+    if (Object.keys(patch).length) ref.update(patch).then(limpar).catch(limpar);
+    else limpar();
+  });
+}
+
+/* A chamada desmanchou (um chamado saiu da fila no meio): marca
+   e apaga, SEM tirar ninguém — quem ficou é chamado de novo. */
+function desfazerChamadaFila(ref, ch){
+  ref.child('filaEspera/chamada').transaction(atual => {
+    if (!atual || atual.id !== ch.id || atual.resolvida) return;
+    return Object.assign({}, atual, { resolvida: 'desfeita' });
+  }, (erro, confirmado) => {
+    if (!erro && confirmado) limparChamadaFila(ref, ch.id);
+  });
+}
+
+/* Apaga a chamada RESOLVIDA — transaction conferindo o id: uma
+   chamada nova (outro id) nunca é apagada pela faxina da velha. */
+function limparChamadaFila(ref, id){
+  ref.child('filaEspera/chamada').transaction(atual => {
+    if (!atual || !atual.resolvida) return;
+    if (id && atual.id !== id) return;
+    return null;
+  }, () => {});
+}
+
+/* ---------------- PUSH DA CHAMADA — app fechado (v64) ----------------
+   Pedido do Loy (2026-12-16): "o telefone emite um som de aviso
+   quando chegar a vez dela" — ATÉ COM O APP FECHADO. O caminho é
+   Web Push de verdade, via ntfy.sh (grátis, sem conta): cada
+   jogador tem um TÓPICO pessoal (nome aleatório, guardado no
+   aparelho e na própria entrada da fila); o navegador dele se
+   inscreve nesse tópico no servidor do ntfy; quando a chamada o
+   escolhe, quem criou a chamada publica UM aviso no tópico e o
+   ntfy empurra pro telefone — o som é o da notificação do
+   sistema, como qualquer app. O fluxo foi conferido no código do
+   próprio ntfy (servidor + web app, github.com/binwiederhier/
+   ntfy): a chave pública VAPID sai do GET /config.js do servidor
+   (campo web_push_public_key), a inscrição é o pushManager do
+   NOSSO service worker e o registro é POST /v1/webpush com
+   {endpoint, auth, p256dh, topics}. No iPhone, Web Push só
+   existe com o app INSTALADO na tela inicial (iOS 16.4+) — sem
+   instalar, o aviso de app fechado não chega (o da tela, com o
+   app aberto, funciona igual). */
+const NTFY_BASE = 'https://ntfy.sh';
+
+function topicoPushSalvo(){
+  try { return localStorage.getItem('truco_push_topico'); } catch (e) { return null; }
+}
+function permissaoPushDada(){
+  try { return 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; }
+}
+/* O tópico pessoal nasce na primeira permissão e nunca muda:
+   trocar de tópico órfã a inscrição que já está no ntfy. */
+function garantirTopicoPush(){
+  let t = topicoPushSalvo();
+  if (t) return t;
+  t = 'coposujo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  try { localStorage.setItem('truco_push_topico', t); } catch (e) {}
+  return t;
+}
+
+/* A pergunta da permissão mora na ENTRADA da fila (o momento
+   natural: quem espera é quem precisa do aviso) e acontece UMA
+   vez na vida do aparelho — negou ou ignorou, nunca mais
+   pergunta (a guarda é o truco_push_perguntou). Com a permissão
+   já dada, só garante a inscrição (uma vez por sessão). */
+function talvezPedirPermissaoPush(){
+  try {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted'){
+      garantirTopicoPush();
+      if (!pushInscricaoSessao){ pushInscricaoSessao = true; inscreverPushNtfy(); }
       return;
     }
-    if (esc.escolhido === null || esc.escolhido === undefined){
-      if (Date.now() < (esc.prazo || 0)) return; // a janela dele ainda está aberta
-      if (fimHa < FILA_ESP_ROTACAO_MS) return;
-      executarRotacaoFila(ref, seq, perdedores[0]); // sem escolha: fica o do PRIMEIRO assento (padrão da Muse)
-      return;
-    }
-    if (fimHa < FILA_ESP_ROTACAO_MS) return; // escolheu cedo: a pausa do fim vale pra todos
-    executarRotacaoFila(ref, seq, esc.escolhido);
-    return;
-  }
-  if (fimHa < FILA_ESP_ROTACAO_MS) return;
-  executarRotacaoFila(ref, seq, null);
+    if (Notification.permission !== 'default') return;
+    if (localStorage.getItem('truco_push_perguntou')) return; // já perguntei uma vez: não insisto
+    localStorage.setItem('truco_push_perguntou', '1');
+    Notification.requestPermission().then(p => {
+      if (p === 'granted'){
+        garantirTopicoPush();
+        pushInscricaoSessao = true;
+        inscreverPushNtfy();
+        /* Se eu já estou numa fila, o tópico entra na minha
+           entrada na hora (o batimento também levaria, em 20s). */
+        if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
+          db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ topicoPush: garantirTopicoPush() }).catch(() => {});
+        }
+      }
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function urlB64ParaUint8(base64){
+  const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+  const b64 = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const cru = atob(b64);
+  const arr = new Uint8Array(cru.length);
+  for (let i = 0; i < cru.length; i++) arr[i] = cru.charCodeAt(i);
+  return arr;
+}
+
+/* Inscreve o navegador no meu tópico no ntfy: pega a chave
+   pública do servidor, assina pelo pushManager do NOSSO sw e
+   registra a assinatura no tópico. Qualquer passo que falhe
+   desliga o push em silêncio — a fila funciona sem ele. */
+async function inscreverPushNtfy(){
+  const topico = garantirTopicoPush();
+  if (!topico) return false;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  try {
+    const cfgTxt = await (await fetch(NTFY_BASE + '/config.js')).text();
+    const m = /"web_push_public_key"\s*:\s*"([^"]+)"/.exec(cfgTxt || '');
+    if (!m) return false; // servidor sem web push: nada a inscrever
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ParaUint8(m[1]) });
+    if (!sub) return false;
+    const sj = JSON.parse(JSON.stringify(sub));
+    if (!sj || !sj.endpoint || !sj.keys) return false;
+    const resp = await fetch(NTFY_BASE + '/v1/webpush', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: sj.endpoint, auth: sj.keys.auth, p256dh: sj.keys.p256dh, topics: [topico] })
+    });
+    return !!(resp && resp.ok);
+  } catch (e) { return false; }
+}
+
+/* O aviso da chamada no tópico de quem foi chamado: UM POST por
+   chamada (quem chama é só o criador da chamada). O clique da
+   notificação abre o app já com o código da mesa — a faixa com a
+   contagem e o ENTRAR espera na tela do público. */
+function enviarPushChamada(entrada, codigo){
+  if (!entrada || !entrada.topicoPush || !codigo) return;
+  const link = location.origin + location.pathname + '?mesa=' + codigo;
+  try {
+    fetch(NTFY_BASE + '/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic: entrada.topicoPush,
+        title: '🪑 É a sua vez de entrar na mesa!',
+        message: 'A partida acabou e a fila te chamou — você tem 30 segundos pra entrar.',
+        click: link, priority: 5, tags: ['chair']
+      })
+    }).catch(() => {});
+  } catch (e) {}
 }
 
 /* Grava a escolha do parceiro desta partida (transaction: a
@@ -11738,6 +12161,7 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
   }
   patch.rotacaoFila = { em: Date.now(), dentro: dentro, fora: fora };
   patch['filaEspera/escolha'] = null;
+  patch['filaEspera/chamada'] = null; // v64: a chamada que trouxe esta rotação morre com ela
   consumidas.forEach(e => { patch['filaEspera/entradas/' + e.dev] = null; });
   ref.update(patch);
   /* Daqui pra frente é o fluxo de sempre: mesa cheia na 'lobby' →
@@ -11935,6 +12359,7 @@ function renderEspectador(){
    Firebase e NENHUM texto no topo, igual ao jogo. */
 function atualizarTimerEsp(){
   if (typeof verificarRotacaoFilaEsp === 'function') verificarRotacaoFilaEsp(); // v45: o relógio do público também toca a rotação da fila (prazos andam sem depender de snapshot)
+  if (typeof atualizarContagemChamada === 'function') atualizarContagemChamada(); // v64: os segundos da chamada andam neste relógio (a faixa e a linha da mesa)
   const base = stEsp;
   if (!modoEsp || !base || base.phase !== 'playing' || !base.turnDeadline){ pintarContagem('#telaEspectador', null, []); return; }
   if (base.maoDez && !base.maoDez.decided){ pintarContagem('#telaEspectador', null, []); return; } // v42: janela da decisão SEM relógio no público
