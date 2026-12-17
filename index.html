@@ -5567,7 +5567,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v60';
+const VERSAO_APP = 'v61';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -8225,6 +8225,18 @@ document.querySelectorAll('#sinalPainel button[data-sinal]').forEach(b => {
 const VOZ_CICLO_MS = 2000;        // ~2 segundos por trecho do modo conversa (era 4s: o Loy achou o atraso grande — trecho mais curto = voz chega ~2x mais rápido)
 const VOZ_MAX_BASE64 = 400 * 1024; // trava de tamanho do registro
 const VOZ_MANTER = 5;              // só os últimos 5 áudios ficam na mesa
+/* QUALIDADE DA VOZ (v61 — auditoria a partir da gravação do Loy,
+   2026-12-16: o áudio chegava ABAFADO, espectro de telefone antigo —
+   energia só abaixo de ~3,4 kHz, nada acima de 4 kHz — sem cortes e
+   sem problema de volume): a captura agora PEDE banda larga de
+   verdade nos DOIS caminhos (ao vivo e pedacinhos): 48 kHz e 1 canal
+   como IDEAL (ideal nunca derruba o pedido num aparelho que não
+   alcança — ele entrega o melhor que tem), com os tratamentos de
+   sempre ligados. Antes: o ao vivo não pedia taxa nenhuma (o aparelho
+   escolhia, e aparelho que escolhe pode escolher banda estreita) e o
+   pedacinhos direto pedia { audio: true } pelado. */
+const VOZ_CAPTURA_AUDIO = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: { ideal: 48000 }, channelCount: { ideal: 1 } };
+const VOZ_PEDACINHOS_BPS = 64000; // piso de qualidade do gravador dos pedacinhos (antes: nenhum — o navegador gravava no padrão dele, que pode ser bem baixo)
 let vozRec = null;            // MediaRecorder do ciclo atual
 let vozStream = null;         // stream do microfone — ABERTO enquanto o modo conversa está ligado
 let vozChunks = [];           // pedaços do ciclo atual
@@ -8725,11 +8737,32 @@ function alternarCorteVoz(){
    por ciclo sobre o MESMO stream (o microfone fica aberto o modo
    inteiro). Quando o ciclo para, o onstop envia o trecho e — se o modo
    conversa continua ligado — já engata o próximo ciclo sozinho. */
+/* Opções do gravador dos pedacinhos (v61): tipo MAIS capaz de banda
+   larga que o navegador aceitar (opus primeiro) e o piso de bits —
+   sem isso o MediaRecorder gravava no padrão do navegador, que em
+   vários aparelhos é taxa baixa/banda estreita (o "áudio de telefone
+   antigo" da gravação do Loy). */
+function opcoesGravadorVoz(){
+  const ops = { audioBitsPerSecond: VOZ_PEDACINHOS_BPS };
+  if (typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function'){
+    const tipos = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/mp4'];
+    for (let i = 0; i < tipos.length; i++){
+      try { if (MediaRecorder.isTypeSupported(tipos[i])){ ops.mimeType = tipos[i]; break; } } catch(e){}
+    }
+  }
+  return ops;
+}
+
 function iniciarCicloConversa(){
   if (!vozConversa || !vozStream) return;
   let rec;
-  try { rec = new MediaRecorder(vozStream); }
-  catch(e){ cancelarGravacaoVoz(); return; }
+  try { rec = new MediaRecorder(vozStream, opcoesGravadorVoz()); }
+  catch(e){
+    /* Navegador que implicou com as opções: grava no padrão dele
+       (a conversa não pode morrer por causa do piso de qualidade). */
+    try { rec = new MediaRecorder(vozStream); }
+    catch(e2){ cancelarGravacaoVoz(); return; }
+  }
   vozRec = rec;
   vozChunks = [];
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) vozChunks.push(ev.data); };
@@ -8786,7 +8819,7 @@ async function iniciarPedacinhosDireto(silencioso){
   }
   const geracao = vozGeracao; // sessão desta tentativa: se mudar durante o await, ela aborta
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: VOZ_CAPTURA_AUDIO }); } // v61: mesmo pedido de banda larga do ao vivo (era { audio: true } pelado)
   catch(e){
     vozAutoTentando = false;
     if (silencioso){ registrarFalhaMicAutomatica(e); } // v44: transitório não trava mais a automática (ver SUPERVISOR DA VOZ)
@@ -9007,7 +9040,7 @@ async function entrarVozLive(silencioso){
   const geracao = vozGeracao; // sessão desta tentativa: se mudar durante o await, ela aborta
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: VOZ_CAPTURA_AUDIO }); // v61: banda larga pedida (48 kHz/1 canal ideal + tratamentos) — ver a constante
   } catch(e){
     vozAutoTentando = false;
     if (silencioso){ registrarFalhaMicAutomatica(e); } // v44: transitório não trava mais a automática (ver SUPERVISOR DA VOZ)
@@ -9155,12 +9188,51 @@ function armarWatchdogParLive(par){
   }, LIVE_CONECTA_MS);
 }
 
+/* QUALIDADE DO OPUS NO SDP (v61): sem moldar nada, a oferta/resposta
+   saía com o fmtp cru do navegador — minptime/useinbandfec e NENHUM
+   teto de bits (maxaveragebitrate): o codificador de voz trabalhava
+   no padrão baixo dele, e uma resposta de outro aparelho podia até
+   trazer um teto pequeno que o nosso lado respeitava calado. Aqui a
+   linha fmtp do opus é reescrita com o piso de qualidade da conversa:
+   maxaveragebitrate 64000 (voz larga de verdade), useinbandfec 1
+   (correção de erro dentro da banda — segura a voz na internet móvel),
+   minptime 10 e stereo 0 (a conversa é mono). SDP sem opus volta
+   intocado. Vale pra oferta, pro restart e pra resposta: os dois
+   sentidos da conversa nascem com o mesmo piso. */
+function ajustarSdpVoz(sdp){
+  if (!sdp || typeof sdp !== 'string') return sdp;
+  const linhas = sdp.split(/\r?\n/);
+  let pt = null, idxRtpmap = -1;
+  for (let i = 0; i < linhas.length; i++){
+    const m = linhas[i].match(/^a=rtpmap:(\d+) opus\//i);
+    if (m){ pt = m[1]; idxRtpmap = i; break; }
+  }
+  if (!pt) return sdp;
+  const alvo = { maxaveragebitrate: '64000', useinbandfec: '1', minptime: '10', stereo: '0' };
+  const prefixo = 'a=fmtp:' + pt + ' ';
+  let idxFmtp = -1;
+  for (let i = 0; i < linhas.length; i++){ if (linhas[i].indexOf(prefixo) === 0){ idxFmtp = i; break; } }
+  const params = {}, ordem = [];
+  if (idxFmtp >= 0){
+    linhas[idxFmtp].slice(prefixo.length).split(';').forEach(p => {
+      const kv = p.split('='), k = (kv[0] || '').trim();
+      if (k){ params[k] = (kv[1] || '').trim(); if (ordem.indexOf(k) < 0) ordem.push(k); }
+    });
+  }
+  Object.keys(alvo).forEach(k => { if (!(k in params)) ordem.push(k); params[k] = alvo[k]; });
+  const nova = prefixo + ordem.map(k => k + '=' + params[k]).join(';');
+  if (idxFmtp >= 0) linhas[idxFmtp] = nova;
+  else linhas.splice(idxRtpmap + 1, 0, nova);
+  return linhas.join('\r\n');
+}
+
 /* O INICIADOR faz a oferta (na criação do par). */
 async function negociarParLive(par){
   if (!par || par.fechado || !par.souIniciador || !par.pc) return;
   try {
-    const oferta = await par.pc.createOffer();
+    const ofertaCrua = await par.pc.createOffer();
     if (par.fechado || !par.pc) return;
+    const oferta = { type: ofertaCrua.type, sdp: ajustarSdpVoz(ofertaCrua.sdp) }; // v61: opus moldado ANTES de assinar e de publicar
     await par.pc.setLocalDescription(oferta);
     if (par.fechado || !par.refSinal) return;
     par.sessao = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
@@ -9178,8 +9250,9 @@ async function reiniciarIceParLive(par){
     return;
   }
   try {
-    const oferta = await par.pc.createOffer({ iceRestart: true });
+    const ofertaCrua = await par.pc.createOffer({ iceRestart: true });
     if (par.fechado || !par.pc) return;
+    const oferta = { type: ofertaCrua.type, sdp: ajustarSdpVoz(ofertaCrua.sdp) }; // v61: o restart também nasce com o opus moldado
     await par.pc.setLocalDescription(oferta);
     if (par.fechado || !par.refSinal) return;
     par.sessao = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
@@ -9217,8 +9290,9 @@ async function responderOfertaParLive(par, oferta){
     if (par.fechado || !par.pc) return;
     par.temRemote = true;
     despejarCandidatosParLive(par);
-    const resp = await par.pc.createAnswer();
+    const respCrua = await par.pc.createAnswer();
     if (par.fechado || !par.pc) return;
+    const resp = { type: respCrua.type, sdp: ajustarSdpVoz(respCrua.sdp) }; // v61: a resposta também molda o opus (o teto que o outro lado respeita ao NOS mandar voz)
     await par.pc.setLocalDescription(resp);
     if (par.fechado || !par.refSinal) return;
     par.refSinal.child('resposta').set({ de: meuDeviceId, sdp: resp.sdp, ts: Date.now(), sessao: par.sessao }).catch(function(){});
