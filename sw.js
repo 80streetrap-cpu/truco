@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v65';
+var CACHE_NAME = 'truco-v66';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -89,8 +89,8 @@ self.addEventListener('fetch', function (event) {
    com a contagem regressiva e o botão ENTRAR espera na tela do
    público. */
 self.addEventListener('push', function (event) {
-  var titulo = '🪑 É a sua vez de entrar na mesa!';
-  var corpo = 'A partida acabou e a fila te chamou — você tem 30 segundos pra entrar.';
+  var titulo = '🪑 Você é a mão de fora!';
+  var corpo = 'A partida acabou — você tem 30 segundos pra entrar na mesa.';
   var alvo = './';
   try {
     var d = event.data ? event.data.json() : null;

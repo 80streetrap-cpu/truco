@@ -758,8 +758,39 @@
   }
   #espFilaBar { text-align:center; margin:8px auto 2px; }
   #espFilaLinha { font-size:13px; font-weight:700; color:#ffd94d; margin-bottom:2px; }
-  .espFilaPergunta { font-size:13px; font-weight:700; color:#fff; margin-top:8px; }
+  .espFilaPergunta { font-size:14px; font-weight:800; color:#fff; margin-top:8px; }
   #espFilaEscolha .btn-filaEsp { display:inline-block; margin:6px 4px 0; }
+  /* v66 (mão de fora): os botões "Tirar {nome}" da escolha de quem
+     sai — grandes, dourados, com a foto de quem pode sair. Moram
+     na barrinha do público, logo abaixo da faixa da contagem, nas
+     DUAS telas (o palco girado gira junto, como o resto). */
+  #espFilaEscolha .btnTirarFila {
+    display:inline-flex; align-items:center; gap:8px; margin:8px 5px 0;
+    padding:10px 18px; font-size:16px; font-weight:900; letter-spacing:.2px;
+    border-radius:14px; color:#231a00; cursor:pointer; font-family:inherit; border:none;
+    background: linear-gradient(180deg,#ffd94d,#e0a81c); box-shadow: 0 3px 0 #9c7410;
+    max-width:calc(50% - 12px);
+  }
+  #espFilaEscolha .btnTirarFila:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c7410; }
+  #espFilaEscolha .btnTirarFila img { width:34px; height:34px; border-radius:50%; object-fit:cover; flex:none; }
+  #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:24px; line-height:1; flex:none; }
+  #espFilaEscolha .btnTirarFila .tirarNome { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* v66: cadastro de DUPLA na barrinha — botões menores que o
+     dourado principal (entrar sozinho segue sendo o caminho
+     óbvio), contorno dourado sobre o feltro. */
+  #espFilaDupla { margin-top:6px; }
+  #espFilaDupla .btnDuplaFila {
+    display:inline-block; margin:4px 4px 0; padding:7px 14px;
+    font-size:13px; font-weight:800; letter-spacing:.2px; border-radius:999px;
+    color:#ffd94d; background:rgba(0,0,0,.35); border:2px solid rgba(255,217,77,.75);
+    cursor:pointer; font-family:inherit; max-width:calc(100% - 12px);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  #espFilaDupla .btnDuplaFila:active { transform: translateY(1px); }
+  /* v66: na tela de fim de quem joga, o aviso da mão de fora é a
+     contagem de 30s — grande e dourada, pra ganhador e perdedor
+     verem o tempo correndo enquanto a revanche não volta. */
+  #fimFilaAviso { font-size:17px; font-weight:800; color:#ffd94d; line-height:1.4; }
   /* ALERTA DE FIM DE PARTIDA PRA QUEM TÁ NA FILA (v60, pedido do
      Loy): faixa chamativa na tela do público — verde forte com
      borda dourada, letra grande — que fica até a pessoa fechar ou
@@ -1164,7 +1195,7 @@
      discreta enquanto tiver gente esperando nesta mesa. Some
      (display:none) com a fila vazia. Quem pinta é o
      renderIndicadorFila, a cada snapshot da mesa. */
-  .placarBoxFila { text-align:center; margin-top:3px; font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#d8dce2; line-height:1; white-space:nowrap; }
+  .placarBoxFila { text-align:center; margin-top:3px; font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#d8dce2; line-height:1.15; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
   /* LINHA DA SÉRIE (v38 — melhor de 3, costume da mesa do Loy: quem
      ganha uma partida bota uma CARTA na mesa): logo embaixo da linha
      dos pontos, uma cartinha de VERSO (o mesmo verso dourado da logo
@@ -3515,6 +3546,10 @@
   <div id="espFilaBar" style="display:none">
     <div id="espFilaLinha"></div>
     <div id="espFilaEscolha" style="display:none"></div>
+    <!-- v66: cadastro de dupla (criar dupla / entrar como parceiro
+         de quem já espera parceiro). Quem desenha é o
+         renderFilaEsperaEsp, como o resto da barrinha. -->
+    <div id="espFilaDupla" style="display:none"></div>
   </div>
   <!-- (O botão 🪑 Entrar na fila NÃO mora mais nesta barrinha: na
        v63 ele desceu pro canto inferior, junto da pílula SAIR DA
@@ -3607,7 +3642,7 @@
   </div>
   <!-- FILA DE ESPERA (v45): com gente na fila, a revanche some —
        quem perdeu sai e a fila entra sozinha (atualizarFimFila). -->
-  <p class="sub" id="fimFilaAviso" style="display:none">🪑 Tem gente na fila: quem perdeu sai e a fila entra sozinha.</p>
+  <p class="sub" id="fimFilaAviso" style="display:none">🪑 Mão de fora esperando…</p>
   <button id="btnRevanche" class="btn-gold mt" style="width:100%">Revanche</button>
   <button id="btnSairFim" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
 </div>
@@ -3653,7 +3688,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: quando a partida acaba, a dupla que perdeu sai e quem tá na fila senta no lugar. Seu lugar fica guardado mesmo se você fechar o app: quando for sua vez, o telefone avisa (ative as notificações) e você tem 30 segundos pra tocar em ENTRAR.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -4715,6 +4750,11 @@ $('btnIniciar').onclick = () => {
 
 $('btnRevanche').onclick = () => {
   if (!st || transicaoLocalPendente) return;
+  /* v66 (mão de fora): durante a contagem de 30s a revanche NÃO
+     existe — o botão some na tela (atualizarFimFila) e este guarda
+     é o cinto: toque atrasado ou cliente velho não fura a fila.
+     Passou o tempo sem a mão de fora agir, a revanche volta. */
+  if (typeof revancheBloqueadaFila === 'function' && revancheBloqueadaFila(st)) return;
   if (!assentosCompletos(st)){
     /* FALTA JOGADOR (v31): alguém saiu da mesa na tela de fim e o
        assento dele foi apagado — a revanche (e o próximo jogo do
@@ -5876,7 +5916,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v65';
+const VERSAO_APP = 'v66';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -11269,12 +11309,9 @@ $('btnSairEsp').onclick = sairDoEspectador;
      entram no lugar de quem perder" — 2 esperando sentam nos dois
      lugares da dupla que perdeu e formam a dupla nova; o 3º vira o
      1º da fila pra próxima partida.
-   - SÓ 1 esperando (mesa de 4): "ele escolhe qual da dupla que
-     perdeu vai ficar na mesa jogando com ele" — a barrinha mostra
-     os dois nomes e ele toca no parceiro; o outro perdedor sai.
-     Sem escolha dentro de FILA_ESP_ESCOLHA_MS, fica o perdedor do
-     PRIMEIRO assento da dupla (padrão da Muse — marcado pro Loy
-     mudar se quiser).
+   - SÓ 1 esperando (mesa de 4): na v45 ele escolhia o parceiro
+     que FICA; na v66 (mão de fora, abaixo) ele escolhe qual dos
+     que perderam SAI — o outro fica de parceiro dele.
    - A rotação é no FIM DA PARTIDA (matchOver do melhor de 3),
      NUNCA no fim da perna. Quem perdeu vira PÚBLICO da mesma mesa
      (e pode entrar no FIM da fila de novo); quem ganhou nem sai do
@@ -11289,35 +11326,68 @@ $('btnSairEsp').onclick = sairDoEspectador;
 
    DADOS — filho da própria mesa (as regras do banco só liberam
    /mesas/{codigo}): /mesas/{codigo}/filaEspera =
-   { entradas: { deviceId: { nome, emoji, foto, pix, ts, entrouEm, topicoPush } },
-     escolha:  { seq, porQuem, opcoes:[s1,s2], prazo, escolhido },
+   { entradas: { deviceId: { nome, emoji, foto, pix, ts, entrouEm, topicoPush,
+                              duplaId?, duplaPapel? } },
      claim:    { seq, token, ts },
-     chamada:  { id, seq, criadaEm, duracaoMs, vagas, devs, nomes, status, resolvida } }
+     chamada:  { id, seq, criadaEm, duracaoMs, tipo, vagas, devs, nomes,
+                 status, tirarSeat, automatica, resolvida } }
    A entrada é do ESPECTADOR: ele escreve a dele e renova o ts a
    cada FILA_ESP_BATIDA_MS enquanto assiste. NA v64 A ENTRADA
    FICA (pedido do Loy, 2026-12-16: "a fila de espera segue até
    com a pessoa fora do app"): fechar o app NÃO tira ninguém da
    fila — sem onDisconnect, sem faxina por idade. A entrada só
-   sai quando (1) a pessoa sai da fila, (2) ela senta, (3) a mesa
-   some (a fila é filha da mesa) ou (4) ela é CHAMADA e não entra
-   em FILA_CHAMADA_MS (a chamada da v64, logo abaixo). A ordem da
-   fila é o entrouEm (o ts virou só "última vez visto").
+   sai quando (1) a pessoa sai da fila, (2) ela senta ou (3) a
+   mesa some (a fila é filha da mesa). Na v66, NÃO agir na janela
+   de 30s não tira ninguém da fila: a mão de fora mantém o lugar.
+   A ordem da fila é o entrouEm da UNIDADE (solo ou dupla); o ts
+   é o batimento de quem está ASSISTINDO — é ele que diz, no fim
+   da partida, quem já confirmou presença só por estar olhando.
    O subgrafo filaEspera fica FORA da assinatura do jogo
    (assinaturaDoJogo) — batimento de fila não re-renderiza a mesa.
 
-   A CHAMADA (v64, pedido do Loy, 2026-12-16): a rotação NÃO
-   senta mais ninguém no automático. Passada a pausa do fim, o
-   motorista grava a CHAMADA (transaction — uma só por vez) com
-   os primeiros da fila pras vagas dos perdedores, prazo de
-   FILA_CHAMADA_MS contado de um carimbo do SERVIDOR (criadaEm):
-   quem foi chamado tem 30s pra tocar em ENTRAR (a faixa dele
-   vira a contagem regressiva; com o app fechado, o push do ntfy
-   chama — ver o bloco PUSH no fim desta seção). Todos
-   confirmaram → a rotação roda (com a escolha do parceiro no
-   meio, quando é um só pra dupla). O prazo estourou → quem
-   resolveu a chamada tira da fila quem NÃO entrou e chama o
-   próximo (cascata); fila vazia e mesa sem formar → o
-   fechamento da v63 cuida das telas, aqui não se duplica nada.
+   A CHAMADA (v64, pedido do Loy, 2026-12-16): o motorista grava
+   a CHAMADA (transaction — uma só por vez) com prazo de
+   FILA_CHAMADA_MS contado de um carimbo do SERVIDOR (criadaEm);
+   com o app fechado, o push do ntfy chama (ver o bloco PUSH no
+   fim desta seção).
+
+   MÃO DE FORA (v66, ditado do Loy, 2026-12-17 — SUBSTITUI o
+   desenho da chamada da v64): quem está de fora esperando entra
+   na mesa e fica registrado como a MÃO DE FORA, com o nome à
+   mostra pra quem joga e pra quem assiste. A fila anda por
+   UNIDADES, em ordem de chegada: SOLO (uma pessoa) ou DUPLA
+   (duas pessoas ligadas — uma toca em "Entrar de dupla" e fica
+   aguardando parceiro; a outra, assistindo à mesma mesa, toca
+   em "Entrar como parceiro de {nome}"; sem código, sem senha).
+   A primeira unidade elegível é a mão de fora — UMA entrada por
+   fim de partida, mesmo com mais gente atrás. Acabou a partida,
+   começa a CONTAGEM DE 30s, visível pra TODO MUNDO na mesa
+   (ganhadores, perdedores e público), e a revanche SOME durante
+   a contagem:
+   - SOLO: dentro dos 30s, a mão de fora ESCOLHE QUAL DOS DOIS
+     QUE PERDERAM SAI (botões "Tirar {nome}", com foto) e senta
+     no lugar dele — o outro perdedor vira parceiro dela. No 1x1
+     há um perdedor só: o botão é um só, "Tirar {nome}".
+   - DUPLA: não há escolha — a dupla toma os dois lugares da
+     dupla que perdeu. Mas NÃO é automático pra quem está fora
+     do app: um dos parceiros confirma presença tocando na
+     notificação ou no botão ENTRAR que aparece pra eles, dentro
+     dos 30s.
+   - ASSISTINDO = presença já confirmada: quem está assistindo à
+     partida no app (batimento de espectador recente na entrada
+     da fila) não precisa confirmar nada — a DUPLA com pelo menos
+     um parceiro assistindo entra sozinha no fim; o SOLO
+     assistindo só toca em quem sai, com os botões na tela dele.
+     Quem NÃO está assistindo recebe o push e confirma no botão
+     (dupla) ou na escolha de quem sai (solo), dentro dos 30s.
+   - Passou os 30s sem ação: a REVANCHE VOLTA pra mesa e a mão
+     de fora MANTÉM o lugar na fila (isto reverte a expiração da
+     v64, que expulsava e chamava o próximo) — no próximo fim de
+     partida ela ganha uma janela nova, com aviso novo.
+   Dupla INCOMPLETA (aguardando parceiro) não trava a mesa: ela
+   mantém o lugar na ordem, mas quem é chamado é a primeira
+   unidade pronta atrás dela; quando o parceiro chega, ela volta
+   a ser a mão de fora na vez dela. No 1x1 não há dupla.
 
    A ROTAÇÃO é UMA update só na mesa (assentos novos por caminho
    'seats/N', placares zerados, partidaSeq +1, fase 'lobby',
@@ -11344,8 +11414,8 @@ $('btnSairEsp').onclick = sairDoEspectador;
    recém-sentados entra pelo caminho de sempre (assinarMesa +
    supervisor da v44); público continua fora da voz. */
 const FILA_ESP_BATIDA_MS = 20000;   // de quanto em quanto quem espera renova o próprio ts (só "última vez visto" — v64: a entrada NÃO morre por idade)
-const FILA_ESP_ROTACAO_MS = 12000;  // pausa do fim da partida antes de a fila ser CHAMADA (dá pra ver o resultado e o acerto)
-const FILA_ESP_ESCOLHA_MS = 25000;  // janela pra quem espera sozinho escolher o parceiro entre os que perderam
+const FILA_ESP_ROTACAO_MS = 0;      // v66: a contagem de 30s começa ASSIM QUE a partida acaba (a pausa de 12s da v45/v64 saiu — a troca de assentos é que espera a contabilidade pousar, no motorista)
+const FILA_ASSISTINDO_MS = 45000;   // v66: batimento de espectador mais novo que isto = está ASSISTINDO (presença confirmada); o batimento é de 20s
 const FILA_ESP_CLAIM_MS = 15000;    // validade da reivindicação da rotação (órfã pode ser retomada)
 const FILA_ESP_CONTAB_MS = 25000;   // sem a contabilidade pousar até aqui, a rotação roda mesmo assim
 const FILA_CHAMADA_MS = 30000;      // v64: quem foi chamado tem 30s pra entrar (contagem regressiva na tela de todo mundo)
@@ -11389,17 +11459,92 @@ function filaEsperaEntradas(base){
   for (const dev in fe){
     const e = fe[dev] || {};
     const ordem = e.entrouEm || e.ts || 0;
-    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts || 0, entrouEm: ordem, topicoPush: e.topicoPush || null });
+    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts || 0, entrouEm: ordem, topicoPush: e.topicoPush || null, duplaId: e.duplaId || null, duplaPapel: e.duplaPapel || null });
   }
   lista.sort((a, b) => (a.entrouEm - b.entrouEm) || (a.dev < b.dev ? -1 : (a.dev > b.dev ? 1 : 0)));
   return lista;
 }
 
-/* Minha posição na fila desta mesa (1, 2, 3…) — 0 = não estou nela. */
-function minhaPosicaoFila(base){
+/* AS UNIDADES da fila (v66): a fila anda por unidade — SOLO
+   (uma entrada) ou DUPLA (duas entradas ligadas pelo duplaId).
+   A ordem é o entrouEm da unidade (a entrada mais antiga dela);
+   dupla com uma entrada só está INCOMPLETA (aguardando parceiro)
+   e não é chamada até completar — mas mantém o lugar na ordem.
+   Cada unidade: { tipo:'solo'|'dupla', entradas:[...], devs:[...],
+   nomes:'Ana'|'Ana e Bia', completa, entrouEm }. */
+function filaUnidades(base){
   const lista = filaEsperaEntradas(base);
-  for (let i = 0; i < lista.length; i++) if (lista[i].dev === meuDeviceId) return i + 1;
+  const unidades = [], porDupla = {};
+  lista.forEach(e => {
+    if (e.duplaId){
+      if (!porDupla[e.duplaId]){
+        porDupla[e.duplaId] = { tipo: 'dupla', duplaId: e.duplaId, entradas: [], entrouEm: e.entrouEm };
+        unidades.push(porDupla[e.duplaId]);
+      }
+      porDupla[e.duplaId].entradas.push(e);
+      if (e.entrouEm < porDupla[e.duplaId].entrouEm) porDupla[e.duplaId].entrouEm = e.entrouEm;
+    } else {
+      unidades.push({ tipo: 'solo', duplaId: null, entradas: [e], entrouEm: e.entrouEm });
+    }
+  });
+  unidades.sort((a, b) => (a.entrouEm - b.entrouEm) || (a.entradas[0].dev < b.entradas[0].dev ? -1 : 1));
+  unidades.forEach(u => {
+    u.devs = u.entradas.map(e => e.dev);
+    u.nomes = u.entradas.map(e => e.nome).join(' e ');
+    u.completa = u.tipo === 'solo' || u.entradas.length >= 2;
+  });
+  return unidades;
+}
+
+/* A MÃO DE FORA desta mesa: a primeira unidade PRONTA da fila
+   (solo, ou dupla completa; no 1x1, só solo). Dupla incompleta
+   na frente não trava a mesa — a pronta de trás é chamada e a
+   incompleta mantém o lugar pra quando o parceiro chegar. */
+function unidadeMaoDeFora(base){
+  if (!base) return null;
+  const unidades = filaUnidades(base);
+  for (const u of unidades){
+    if (!u.completa) continue;
+    if (base.mode !== 4 && u.tipo === 'dupla') continue; // 1x1: dupla não se aplica
+    return u;
+  }
+  return null;
+}
+
+/* Minha unidade na fila (ou null) e minha posição entre as
+   unidades (1, 2, 3… — 0 = não estou nela). */
+function minhaUnidadeFila(base){
+  const unidades = filaUnidades(base);
+  for (const u of unidades) if (u.devs.indexOf(meuDeviceId) >= 0) return u;
+  return null;
+}
+function minhaPosicaoFila(base){
+  const unidades = filaUnidades(base);
+  for (let i = 0; i < unidades.length; i++) if (unidades[i].devs.indexOf(meuDeviceId) >= 0) return i + 1;
   return 0;
+}
+
+/* Está ASSISTINDO agora? O batimento de espectador renova o ts
+   da entrada a cada 20s enquanto a pessoa assiste a ESTA mesa;
+   ts recente = presença confirmada (v66). App fechado há mais de
+   FILA_ASSISTINDO_MS = não está assistindo. */
+function entradaAssistindo(e){
+  return !!e && (Date.now() - (e.ts || 0)) <= FILA_ASSISTINDO_MS;
+}
+
+/* A chamada desta partida já EXPIROU sem ação? O marcador fica
+   no banco até a mesa andar — é ele que libera a revanche e
+   impede uma segunda contagem pro mesmo fim. */
+function chamadaExpiradaDaPartida(base){
+  const ch = base && base.filaEspera && base.filaEspera.chamada;
+  return !!(ch && ch.resolvida === 'expirada' && ch.seq === (base.partidaSeq || 1));
+}
+
+/* A revanche está BLOQUEADA pela mão de fora? Só enquanto a
+   janela dela está aberta: fim de partida pra fila, unidade
+   pronta esperando e nenhuma expiração ainda neste fim. */
+function revancheBloqueadaFila(base){
+  return fimDePartidaPraFila(base) && !!unidadeMaoDeFora(base) && !chamadaExpiradaDaPartida(base);
 }
 
 /* Os assentos de um time, em ordem (0&2 = A, 1&3 = B; no 1x1, 0 = A e 1 = B). */
@@ -11424,9 +11569,10 @@ function fimDePartidaPraFila(base){
    Com a permissão de notificação dada, vai junto o meu tópico de
    push (v64): é pra ele que a chamada manda o aviso quando o app
    está fechado. */
-function meuObjetoFilaEspera(){
+function meuObjetoFilaEspera(extra){
   const agora = Date.now();
   const o = { nome: meuNome, ts: agora, entrouEm: agora };
+  if (extra) for (const k in extra) o[k] = extra[k];
   if (meuEmoji) o.emoji = meuEmoji;
   else if (minhaFoto) o.foto = minhaFoto;
   if (minhaPix) o.pix = minhaPix;
@@ -11454,16 +11600,45 @@ function pararBatidaFilaEspera(){
 /* Entrar na fila da mesa que estou assistindo (botão da barrinha
    ou a chegada pelo botão do lobby). Nome de perfil é obrigatório
    — é ele que vira o assento quando a fila andar. */
-function entrarNaFilaEspera(){
+function entrarNaFilaEspera(deDupla){
   if (!modoEsp || !espCodigo || !db) return;
   if (!filaEsperaElegivel(stEsp)) return;
   if (!exigirNome()) return; // sem cadastro, o portão de perfil abre (o de sempre)
   const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
   /* v64: SEM onDisconnect — fechar o app NÃO tira da fila (o lugar
-     fica guardado até a chamada, a saída ou a mesa acabar). */
-  ref.set(meuObjetoFilaEspera()).catch(() => {});
+     fica guardado até a chamada, a saída ou a mesa acabar).
+     v66: deDupla = entro como o primeiro da dupla, aguardando o
+     parceiro tocar em "Entrar como parceiro de {meu nome}" nesta
+     mesma mesa — o duplaId é o meu deviceId, sem código nenhum. */
+  const extra = (deDupla && stEsp.mode === 4) ? { duplaId: meuDeviceId, duplaPapel: 'lider' } : null;
+  ref.set(meuObjetoFilaEspera(extra)).catch(() => {});
   armarBatidaFilaEspera();
   talvezPedirPermissaoPush(); // v64: é aqui que o aviso com o app fechado nasce (uma pergunta só, nunca duas)
+  renderFilaEsperaEsp();
+}
+
+/* Já estou na fila sozinho e quero esperar DE DUPLA: minha
+   entrada vira a primeira da dupla (o lugar na ordem não muda —
+   o entrouEm fica) e o parceiro entra pelo botão com meu nome. */
+function virarDuplaFila(){
+  if (!modoEsp || !espCodigo || !db || !stEsp || stEsp.mode !== 4) return;
+  if (minhaPosicaoFila(stEsp) === 0) return;
+  db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId)
+    .update({ duplaId: meuDeviceId, duplaPapel: 'lider', ts: Date.now() }).catch(() => {});
+  renderFilaEsperaEsp();
+}
+
+/* Entrar como PARCEIRO de quem já espera de dupla nesta mesa:
+   minha entrada nasce ligada à dele (mesmo duplaId) e a dupla
+   fica completa — a unidade passa a andar junta na fila. */
+function entrarComoParceiroFila(duplaId){
+  if (!modoEsp || !espCodigo || !db || !stEsp || stEsp.mode !== 4 || !duplaId) return;
+  if (!filaEsperaElegivel(stEsp)) return;
+  if (!exigirNome()) return;
+  const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
+  ref.set(meuObjetoFilaEspera({ duplaId: duplaId, duplaPapel: 'parceiro' })).catch(() => {});
+  armarBatidaFilaEspera();
+  talvezPedirPermissaoPush();
   renderFilaEsperaEsp();
 }
 
@@ -11515,49 +11690,98 @@ function renderFilaEsperaEsp(){
   /* v63: o botão #btnEspFila NÃO mora mais dentro da barrinha
      (desceu pro canto inferior, junto da SAIR DA MESA) — a
      visibilidade dele é DELE, mas quem decide segue sendo esta
-     função: mesa elegível = barrinha (linha/escolha) E botão à
-     mostra; fora disso, os dois somem. */
+     função: mesa elegível = barrinha (linha/escolha/dupla) E
+     botão à mostra; fora disso, tudo some. */
   const btnFila = $('btnEspFila');
   if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){ bar.style.display = 'none'; if (btnFila) btnFila.style.display = 'none'; return; }
   bar.style.display = 'block';
   if (btnFila) btnFila.style.display = 'block';
-  const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha');
+  const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha'), dup = $('espFilaDupla');
   const pos = minhaPosicaoFila(stEsp);
-  /* v64: com a CHAMADA viva, a linha é dela — nome de quem foi
-     chamado + a contagem (o segundo anda pelo relógio de 200ms,
-     no span; o texto nasce aqui, nos snapshots). Vale pra quem
-     assiste, chamado ou não: todo mundo vê o tempo correndo. */
+  const minhaUnidade = minhaUnidadeFila(stEsp);
+  const maoDeFora = unidadeMaoDeFora(stEsp);
+  const souMaoDeFora = !!(maoDeFora && maoDeFora.devs.indexOf(meuDeviceId) >= 0);
+  const apostaTxt = stEsp.apostaValor ? ' · 💰 vale R$ ' + stEsp.apostaValor : '';
+  /* v66: com a CONTAGEM viva, a linha é dela — quem é a mão de
+     fora + os segundos correndo (o segundo anda pelo relógio de
+     200ms, no span). Vale pra quem assiste, na fila ou não:
+     todo mundo vê a mão de fora e o tempo. */
   const chBar = fimDePartidaPraFila(stEsp) ? (stEsp.filaEspera && stEsp.filaEspera.chamada) : null;
   if (chBar && !chBar.resolvida && chBar.seq === (stEsp.partidaSeq || 1) && (chBar.devs || []).length){
     const nomesCh = (chBar.devs || []).map(d => (chBar.nomes && chBar.nomes[d]) || 'Jogador').join(' e ');
     const segCh = chamadaRestanteSeg(chBar);
-    linha.innerHTML = '⏳ ' + escHtml(nomesCh) + ' chamado' + (chBar.devs.length > 1 ? 's' : '') + ' — <span id="espChamadaSeg">' + (segCh === null ? '…' : segCh) + '</span>s pra entrar';
+    linha.innerHTML = '🪑 Mão de fora: ' + escHtml(nomesCh) + ' — ⏳ <span id="espChamadaSeg">' + (segCh === null ? '…' : segCh) + '</span>s';
     linha.style.display = 'block';
-    if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
-    else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(); }
+  } else if (pos > 0 && minhaUnidade && minhaUnidade.tipo === 'dupla' && !minhaUnidade.completa){
+    linha.textContent = '👥 Dupla aguardando parceiro — ele toca em "Entrar como parceiro de ' + meuNome + '" aqui na mesa' + apostaTxt;
+    linha.style.display = 'block';
+  } else if (souMaoDeFora){
+    linha.textContent = (minhaUnidade.tipo === 'dupla' ? '🪑 Vocês são a mão de fora: ' : '🪑 Você é a mão de fora') + (minhaUnidade.tipo === 'dupla' ? minhaUnidade.nomes : '') + apostaTxt;
+    linha.style.display = 'block';
   } else if (pos > 0){
-    linha.textContent = '🪑 Você é o ' + pos + 'º da fila' + (stEsp.apostaValor ? ' · 💰 vale R$ ' + stEsp.apostaValor : '');
+    linha.textContent = '🪑 Você é o ' + pos + 'º da fila' + (maoDeFora ? ' · mão de fora: ' + maoDeFora.nomes : '') + apostaTxt;
     linha.style.display = 'block';
-    btn.textContent = 'Sair da fila';
-    btn.onclick = () => sairDaFilaEspera();
+  } else if (maoDeFora){
+    linha.textContent = '🪑 Mão de fora: ' + maoDeFora.nomes + apostaTxt;
+    linha.style.display = 'block';
   } else {
     linha.textContent = stEsp.apostaValor ? ('💰 Essa mesa vale R$ ' + stEsp.apostaValor) : '';
     linha.style.display = stEsp.apostaValor ? 'block' : 'none';
-    btn.textContent = '🪑 Entrar na fila';
-    btn.onclick = () => entrarNaFilaEspera();
   }
-  /* A ESCOLHA DO PARCEIRO: partida acabou, só eu na fila — os dois
-     nomes de quem perdeu, um toque e tá escolhido. */
-  const e = stEsp.filaEspera && stEsp.filaEspera.escolha;
-  const minhaEscolha = !!e && e.porQuem === meuDeviceId && (e.escolhido === null || e.escolhido === undefined) && fimDePartidaPraFila(stEsp);
-  if (minhaEscolha){
+  if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
+  else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(false); }
+
+  /* A ESCOLHA DE QUEM SAI (v66, solo): sou a mão de fora, a
+     contagem está correndo e ainda não escolhi — os botões
+     grandes "Tirar {nome}", com a foto de quem pode sair, um
+     pra cada perdedor (no 1x1, um só). O toque senta na hora. */
+  const minha = (typeof minhaChamadaAtiva === 'function') ? minhaChamadaAtiva() : null;
+  const jaAgi = !!(minha && minha.status && minha.status[meuDeviceId] === 'entrou');
+  if (minha && minha.tipo !== 'dupla' && !jaAgi){
+    const perdedores = assentosDoTimeFila(stEsp, stEsp.winner === 'A' ? 'B' : 'A');
     esc.style.display = 'block';
-    esc.innerHTML = '<div class="espFilaPergunta">Quem fica de parceiro?</div>' +
-      (e.opcoes || []).map(s => '<button type="button" class="btn-filaEsp" data-parceiro="' + s + '">' + escHtml(nomeJogador(stEsp, s)) + '</button>').join('');
-    esc.querySelectorAll('[data-parceiro]').forEach(b => { b.onclick = () => escolherParceiroFila(parseInt(b.getAttribute('data-parceiro'), 10)); });
+    esc.innerHTML = '<div class="espFilaPergunta">Quem sai pra você entrar?</div>' +
+      perdedores.map(s2 => {
+        const j = (stEsp.seats && stEsp.seats[s2]) || {};
+        const rosto = j.photo ? '<img src="' + j.photo + '" alt="">'
+          : '<span class="tirarEmoji">' + escHtml(j.emoji || '🪑') + '</span>';
+        return '<button type="button" class="btnTirarFila" data-tirar="' + s2 + '">' + rosto +
+          '<span class="tirarNome">Tirar ' + escHtml(nomeJogador(stEsp, s2)) + '</span></button>';
+      }).join('');
+    esc.querySelectorAll('[data-tirar]').forEach(b => { b.onclick = () => escolherQuemSaiFila(parseInt(b.getAttribute('data-tirar'), 10)); });
   } else {
     esc.style.display = 'none';
     esc.innerHTML = '';
+  }
+
+  /* CADASTRO DE DUPLA (v66, só mesa de 4): quem não está na fila
+     pode entrar de dupla (aguardando parceiro) ou entrar como
+     parceiro de uma dupla que já espera; quem está sozinho na
+     fila pode virar dupla sem perder o lugar. */
+  if (dup){
+    let htmlDup = '';
+    if (stEsp.mode === 4 && !minha){
+      if (pos === 0){
+        htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-criar="1">👥 Entrar de dupla</button>';
+        filaUnidades(stEsp).forEach(u => {
+          if (u.tipo === 'dupla' && !u.completa){
+            htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-parceiro="' + escHtml(u.duplaId) + '">👥 Entrar como parceiro de ' + escHtml(u.entradas[0].nome) + '</button>';
+          }
+        });
+      } else if (minhaUnidade && minhaUnidade.tipo === 'solo'){
+        htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-virar="1">👥 Esperar de dupla (chamar parceiro)</button>';
+        filaUnidades(stEsp).forEach(u => {
+          if (u.tipo === 'dupla' && !u.completa){
+            htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-parceiro="' + escHtml(u.duplaId) + '">👥 Entrar como parceiro de ' + escHtml(u.entradas[0].nome) + '</button>';
+          }
+        });
+      }
+    }
+    dup.innerHTML = htmlDup;
+    dup.style.display = htmlDup ? 'block' : 'none';
+    dup.querySelectorAll('[data-dupla-criar]').forEach(b => { b.onclick = () => entrarNaFilaEspera(true); });
+    dup.querySelectorAll('[data-dupla-virar]').forEach(b => { b.onclick = () => virarDuplaFila(); });
+    dup.querySelectorAll('[data-dupla-parceiro]').forEach(b => { b.onclick = () => entrarComoParceiroFila(b.getAttribute('data-dupla-parceiro')); });
   }
 }
 
@@ -11625,6 +11849,7 @@ function mostrarAlertaFilaFim(txt, comEntrar){
 function esconderAlertaFilaFim(){
   const box = $('espFilaAlerta'); if (box) box.style.display = 'none';
   const btnE = $('btnEspFilaEntrar'); if (btnE) btnE.style.display = 'none';
+  const btnX = $('btnEspFilaAlertaFechar'); if (btnX) btnX.style.display = '';
   filaAlertaPendente = false;
   filaNotaExpirada = false;
 }
@@ -11674,16 +11899,30 @@ function verificarAlertaFilaFim(){
     }
     filaAlertaPendente = true;
     filaNotaExpirada = false;
-    const box = $('espFilaAlerta'), span = $('espFilaAlertaTxt'), btnE = $('btnEspFilaEntrar');
+    const box = $('espFilaAlerta'), span = $('espFilaAlertaTxt'), btnE = $('btnEspFilaEntrar'), btnX = $('btnEspFilaAlertaFechar');
     if (box && span){
       if (entrou){
-        span.textContent = '✅ Você confirmou! Aguardando a troca da mesa…';
+        span.textContent = minha.tipo === 'dupla'
+          ? '✅ Sua dupla entrou! Aguardando a troca da mesa…'
+          : '✅ Você escolheu! Aguardando a troca da mesa…';
         if (btnE) btnE.style.display = 'none';
-      } else {
+      } else if (minha.tipo === 'dupla'){
+        /* DUPLA fora do app: um dos parceiros confirma no ENTRAR
+           dentro dos 30s (assistindo, a entrada já era automática
+           e este ramo nem aparece). */
         const seg = chamadaRestanteSeg(minha);
-        span.innerHTML = '🪑 É a sua vez de entrar! ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s';
+        span.innerHTML = '👥 Vocês são a mão de fora! ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s pra entrar';
         if (btnE) btnE.style.display = '';
+      } else {
+        /* SOLO: a ação é a escolha de quem sai, nos botões logo
+           abaixo desta faixa (renderFilaEsperaEsp). */
+        const seg = chamadaRestanteSeg(minha);
+        span.innerHTML = '🪑 Você é a mão de fora! Escolha quem sai ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s';
+        if (btnE) btnE.style.display = 'none';
       }
+      /* Durante a janela, a faixa não fecha no ✕ — fechar perderia
+         a contagem e o botão de ação. */
+      if (btnX) btnX.style.display = entrou ? '' : 'none';
       box.style.display = 'block';
     }
     return;
@@ -11695,7 +11934,11 @@ function verificarAlertaFilaFim(){
     if (filaChamadaExpiradaId !== ch.id){
       filaChamadaExpiradaId = ch.id;
       filaNotaExpirada = true;
-      mostrarAlertaFilaFim('⌛ O tempo acabou e você saiu da fila.');
+      /* v66: não agir NÃO expulsa — a revanche volta e a mão de
+         fora mantém o lugar pra próxima partida. */
+      mostrarAlertaFilaFim(ch.tipo === 'dupla'
+        ? '⌛ O tempo acabou — a revanche voltou. Sua dupla continua sendo a mão de fora.'
+        : '⌛ O tempo acabou — a revanche voltou. Você continua sendo a mão de fora.');
     }
     return;
   }
@@ -11705,7 +11948,7 @@ function verificarAlertaFilaFim(){
      tá na fila além das vagas é avisado do fim e da posição.
      Quem está DENTRO das vagas não ganha este aviso: o dele é a
      chamada, que chega na sequência (a pausa do fim). ---- */
-  const vagas = (stEsp.mode === 4) ? 2 : 1;
+  const vagas = 1; // v66: UMA unidade entra por fim de partida — quem está atrás dela é avisado da posição
   if (fim && pos > vagas && filaAlertaEstava && filaAlertaChave !== chave){
     filaAlertaChave = chave;
     filaAlertaPendente = true;
@@ -11752,12 +11995,16 @@ function renderIndicadorFila(){
        conta da fila de sempre. */
     const ch = fimDePartidaPraFila(st) ? (st.filaEspera && st.filaEspera.chamada) : null;
     if (ch && !ch.resolvida && ch.seq === (st.partidaSeq || 1) && (ch.devs || []).length){
+      /* v66: durante a contagem, quem joga (ganhou ou perdeu) vê
+         a mão de fora pelo nome e o tempo correndo. */
       const nomes = (ch.devs || []).map(d => (ch.nomes && ch.nomes[d]) || 'Jogador').join(' e ');
       const seg = chamadaRestanteSeg(ch);
-      txt = '⏳ ' + nomes + ': ' + (seg === null ? '…' : seg + 's');
+      txt = '🪑 Mão de fora: ' + nomes + ' ⏳ ' + (seg === null ? '…' : seg + 's');
     } else {
-      const n = filaEsperaEntradas(st).length;
-      if (n > 0) txt = '🪑 ' + n + ' na fila';
+      const maoDeFora = unidadeMaoDeFora(st);
+      const total = filaUnidades(st).length;
+      if (maoDeFora) txt = '🪑 Mão de fora: ' + maoDeFora.nomes + (total > 1 ? ' (+' + (total - 1) + ' na fila)' : '');
+      else if (total > 0) txt = '🪑 ' + total + ' na fila';
     }
   }
   if (txt){
@@ -11768,17 +12015,6 @@ function renderIndicadorFila(){
   }
 }
 
-/* O toque num dos dois nomes da escolha: grava o assento que FICA. */
-function escolherParceiroFila(assento){
-  if (!modoEsp || !espCodigo || !db || !stEsp) return;
-  const esc = stEsp.filaEspera && stEsp.filaEspera.escolha;
-  if (!esc || esc.porQuem !== meuDeviceId) return;
-  if (esc.escolhido !== null && esc.escolhido !== undefined) return; // já escolhi
-  if (!esc.opcoes || esc.opcoes.indexOf(assento) < 0) return;
-  db.ref('mesas/' + espCodigo + '/filaEspera/escolha/escolhido').set(assento).catch(() => {});
-  renderFilaEsperaEsp();
-}
-
 /* ------------------------- tela de fim de quem joga ------------------------- */
 
 /* Com gente na fila no fim da partida, a REVANCHE some (a rotação
@@ -11787,26 +12023,45 @@ function escolherParceiroFila(assento){
 function atualizarFimFila(){
   const aviso = $('fimFilaAviso'), btn = $('btnRevanche');
   if (!aviso || !btn) return;
-  const vaiRodar = fimDePartidaPraFila(st) && filaEsperaEntradas(st).length > 0;
-  aviso.style.display = vaiRodar ? 'block' : 'none';
-  btn.style.display = vaiRodar ? 'none' : '';
+  const bloqueada = revancheBloqueadaFila(st);
+  btn.style.display = bloqueada ? 'none' : '';
+  if (!fimDePartidaPraFila(st) || !unidadeMaoDeFora(st)){
+    aviso.style.display = 'none';
+    return;
+  }
+  const maoDeFora = unidadeMaoDeFora(st);
+  const ch = st.filaEspera && st.filaEspera.chamada;
+  if (chamadaExpiradaDaPartida(st)){
+    /* Passou a janela sem ação: revanche de volta (o botão acima
+       já reapareceu) e a mão de fora mantém o lugar. */
+    aviso.textContent = '⌛ ' + maoDeFora.nomes + ' não entrou nos 30s — revanche liberada. ' +
+      (maoDeFora.tipo === 'dupla' ? 'A dupla continua sendo a mão de fora.' : 'Continua sendo a mão de fora.');
+  } else if (ch && !ch.resolvida && ch.seq === (st.partidaSeq || 1)){
+    const seg = chamadaRestanteSeg(ch);
+    aviso.textContent = '🪑 Mão de fora: ' + maoDeFora.nomes + ' — ⏳ ' + (seg === null ? '…' : seg) + 's' +
+      (maoDeFora.tipo === 'dupla' ? ' pra dupla entrar.' : ' pra escolher quem sai.');
+  } else {
+    aviso.textContent = '🪑 Mão de fora: ' + maoDeFora.nomes + ' — contagem de 30s começando…';
+  }
+  aviso.style.display = 'block';
 }
 
 /* ------------------------- o motorista da rotação ------------------------- */
 
 /* Roda em todo cliente que enxerga a mesa (sentado, no tick de
-   200ms; de público, no relógio do espectador). Na v64 ele toca a
-   CHAMADA: cronometra a pausa do fim, chama os primeiros da fila
-   (uma chamada só, por transaction), espera as confirmações,
-   expira quem não entrou (uma vez só) e, com todo mundo dentro,
+   200ms; de público, no relógio do espectador). Na v66 ele toca
+   a MÃO DE FORA: no fim da partida grava a contagem de 30s (uma
+   chamada só, por transaction), espera a ação dela (escolha de
+   quem sai, ENTRAR da dupla ou entrada automática de quem já
+   assistia), expira sem expulsar ninguém e, com a ação feita,
    reivindica e executa a rotação. Fora do fim de partida, só
    limpa chamada órfã (chamada sem fim de partida não existe). */
 function processarFilaEspera(base, ref){
   if (!base || !ref || !db) return;
   const fe0 = base.filaEspera || {};
   if (fe0.chamada && base.phase !== 'gameEnd'){
-    /* A mesa andou (a rotação da chamada pousou ou outra partida
-       começou) e a chamada ficou pra trás: apaga pra não travar. */
+    /* A mesa andou (a rotação pousou ou outra partida começou) e
+       a chamada ficou pra trás: apaga pra não travar. */
     ref.child('filaEspera/chamada').remove().catch(() => {});
   }
   if (!fimDePartidaPraFila(base)){
@@ -11817,47 +12072,40 @@ function processarFilaEspera(base, ref){
   const chaveFim = (ref.key || '') + '|' + seq;
   if (filaEspFimChave !== chaveFim){ filaEspFimChave = chaveFim; filaEspFimEm = Date.now(); }
   const fimHa = Date.now() - filaEspFimEm;
-  const entradas = filaEsperaEntradas(base);
   const fe = base.filaEspera || {};
   const ch = fe.chamada || null;
 
   if (ch && !ch.resolvida && ch.seq === seq){
-    /* ---- CHAMADA VIVA desta partida ---- */
+    /* ---- CONTAGEM VIVA desta partida ---- */
     const devs = ch.devs || [];
     const presentes = {};
-    entradas.forEach(e => { presentes[e.dev] = true; });
+    filaEsperaEntradas(base).forEach(e => { presentes[e.dev] = true; });
     if (devs.some(d => !presentes[d])){
-      /* Um dos chamados SAIU da fila no meio da chamada: ela
-         desmancha (quem ficou mantém o lugar e é chamado de
-         novo) — ninguém é expulso por causa da saída do outro. */
+      /* A mão de fora SAIU da fila no meio da contagem: ela
+         desmancha e a próxima unidade pronta ganha a janela dela
+         (quem ficou não é punido pela saída do outro). */
       desfazerChamadaFila(ref, ch);
       return;
     }
-    const todosDentro = devs.length > 0 && devs.every(d => ch.status && ch.status[d] === 'entrou');
-    if (todosDentro){
+    const agiu = devs.some(d => ch.status && ch.status[d] === 'entrou');
+    if (agiu){
+      /* SOLO escolheu quem sai (tirarSeat) ou DUPLA confirmou no
+         ENTRAR / já estava assistindo (automática): senta já —
+         só esperando a contabilidade do fim pousar (ela lê os
+         nomes dos assentos que vão sair), com o teto de sempre. */
+      const contabOk = ((base.rankingContabilizado || 0) === seq) && (!base.apostaValor || (base.apostaContabilizada || 0) === seq);
+      if (!contabOk && fimHa < FILA_ESP_CONTAB_MS) return;
       const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
-      if ((ch.vagas || devs.length) === 1 && perdedores.length === 2){
-        /* UM SÓ CHAMADO, DUPLA PERDEDORA: primeiro ele entrou;
-           agora a escolha do parceiro manda (o fluxo da v45,
-           com a janela e o padrão de sempre). */
-        const esc = fe.escolha;
-        if (!esc || esc.seq !== seq || esc.porQuem !== devs[0]){
-          gravarEscolhaFila(ref, seq, devs[0], perdedores);
-          return;
-        }
-        if (esc.escolhido === null || esc.escolhido === undefined){
-          if (Date.now() < (esc.prazo || 0)) return; // a janela dele ainda está aberta
-          executarRotacaoFila(ref, seq, perdedores[0]); // sem escolha: fica o do PRIMEIRO assento (padrão da Muse)
-          return;
-        }
-        executarRotacaoFila(ref, seq, esc.escolhido);
-        return;
+      let ficaSeat = null;
+      if (ch.tipo !== 'dupla' && perdedores.length === 2){
+        const sai = perdedores.indexOf(ch.tirarSeat) >= 0 ? ch.tirarSeat : perdedores[0];
+        ficaSeat = perdedores.find(x => x !== sai);
       }
-      executarRotacaoFila(ref, seq, null);
+      executarRotacaoFila(ref, seq, ficaSeat);
       return;
     }
     const prazo = chamadaPrazo(ch);
-    if (prazo !== null && Date.now() > prazo) expirarChamadaFila(ref, ch); // estourou: quem resolve tira quem não entrou e o ciclo chama o próximo
+    if (prazo !== null && Date.now() > prazo) expirarChamadaFila(ref, ch); // estourou sem ação: revanche volta, mão de fora mantém o lugar
     return;
   }
   if (ch && ch.seq !== seq && !ch.resolvida){
@@ -11866,21 +12114,14 @@ function processarFilaEspera(base, ref){
     return;
   }
   if (ch && ch.resolvida){
-    /* Resolvida mas ainda no banco (quem resolveu caiu antes da
-       faxina): a limpeza é por id — ninguém apaga chamada alheia. */
+    if (ch.resolvida === 'expirada' && ch.seq === seq) return; // o marcador da expiração FICA: revanche liberada e nenhuma segunda contagem neste fim
     limparChamadaFila(ref, ch.id);
     return;
   }
-  /* ---- SEM CHAMADA: ou chama, ou espera a pausa do fim ---- */
-  if (!entradas.length){
-    /* Escolha órfã (quem ia escolher saiu da fila): limpa pra não
-       vazar pra próxima partida. */
-    const esc0 = fe.escolha;
-    if (esc0 && esc0.seq === seq) ref.child('filaEspera/escolha').remove().catch(() => {});
-    return;
-  }
-  if (fimHa < FILA_ESP_ROTACAO_MS) return; // a pausa do fim vale antes de chamar
-  criarChamadaFila(ref, base, entradas);
+  /* ---- SEM CHAMADA: a contagem começa já (v66) ---- */
+  const unidade = unidadeMaoDeFora(base);
+  if (!unidade) return; // ninguém pronto esperando (ou só dupla incompleta): revanche normal
+  criarChamadaFila(ref, base, unidade);
 }
 
 /* O prazo final da chamada, em ms do relógio: o criadaEm é
@@ -11909,31 +12150,39 @@ function timestampServidor(){
    nó presente (vivo ou resolvido esperando faxina) ninguém cria
    outra: é UMA chamada por vez, e só quem criou manda os pushes
    (uma vez por chamada). */
-function criarChamadaFila(ref, base, entradas){
+function criarChamadaFila(ref, base, unidade){
   const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
-  if (!perdedores.length) return;
+  if (!perdedores.length || !unidade) return;
   const seq = base.partidaSeq || 1;
-  const vagas = Math.min(perdedores.length, entradas.length);
-  if (vagas < 1) return;
-  const escolhidos = entradas.slice(0, vagas);
-  const devs = escolhidos.map(e => e.dev);
+  const devs = unidade.devs.slice();
   const nomes = {};
-  escolhidos.forEach(e => { nomes[e.dev] = e.nome; });
+  unidade.entradas.forEach(e => { nomes[e.dev] = e.nome; });
+  /* PRESENÇA (v66): quem está ASSISTINDO já confirmou. DUPLA com
+     pelo menos um parceiro assistindo entra AUTOMATICAMENTE (os
+     dois status já nascem 'entrou' e o motorista senta a dupla
+     assim que a contabilidade pousar). SOLO assistindo não senta
+     sozinho: a ação dele é escolher quem sai, nos botões da tela
+     dele. Quem não está assistindo é chamado pelo push. */
+  const assistindo = unidade.entradas.map(e => entradaAssistindo(e));
+  const automatica = unidade.tipo === 'dupla' && assistindo.some(Boolean);
+  const status = {};
+  if (automatica) devs.forEach(d => { status[d] = 'entrou'; });
   const nova = {
     id: meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8),
     seq: seq, criadaEm: timestampServidor(), duracaoMs: FILA_CHAMADA_MS,
-    vagas: vagas, devs: devs, nomes: nomes, status: {}, resolvida: null
+    tipo: unidade.tipo, vagas: devs.length, devs: devs, nomes: nomes,
+    status: status, tirarSeat: null, automatica: automatica, resolvida: null
   };
   ref.child('filaEspera/chamada').transaction(atual => {
-    if (atual) return; // já tem chamada (viva ou resolvida): uma por vez
+    if (atual) return; // já tem chamada (viva ou marcador): uma por vez
     return nova;
   }, (erro, confirmado) => {
     if (erro || !confirmado) return;
-    /* Só quem criou avisa — e avisa uma vez por chamada. Quem
-       está com o app aberto é avisado pela própria faixa; o push
-       é pra quem está com o app FECHADO (e só vai pra quem tem
-       tópico, ou seja, quem ativou as notificações). */
-    escolhidos.forEach(e => enviarPushChamada(e, ref.key));
+    /* Só quem criou avisa — e só quem NÃO está assistindo precisa
+       do push (quem assiste já está vendo a contagem na tela). */
+    unidade.entradas.forEach((e, i) => {
+      if (!assistindo[i]) enviarPushChamada(e, ref.key, unidade.tipo, automatica);
+    });
   });
 }
 
@@ -11954,29 +12203,46 @@ function confirmarEntradaFila(){
   }, () => { if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); });
 }
 
-/* Estourou o prazo: UMA transação marca a chamada expirada e só
-   o vencedor age — tira da fila quem NÃO entrou (quem entrou
-   mantém o lugar e entra na próxima chamada) e apaga a chamada.
-   Fila vazia no fim da cascata: quem fecha as telas é o
-   fechamento da v63 (sem fila + assento vazio → inicial); aqui
-   não se duplica essa lógica. */
+/* O toque num "Tirar {nome}" (solo, v66): grava QUEM SAI e a
+   minha confirmação na mesma transaction — vale só dentro dos
+   30s, uma vez, e só pra um assento dos que perderam (o
+   motorista confere de novo antes de sentar). */
+function escolherQuemSaiFila(assento){
+  if (!modoEsp || !espCodigo || !db || !stEsp) return;
+  const perdedores = assentosDoTimeFila(stEsp, stEsp.winner === 'A' ? 'B' : 'A');
+  if (perdedores.indexOf(assento) < 0) return;
+  db.ref('mesas/' + espCodigo + '/filaEspera/chamada').transaction(atual => {
+    if (!atual || atual.resolvida || atual.tipo === 'dupla') return;
+    if ((atual.devs || []).indexOf(meuDeviceId) < 0) return;
+    if (atual.status && atual.status[meuDeviceId] === 'entrou') return;
+    const prazo = chamadaPrazo(atual);
+    if (prazo !== null && Date.now() > prazo) return;
+    const novo = Object.assign({}, atual);
+    novo.status = Object.assign({}, atual.status || {});
+    novo.status[meuDeviceId] = 'entrou';
+    novo.tirarSeat = assento;
+    return novo;
+  }, () => { if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); });
+}
+
+/* Estourou o prazo sem ação (v66): UMA transação marca a
+   chamada expirada — e só. A mão de fora MANTÉM o lugar na fila
+   (reverte a v64, que expulsava e chamava o próximo); a revanche
+   volta pra mesa. */
 function expirarChamadaFila(ref, ch){
   ref.child('filaEspera/chamada').transaction(atual => {
     if (!atual || atual.id !== ch.id || atual.resolvida) return;
     const prazo = chamadaPrazo(atual);
     if (prazo === null || Date.now() <= prazo) return; // ainda dá tempo (releitura fresca manda)
+    /* Se alguém agiu no último instante, a ação manda — não expira. */
+    if ((atual.devs || []).some(d => atual.status && atual.status[d] === 'entrou')) return;
     return Object.assign({}, atual, { resolvida: 'expirada' });
-  }, (erro, confirmado, snap) => {
-    if (erro || !confirmado) return;
-    const resolvida = (snap && snap.val()) || ch;
-    const patch = {};
-    (resolvida.devs || []).forEach(d => {
-      if (!(resolvida.status && resolvida.status[d] === 'entrou')) patch['filaEspera/entradas/' + d] = null;
-    });
-    const limpar = () => limparChamadaFila(ref, resolvida.id);
-    if (Object.keys(patch).length) ref.update(patch).then(limpar).catch(limpar);
-    else limpar();
-  });
+  }, () => {});
+  /* NADA mais acontece aqui: ninguém sai da fila, ninguém novo é
+     chamado neste fim. O marcador 'expirada' fica no banco até a
+     mesa andar — é ele que devolve a revanche (atualizarFimFila)
+     e impede uma segunda contagem pro mesmo fim. No próximo fim
+     de partida, a mesma mão de fora ganha janela e aviso novos. */
 }
 
 /* A chamada desmanchou (um chamado saiu da fila no meio): marca
@@ -12106,30 +12372,28 @@ async function inscreverPushNtfy(){
    chamada (quem chama é só o criador da chamada). O clique da
    notificação abre o app já com o código da mesa — a faixa com a
    contagem e o ENTRAR espera na tela do público. */
-function enviarPushChamada(entrada, codigo){
+function enviarPushChamada(entrada, codigo, tipo, automatica){
   if (!entrada || !entrada.topicoPush || !codigo) return;
   const link = location.origin + location.pathname + '?mesa=' + codigo;
+  const titulo = automatica
+    ? '👥 Sua dupla entrou na mesa!'
+    : (tipo === 'dupla' ? '👥 Vocês são a mão de fora!' : '🪑 Você é a mão de fora!');
+  const mensagem = automatica
+    ? 'Seu parceiro estava assistindo e a dupla sentou no lugar de quem perdeu. Vem jogar!'
+    : (tipo === 'dupla'
+      ? 'A partida acabou — um de vocês tem 30 segundos pra tocar em ENTRAR e a dupla senta no lugar de quem perdeu.'
+      : 'A partida acabou — você tem 30 segundos pra escolher quem sai e sentar no lugar dele.');
   try {
     fetch(NTFY_BASE + '/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         topic: entrada.topicoPush,
-        title: '🪑 É a sua vez de entrar na mesa!',
-        message: 'A partida acabou e a fila te chamou — você tem 30 segundos pra entrar.',
+        title: titulo,
+        message: mensagem,
         click: link, priority: 5, tags: ['chair']
       })
     }).catch(() => {});
   } catch (e) {}
-}
-
-/* Grava a escolha do parceiro desta partida (transaction: a
-   primeira versão vale — prazo e opções não mudam no meio; se o
-   1º da fila TROCOU, a escolha é refeita pra pessoa certa). */
-function gravarEscolhaFila(ref, seq, dev, opcoes){
-  ref.child('filaEspera/escolha').transaction(atual => {
-    if (atual && atual.seq === seq && atual.porQuem === dev) return; // já é a escolha certa desta partida
-    return { seq: seq, porQuem: dev, opcoes: opcoes, prazo: Date.now() + FILA_ESP_ESCOLHA_MS, escolhido: null };
-  }, () => {});
 }
 
 /* Reivindica a rotação desta partida e, ganhando, relê a mesa
@@ -12177,16 +12441,27 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
   if (!entradas.length) return;
   const perdedores = assentosDoTimeFila(atual, atual.winner === 'A' ? 'B' : 'A');
   const novos = {}, fora = [], consumidas = [];
-  if (entradas.length >= perdedores.length){
-    /* Fila cobre a dupla toda: os primeiros sentam, na ordem. */
-    perdedores.forEach((s, i) => { novos[s] = entradas[i]; fora.push(s); consumidas.push(entradas[i]); });
+  /* v66: UMA unidade entra por fim de partida — a mão de fora da
+     chamada. A unidade é relida do estado fresco pelo devs da
+     chamada (não pela ordem crua: dupla incompleta na frente não
+     é quem senta). */
+  const chAtual = atual.filaEspera && atual.filaEspera.chamada;
+  const devsChamada = (chAtual && chAtual.devs) || [];
+  const daChamada = devsChamada.map(d => entradas.find(e => e.dev === d)).filter(Boolean);
+  if (chAtual && chAtual.tipo === 'dupla' && perdedores.length === 2 && daChamada.length >= 2){
+    /* DUPLA: os dois parceiros tomam os dois lugares de quem
+       perdeu (assentos parceiros entre si — 0&2 ou 1&3). */
+    perdedores.forEach((s2, i) => { novos[s2] = daChamada[i]; fora.push(s2); consumidas.push(daChamada[i]); });
   } else if (perdedores.length === 2){
-    /* Um só: ele senta no lugar de quem SAI; o escolhido fica. */
+    /* SOLO: senta no lugar de quem ela escolheu tirar; o outro
+       perdedor fica e vira parceiro dela. */
+    const quemEntra = daChamada[0] || entradas[0];
     const fica = perdedores.indexOf(ficaSeat) >= 0 ? ficaSeat : perdedores[0];
-    const sai = perdedores.find(s => s !== fica);
-    novos[sai] = entradas[0]; fora.push(sai); consumidas.push(entradas[0]);
+    const sai = perdedores.find(s2 => s2 !== fica);
+    novos[sai] = quemEntra; fora.push(sai); consumidas.push(quemEntra);
   } else if (perdedores.length === 1){
-    novos[perdedores[0]] = entradas[0]; fora.push(perdedores[0]); consumidas.push(entradas[0]);
+    const quemEntra = daChamada[0] || entradas[0];
+    novos[perdedores[0]] = quemEntra; fora.push(perdedores[0]); consumidas.push(quemEntra);
   } else return;
   const dentro = {};
   const patch = {
@@ -12196,15 +12471,14 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
     encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null,
     handEndAt: null, turnDeadline: null, trickDoneAt: null, 'bet/pending': null, trick: [],
     partidaSeq: seq + 1, apostaUltimo: null, corMesa: sortearCorMesa(),
-    lastEvent: '🪑 Quem perdeu saiu e a fila entrou — mesa nova!'
+    lastEvent: '🪑 A mão de fora entrou — mesa nova!'
   };
   for (const s in novos){
     patch['seats/' + s] = objetoAssentoDaFila(novos[s]);
     dentro[s] = novos[s].dev;
   }
   patch.rotacaoFila = { em: Date.now(), dentro: dentro, fora: fora };
-  patch['filaEspera/escolha'] = null;
-  patch['filaEspera/chamada'] = null; // v64: a chamada que trouxe esta rotação morre com ela
+  patch['filaEspera/chamada'] = null; // a chamada que trouxe esta rotação morre com ela
   consumidas.forEach(e => { patch['filaEspera/entradas/' + e.dev] = null; });
   ref.update(patch);
   /* Daqui pra frente é o fluxo de sempre: mesa cheia na 'lobby' →
