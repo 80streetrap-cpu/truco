@@ -1060,6 +1060,22 @@
     background: rgba(224,52,44,.16); border:1px solid rgba(255,120,110,.65);
     color:#ffd9d4; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45;
   }
+  /* CONTA DO JOGADOR (v68): seção dentro do painel de Perfil — abas
+     Nome+PIN / E-mail, mesmos botões e inputs do resto do painel */
+  #contaBox { margin-top:14px; border-top:1px solid rgba(255,217,77,.35); padding-top:12px; }
+  .contaTitulo { font-weight:800; color:#ffd94d; font-size:16px; }
+  .contaDica { font-size:13px; opacity:.92; line-height:1.45; margin-top:6px; }
+  .contaAbas { display:flex; gap:8px; margin-top:10px; }
+  .contaAba { flex:1; padding:9px 4px; font-size:14px; background:rgba(255,255,255,.12); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.30); }
+  .contaAba.sel { background:linear-gradient(180deg,#ffd94d,#f5b921); color:#4a2f00; box-shadow:0 3px 0 #b57f0e; }
+  #contaBox input { margin-top:8px; box-sizing:border-box; }
+  #contaBox .row { margin-top:10px; }
+  #contaBox .row button { padding:12px 8px; font-size:15px; }
+  .contaMsg { display:none; margin-top:10px; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.45;
+    background:rgba(224,52,44,.16); border:1px solid rgba(255,120,110,.65); color:#ffd9d4; }
+  .contaMsg.ok { background:rgba(57,211,83,.16); border-color:rgba(110,255,150,.55); color:#d9ffe2; }
+  #contaNomeTravado { display:none; font-size:12.5px; opacity:.85; margin-top:6px; line-height:1.4; }
+  #inpNome[readonly] { opacity:.75; }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
      com o VERDE da rápida. */
@@ -3708,6 +3724,7 @@
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
+      <p class="ajudaItem"><b>🔐 Minha conta</b> — no Perfil, cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Guarda o PIN: sem ele não tem como entrar de novo.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
@@ -3769,6 +3786,45 @@
         </div>
       </div>
     </div>
+    <!-- CONTA DO JOGADOR (v68): login nome+PIN ou e-mail pra usar o
+         mesmo perfil em outro aparelho. Sem conta, joga normal. -->
+    <div id="contaBox">
+      <div class="contaTitulo">🔐 Minha conta</div>
+      <div id="contaFora">
+        <p class="contaDica">Cria uma conta pra abrir o <b>mesmo perfil</b> (nome, foto e Pix) em outro aparelho. Sem conta, o jogo funciona normal neste aparelho.</p>
+        <div class="contaAbas">
+          <button id="contaAbaNome" type="button" class="contaAba sel">Nome + PIN</button>
+          <button id="contaAbaEmail" type="button" class="contaAba">E-mail</button>
+        </div>
+        <div id="contaPainelNome">
+          <input id="inpContaNome" maxlength="14" placeholder="Seu nome de jogador. Ex.: Loy 244" autocomplete="username">
+          <input id="inpContaPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN de 4 números. Ex.: 1234" autocomplete="current-password">
+          <div class="row">
+            <button id="btnContaEntrarNome" type="button" class="btn-gold">Entrar</button>
+            <button id="btnContaCriarNome" type="button" class="btn-ghost">Criar conta</button>
+          </div>
+          <p class="contaDica">⚠️ Guarda o PIN: sem ele não tem como entrar de novo.</p>
+        </div>
+        <div id="contaPainelEmail" style="display:none">
+          <input id="inpContaNomeEmail" maxlength="14" placeholder="Seu nome de jogador (só pra criar a conta)" autocomplete="username">
+          <input id="inpContaEmail" type="email" placeholder="Seu e-mail" autocomplete="email" autocapitalize="off" spellcheck="false">
+          <input id="inpContaSenha" type="password" placeholder="Senha (pelo menos 6 letras/números)" autocomplete="current-password">
+          <div class="row">
+            <button id="btnContaEntrarEmail" type="button" class="btn-gold">Entrar</button>
+            <button id="btnContaCriarEmail" type="button" class="btn-ghost">Criar conta</button>
+          </div>
+          <p class="contaDica">⚠️ Guarda a senha: sem ela não tem como entrar de novo.</p>
+        </div>
+      </div>
+      <div id="contaDentro" style="display:none">
+        <p class="contaDica" id="contaQuem"></p>
+        <div class="row">
+          <button id="btnContaSair" type="button" class="btn-ghost">Sair da conta</button>
+        </div>
+      </div>
+      <div id="contaMsg" class="contaMsg"></div>
+    </div>
+    <p id="contaNomeTravado">🔒 Nome da conta não muda (é ele que vale no ranking). Pra jogar com outro nome, sai da conta e cria outra.</p>
     <button id="btnFecharPerfil" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
 </div>
@@ -4093,12 +4149,349 @@ function euJaSaiDestaMesa(codigo){
   return (Date.now() - mesaSaiuTs) < SAIDA_GUARDA_VALIDADE_MS;
 }
 
+/* ============================ CONTA DO JOGADOR (v68) ============================
+   Pedido do Loy (2026-12-17): login pra usar a MESMA conta em outro
+   aparelho — criar acesso com nome + PIN de 4 números OU e-mail + senha.
+   Sem conta, o jogo segue exatamente como sempre (convidado neste aparelho).
+
+   ROTA (investigada 2026-12-17): o Firebase Auth NÃO está habilitado no
+   projeto truco-do-loy (sonda REST accounts:signInWithPassword respondeu
+   CONFIGURATION_NOT_FOUND) — usar Auth exigiria um passo no console.
+   O RTDB em /mesas/_contas lê/escreve HOJE, sem passo nenhum: as contas
+   moram lá. Segurança no nível "entre amigos", dita na lata:
+   - O PIN/senha NUNCA é guardado: só o hash PBKDF2-HMAC-SHA256
+     (100 mil voltas, sal aleatório por conta). PIN de 4 números tem só
+     10 mil combinações — quem baixar o nó inteiro quebra o PIN no
+     computador dele; o hash só evita o PIN aparecer escrito.
+   - A chave Pix vai CRIPTOGRAFADA (AES-GCM, chave derivada do PIN/senha
+     com sal próprio): baixar /mesas/_contas NÃO entrega o Pix de ninguém.
+     (No assento da mesa e em /perfis o Pix já viajava como sempre — a
+     conta não piora nada disso.)
+   - Nome é ÚNICO entre contas (índice /mesas/_contasNomes): dois jogadores
+     não reivindicam o mesmo nome; o nome da conta é o nome do ranking.
+   - Sem recuperação de PIN/senha (não há e-mail de verdade por trás):
+     a tela avisa "guarda o PIN".
+   O que sincroniza: nome, foto/emoji, Pix, giro manual, volume e corte
+   da voz. A sessão fica neste aparelho (localStorage truco_conta, com a
+   chave derivada do Pix — quem tem o aparelho desbloqueado está "logado",
+   igual a qualquer app). Sair da conta mantém o perfil neste aparelho
+   como convidado; entrar em outra conta troca o perfil inteiro. */
+/* CONTA-INICIO */
+const CONTA_LS = 'truco_conta';
+const CONTA_ITERACOES = 100000;
+let contaSessao = null;      // { chave, nome, tipo } quando logado
+let contaChavePix = null;    // CryptoKey AES-GCM derivada do PIN/senha (só memória)
+let contaSyncTimer = null;
+let contaOcupado = false;
+let contaAba = 'nome';       // 'nome' | 'email'
+
+function contaTemCripto(){ return !!(window.crypto && crypto.subtle && crypto.getRandomValues); }
+function contaNormNome(nome){
+  return String(nome || '').trim().replace(/\s+/g, ' ').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function contaCodificar(texto){
+  const bytes = new TextEncoder().encode(texto);
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function contaChaveNome(nome){ return 'n_' + contaCodificar(contaNormNome(nome)); }
+function contaChaveEmail(email){ return 'e_' + contaCodificar(String(email || '').trim().toLowerCase()); }
+function contaIndiceNome(nome){ return contaCodificar(contaNormNome(nome)); }
+function contaBytesB64(bytes){
+  let bin = ''; new Uint8Array(bytes).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function contaB64Bytes(b64){
+  const bin = atob(b64); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function contaSalNovo(){ return contaBytesB64(crypto.getRandomValues(new Uint8Array(16))); }
+async function contaDerivarBits(segredo, salB64){
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: contaB64Bytes(salB64), iterations: CONTA_ITERACOES, hash: 'SHA-256' },
+    material, 256);
+  return new Uint8Array(bits);
+}
+async function contaHashSegredo(segredo, salB64){
+  const bits = await contaDerivarBits(segredo, salB64);
+  return Array.from(bits).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function contaChavePixDe(segredo, salPixB64){
+  const bits = await contaDerivarBits(segredo, salPixB64);
+  const chave = await crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+  return { chave, brutaB64: contaBytesB64(bits) };
+}
+async function contaChavePixImportar(brutaB64){
+  return crypto.subtle.importKey('raw', contaB64Bytes(brutaB64), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+}
+async function contaCriptografarPix(pix){
+  if (!pix || !contaChavePix) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const dados = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, contaChavePix, new TextEncoder().encode(pix));
+  return { iv: contaBytesB64(iv), dados: contaBytesB64(dados) };
+}
+async function contaDescriptografarPix(enc){
+  if (!enc || !contaChavePix) return '';
+  try {
+    const claro = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: contaB64Bytes(enc.iv) }, contaChavePix, contaB64Bytes(enc.dados));
+    return new TextDecoder().decode(claro);
+  } catch(e){ return ''; }
+}
+/* Fotografia do perfil local no formato da conta (Pix criptografado). */
+async function contaPerfilAtual(){
+  let giro = null; try { giro = giroPref(); } catch(e) {}
+  let vol = null; try { if (typeof vozVolume === 'number') vol = vozVolume; } catch(e) {}
+  let cortada = null; try { if (typeof vozCortada === 'boolean') cortada = vozCortada; } catch(e) {}
+  return {
+    photo: meuEmoji ? null : (minhaFoto || null),
+    emoji: meuEmoji || null,
+    pixEnc: await contaCriptografarPix(minhaPix || ''),
+    giro: giro, vozVolume: vol, vozCortada: cortada
+  };
+}
+function contaSalvarSessaoLocal(brutaB64, ts){
+  try {
+    const s = { chave: contaSessao.chave, nome: contaSessao.nome, tipo: contaSessao.tipo, ts: ts || Date.now() };
+    if (brutaB64) s.pixKey = brutaB64;
+    else {
+      const antiga = JSON.parse(localStorage.getItem(CONTA_LS) || 'null');
+      if (antiga && antiga.chave === s.chave && antiga.pixKey) s.pixKey = antiga.pixKey;
+    }
+    localStorage.setItem(CONTA_LS, JSON.stringify(s));
+  } catch(e) {}
+}
+function contaMsg(texto, ok){
+  const el = $('contaMsg'); if (!el) return;
+  el.textContent = texto || '';
+  el.style.display = texto ? 'block' : 'none';
+  el.className = 'contaMsg' + (ok ? ' ok' : '');
+}
+function contaValidar(tipo, nome, email, segredo, criando){
+  const n = String(nome || '').trim().replace(/\s+/g, ' ');
+  if (tipo === 'nome' || criando){
+    if (n.length < 2) return 'Escreve seu nome de jogador (pelo menos 2 letras).';
+    if (n.length > 14) return 'O nome pode ter no máximo 14 letras.';
+  }
+  if (tipo === 'nome'){
+    if (!/^\d{4}$/.test(segredo || '')) return 'O PIN são 4 números. Ex.: 1234.';
+  } else {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim())) return 'Confere o e-mail — parece faltar alguma coisa.';
+    if (!segredo || segredo.length < 6) return 'A senha precisa de pelo menos 6 letras/números.';
+  }
+  return '';
+}
+/* Aplica o registro da conta neste aparelho: nome, foto/emoji, Pix e
+   preferências viram os da conta (a nuvem manda quando está logado). */
+async function contaAplicarRegistro(reg){
+  const p = reg.perfil || {};
+  meuNome = reg.nome || meuNome;
+  meuEmoji = p.emoji || '';
+  minhaFoto = meuEmoji ? '' : (p.photo || '');
+  minhaPix = await contaDescriptografarPix(p.pixEnc);
+  try { if (meuEmoji) localStorage.setItem('truco_emoji', meuEmoji); else localStorage.removeItem('truco_emoji'); } catch(e) {}
+  try { if (minhaFoto) localStorage.setItem('truco_foto', minhaFoto); else localStorage.removeItem('truco_foto'); } catch(e) {}
+  try { if (minhaPix) localStorage.setItem('truco_pix', minhaPix); else localStorage.removeItem('truco_pix'); } catch(e) {}
+  const inpN = $('inpNome'); if (inpN) inpN.value = meuNome;
+  const inpP = $('inpPix'); if (inpP) inpP.value = minhaPix;
+  salvarSessao();
+  if (p.giro === '1' || p.giro === '0'){ try { giroSalvar(p.giro); } catch(e) {} }
+  if (typeof p.vozVolume === 'number' && typeof definirVolumeVoz === 'function'){
+    try { definirVolumeVoz(Math.round(p.vozVolume * 100)); } catch(e) {}
+  }
+  if (typeof p.vozCortada === 'boolean'){
+    try {
+      vozCortada = p.vozCortada;
+      localStorage.setItem('truco_voz_cortada', vozCortada ? '1' : '0');
+      if (typeof aplicarCorteVoz === 'function') aplicarCorteVoz();
+      if (typeof atualizarBotaoVoz === 'function') atualizarBotaoVoz();
+    } catch(e) {}
+  }
+  if (typeof renderEmojiRow === 'function') renderEmojiRow();
+  if (typeof renderPerfilPreview === 'function') renderPerfilPreview();
+  salvarPerfilNuvem();
+  sincronizarMeuAssento();
+}
+/* Sobe o perfil atual pra conta (foto/emoji/Pix/preferências mudaram). */
+function agendarSyncConta(){
+  if (!contaSessao || !db) return;
+  if (contaSyncTimer) clearTimeout(contaSyncTimer);
+  contaSyncTimer = setTimeout(contaSincronizar, 800);
+}
+async function contaSincronizar(){
+  if (!contaSessao || !db || !contaTemCripto()) return;
+  try {
+    const perfil = await contaPerfilAtual();
+    const ts = Date.now();
+    await db.ref('mesas/_contas/' + contaSessao.chave).update({ perfil, atualizadoEm: ts });
+    contaSalvarSessaoLocal(null, ts);
+  } catch(e) { /* sem rede: a próxima mudança tenta de novo */ }
+}
+async function contaCriar(tipo, nome, email, segredo){
+  const nomeLimpo = String(nome || '').trim().replace(/\s+/g, ' ');
+  const chave = tipo === 'nome' ? contaChaveNome(nomeLimpo) : contaChaveEmail(email);
+  const refIndice = db.ref('mesas/_contasNomes/' + contaIndiceNome(nomeLimpo));
+  const dono = await refIndice.transaction(cur => (cur && cur !== chave) ? undefined : chave);
+  if (!dono.committed){
+    const existente = dono.snapshot && dono.snapshot.val();
+    return { erro: (existente && String(existente).indexOf('e_') === 0)
+      ? 'Esse nome já tem conta com e-mail. Entra pela aba E-mail ou escolhe outro nome.'
+      : 'Esse nome já tem conta — entra com o PIN dele ou escolhe outro nome.' };
+  }
+  const sal = contaSalNovo(), salPix = contaSalNovo();
+  const derivada = await contaChavePixDe(segredo, salPix);
+  contaChavePix = derivada.chave; // pra criptografar o Pix do perfil atual já na criação
+  const reg = {
+    tipo, nome: nomeLimpo,
+    email: tipo === 'email' ? String(email).trim().toLowerCase() : null,
+    sal, salPix, hash: await contaHashSegredo(segredo, sal),
+    perfil: await contaPerfilAtual(),
+    criadoEm: Date.now(), atualizadoEm: Date.now()
+  };
+  const refConta = db.ref('mesas/_contas/' + chave);
+  const gravou = await refConta.transaction(cur => cur ? undefined : reg);
+  if (!gravou.committed){
+    contaChavePix = null;
+    return { erro: tipo === 'nome'
+      ? 'Esse nome já tem conta — entra com o PIN dele.'
+      : 'Esse e-mail já tem conta — entra com a senha dele.' };
+  }
+  contaSessao = { chave, nome: nomeLimpo, tipo };
+  contaSalvarSessaoLocal(derivada.brutaB64, reg.atualizadoEm);
+  await contaAplicarRegistro(reg); // nome da conta vira o nome do perfil/ranking
+  renderContaBox();
+  return { ok: true };
+}
+async function contaEntrar(tipo, nome, email, segredo){
+  const chave = tipo === 'nome' ? contaChaveNome(nome) : contaChaveEmail(email);
+  const snap = await db.ref('mesas/_contas/' + chave).once('value');
+  const reg = snap.val();
+  if (!reg){
+    return { erro: tipo === 'nome'
+      ? 'Não achei conta com esse nome. Confere o nome ou cria a conta no botão Criar conta.'
+      : 'Não achei conta com esse e-mail. Confere o e-mail ou cria a conta no botão Criar conta.' };
+  }
+  const hash = await contaHashSegredo(segredo, reg.sal);
+  if (hash !== reg.hash) return { erro: tipo === 'nome' ? 'PIN errado. Tenta de novo.' : 'Senha errada. Tenta de novo.' };
+  const derivada = await contaChavePixDe(segredo, reg.salPix);
+  contaChavePix = derivada.chave;
+  contaSessao = { chave, nome: reg.nome, tipo: reg.tipo || tipo };
+  contaSalvarSessaoLocal(derivada.brutaB64, reg.atualizadoEm || Date.now());
+  await contaAplicarRegistro(reg);
+  renderContaBox();
+  return { ok: true };
+}
+function contaSair(){
+  contaSessao = null; contaChavePix = null;
+  try { localStorage.removeItem(CONTA_LS); } catch(e) {}
+  renderContaBox();
+  contaMsg('Você saiu da conta. O perfil continua neste aparelho, sem conta.', true);
+}
+/* Restaura a sessão ao abrir: logado continua logado; se a conta mudou
+   em outro aparelho (atualizadoEm mais novo), o perfil de lá desce. */
+async function contaRestaurarSessao(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CONTA_LS) || 'null'); } catch(e) {}
+  if (!s || !s.chave){ renderContaBox(); return; }
+  contaSessao = { chave: s.chave, nome: s.nome || '', tipo: s.tipo || 'nome' };
+  if (s.pixKey && contaTemCripto()){
+    try { contaChavePix = await contaChavePixImportar(s.pixKey); } catch(e) {}
+  }
+  renderContaBox();
+  if (!db) return;
+  try {
+    const snap = await db.ref('mesas/_contas/' + s.chave).once('value');
+    const reg = snap.val();
+    if (!reg){ contaSessao = null; contaChavePix = null; try { localStorage.removeItem(CONTA_LS); } catch(e) {} renderContaBox(); return; }
+    if ((reg.atualizadoEm || 0) > (s.ts || 0)){
+      contaSessao.nome = reg.nome || contaSessao.nome;
+      contaSalvarSessaoLocal(null, reg.atualizadoEm);
+      await contaAplicarRegistro(reg);
+      renderContaBox();
+    }
+  } catch(e) { /* offline: vale o perfil que já está no aparelho */ }
+}
+function renderContaBox(){
+  const fora = $('contaFora'), dentro = $('contaDentro');
+  if (!fora || !dentro) return;
+  const inpN = $('inpNome');
+  if (inpN) inpN.readOnly = !!contaSessao; // nome da conta é a identidade (ranking)
+  const trava = $('contaNomeTravado');
+  if (trava) trava.style.display = contaSessao ? 'block' : 'none';
+  if (contaSessao){
+    fora.style.display = 'none'; dentro.style.display = 'block';
+    const quem = $('contaQuem');
+    if (quem) quem.textContent = '✅ Conta: ' + contaSessao.nome +
+      (contaSessao.tipo === 'email' ? ' (e-mail)' : ' (nome + PIN)') +
+      ' — seu perfil fica salvo e abre igual em outro aparelho.';
+  } else {
+    fora.style.display = 'block'; dentro.style.display = 'none';
+    const pre = (inpN && inpN.value.trim()) || meuNome || '';
+    const cn = $('inpContaNome'); if (cn && !cn.value) cn.value = pre;
+    const ce = $('inpContaNomeEmail'); if (ce && !ce.value) ce.value = pre;
+    contaTrocarAba(contaAba);
+  }
+}
+function contaTrocarAba(aba){
+  contaAba = aba;
+  const aN = $('contaAbaNome'), aE = $('contaAbaEmail');
+  const pN = $('contaPainelNome'), pE = $('contaPainelEmail');
+  if (aN) aN.classList.toggle('sel', aba === 'nome');
+  if (aE) aE.classList.toggle('sel', aba === 'email');
+  if (pN) pN.style.display = aba === 'nome' ? 'block' : 'none';
+  if (pE) pE.style.display = aba === 'email' ? 'block' : 'none';
+}
+async function contaAcao(criando){
+  if (contaOcupado) return;
+  if (!db){ contaMsg('Sem conexão com o servidor agora. Tenta de novo daqui a pouco.'); return; }
+  if (!contaTemCripto()){ contaMsg('Este navegador não suporta a conta. Sem conta, o jogo funciona normal neste aparelho.'); return; }
+  const tipo = contaAba;
+  const nome = tipo === 'nome' ? $('inpContaNome').value : $('inpContaNomeEmail').value;
+  const email = tipo === 'email' ? $('inpContaEmail').value : '';
+  const segredo = tipo === 'nome' ? $('inpContaPin').value.trim() : $('inpContaSenha').value;
+  const problema = contaValidar(tipo, nome, email, segredo, criando);
+  if (problema){ contaMsg(problema); return; }
+  contaOcupado = true;
+  contaMsg(criando ? 'Criando sua conta…' : 'Entrando…', true);
+  try {
+    const r = criando ? await contaCriar(tipo, nome, email, segredo)
+                      : await contaEntrar(tipo, nome, email, segredo);
+    if (r.erro){ contaMsg(r.erro); }
+    else {
+      renderContaBox();
+      contaMsg(criando
+        ? 'Conta criada! Agora é só entrar com ' + (tipo === 'nome' ? 'seu nome e PIN' : 'seu e-mail e senha') + ' em qualquer aparelho.'
+        : 'Entrou! Seu perfil já está neste aparelho.', true);
+    }
+  } catch(e){
+    contaMsg('Não deu pra falar com o servidor agora. Confere a internet e tenta de novo.');
+  }
+  contaOcupado = false;
+}
+/* CONTA-FIM */
+
+/* Fiação da conta (v68): botões/abas do painel de Perfil + restaura a
+   sessão ao abrir (adiado pra depois dos outros scripts subirem). */
+$('contaAbaNome').onclick = () => contaTrocarAba('nome');
+$('contaAbaEmail').onclick = () => contaTrocarAba('email');
+$('btnContaEntrarNome').onclick = () => contaAcao(false);
+$('btnContaCriarNome').onclick = () => contaAcao(true);
+$('btnContaEntrarEmail').onclick = () => contaAcao(false);
+$('btnContaCriarEmail').onclick = () => contaAcao(true);
+$('btnContaSair').onclick = contaSair;
+renderContaBox();
+setTimeout(contaRestaurarSessao, 800);
+
 /* ============================ PERFIL (nome + foto) ============================
    Sem senha: é o perfil de jogador entre amigos. A foto (recortada e
    comprimida no aparelho, alvo ≤ ~20 KB em base64) fica salva no
    localStorage, num registro /perfis/{deviceId} e no assento da mesa —
    é o assento que todo mundo na mesa enxerga. */
 function salvarPerfilNuvem(){
+  if (typeof agendarSyncConta === 'function') agendarSyncConta(); // v68: logado, o perfil sobe pra conta
   if (!db) return;
   try {
     db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: minhaPix || null, ts: Date.now() }).catch(function(){});
@@ -4342,7 +4735,7 @@ $('btnAbrirCodigo').onclick = () => {
    No redesign da inicial, o perfil, o criar mesa e as opções da
    partida rápida saíram da página e viraram painéis (modais) —
    mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
-function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; }
+function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeof renderContaBox === 'function') renderContaBox(); } // v68: caixa da conta sempre atual ao abrir
 /* No modo bloqueante (portão do cadastro), o painel de Perfil NÃO
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
@@ -5916,7 +6309,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v67';
+const VERSAO_APP = 'v68';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -9047,6 +9440,7 @@ function definirVolumeVoz(pct){
   try { localStorage.setItem('truco_voz_volume', String(vozVolume)); } catch(e) {}
   sincronizarVolumeVoz();
   aplicarVolumeVoz();
+  if (typeof agendarSyncConta === 'function') agendarSyncConta(); // v68: preferência vai pra conta
 }
 function sincronizarVolumeVoz(){
   const pct = Math.round(vozVolume * 100);
@@ -9260,6 +9654,7 @@ function alternarCorteVoz(){
   }
   vozCortada = !vozCortada;
   try { localStorage.setItem('truco_voz_cortada', vozCortada ? '1' : '0'); } catch(e) {}
+  if (typeof agendarSyncConta === 'function') agendarSyncConta(); // v68: preferência vai pra conta
   if (vozCortada){ aplicarCorteVoz(); return; }
   vozMicNegado = false; // religou: uma negação antiga não bloqueia mais
   aplicarCorteVoz();
@@ -13613,7 +14008,7 @@ renderPerfilPreview();
      '0' = saiu pela pílula GIRAR TELA → volta a ver o véu com o
      botão. */
 function giroPref(){ try { return localStorage.getItem(GIRO_LS); } catch(e){ return null; } }
-function giroSalvar(v){ try { localStorage.setItem(GIRO_LS, v); } catch(e){} }
+function giroSalvar(v){ try { localStorage.setItem(GIRO_LS, v); } catch(e){} if (typeof agendarSyncConta === 'function') agendarSyncConta(); } // v68: preferência vai pra conta
 /* Avalia uma condição de mídia simples ("(orientation: landscape)
    and (max-height: 404px)") contra uma janela w×h QUALQUER — usada
    com a janela EFETIVA (trocada) pra decidir quais blocos @media
