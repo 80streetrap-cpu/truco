@@ -700,6 +700,21 @@
   #espFilaLinha { font-size:13px; font-weight:700; color:#ffd94d; margin-bottom:2px; }
   .espFilaPergunta { font-size:13px; font-weight:700; color:#fff; margin-top:8px; }
   #espFilaEscolha .btn-filaEsp { display:inline-block; margin:6px 4px 0; }
+  /* ALERTA DE FIM DE PARTIDA PRA QUEM TÁ NA FILA (v60, pedido do
+     Loy): faixa chamativa na tela do público — verde forte com
+     borda dourada, letra grande — que fica até a pessoa fechar ou
+     a fila andar. Nasce escondida; quem mostra/esconde é o
+     verificarAlertaFilaFim. */
+  #espFilaAlerta {
+    display:none; margin:8px auto 2px; max-width:520px; padding:10px 12px;
+    background: linear-gradient(180deg,#1d9e42,#146c2d); border:2px solid #ffd94d; border-radius:12px;
+    color:#fff; font-size:15px; font-weight:800; text-align:center; line-height:1.35;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  }
+  #espFilaAlerta button {
+    margin-left:8px; background:rgba(0,0,0,.28); color:#fff; border:none; border-radius:8px;
+    font-size:13px; font-weight:900; padding:2px 9px; cursor:pointer; vertical-align:middle;
+  }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
      👀 AO VIVO — lista as mesas CRIADAS esperando gente
      (registro /mesas/_abertas), cada uma com o seu botão de
@@ -1687,30 +1702,12 @@
   }
   #btnMaoDezJogar { background: linear-gradient(180deg,#43d463,#1d9e42); color:#fff; box-shadow: 0 3px 0 #146c2d; }
   #btnMaoDezCorrer { background: linear-gradient(180deg,#e5322d,#b00d0d); color:#fff; box-shadow: 0 3px 0 #6e0606; }
-  /* ===== ESPIADA DO PARCEIRO NA MÃO DE DEZ (v49, regra mineira
-     dita pelo Loy em 2026-12-15 23:47): antes da rodada começar,
-     os parceiros do time dos 10 podem OLHAR as cartas um do outro
-     pra decidir. A faixinha mora DENTRO da placa, entre o subtítulo
-     e os botões — é onde o olho de quem decide já está. Cartinhas
-     em leque discreto, ~10,5% da largura de referência (menores
-     que as da mão, maiores que o lequinho do espectador: dá pra
-     LER o valor e o naipe, que é o que a decisão pede). Quem
-     preenche é o renderEspiadaMaoDez — e ele só preenche no
-     aparelho de quem é do time dos 10 (a porta é o
-     assentoEspiadaMaoDez); nos outros aparelhos a faixa nem
-     aparece (display:none, altura zero: a placa do adversário e
-     a do público ficam exatamente como sempre foram). ===== */
-  #maoDezEspiada { display:none; justify-content:center; align-items:flex-start; margin-top:9px; }
-  #maoDezEspiada .carta {
-    width: calc(var(--tampoW, 340px) * .105); height: calc(var(--tampoW, 340px) * .152);
-    margin: 0 -6px; box-shadow: 0 3px 8px rgba(0,0,0,.4);
-  }
-  #maoDezEspiada .carta:nth-child(1) { transform: rotate(-9deg) translateY(3px); }
-  #maoDezEspiada .carta:nth-child(2) { transform: rotate(0deg); z-index:1; }
-  #maoDezEspiada .carta:nth-child(3) { transform: rotate(9deg) translateY(3px); }
-  #maoDezEspiada .carta .v { font-size: calc(var(--tampoW, 340px) * .05); top:2px; left:4px; }
-  #maoDezEspiada .carta .n { font-size: calc(var(--tampoW, 340px) * .04); top: calc(var(--tampoW, 340px) * .054); left:4px; }
-  #maoDezEspiada .carta .big { font-size: calc(var(--tampoW, 340px) * .075); right:3px; bottom:0; }
+  /* ===== A ESPIADA DO PARCEIRO NA MÃO DE DEZ (que era da v49)
+     SAIU na v60, por ordem do Loy (2026-12-16): "tira essa opção
+     do parceiro ver a carta do outro — deixa normal". Na decisão
+     da mão de dez ninguém vê a carta do parceiro: cada um só vê
+     as próprias cartas, como em qualquer outra mão. As regras do
+     CSS da faixinha (#maoDezEspiada) saíram junto. ===== */
   /* ===== PERNA NO CENTRO DA MESA (v41, pedido do Loy, 2026-12-15):
      no melhor de 3, o fim de um JOGO (uma "perna" da partida) NÃO
      abre mais a tela de fim — no lugar dela, esta placa breve no
@@ -3213,12 +3210,6 @@
       <div id="maoDezCentro"><div id="maoDezPlaca">
         <div id="maoDezTitulo">MÃO DE 10</div>
         <div id="maoDezSub">Vale 4</div>
-        <!-- ESPIADA DO PARCEIRO (v49): as cartas do parceiro, só no
-             aparelho de quem é do time dos 10 e só enquanto a
-             decisão está aberta — quem preenche/apaga é o
-             renderEspiadaMaoDez. Fora disso fica display:none,
-             sem ocupar espaço na placa de ninguém. -->
-        <div id="maoDezEspiada"></div>
         <div id="maoDezBotoes">
           <button type="button" id="btnMaoDezJogar">JOGAR</button>
           <button type="button" id="btnMaoDezCorrer">CORRER</button>
@@ -3397,6 +3388,12 @@
     <button id="btnEspFila" type="button" class="btn-filaEsp">🪑 Entrar na fila</button>
     <div id="espFilaEscolha" style="display:none"></div>
   </div>
+  <!-- ALERTA DE FIM DE PARTIDA (v60): quem tá NA FILA desta mesa é
+       avisado no próprio aparelho quando a partida acaba — o
+       telefone vibra, toca um som e esta faixa fica na tela até a
+       pessoa fechar ou a fila andar. Quem desenha é o
+       verificarAlertaFilaFim (bloco da fila de espera). -->
+  <div id="espFilaAlerta" style="display:none"><span id="espFilaAlertaTxt"></span><button id="btnEspFilaAlertaFechar" type="button" aria-label="Fechar aviso">✕</button></div>
   <!-- Pílula de ONLINE do espectador: gêmea da do jogo, na faixa
        invisível acima da tela, à direita (acima da caixinha) -->
   <div class="onlinePilula" id="espOnlinePilula"></div>
@@ -5570,7 +5567,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v59';
+const VERSAO_APP = 'v60';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6755,49 +6752,14 @@ function renderMaoDezCentro(){
   box.classList.toggle('mostrando', mostrar);
   box.classList.toggle('comBotoes', mostrar && comBotoes);
   if (sub) sub.textContent = subTxt;
-  renderEspiadaMaoDez(); // v49: a espiada do parceiro acompanha a janela (só nasce no aparelho do time dos 10)
 }
 
-/* ================= ESPIADA DO PARCEIRO NA MÃO DE DEZ (v49) =================
-   Regra mineira dita pelo Loy (2026-12-15 23:47): "antes de a rodada
-   começar, os parceiros podem olhar as cartas um do outro para
-   decidir se vão encarar a disputa ou fugir". Implementação SÓ DE
-   RENDER, sem tocar no estado: as mãos de todos já moram no estado
-   sincronizado (hands) — o que sempre escondeu a carta alheia foi
-   o desenho, nunca a rede. Então a espiada é uma questão de porta
-   de render, e a porta é UMA função só (assentoEspiadaMaoDez):
-   - janela da mão de dez MINEIRA aberta e sem decisão ainda;
-   - mesa de duplas (mode 4) — no 1x1 não há parceiro;
-   - quem vê é jogador DO TIME DOS 10 (meuAssento no time de
-     maoDez.team). Adversário (outro time) e público (sem assento)
-     recebem null — e null = faixa vazia e display:none, sempre.
-   A faixa mora dentro da placa (#maoDezEspiada), que só existe na
-   tela do JOGADOR — a tela do espectador nem tem esse elemento no
-   caminho de render dela, e o render() nem chama renderJogo pra
-   quem assiste. Decidiu (aceitou ou recusou), a porta fecha e a
-   faixa some no mesmo render. Os dois com 10 (sem janela, maoDez
-   null) = sem espiada. Paulista nem tem janela de decisão (a mão
-   de 11 nasce travada, sem escolha) — nada muda lá. Parceiro bot:
-   a mão dele está no estado igual à de qualquer um, então a faixa
-   mostra do mesmo jeito (é o humano quem usa a espiada). A lógica
-   de decisão do bot NÃO muda: ele decide como sempre decidiu. */
-function assentoEspiadaMaoDez(){
-  if (!st || st.phase !== 'playing' || st.variant !== 'mineira' || st.mode !== 4) return null;
-  if (!st.maoDez || st.maoDez.decided) return null; // janela fechada ou já decidida: nada
-  if (meuAssento === null || meuAssento === undefined) return null; // público/sem assento: nunca vê
-  if (timeDoAssento(meuAssento) !== st.maoDez.team) return null; // adversário: nunca vê
-  return (meuAssento + 2) % 4; // o parceiro: 0<->2, 1<->3
-}
-function renderEspiadaMaoDez(){
-  const box = $('maoDezEspiada'); if (!box) return;
-  const assento = assentoEspiadaMaoDez();
-  while (box.children && box.children.length) box.removeChild(box.children[0]);
-  box.innerHTML = '';
-  if (assento === null){ box.style.display = 'none'; return; }
-  const mao = (st.hands && st.hands[assento]) || [];
-  for (const id of mao) box.appendChild(elCarta(id));
-  box.style.display = mao.length ? 'flex' : 'none';
-}
+/* ================= MÃO DE DEZ SEM ESPIADA (v60) =================
+   A espiada do parceiro (v49) foi REMOVIDA por ordem do Loy
+   (2026-12-16): na decisão da mão de dez ninguém vê a carta do
+   parceiro — cada jogador só vê as próprias cartas, como em
+   qualquer outra mão, e o time dos 10 simplesmente decide
+   (JOGAR/CORRER, sem relógio — regras da decisão intactas). */
 $('btnMaoDezJogar').onclick = () => decidirMaoDez(true);
 $('btnMaoDezCorrer').onclick = () => decidirMaoDez(false);
 
@@ -10651,6 +10613,7 @@ function assistirConfrontoCamp(codigo, origem){
     if (typeof verificarPromocaoFila === 'function' && verificarPromocaoFila()) return; // v45: a rotação da fila me sentou — virei jogador desta mesa (a função já trocou a assinatura)
     if (typeof verificarFilaEspAuto === 'function') verificarFilaEspAuto(); // v45: vim pelo botão 🪑 Entrar na fila do lobby — entra na fila ao chegar
     if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); // v45: barrinha da fila (posição / escolha do parceiro)
+    if (typeof verificarAlertaFilaFim === 'function') verificarAlertaFilaFim(); // v60: fim da partida avisa quem tá na fila (vibra + som + faixa)
   });
   espRelogioId = setInterval(atualizarTimerEsp, 200);
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // assistir também é deitado
@@ -10665,6 +10628,7 @@ function assistirConfrontoCamp(codigo, origem){
    respeita a mesma origem. */
 function sairDoEspectador(){
   if (!modoEsp) return;
+  if (typeof esconderAlertaFilaFim === 'function') esconderAlertaFilaFim(); // v60: saiu do público, o aviso da fila some junto
   if (typeof sairDaFilaEspera === 'function') sairDaFilaEspera(true); // v45: sair de público = sair da fila desta mesa (antes de o espCodigo sumir)
   if (refEsp){ refEsp.off(); refEsp = null; }
   if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
@@ -10765,6 +10729,10 @@ let filaEspFaxinaEm = 0;            // última faxina de entradas mortas feita p
 let filaEspRotacionando = false;    // trava local: uma execução de rotação por vez neste aparelho
 let filaEspPromovidoEm = 0;         // carimbo (rotacaoFila.em) da última promoção já tratada neste aparelho
 let filaEspDemovidoEm = 0;          // carimbo (rotacaoFila.em) da última demoção já tratada neste aparelho
+let filaAlertaChave = null;         // v60: codigo|partidaSeq do fim de partida já AVISADO neste aparelho (o aviso é uma vez por fim)
+let filaAlertaEstava = false;       // v60: eu já estava na fila ANTES de o fim chegar (quem entra na fila com a partida já acabada não é avisado)
+let filaAlertaPendente = false;     // v60: aviso de fim na tela, esperando o desfecho (entrei / continuo na fila)
+let filaAlertaPosFim = 0;           // v60: minha posição na fila no instante do fim (decide o texto do aviso)
 
 /* Mesa pode ter fila? Só mesa CRIADA comum entre humanos. */
 function filaEsperaElegivel(base){
@@ -10927,6 +10895,85 @@ function renderFilaEsperaEsp(){
     esc.innerHTML = '';
   }
 }
+
+/* ---------------- ALERTA DE FIM DE PARTIDA PRA FILA (v60) ----------------
+   Pedido do Loy (2026-12-16): "quem está de fora esperando, na hora
+   que sair o final do jogo, eu quero que essa pessoa receba a
+   notificação no telefone dela também avisando". É aviso DENTRO do
+   app aberto no telefone de quem espera (push com o app fechado é
+   outra infraestrutura, que o Loy deixou pra depois): quando a
+   partida da mesa da fila acaba (o MESMO fim que move a rotação —
+   fimDePartidaPraFila), o aparelho de quem está NA FILA vibra, toca
+   um som curto e ganha uma faixa na tela que fica até a pessoa
+   fechar ou a fila andar:
+   - se a posição dela é a de quem entra (1º no 1x1; 1º e 2º nas
+     duplas — a rotação senta exatamente esses), a faixa diz que é
+     a vez dela de entrar;
+   - se ela continua esperando, a faixa diz que a partida acabou e
+     mostra a posição dela — e ATUALIZA a posição quando a rotação
+     termina e ela segue na fila (sem vibrar de novo).
+   UMA vez por fim de partida: a chave (mesa|partidaSeq) do fim
+   avisado fica guardada, então snapshot repetido/re-render não
+   reavisa. Só é avisado quem JÁ estava na fila quando o fim chegou
+   (filaAlertaEstava) — quem entra na fila com a partida já acabada
+   viu o fim na tela, não precisa de aviso. Quem só assiste (sem
+   entrar na fila) não recebe nada. O som é WebAudio (dois tons,
+   sem arquivo), no AudioContext que o primeiro toque já destrava
+   — o mesmo do tic-tac; o app não tem um mudo geral de sons de
+   jogo (o 🔊 é só da voz), então o aviso segue o tic-tac. */
+function tocarAvisoFila(){
+  try {
+    if (!ticTacCtx) ticTacCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ticTacCtx) return;
+    if (ticTacCtx.state === 'suspended') ticTacCtx.resume();
+    [880, 1318].forEach((freq, i) => {
+      const t0 = ticTacCtx.currentTime + i * 0.18;
+      const osc = ticTacCtx.createOscillator();
+      const gan = ticTacCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gan.gain.setValueAtTime(0.0001, t0);
+      gan.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+      gan.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      osc.connect(gan); gan.connect(ticTacCtx.destination);
+      osc.start(t0); osc.stop(t0 + 0.18);
+    });
+  } catch(e) {}
+}
+function mostrarAlertaFilaFim(txt){
+  const box = $('espFilaAlerta'); if (!box) return;
+  const span = $('espFilaAlertaTxt'); if (span) span.textContent = txt;
+  box.style.display = 'block';
+}
+function esconderAlertaFilaFim(){
+  const box = $('espFilaAlerta'); if (box) box.style.display = 'none';
+  filaAlertaPendente = false;
+}
+function verificarAlertaFilaFim(){
+  if (!modoEsp || !stEsp || !espCodigo){ esconderAlertaFilaFim(); filaAlertaEstava = false; return; }
+  const pos = minhaPosicaoFila(stEsp);
+  const fim = fimDePartidaPraFila(stEsp);
+  if (pos > 0 && !fim) filaAlertaEstava = true; // estava na fila com a partida rolando: o fim, quando vier, é comigo
+  const chave = espCodigo + '|' + (stEsp.partidaSeq || 0);
+  if (fim && pos > 0 && filaAlertaEstava && filaAlertaChave !== chave){
+    filaAlertaChave = chave;
+    filaAlertaPendente = true;
+    filaAlertaPosFim = pos;
+    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
+    tocarAvisoFila();
+    const vagas = (stEsp.mode === 4) ? 2 : 1;
+    if (pos <= vagas) mostrarAlertaFilaFim('🏁 A partida acabou! É a sua vez de entrar — prepare-se.');
+    else mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
+    return;
+  }
+  if (!filaAlertaPendente) return;
+  if (pos === 0){ esconderAlertaFilaFim(); return; } // saí da fila (ou minha entrada caiu): o aviso perde o sentido
+  if (!fim && stEsp.phase !== 'gameEnd' && filaAlertaPosFim > ((stEsp.mode === 4) ? 2 : 1)){
+    // a rotação terminou, eu continuo esperando: a faixa fica, com a posição nova (sem vibrar de novo)
+    mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
+  }
+}
+$('btnEspFilaAlertaFechar').onclick = () => { esconderAlertaFilaFim(); };
 
 /* INDICADOR DA FILA PRA QUEM TÁ JOGANDO (v50.1, pedido do Loy,
    2026-12-16): quem tá SENTADO não via a fila durante a partida —
@@ -11161,6 +11208,7 @@ function verificarPromocaoFila(){
   return true;
 }
 function promoverDaFila(codigo, assento){
+  if (typeof esconderAlertaFilaFim === 'function') esconderAlertaFilaFim(); // v60: entrei — o aviso cumpriu o papel, a faixa não atravessa pra mesa
   if (refEsp){ refEsp.off(); refEsp = null; }
   if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
   pararBatidaFilaEspera();
