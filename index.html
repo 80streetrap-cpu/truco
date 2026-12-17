@@ -4513,7 +4513,7 @@ function assinarMesa(){
       return;
     }
     st = valSaida; if (typeof registrarVazaObservada === 'function') registrarVazaObservada(st); // v46: marca a 1ª vez que ESTE aparelho viu a vaza completa (âncora local do piso de visibilidade — imune a relógio adiantado/atrasado)
-    if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
+    if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // a geração da sessão de voz anda ANTES do gatilho da voz — troca de mesa/composição aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar). Desde a v65 a chave é mesa+composição: perna/partida NÃO avançam a geração.
     if (typeof verificarDemocaoFila === 'function' && verificarDemocaoFila()) return; // v45: a rotação da fila me tirou da mesa — a função já desmontou tudo e me abriu de público; este snapshot não segue
     verificarSaidaEncerrada(); verificarAusenciaFatal(); verificarRetornoInicio(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila(); if (typeof renderIndicadorFila === 'function') renderIndicadorFila(); // v50.1: a linhazinha "🪑 N na fila" de quem tá jogando — roda em TODO snapshot (a assinatura ignora a fila, então o render da mesa não é o relógio dela)
     const assinatura = assinaturaDoJogo(st);
@@ -5876,7 +5876,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v64';
+const VERSAO_APP = 'v65';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6686,9 +6686,6 @@ function pintarSerieChips(elRow, elLado1, elLado2, elTxt, n1, n2, ehSerie){
 let faseAnteriorRender = null; // rede de segurança: no máximo uma tentativa de paisagem ao entrar na fase "playing"
 function render(){
   if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
-  // Fora da tela de fim, a chave do teardown de voz reseta: o
-  // PRÓXIMO fim de jogo desliga a voz de novo (ver renderFim).
-  if (!st || st.phase !== 'gameEnd') fimVozChave = null;
   // A trava local dos botões de avanço só vale nas telas em que o
   // toque aconteceu (fim de mão / fim de jogo) — a fase andou, destrava.
   if (!st || (st.phase !== 'gameEnd' && st.phase !== 'handEnd')) transicaoLocalPendente = false;
@@ -6718,13 +6715,15 @@ function render(){
        a placa PERNA no centro (renderPernaCentro, dentro do
        renderJogo) e a cartinha nova da série na caixinha de placar,
        e o vigia do avanço automático começa a próxima perna no
-       tempo normal (AVANCO_JOGO_MS). A fase continua 'gameEnd', a
-       contabilidade continua a mesma (fim de jogo não conta nada)
-       e o desligamento da voz é o de todo fim de jogo. O fim de
-       verdade (matchOver ou partida encerrada na mão/por saída)
-       segue pro renderFim de sempre. */
+       tempo normal (AVANCO_JOGO_MS). A fase continua 'gameEnd' e a
+       contabilidade continua a mesma (fim de jogo não conta nada).
+       A VOZ NÃO DESLIGA AQUI (v65): a conversa atravessa a placa
+       PERNA e a pausa inteira — os 4 jogadores são os mesmos da
+       perna que acabou (ver o bloco da v65 junto do
+       desligarVozFimDeJogo aposentado). O fim de verdade (matchOver
+       ou partida encerrada na mão/por saída) segue pro renderFim
+       de sempre. */
     if (fimIntermediarioSerie()){
-      desligarVozFimDeJogo();
       return renderJogo();
     }
     return renderFim();
@@ -7210,27 +7209,33 @@ function minhaPosicaoRanking(){
   return 0;
 }
 
-let fimVozChave = null; // chave (partidaSeq|handNum|jogos) do fim de jogo cuja voz já foi desligada nesta tela
-/* A conversa desliga UMA VEZ por fim de jogo — não a cada
-   render: os snapshots do fim da partida (aposta, ranking e
-   campeonato escrevem no estado) re-renderizavam esta tela e o
-   teardown repetido brigava com as tentativas de entrada,
-   deixando stream/listener órfãos (o áudio falhando na 3ª
-   partida do relato do Loy). A chave muda a cada fim novo e o
-   render() a reseta fora da fase gameEnd. Desde a v41 o fim
-   intermediário da série não abre a tela de fim, mas o
-   desligamento é o mesmo — por isso ele mora aqui, chamado pelo
-   renderFim E pelo desvio do fim intermediário no render(). */
-function desligarVozFimDeJogo(){
-  const chaveFim = (st.partidaSeq || 1) + '|' + (st.handNum || 0) + '|' + ((st.match && (st.match.A || 0)) || 0) + '-' + ((st.match && (st.match.B || 0)) || 0);
-  if (fimVozChave !== chaveFim){
-    fimVozChave = chaveFim;
-    if (typeof cancelarGravacaoVoz === 'function') cancelarGravacaoVoz(); // fim de jogo: a conversa desliga sozinha e libera o microfone
-  }
-}
+/* ===== A VOZ NÃO DESLIGA MAIS NO FIM DE JOGO (v65) =====
+   Relato do Loy (2026-12-16, 22:56): "A cada final de perna e
+   final de partida meu jogo volta sem áudio."
+   MECANISMO CONFIRMADO NO CÓDIGO: até a v64, TODO fim de jogo —
+   o intermediário da perna (desvio do render) e o de verdade
+   (renderFim) — chamava desligarVozFimDeJogo(), que chamava
+   cancelarGravacaoVoz(): sairVozLive() fechava TODOS os pares,
+   parava as trilhas do microfone, apagava a presença e matava o
+   ouvinte da sala; o gravador dos pedacinhos morria junto. Como
+   verificarVozAutomatica e o supervisor se recusavam a religar
+   durante a fase 'gameEnd', a voz só renascia na fase seguinte,
+   do ZERO: getUserMedia novo + malha inteira renegociada — e
+   qualquer falha transitória dessa remontagem (o microfone
+   ainda sendo liberado pelo sistema era o caso clássico da v44)
+   deixava a mesa MUDA até o ATUALIZAR.
+   A correção: a sessão de voz agora é chaveada pela MESA +
+   COMPOSIÇÃO DOS ASSENTOS (ver impressaoComposicaoVoz), não
+   pela partida. Entre pernas — e entre partidas da mesma série
+   na mesma mesa — os jogadores são OS MESMOS: nada é desmontado
+   e a conversa atravessa a placa PERNA, a tela de fim e a
+   revanche. Quem desliga a voz continua sendo o de sempre:
+   sair da mesa, virar espectador (rotação/demissão) ou o corte
+   do alto-falante — tudo pelo funil do sairDaMesa/
+   pararEscutaVoz. Assento que muda de ocupante cicla SÓ o par
+   dele, pela reconciliação de presença que já existia. */
 function renderFim(){
   mostrarTela('fimJogo');
-  desligarVozFimDeJogo();
   renderCelebracaoFim();
   renderApostaFim();
   if (typeof atualizarFimFila === 'function') atualizarFimFila(); // v45: com gente na fila, a revanche some e o aviso da rotação aparece
@@ -8718,16 +8723,40 @@ let vozAutoTentando = false;
    microfone aberto e listener órfão reconciliando pares de uma
    sala morta. Agora toda tentativa CAPTURA a geração da sessão
    ao começar, e a geração AVANÇA em cancelarGravacaoVoz, ao sair
-   da mesa (sairDaMesa) e quando a mesa/partidaSeq muda
-   (observarSessaoVoz, chamada a cada snapshot). Depois de
-   qualquer await: geração diferente, fase gameEnd ou voz já
-   ativa por outra tentativa = ABORTA — para as trilhas
-   recém-abertas e não sobrescreve nada. */
+   da mesa (sairDaMesa) e quando a MESA ou a COMPOSIÇÃO dos
+   assentos muda (observarSessaoVoz, chamada a cada snapshot —
+   até a v64 a chave incluía o partidaSeq: toda virada de
+   perna/partida aposentava as tentativas em voo, mesmo com a
+   conversa devendo atravessar a transição; desde a v65 perna e
+   partida NÃO mudam a sessão de voz). Depois de qualquer
+   await: geração diferente ou voz já ativa por outra tentativa
+   = ABORTA — para as trilhas recém-abertas e não sobrescreve
+   nada. */
 let vozGeracao = 0;
-let vozSessaoChave = null; // meuCodigo|partidaSeq da última sessão observada
+let vozSessaoChave = null; // meuCodigo|composição da última sessão observada
 function avancarGeracaoVoz(){ vozGeracao++; }
+/* A COMPOSIÇÃO da mesa pra sessão de voz (v65): quem está
+   sentado em cada assento — deviceId do assento quando ele
+   existe (a rotação da fila grava `dev`), senão o nome; robô
+   entra marcado. É a identidade de "com quem eu converso":
+   perna nova, partida nova e revanche NÃO mexem nela (os
+   jogadores são os mesmos); troca de mesa, entrada/saída de
+   jogador e rotação mexem — e aí a sessão/episódio recomeça,
+   com os pares de quem ficou intocados (quem cicla é só o par
+   do assento trocado, pela reconciliação de presença). */
+function impressaoComposicaoVoz(){
+  if (!st || !st.seats) return '';
+  const partes = [];
+  const total = st.mode || 0;
+  for (let s = 0; s < total; s++){
+    const j = st.seats[s];
+    if (!j) continue;
+    partes.push(s + ':' + (j.bot ? 'bot:' + (j.name || '') : (j.dev || j.name || '?')));
+  }
+  return partes.join(',');
+}
 function observarSessaoVoz(){
-  const chave = (meuCodigo || '') + '|' + ((st && st.partidaSeq) || 1);
+  const chave = (meuCodigo || '') + '|' + impressaoComposicaoVoz();
   if (vozSessaoChave === null){ vozSessaoChave = chave; return; }
   if (chave !== vozSessaoChave){ vozSessaoChave = chave; avancarGeracaoVoz(); }
 }
@@ -8997,12 +9026,13 @@ function sincronizarVolumeVoz(){
    pedido do Loy, 23:13): 2+ humanos sentados na sala e a conversa já
    liga lá; quando a partida começa, NADA é desmontado (mesma mesa,
    mesma sala de voz) — a conversa atravessa a transição espera→jogo
-   sem cair. Quem desliga é sair da mesa ou o fim da partida, como
-   sempre.
+   sem cair. E desde a v65 atravessa TAMBÉM o fim de jogo (perna e
+   partida): a fase 'gameEnd' não desliga nem bloqueia mais a
+   conversa — quem desliga é sair da mesa, virar espectador ou o
+   corte do alto-falante.
    A máquina é a de sempre: ao vivo (WebRTC) primeiro, pedacinhos de
    reserva — só mudou o gatilho. */
 function verificarVozAutomatica(){
-  if (st && st.phase === 'gameEnd') return; // fim de partida: a conversa está desligada e NÃO religa sozinha — era a brecha que ressuscitava a voz por cima do teardown da tela de fim
   if (vozCortada || vozMicNegado || vozAutoTentando) return;
   if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
   if (vozConversa) return;
@@ -9055,23 +9085,24 @@ function iniciarVozAutomatica(manual){
 
    O supervisor é um vigia de 4s que garante o comportamento que o
    caminho do recarregar tinha: enquanto eu estiver SENTADO numa fase
-   em que a conversa devia estar no ar (qualquer uma menos o fim de
-   jogo), com outro humano sentado, sem corte do alto-falante e com a
-   voz APAGADA, ele tenta ligar de novo — com LIMITE por episódio
-   (perna/partida: VOZ_SUP_MAX_TENTATIVAS) e o pontinho do botão
-   mostrando 'conectando'/'falhou' (ver estadoVozVisivel). Esgotadas
-   as tentativas, ele para: o toque no alto-falante vira a nova
+   em que a conversa devia estar no ar (QUALQUER uma — desde a v65
+   também o fim de jogo: a conversa não desliga mais lá), com outro
+   humano sentado, sem corte do alto-falante e com a voz APAGADA, ele
+   tenta ligar de novo — com LIMITE por episódio (mesa+composição:
+   VOZ_SUP_MAX_TENTATIVAS) e o pontinho do botão mostrando
+   'conectando'/'falhou' (ver estadoVozVisivel). Esgotadas as
+   tentativas, ele para: o toque no alto-falante vira a nova
    tentativa (alternarCorteVoz trata voz apagada como religar).
    Negação DURA (NotAllowedError com o microfone NUNCA tendo aberto
    nesta página) continua travando na hora — insistir só repetiria o
    pedido de permissão; quem já funcionou uma vez e falhou depois é
    transitório e ganha as tentativas do episódio. */
 const VOZ_SUP_TICK_MS = 4000;          // ritmo do vigia
-const VOZ_SUP_MAX_TENTATIVAS = 3;      // tentativas automáticas por episódio (perna/partida)
+const VOZ_SUP_MAX_TENTATIVAS = 3;      // tentativas automáticas por episódio (mesa+composição)
 const VOZ_SUP_SALA_VAZIA_MS = 25000;   // ao vivo sozinho na sala por mais que isso (com humano sentado) → pedacinhos
 let vozMicJaFuncionou = false;         // o microfone JÁ abriu nesta página (separa negação dura de falha transitória)
 let vozFalhasSeguidas = 0;             // falhas seguidas de getUserMedia na entrada automática
-let vozSupChave = null;                // episódio atual: mesa|partidaSeq|jogos da série
+let vozSupChave = null;                // episódio atual: mesa|composição dos assentos
 let vozSupTentativas = 0;              // tentativas automáticas do supervisor NESTE episódio
 let vozSupEstado = 'ocioso';           // ocioso | tentando | falhou (pinta o pontinho do botão)
 let vozSupSalaVaziaDesde = 0;          // desde quando estou ao vivo SEM nenhum par na sala
@@ -9097,20 +9128,24 @@ function registrarFalhaMicAutomatica(e){
 
 function chaveEpisodioVoz(){
   if (!st) return '';
-  const jogos = st.match ? ((st.match.A || 0) + (st.match.B || 0)) : 0;
-  return (meuCodigo || '') + '|' + (st.partidaSeq || 1) + '|' + jogos;
+  // v65: o episódio é a MESA + a COMPOSIÇÃO — perna e partida
+  // novas NÃO recomeçam episódio (a conversa nem desligou);
+  // quem recomeça é a troca de mesa ou de ocupante de assento,
+  // que é quando existe par novo pra montar.
+  return (meuCodigo || '') + '|' + impressaoComposicaoVoz();
 }
 
 function supervisionarVoz(){
   // Sem mesa, sem assento (espectador) ou sem estado: nada a vigiar.
   if (!refMesa || meuAssento === null || meuAssento === undefined || !st){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
-  // Fim de jogo: a voz desliga DE PROPÓSITO (teardown) — religar é
-  // trabalho do PRÓXIMO episódio, quando a fase andar.
-  if (st.phase === 'gameEnd'){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
+  // Fim de jogo NÃO é mais exceção (v65): a conversa atravessa a
+  // pausa do fim — se ela estiver apagada ali (nunca ligou, ou
+  // caiu por outra razão), o supervisor religa como em qualquer
+  // fase, dentro do mesmo episódio.
   if (vozCortada){ vozSupEstado = 'ocioso'; return; } // o corte do jogador manda: a automática não religa por cima
   const chave = chaveEpisodioVoz();
   if (chave !== vozSupChave){
-    // Episódio novo (perna nova, partida nova, mesa nova): as chances
+    // Episódio novo (mesa nova ou composição nova): as chances
     // recomeçam — inclusive a trava de uma falha TRANSITÓRIA do
     // episódio anterior não condena este (era o caso do Loy).
     vozSupChave = chave;
@@ -9245,8 +9280,9 @@ function encerrarCicloConversa(){
   if (rec && rec.state !== 'inactive'){ try { rec.stop(); } catch(e){} }
 }
 
-/* Desligamento FORÇADO (sair da mesa, fim da partida, ✖): para tudo
-   SEM enviar — modo conversa, ciclo atual e microfone. Idempotente. */
+/* Desligamento FORÇADO (sair da mesa, virar espectador, ✖): para
+   tudo SEM enviar — modo conversa, ciclo atual e microfone.
+   Idempotente. O fim da partida NÃO chama mais isto (v65). */
 function cancelarGravacaoVoz(){
   avancarGeracaoVoz(); // toda tentativa de entrada em voo desta sessão aborta ao voltar do await (ver GERAÇÃO DA SESSÃO DE VOZ)
   if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
@@ -9285,11 +9321,12 @@ async function iniciarPedacinhosDireto(silencioso){
   registrarMicFuncionou(); // v44: o microfone abriu — negação antiga era transitória
   vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a sessão pode ter virado
-     (teardown, troca de mesa/partida), a partida pode ter acabado
-     ou outra tentativa já ligou a conversa: nesse caso NÃO abre
-     nada, NÃO sobrescreve o stream de ninguém e libera o
-     microfone recém-aberto na hora. */
-  if (geracao !== vozGeracao || (st && st.phase === 'gameEnd') || vozConversa || !refMesa || meuAssento === null || meuAssento === undefined){
+     (teardown de saída, troca de mesa ou de composição) ou outra
+     tentativa já ligou a conversa: nesse caso NÃO abre nada, NÃO
+     sobrescreve o stream de ninguém e libera o microfone
+     recém-aberto na hora. O FIM DE JOGO não aborta mais (v65):
+     a conversa pode nascer/atravessar a pausa do fim. */
+  if (geracao !== vozGeracao || vozConversa || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
   pararTrilhasVoz(); // stream anterior (se sobrou algum) para ANTES de o novo entrar
@@ -9428,10 +9465,13 @@ try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava
    só adiciono minhas trilhas às conexões; quem toca é o <audio>
    de quem me ouve, no aparelho dele.
 
-   LIMPEZA: sair da mesa ou fim da partida (tudo via
+   LIMPEZA: sair da mesa ou virar espectador (tudo via
    sairVozLive/cancelarGravacaoVoz) fecha todas as conexões, para as
    trilhas, apaga minha presença e minhas sinalizações e desliga
-   todos os listeners — sem ouvinte vazado ao trocar de mesa. */
+   todos os listeners — sem ouvinte vazado ao trocar de mesa.
+   O FIM DA PARTIDA não limpa mais nada desde a v65: a sessão é
+   da mesa+composição, não da partida (ver o bloco da v65 junto
+   do renderFim). */
 /* TURN PREENCHIDO (2026-12-12): conta Metered do Loy, app "copo-sujo",
    plano grátis de 500 MB/mês — servidor de apoio pras redes móveis que
    bloqueiam a conexão direta. A config de ICE junta STUN + TURN:
@@ -9507,14 +9547,16 @@ async function entrarVozLive(silencioso){
   registrarMicFuncionou(); // v44: o microfone abriu — negação antiga era transitória
   vozAutoTentando = false;
   /* Enquanto a permissão era pedida, a sessão pode ter virado
-     (teardown da tela de fim, troca de mesa/partida), a partida
-     pode ter acabado ou outra tentativa já entrou na sala: nesse
-     caso NÃO abre nada, NÃO sobrescreve stream/listener de
-     ninguém e libera o microfone recém-aberto na hora. Era esta
-     corrida que deixava stream e listener ÓRFÃOS (microfone
-     aberto sem dono, sala reconciliando pares mortos) — e o
-     áudio falhava na partida seguinte. */
-  if (geracao !== vozGeracao || (st && st.phase === 'gameEnd') || vozLiveAtivo || !refMesa || meuAssento === null || meuAssento === undefined){
+     (teardown de saída, troca de mesa ou de composição) ou outra
+     tentativa já entrou na sala: nesse caso NÃO abre nada, NÃO
+     sobrescreve stream/listener de ninguém e libera o microfone
+     recém-aberto na hora. Era esta corrida que deixava stream e
+     listener ÓRFÃOS (microfone aberto sem dono, sala
+     reconciliando pares mortos) — e o áudio falhava na partida
+     seguinte. O FIM DE JOGO não aborta mais (v65): perna e
+     partida novas usam a MESMA sessão — a entrada que resolve
+     durante a pausa do fim entra pra ficar. */
+  if (geracao !== vozGeracao || vozLiveAtivo || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
   // Antes de assumir: qualquer resto de uma entrada anterior é
@@ -9912,10 +9954,11 @@ function encerrarEstruturasLive(apagarSinais){
   }
 }
 
-/* Sair da voz ao vivo (sair da mesa, fim da partida, teardown):
+/* Sair da voz ao vivo (sair da mesa, virar espectador, teardown):
    fecha TUDO e libera o microfone. Idempotente. O corte do
    alto-falante NÃO passa por aqui — cortar é só mutar os dois
-   sentidos (aplicarCorteVoz), a sala continua montada. */
+   sentidos (aplicarCorteVoz), a sala continua montada. O fim da
+   partida NÃO chama mais isto (v65). */
 function sairVozLive(){
   vozLiveAtivo = false;
   vozAutoTentando = false;
