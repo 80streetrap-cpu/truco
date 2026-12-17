@@ -39,11 +39,18 @@
   #btnMudo { background: #1d5c40; color: #f5f0dc; border-color: #d4af37; margin-bottom: 12px; }
   #btnMudo.mutado { background: #7a1f1f; border-color: #e08a8a; }
   #btnSair { background: #333; color: #eee; border-color: #777; }
+  .alternativo { margin-top: 14px; font-size: 13.5px; line-height: 1.4; }
+  .alternativo a { color: #ffe98a; }
   .linha { font-size: 16px; margin: 14px 0 4px; color: #ffe98a; min-height: 22px; }
   .linhaRuido { font-size: 13.5px; color: #a9c8b2; min-height: 18px; margin-top: 2px; }
   .aviso {
     display: none; background: #5c1616; border: 1.5px solid #e08a8a; color: #ffd9d9;
     border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45; margin-top: 14px;
+    text-align: left;
+  }
+  .aviso .detalhe {
+    display: block; margin-top: 8px; font-size: 11.5px; line-height: 1.4;
+    color: #ffb3b3; opacity: .9; word-break: break-all; white-space: pre-wrap;
   }
   #lista { list-style: none; margin-top: 16px; text-align: left; }
   #lista li {
@@ -66,6 +73,7 @@
 
   <div class="cartao">
     <button id="btnEntrar">📞 Entrar na sala de voz</button>
+    <p class="alternativo" id="wrapAlternativo"><a id="linkDireto" href="#" target="_blank" rel="noopener">Se não entrar, toque aqui pra entrar pela página do Daily</a></p>
 
     <div id="areaDentro" class="escondido">
       <button id="btnMudo">🔊 Desmutar / falar</button>
@@ -99,10 +107,13 @@ var linhaStatus = document.getElementById("linhaStatus");
 var linhaRuido = document.getElementById("linhaRuido");
 var aviso = document.getElementById("aviso");
 var lista = document.getElementById("lista");
+var linkDireto = document.getElementById("linkDireto");
+var wrapAlternativo = document.getElementById("wrapAlternativo");
 
 var call = null;
 var mutado = false;
 var falanteAtivo = null;
+var audiosRemotos = {}; // session_id -> elemento <audio>
 
 function salaConfigurada() {
   return typeof SALA_DAILY_URL === "string" &&
@@ -110,8 +121,43 @@ function salaConfigurada() {
     SALA_DAILY_URL !== "COLE_AQUI_A_URL_DA_SALA";
 }
 
-function mostrarAviso(texto) {
-  aviso.textContent = texto;
+// Extrai o erro REAL do Daily (errorMsg/message/type + detalhes do evento),
+// pra aparecer na tela e o Loy poder mandar print com a causa verdadeira.
+function descreverErro(err) {
+  if (!err) { return "erro desconhecido (sem detalhes)"; }
+  if (typeof err === "string") { return err; }
+  var partes = [];
+  var principal = err.errorMsg || err.message || err.type || "";
+  if (principal) { partes.push(String(principal)); }
+  if (err.type && String(err.type) !== String(principal)) { partes.push("tipo: " + err.type); }
+  if (err.action) { partes.push("ação: " + err.action); }
+  if (err.error) {
+    var sub = err.error.errorMsg || err.error.msg || err.error.message || err.error.type || "";
+    if (sub && String(sub) !== String(principal)) { partes.push("detalhe: " + sub); }
+  }
+  try {
+    var bruto = JSON.stringify(err);
+    if (bruto && bruto !== "{}" && bruto !== "null") {
+      if (partes.join(" ").indexOf(bruto) === -1) {
+        partes.push(bruto.length > 320 ? bruto.slice(0, 320) + "…" : bruto);
+      }
+    }
+  } catch (e) { /* objeto não serializável — segue com o que já tem */ }
+  if (!partes.length) { partes.push(String(err)); }
+  return partes.join(" · ");
+}
+
+function mostrarAviso(texto, detalhe) {
+  aviso.textContent = "";
+  var linha = document.createElement("span");
+  linha.textContent = texto;
+  aviso.appendChild(linha);
+  if (detalhe) {
+    var small = document.createElement("small");
+    small.className = "detalhe";
+    small.textContent = "Detalhe técnico: " + detalhe;
+    aviso.appendChild(small);
+  }
   aviso.style.display = "block";
 }
 
@@ -121,18 +167,19 @@ function esconderAviso() {
 }
 
 function pareceErroDePermissao(err) {
-  var msg = "";
-  if (err) {
-    msg = String(err.errorMsg || err.message || err.type || err);
-  }
-  msg = msg.toLowerCase();
+  var msg = descreverErro(err).toLowerCase();
   return msg.indexOf("permission") !== -1 ||
     msg.indexOf("notallowed") !== -1 ||
     msg.indexOf("denied") !== -1 ||
     msg.indexOf("microphone") !== -1 ||
+    msg.indexOf("getusermedia") !== -1 ||
     msg.indexOf("mic") !== -1 ||
-    msg.indexOf("media") !== -1;
+    msg.indexOf("media") !== -1 ||
+    msg.indexOf("cam-mic") !== -1 ||
+    msg.indexOf("camera-error") !== -1;
 }
+
+var TEXTO_PERMISSAO = "O microfone foi bloqueado. Libere o microfone nas configurações do navegador (ícone de cadeado/mic na barra de endereço) e tente de novo.";
 
 function desenharParticipantes() {
   lista.innerHTML = "";
@@ -179,6 +226,42 @@ function atualizarBotaoMudo() {
   }
 }
 
+// --- Áudio dos OUTROS participantes -------------------------------------
+// Com createCallObject, a página é responsável por tocar as trilhas de
+// áudio remotas. Sem isso, entra na sala mas não ouve ninguém.
+function tocarAudioRemoto(participant, track) {
+  var id = participant.session_id;
+  var el = audiosRemotos[id];
+  if (!el) {
+    el = document.createElement("audio");
+    el.autoplay = true;
+    el.setAttribute("autoplay", "");
+    el.setAttribute("playsinline", "");
+    document.body.appendChild(el);
+    audiosRemotos[id] = el;
+  }
+  try {
+    el.srcObject = new MediaStream([track]);
+    var prom = el.play();
+    if (prom && prom.catch) { prom.catch(function () { /* autoplay tenta de novo no próximo toque */ }); }
+  } catch (e) {
+    console.error("[Daily] erro ao ligar áudio remoto:", e);
+  }
+}
+
+function pararAudioRemoto(id) {
+  var el = audiosRemotos[id];
+  if (!el) { return; }
+  try { el.pause(); } catch (e) { /* ok */ }
+  try { el.srcObject = null; } catch (e) { /* ok */ }
+  if (el.parentNode) { el.parentNode.removeChild(el); }
+  delete audiosRemotos[id];
+}
+
+function limparAudiosRemotos() {
+  Object.keys(audiosRemotos).forEach(pararAudioRemoto);
+}
+
 async function tentarSupressaoRuido() {
   linhaRuido.textContent = "Supressão de ruído: tentando ativar…";
   try {
@@ -187,8 +270,49 @@ async function tentarSupressaoRuido() {
     });
     linhaRuido.textContent = "Supressão de ruído: ativa ✅";
   } catch (e) {
+    console.error("[Daily] supressão de ruído falhou:", e);
     linhaRuido.textContent = "Supressão de ruído: indisponível neste aparelho";
   }
+}
+
+function ligarEventosDoCall() {
+  call.on("participant-joined", desenharParticipantes);
+  call.on("participant-updated", desenharParticipantes);
+  call.on("participant-left", function (ev) {
+    if (ev && ev.participant) { pararAudioRemoto(ev.participant.session_id); }
+    desenharParticipantes();
+  });
+  call.on("track-started", function (ev) {
+    if (ev && ev.track && ev.track.kind === "audio" && ev.participant && !ev.participant.local) {
+      tocarAudioRemoto(ev.participant, ev.track);
+    }
+    desenharParticipantes();
+  });
+  call.on("track-stopped", function (ev) {
+    if (ev && ev.track && ev.track.kind === "audio" && ev.participant && !ev.participant.local) {
+      pararAudioRemoto(ev.participant.session_id);
+    }
+    desenharParticipantes();
+  });
+  call.on("active-speaker-change", function (ev) {
+    falanteAtivo = ev ? ev.activeSpeakerId : null;
+    desenharParticipantes();
+  });
+  call.on("joined-meeting", desenharParticipantes);
+  call.on("left-meeting", aoSair);
+  // Falha de microfone/câmera chega por ESTE evento no Daily (não só pelo join).
+  call.on("camera-error", function (ev) {
+    console.error("[Daily] camera-error:", ev);
+    mostrarAviso(TEXTO_PERMISSAO, descreverErro(ev));
+  });
+  call.on("error", function (ev) {
+    console.error("[Daily] evento error:", ev);
+    if (pareceErroDePermissao(ev)) {
+      mostrarAviso(TEXTO_PERMISSAO, descreverErro(ev));
+    } else {
+      mostrarAviso("Deu um erro na chamada. Se a voz parar, saia e entre de novo.", descreverErro(ev));
+    }
+  });
 }
 
 async function entrar() {
@@ -198,7 +322,7 @@ async function entrar() {
     return;
   }
   if (typeof DailyIframe === "undefined") {
-    mostrarAviso("Não consegui carregar o sistema de voz. Confira sua internet e toque em tentar de novo.");
+    mostrarAviso("Não consegui carregar o sistema de voz. Confira sua internet e toque em tentar de novo.", "DailyIframe não carregou (SDK do Daily fora do ar ou sem conexão).");
     btnEntrar.textContent = "🔁 Tentar de novo";
     return;
   }
@@ -208,19 +332,7 @@ async function entrar() {
   try {
     if (!call) {
       call = DailyIframe.createCallObject();
-      call.on("participant-joined", desenharParticipantes);
-      call.on("participant-left", desenharParticipantes);
-      call.on("participant-updated", desenharParticipantes);
-      call.on("active-speaker-change", function (ev) {
-        falanteAtivo = ev ? ev.activeSpeakerId : null;
-        desenharParticipantes();
-      });
-      call.on("left-meeting", aoSair);
-      call.on("error", function (ev) {
-        if (pareceErroDePermissao(ev)) {
-          mostrarAviso("O microfone foi bloqueado. Libere o microfone nas configurações do navegador (ícone de cadeado/mic na barra de endereço) e tente de novo.");
-        }
-      });
+      ligarEventosDoCall();
     }
     await call.join({
       url: SALA_DAILY_URL,
@@ -232,28 +344,39 @@ async function entrar() {
     mutado = false;
     atualizarBotaoMudo();
     btnEntrar.classList.add("escondido");
+    wrapAlternativo.classList.add("escondido");
     areaDentro.classList.remove("escondido");
     desenharParticipantes();
     tentarSupressaoRuido();
   } catch (err) {
-    call = null;
+    console.error("[Daily] join falhou:", err);
+    var detalhe = descreverErro(err);
+    // Destrói o objeto que falhou: deixar ele vivo segura o microfone e
+    // pode quebrar a próxima tentativa (a anterior só fazia call = null).
+    if (call) {
+      try { call.destroy(); } catch (e) { /* ok */ }
+      call = null;
+    }
+    limparAudiosRemotos();
     btnEntrar.disabled = false;
     btnEntrar.textContent = "🔁 Tentar de novo";
     linhaStatus.textContent = "Não deu pra entrar.";
     linhaRuido.textContent = "";
     if (pareceErroDePermissao(err)) {
-      mostrarAviso("O microfone foi bloqueado. Libere o microfone nas configurações do navegador (ícone de cadeado/mic na barra de endereço) e toque em tentar de novo.");
+      mostrarAviso(TEXTO_PERMISSAO, detalhe);
     } else {
-      mostrarAviso("Deu um erro ao entrar na sala. Confira sua internet e toque em tentar de novo.");
+      mostrarAviso("Deu um erro ao entrar na sala. Confira sua internet e toque em tentar de novo. Se continuar, manda um print desta tela pro Loy.", detalhe);
     }
   }
 }
 
 function aoSair() {
   falanteAtivo = null;
+  limparAudiosRemotos();
   lista.innerHTML = "";
   areaDentro.classList.add("escondido");
   btnEntrar.classList.remove("escondido");
+  wrapAlternativo.classList.remove("escondido");
   btnEntrar.disabled = false;
   btnEntrar.textContent = "📞 Entrar na sala de voz";
   linhaStatus.textContent = "Você saiu da sala.";
@@ -262,7 +385,7 @@ function aoSair() {
 
 async function sair() {
   if (!call) { aoSair(); return; }
-  try { await call.leave(); } catch (e) { /* sai do mesmo jeito */ }
+  try { await call.leave(); } catch (e) { console.error("[Daily] leave falhou:", e); }
   try { call.destroy(); } catch (e) { /* idem */ }
   call = null;
   aoSair();
@@ -273,10 +396,17 @@ btnSair.addEventListener("click", sair);
 btnMudo.addEventListener("click", async function () {
   if (!call) { return; }
   mutado = !mutado;
-  try { await call.setLocalAudio(!mutado); } catch (e) { /* mantém o rótulo */ }
+  try { await call.setLocalAudio(!mutado); } catch (e) { console.error("[Daily] setLocalAudio falhou:", e); }
   atualizarBotaoMudo();
   desenharParticipantes();
 });
+
+// Link de escape: entra pela página pronta do Daily (prebuilt).
+if (salaConfigurada()) {
+  linkDireto.href = SALA_DAILY_URL;
+} else {
+  wrapAlternativo.classList.add("escondido");
+}
 
 // Estado inicial: sala ainda sem endereço → avisa com jeitinho, sem quebrar nada.
 if (!salaConfigurada()) {
