@@ -5567,7 +5567,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v61';
+const VERSAO_APP = 'v62';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -8234,8 +8234,22 @@ const VOZ_MANTER = 5;              // só os últimos 5 áudios ficam na mesa
    alcança — ele entrega o melhor que tem), com os tratamentos de
    sempre ligados. Antes: o ao vivo não pedia taxa nenhuma (o aparelho
    escolhia, e aparelho que escolhe pode escolher banda estreita) e o
-   pedacinhos direto pedia { audio: true } pelado. */
-const VOZ_CAPTURA_AUDIO = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: { ideal: 48000 }, channelCount: { ideal: 1 } };
+   pedacinhos direto pedia { audio: true } pelado.
+   GANHO AUTOMÁTICO (v62 — auditoria do "tinha eco e tava abafado
+   cheio de ruído", 2026-12-16): o autoGainControl saiu. Com ele
+   ligado, nas pausas de quem fala o navegador SOBE o ganho do
+   microfone sozinho (pode passar de +20 dB) e empurra pra conversa
+   todo o barulho do ambiente — TV, ventilador, rua — que é o
+   "cheio de ruído" do relato; e o ganho andando no caminho do
+   microfone ainda atrapalha o cancelamento de eco, que tenta
+   subtrair um sinal que não para de mudar de volume. Ele NÃO faz
+   falta pra ouvir os outros: o volume de ESCUTA já é normalizado
+   do lado de quem ouve, pelo 🎚️ (vozVolume nasce aplicado em todo
+   <audio> de par e no player dos pedacinhos — ver aplicarVolumeVoz).
+   Cancelamento de eco e supressão de ruído seguem LIGADOS. Risco
+   assumido: quem fala muito baixo ou longe do aparelho chega mais
+   baixo pros outros (o 🎚️ de quem ouve compensa até o teto dele). */
+const VOZ_CAPTURA_AUDIO = { echoCancellation: true, noiseSuppression: true, autoGainControl: false, sampleRate: { ideal: 48000 }, channelCount: { ideal: 1 } };
 const VOZ_PEDACINHOS_BPS = 64000; // piso de qualidade do gravador dos pedacinhos (antes: nenhum — o navegador gravava no padrão dele, que pode ser bem baixo)
 let vozRec = null;            // MediaRecorder do ciclo atual
 let vozStream = null;         // stream do microfone — ABERTO enquanto o modo conversa está ligado
@@ -8384,8 +8398,33 @@ function mostrarSeloVoz(nome){
   vozSeloTimer = setTimeout(() => { selo.style.display = 'none'; }, 2500);
 }
 
+/* A MESMA PESSOA POR DOIS CAMINHOS = ECO (v62): cada aparelho da
+   mesa escolhe o próprio modo — se o ao vivo de um jogador cai DO
+   LADO DELE, ele desce pros pedacinhos e começa a mandar trechos,
+   mas o MEU par ao vivo com ele pode continuar 'conectado' e
+   entregando a voz dele na hora (falha de ICE de um sentido só,
+   comum via TURN). Sem guarda, eu ouvia a pessoa DUAS vezes: ao
+   vivo (quase sem atraso) e o pedacinho dela (~2s depois) — um eco
+   literal. Aqui: se o assento do trecho já está audível num par ao
+   vivo CONECTADO (com fluxo no <audio> dele), o trecho é a mesma
+   voz atrasada e NÃO toca. Par conectando/falho não segura nada:
+   aí o pedacinho é o único caminho e toca normal. */
+function assentoAudivelAoVivo(assento){
+  if (assento === null || assento === undefined) return false;
+  if ((typeof vozLiveAtivo === 'undefined') || !vozLiveAtivo) return false;
+  if ((typeof livePares === 'undefined') || !livePares) return false;
+  if ((typeof liveUltimaSala === 'undefined') || !liveUltimaSala) return false;
+  return Object.keys(liveUltimaSala).some(dev => {
+    const pres = liveUltimaSala[dev];
+    if (!pres || Number(pres.assento) !== Number(assento)) return false;
+    const par = livePares[dev];
+    return !!(par && !par.fechado && par.estado === 'conectado' && par.audioEl && par.audioEl.srcObject);
+  });
+}
+
 function tocarVoz(v){
   if (vozCortada) return; // 🔇 cortado: não ouço os pedacinhos de ninguém
+  if (assentoAudivelAoVivo(v.assento)) return; // já ouço essa pessoa AO VIVO: o pedacinho é a mesma voz atrasada (eco) — não toca
   if (!vozPlayer) vozPlayer = new Audio();
   vozPlayer.volume = vozVolume; // pedacinhos tocam no volume salvo da conversa
   try {
@@ -8964,8 +9003,9 @@ try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava
    zera. Falhou outra vez → o par fecha, o registro sai do mapa
    e a recriação é agendada com carência (ver LIVE_RECRIAR_*).
 
-   ÁUDIO: getUserMedia UMA vez ao entrar, com cancelamento de eco,
-   supressão de ruído e ganho automático. Cada par tem seu <audio>
+   ÁUDIO: getUserMedia UMA vez ao entrar, com cancelamento de eco e
+   supressão de ruído (ganho automático DESLIGADO desde a v62 — ver o
+   bloco da VOZ_CAPTURA_AUDIO). Cada par tem seu <audio>
    próprio pras trilhas remotas (o desbloqueio de som no primeiro
    toque já existe no app). Minha voz NUNCA toca no meu aparelho:
    só adiciono minhas trilhas às conexões; quem toca é o <audio>
