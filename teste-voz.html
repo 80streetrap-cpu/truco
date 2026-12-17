@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Teste de voz nova 🎧 — Copo Sujo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(ellipse at center, #14613f 0%, #0b3d2e 55%, #062418 100%);
+    color: #f5f0dc;
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+  }
+  .caixa { max-width: 430px; margin: 0 auto; text-align: center; }
+  h1 {
+    font-size: 26px; color: #d4af37; letter-spacing: .5px;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6); margin: 10px 0 6px;
+  }
+  .sub { font-size: 15px; color: #cfe3d4; margin-bottom: 22px; line-height: 1.45; }
+  .cartao {
+    background: rgba(0,0,0,.38);
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    padding: 20px 16px 22px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.45);
+  }
+  button {
+    display: block; width: 100%; min-height: 56px;
+    font-size: 19px; font-weight: 700;
+    border-radius: 12px; border: 2px solid #8a6d1f;
+    padding: 12px 10px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: scale(.985); }
+  button:disabled { opacity: .45; cursor: default; }
+  #btnEntrar { background: linear-gradient(180deg, #e9c860, #c39a25); color: #241a00; }
+  #btnMudo { background: #1d5c40; color: #f5f0dc; border-color: #d4af37; margin-bottom: 12px; }
+  #btnMudo.mutado { background: #7a1f1f; border-color: #e08a8a; }
+  #btnSair { background: #333; color: #eee; border-color: #777; }
+  .linha { font-size: 16px; margin: 14px 0 4px; color: #ffe98a; min-height: 22px; }
+  .linhaRuido { font-size: 13.5px; color: #a9c8b2; min-height: 18px; margin-top: 2px; }
+  .aviso {
+    display: none; background: #5c1616; border: 1.5px solid #e08a8a; color: #ffd9d9;
+    border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45; margin-top: 14px;
+  }
+  #lista { list-style: none; margin-top: 16px; text-align: left; }
+  #lista li {
+    background: rgba(255,255,255,.07); border: 1.5px solid rgba(212,175,55,.35);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+    font-size: 16.5px; display: flex; align-items: center; gap: 10px;
+  }
+  #lista li .ponto { width: 12px; height: 12px; border-radius: 50%; background: #666; flex: none; }
+  #lista li.falando { border-color: #ffe98a; background: rgba(212,175,55,.18); }
+  #lista li.falando .ponto { background: #57e389; box-shadow: 0 0 8px #57e389; }
+  #lista li .mic { margin-left: auto; font-size: 15px; }
+  .escondido { display: none !important; }
+  .rodape { margin-top: 18px; font-size: 13px; color: #8fae97; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <h1>Teste de voz nova 🎧</h1>
+  <p class="sub">Entre na sala e conversem normalmente.<br>É só pra testar se a voz fica limpa, sem eco e sem ruído.</p>
+
+  <div class="cartao">
+    <button id="btnEntrar">📞 Entrar na sala de voz</button>
+
+    <div id="areaDentro" class="escondido">
+      <button id="btnMudo">🔊 Desmutar / falar</button>
+      <button id="btnSair">Sair</button>
+    </div>
+
+    <p class="linha" id="linhaStatus">Toque no botão pra entrar.</p>
+    <p class="linhaRuido" id="linhaRuido"></p>
+    <div class="aviso" id="aviso"></div>
+
+    <ul id="lista"></ul>
+  </div>
+
+  <p class="rodape">Use fone de ouvido se tiver — ajuda a comparar o eco.<br>Só áudio: nenhuma câmera é ligada.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@daily-co/daily-js/dist/daily-iframe.js"></script>
+<script>
+"use strict";
+
+// ============================================================
+// URL DA SALA DO DAILY — o pai cola a URL real aqui antes de publicar.
+// ============================================================
+const SALA_DAILY_URL = "https://copo-sujo.daily.co/copo-sujo-teste";
+
+var btnEntrar = document.getElementById("btnEntrar");
+var btnMudo = document.getElementById("btnMudo");
+var btnSair = document.getElementById("btnSair");
+var areaDentro = document.getElementById("areaDentro");
+var linhaStatus = document.getElementById("linhaStatus");
+var linhaRuido = document.getElementById("linhaRuido");
+var aviso = document.getElementById("aviso");
+var lista = document.getElementById("lista");
+
+var call = null;
+var mutado = false;
+var falanteAtivo = null;
+
+function salaConfigurada() {
+  return typeof SALA_DAILY_URL === "string" &&
+    SALA_DAILY_URL.indexOf("https://") === 0 &&
+    SALA_DAILY_URL !== "COLE_AQUI_A_URL_DA_SALA";
+}
+
+function mostrarAviso(texto) {
+  aviso.textContent = texto;
+  aviso.style.display = "block";
+}
+
+function esconderAviso() {
+  aviso.style.display = "none";
+  aviso.textContent = "";
+}
+
+function pareceErroDePermissao(err) {
+  var msg = "";
+  if (err) {
+    msg = String(err.errorMsg || err.message || err.type || err);
+  }
+  msg = msg.toLowerCase();
+  return msg.indexOf("permission") !== -1 ||
+    msg.indexOf("notallowed") !== -1 ||
+    msg.indexOf("denied") !== -1 ||
+    msg.indexOf("microphone") !== -1 ||
+    msg.indexOf("mic") !== -1 ||
+    msg.indexOf("media") !== -1;
+}
+
+function desenharParticipantes() {
+  lista.innerHTML = "";
+  if (!call) { return; }
+  var parts = call.participants();
+  var ids = Object.keys(parts);
+  var outros = 0;
+  ids.forEach(function (id) {
+    var p = parts[id];
+    var li = document.createElement("li");
+    if (id === falanteAtivo) { li.className = "falando"; }
+    var nome;
+    if (p.local) {
+      nome = "Você";
+    } else {
+      outros++;
+      nome = (p.user_name && p.user_name.trim()) ? p.user_name : ("Participante " + outros);
+    }
+    var ponto = document.createElement("span");
+    ponto.className = "ponto";
+    var rotulo = document.createElement("span");
+    rotulo.textContent = nome;
+    var mic = document.createElement("span");
+    mic.className = "mic";
+    mic.textContent = p.audio ? "🎙️" : "🔇";
+    li.appendChild(ponto);
+    li.appendChild(rotulo);
+    li.appendChild(mic);
+    lista.appendChild(li);
+  });
+  var n = ids.length;
+  linhaStatus.textContent = n === 1
+    ? "Você está na sala. Esperando o pessoal entrar…"
+    : ("Vocês são " + n + " na sala. Podem falar! 🗣️");
+}
+
+function atualizarBotaoMudo() {
+  if (mutado) {
+    btnMudo.textContent = "🔇 Você está mutado — toque pra falar";
+    btnMudo.classList.add("mutado");
+  } else {
+    btnMudo.textContent = "🔊 Seu microfone está aberto — toque pra mutar";
+    btnMudo.classList.remove("mutado");
+  }
+}
+
+async function tentarSupressaoRuido() {
+  linhaRuido.textContent = "Supressão de ruído: tentando ativar…";
+  try {
+    await call.updateInputSettings({
+      audio: { processor: { type: "noise-cancellation" } }
+    });
+    linhaRuido.textContent = "Supressão de ruído: ativa ✅";
+  } catch (e) {
+    linhaRuido.textContent = "Supressão de ruído: indisponível neste aparelho";
+  }
+}
+
+async function entrar() {
+  esconderAviso();
+  if (!salaConfigurada()) {
+    mostrarAviso("A sala ainda não foi configurada. Avise o Loy que falta colar o endereço da sala nesta página.");
+    return;
+  }
+  if (typeof DailyIframe === "undefined") {
+    mostrarAviso("Não consegui carregar o sistema de voz. Confira sua internet e toque em tentar de novo.");
+    btnEntrar.textContent = "🔁 Tentar de novo";
+    return;
+  }
+  btnEntrar.disabled = true;
+  btnEntrar.textContent = "Entrando… ⏳";
+  linhaStatus.textContent = "Pedindo acesso ao microfone…";
+  try {
+    if (!call) {
+      call = DailyIframe.createCallObject();
+      call.on("participant-joined", desenharParticipantes);
+      call.on("participant-left", desenharParticipantes);
+      call.on("participant-updated", desenharParticipantes);
+      call.on("active-speaker-change", function (ev) {
+        falanteAtivo = ev ? ev.activeSpeakerId : null;
+        desenharParticipantes();
+      });
+      call.on("left-meeting", aoSair);
+      call.on("error", function (ev) {
+        if (pareceErroDePermissao(ev)) {
+          mostrarAviso("O microfone foi bloqueado. Libere o microfone nas configurações do navegador (ícone de cadeado/mic na barra de endereço) e tente de novo.");
+        }
+      });
+    }
+    await call.join({
+      url: SALA_DAILY_URL,
+      startVideoOff: true,
+      startAudioOff: false,
+      videoSource: false,
+      audioSource: true
+    });
+    mutado = false;
+    atualizarBotaoMudo();
+    btnEntrar.classList.add("escondido");
+    areaDentro.classList.remove("escondido");
+    desenharParticipantes();
+    tentarSupressaoRuido();
+  } catch (err) {
+    call = null;
+    btnEntrar.disabled = false;
+    btnEntrar.textContent = "🔁 Tentar de novo";
+    linhaStatus.textContent = "Não deu pra entrar.";
+    linhaRuido.textContent = "";
+    if (pareceErroDePermissao(err)) {
+      mostrarAviso("O microfone foi bloqueado. Libere o microfone nas configurações do navegador (ícone de cadeado/mic na barra de endereço) e toque em tentar de novo.");
+    } else {
+      mostrarAviso("Deu um erro ao entrar na sala. Confira sua internet e toque em tentar de novo.");
+    }
+  }
+}
+
+function aoSair() {
+  falanteAtivo = null;
+  lista.innerHTML = "";
+  areaDentro.classList.add("escondido");
+  btnEntrar.classList.remove("escondido");
+  btnEntrar.disabled = false;
+  btnEntrar.textContent = "📞 Entrar na sala de voz";
+  linhaStatus.textContent = "Você saiu da sala.";
+  linhaRuido.textContent = "";
+}
+
+async function sair() {
+  if (!call) { aoSair(); return; }
+  try { await call.leave(); } catch (e) { /* sai do mesmo jeito */ }
+  try { call.destroy(); } catch (e) { /* idem */ }
+  call = null;
+  aoSair();
+}
+
+btnEntrar.addEventListener("click", entrar);
+btnSair.addEventListener("click", sair);
+btnMudo.addEventListener("click", async function () {
+  if (!call) { return; }
+  mutado = !mutado;
+  try { await call.setLocalAudio(!mutado); } catch (e) { /* mantém o rótulo */ }
+  atualizarBotaoMudo();
+  desenharParticipantes();
+});
+
+// Estado inicial: sala ainda sem endereço → avisa com jeitinho, sem quebrar nada.
+if (!salaConfigurada()) {
+  btnEntrar.disabled = true;
+  linhaStatus.textContent = "Sala ainda não configurada.";
+  mostrarAviso("A sala de voz ainda não foi configurada. Avise o Loy — falta colar o endereço da sala nesta página.");
+}
+</script>
+</body>
+</html>
