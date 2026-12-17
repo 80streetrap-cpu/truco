@@ -416,6 +416,13 @@
      com margem clara dos dois lados da moldura. O botão, a
      moldura, o fundo e os outros rótulos NÃO mudam. */
   #btnAbrirCodigo .molduraRotulo { font-size:14.5px; letter-spacing:0; }
+  /* VOLTAR PRA MESA (v63): o botão de retomada veste a moldura de
+     sempre, mas ganha um BRILHO VERDE em volta pra chamar o olho
+     de quem caiu da mesa — ele só aparece quando há um assento
+     vivo esperando o dono, então o destaque é o recado. (Sem
+     piscar: o pulso verde da v63 é dos botões de mesa ROLANDO —
+     mudança 6; este é retomada, não convite.) */
+  #btnVoltarMesa { box-shadow: 0 0 16px rgba(57,255,20,.40), 0 0 4px rgba(57,255,20,.55); }
   /* (O 🔄 Atualizar NÃO mora mais na lateral: em 2026-12-13 o Loy
      mandou ele pra tela do JOGO, no canto superior direito — hoje
      é o botãozinho só de ícone embaixo da caixinha de placar, ver
@@ -474,8 +481,13 @@
     background: transparent; border: none;
     padding: 10px 12px; text-align: center;
   }
-  #blocoAoVivo .aoVivoTitulo { color:#bdbdbd; font-size:15px; font-weight:800; letter-spacing:.4px; margin-bottom:8px; }
-  #blocoAoVivo.aoVivoOn .aoVivoTitulo { color:#4be07a; }
+  /* v63 (pedido do Loy, 2026-12-16: "tira a escrita ao vivo e o
+     olho"): a linha de cabeçalho "👀 AO VIVO" MORREU — o bloco
+     começa direto no botão dividido (o respiro de cima é o
+     padding do bloco, sem vão dobrado onde o título morava). As
+     regras .aoVivoTitulo saíram junto. Só o cabeçalho da INICIAL
+     morreu: a pílula "👀 Assistindo" do ESPECTADOR é outra coisa
+     e segue lá. */
   .aoVivoVazio { font-size:12px; color:#a9a9a9; line-height:1.35; }
   .aoVivoItem { margin-top:10px; }
   .aoVivoItem:first-child { margin-top:0; }
@@ -684,6 +696,37 @@
     width:3px; pointer-events:none;
     background:linear-gradient(90deg,#0d3319 0 2px, rgba(255,226,150,.65) 2px 3px);
   }
+  /* v63 — DIVIDIDO VERDE E PISCANDO COM MESA ROLANDO (pedido do
+     Loy, 2026-12-16: "quando tiver mesa rolando o botão tem de
+     tá verde e piscando"): com ≥1 mesa viva o renderAoVivo marca
+     o dividido com .aoVivoSplitViva e ele ganha (1) um MIOLO
+     VERDE pelo ::before, recortado nos MESMOS insets medidos da
+     moldura da v59 (lados 9% · cima 10% · baixo 21%) — a moldura
+     dourada fica 100% por cima e intacta, como manda a regra —
+     e (2) o PULSO suave de 1,2s: o brilho verde em volta do
+     botão respirando (box-shadow) + o miolo clareando e
+     escurecendo (o mesmo keyframes pulsoMioloVerde do botão de
+     mesa aberta). As metades (rótulos + divisória) pintam ACIMA
+     do ::before, como no véu do desligado. Sem mesa viva a
+     classe some e o botão volta à pele escura de sempre (e ao
+     estado desligado, quando for o caso). */
+  @keyframes pulsoBrilhoSplit {
+    from { box-shadow: 0 0 8px rgba(46,204,90,.35), 0 0 3px rgba(46,204,90,.45); }
+    to   { box-shadow: 0 0 18px rgba(46,204,90,.70), 0 0 6px rgba(46,204,90,.85); }
+  }
+  .aoVivoSplit.aoVivoSplitViva {
+    animation: pulsoBrilhoSplit 1.2s ease-in-out infinite alternate;
+  }
+  .aoVivoSplit.aoVivoSplitViva::before {
+    content:''; position:absolute; left:9%; right:9%; top:10%; bottom:21%;
+    border-radius:9px; pointer-events:none;
+    background: linear-gradient(180deg,#35c759,#149a3c);
+    animation: pulsoMioloVerde 1.2s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aoVivoSplit.aoVivoSplitViva,
+    .aoVivoSplit.aoVivoSplitViva::before { animation: none; }
+  }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -696,6 +739,23 @@
     background: linear-gradient(180deg,#ffd94d,#e0a81c); box-shadow: 0 3px 0 #9c7410;
   }
   .btn-filaEsp:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c7410; }
+  /* v63 (print do Loy, 2026-12-16): o botão Entrar na fila do
+     ESPECTADOR saiu da barrinha do topo — lá ele ficava EM CIMA
+     da foto de quem senta no topo da mesa (só se lia "…rar na
+     fila") — e desceu pro CANTO INFERIOR DIREITO, no mesmo
+     conjunto da pílula SAIR DA MESA (fixed, right:6px como ela;
+     bottom:34px = logo ACIMA dela, que mora no bottom:3px com
+     ~26px de altura). Canto livre nas DUAS telas: o assento de
+     baixo é CENTRADO e a caixinha de placar é no topo — nada de
+     foto nem de placar mora aqui. Dentro do #giroWrap (retrato
+     girado) o fixed ancora no palco girado, igual à pílula.
+     Quem mostra/esconde é o renderFilaEsperaEsp (display inline);
+     a classe .btn-filaEsp segue dando a pele dourada — esta regra
+     só muda ONDE ele mora (e zera a margem do fluxo antigo). */
+  #btnEspFila {
+    position:fixed; right:6px; bottom:34px; z-index:900;
+    margin:0; width:auto; max-width:calc(100% - 12px);
+  }
   #espFilaBar { text-align:center; margin:8px auto 2px; }
   #espFilaLinha { font-size:13px; font-weight:700; color:#ffd94d; margin-bottom:2px; }
   .espFilaPergunta { font-size:13px; font-weight:700; color:#fff; margin-top:8px; }
@@ -732,7 +792,14 @@
   #blocoAbertas {
     background: rgba(0,0,0,.45); border: 2px solid rgba(150,150,150,.55);
     border-radius: 14px; padding: 10px 0; text-align: center;
+    /* v63: o bloco é item da coluna flex do lobby — sem min-width:0
+       ele herdava a largura mínima do CONTEÚDO (o letreiro nowrap
+       de dentro do botão) e estourava a coluna pra direita (era o
+       painel vazando da tela no print do Loy, com o "1 de 2"
+       cortado na borda). */
+    min-width: 0;
   }
+  #blocoAbertas #abertasLista, #blocoAbertas .aoVivoItem { min-width: 0; }
   #blocoAbertas .abertasTitulo { color:#bdbdbd; font-size:15px; font-weight:800; letter-spacing:.4px; margin-bottom:8px; padding:0 12px; }
   #blocoAbertas.abertasOn { background: rgba(8,42,20,.55); border-color: rgba(57,211,83,.85); }
   #blocoAbertas.abertasOn .abertasTitulo { color:#4be07a; }
@@ -761,7 +828,20 @@
   #blocoAbertas .btnMesaAberta {
     flex-direction:column; gap:1px; position:relative; overflow:hidden;
     box-shadow: 0 0 16px rgba(57,255,20,.45), 0 0 4px rgba(57,255,20,.65);
+    /* v63 (print do Loy, 2026-12-16): o botão herdava o
+       aspect-ratio 5.2 dos botões largos — a caixa ficava com a
+       altura da PROPORÇÃO (estreita no retrato) e as DUAS linhas
+       dele (rótulo + letreiro) não cabiam: o letreiro vazava pra
+       FORA do botão, embaixo dele, coberto pela borda do painel.
+       Este botão tem duas linhas, então a altura dele é do
+       CONTEÚDO (a moldura estica junto, como nos vizinhos em
+       outras larguras): sem aspect-ratio, com um piso de altura
+       pra nunca nascer espremido. E min-width:0 pra linha nenhuma
+       empurrar a caixa pra fora da coluna. */
+    aspect-ratio: auto; height: auto; min-height: 56px; min-width: 0;
   }
+  #blocoAbertas .btnMesaAberta .molduraRotulo { min-width: 0; max-width: 100%; }
+  #blocoAbertas .btnMesaAberta .mesaLetreiro { min-width: 0; }
   #blocoAbertas .btnMesaAberta .mesaMiolo {
     /* v59 (regra do Loy: "todas molduras por cima"): os insets
        viram os do miolo MEDIDO do fundo-competicoes.jpg (lados 9% ·
@@ -794,6 +874,37 @@
   @keyframes mesaLetreiroAnda {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }
+  }
+  /* PULSO VERDE DAS MESAS ROLANDO (v63, pedido do Loy, 2026-12-16:
+     "quando tiver mesa rolando o botão tem de tá verde e
+     piscando"): os botões de ENTRADA pra mesa viva respiram —
+     pulso SUAVE de 1,2s (ida e volta, ease-in-out), nada de
+     strobo (regra dele: nada exagerado). A moldura NUNCA pulsa
+     (regra v59: moldura sempre por cima e intacta): quem respira
+     é o MIOLO verde dentro dos insets da moldura e o BRILHO
+     (box-shadow) em volta do botão. Vale pros dois pontos de
+     entrada da inicial: o ENTRAR NESSA MESA (já é verde
+     fluorescente — ganha o pulso) e o dividido do AO VIVO (ganha
+     o miolo verde pulsante na classe .aoVivoSplitViva, lá na
+     regra dele). Sem mesa rolando, classe nenhuma: tudo volta ao
+     normal. */
+  @keyframes pulsoMioloVerde {
+    from { filter: brightness(1); }
+    to   { filter: brightness(1.22); }
+  }
+  @keyframes pulsoBrilhoAbertas {
+    from { box-shadow: 0 0 10px rgba(57,255,20,.35), 0 0 3px rgba(57,255,20,.5); }
+    to   { box-shadow: 0 0 20px rgba(57,255,20,.65), 0 0 6px rgba(57,255,20,.8); }
+  }
+  #blocoAbertas .btnMesaAberta.pulsando {
+    animation: pulsoBrilhoAbertas 1.2s ease-in-out infinite alternate;
+  }
+  #blocoAbertas .btnMesaAberta.pulsando .mesaMiolo {
+    animation: pulsoMioloVerde 1.2s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #blocoAbertas .btnMesaAberta.pulsando,
+    #blocoAbertas .btnMesaAberta.pulsando .mesaMiolo { animation: none; }
   }
   /* Título de cada grupo do painel do Jogo Rápido dentro de uma
      BARRINHA VERMELHA (pedido do Loy): faixa vermelha na largura dos
@@ -2987,7 +3098,32 @@
            — a borda da arte das Competições com o miolo limpo) e o
            rótulo vira texto sobre a moldura. IDs, tamanhos
            (.btn-largo .btnImgLargo) e handlers são os de sempre. -->
+      <!-- VOLTAR PRA MESA (v63, pedido do Loy, 2026-12-16): se o
+           jogador AINDA tem assento numa mesa viva mas está na tela
+           inicial (caiu, recarregou, voltou pro lobby sem sair pela
+           SAIR DA MESA), este botão aparece no TOPO da coluna —
+           tocar retoma o assento pelo caminho de reconexão de
+           sempre (entrarNaMesa). Quem mostra/esconde é o
+           avaliarBotaoVoltarMesa (bloco VOLTAR PRA MESA); sem
+           assento vivo, ele NÃO existe na tela (display:none). -->
+      <button id="btnVoltarMesa" type="button" class="btn-largo btnImgLargo btnMoldura" style="display:none"><span class="molduraRotulo">↩️ VOLTAR PRA MESA</span></button>
       <button id="btnAbrirCriar" type="button" class="btn-largo btnImgLargo btnMoldura"><span class="molduraRotulo">🪑 Criar Mesa</span></button>
+      <!-- MESAS ABERTAS (pedido do Loy, 2026-12-14; POSIÇÃO NOVA na
+           v63, pedido dele de 2026-12-16: "esse botão mesa aberta eu
+           queria que ele aparecer entre criar mesa e jogo rápido"):
+           os botões de entrada DIRETA nas mesas criadas que estão
+           ESPERANDO gente com lugar livre (registro /mesas/_abertas,
+           alimentado por quem está sentado nelas): um botão
+           "▶ ENTRAR NESSA MESA" por mesa, com a linha de quem já
+           está sentado — tocar entra direto, sem digitar código
+           (por dentro é o entrarNaMesa de sempre). Sem mesa aberta
+           o bloco SOME do lobby (correção do Loy, 2026-12-14: a
+           opção só aparece quando tem mesa esperando) — por isso
+           ele já nasce display:none e quem mostra é o renderAbertas. -->
+      <div id="blocoAbertas" style="display:none">
+        <div class="abertasTitulo">🪑 MESAS ABERTAS</div>
+        <div id="abertasLista"></div>
+      </div>
       <button id="btnAbrirRapida" type="button" class="btn-largo btnImgLargo btnMoldura"><span class="molduraRotulo">⚡ Jogo Rápido</span></button>
       <a id="btnGrupoWhats" class="btn-largo btnImgLargo btnMoldura" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener"><span class="molduraRotulo">💬 Grupo do WhatsApp</span></a>
       <!-- 👀 AO VIVO (pedido do Loy, 2026-12-13): "coloca embaixo de
@@ -2998,7 +3134,6 @@
            com um botão ▶ Assistir ao vivo por mesa, quando tem
            (renderAoVivo pinta a lista em #aoVivoLista e troca a cor). -->
       <div id="blocoAoVivo">
-        <div class="aoVivoTitulo">👀 AO VIVO</div>
         <div id="aoVivoLista"><div class="aoVivoItem"><div class="aoVivoSplit aoVivoSplitOff"><button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button><button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button></div><div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div></div></div>
       </div>
       <!-- ENTRAR COM CÓDIGO (pedido do Loy, 2026-12-14): o campo de
@@ -3017,21 +3152,9 @@
           <button id="btnEntrar" class="btnImg"><img src="btn-img-entrar.jpg" alt="Entrar"></button>
         </div>
       </div>
-      <!-- MESAS ABERTAS (pedido do Loy, 2026-12-14): logo abaixo do
-           ENTRAR COM CÓDIGO, os botões de entrada DIRETA nas mesas
-           criadas que estão ESPERANDO gente com lugar livre
-           (registro /mesas/_abertas, alimentado por quem está
-           sentado nelas): um botão "▶ ENTRAR NESSA MESA" por mesa,
-           com a linha de quem já está sentado — tocar entra direto,
-           sem digitar código (por dentro é o entrarNaMesa de
-           sempre). Sem mesa aberta o bloco SOME do lobby
-           (correção do Loy, 2026-12-14: a opção só aparece quando
-           tem mesa esperando) — por isso ele já nasce
-           display:none e quem mostra é o renderAbertas. -->
-      <div id="blocoAbertas" style="display:none">
-        <div class="abertasTitulo">🪑 MESAS ABERTAS</div>
-        <div id="abertasLista"></div>
-      </div>
+      <!-- (O bloco 🪑 MESAS ABERTAS morava aqui, embaixo do código;
+           na v63 ele subiu pra ENTRE o Criar Mesa e o Jogo Rápido —
+           pedido do Loy, 2026-12-16. Ver o bloco lá em cima.) -->
     </div>
 
   </div>
@@ -3385,9 +3508,15 @@
        parceiro. Quem desenha é o renderFilaEsperaEsp. -->
   <div id="espFilaBar" style="display:none">
     <div id="espFilaLinha"></div>
-    <button id="btnEspFila" type="button" class="btn-filaEsp">🪑 Entrar na fila</button>
     <div id="espFilaEscolha" style="display:none"></div>
   </div>
+  <!-- (O botão 🪑 Entrar na fila NÃO mora mais nesta barrinha: na
+       v63 ele desceu pro canto inferior, junto da pílula SAIR DA
+       MESA — no topo ele ficava EM CIMA da foto do assento do topo
+       (print do Loy, 2026-12-16: só se lia "…rar na fila"). O
+       elemento #btnEspFila está no fim desta tela, com a posição
+       no CSS dele; a barrinha guarda só a linha da posição/aposta
+       e os botões da escolha do parceiro.) -->
   <!-- ALERTA DE FIM DE PARTIDA (v60): quem tá NA FILA desta mesa é
        avisado no próprio aparelho quando a partida acaba — o
        telefone vibra, toca um som e esta faixa fica na tela até a
@@ -3443,6 +3572,15 @@
       <div id="espPernaTitulo"></div>
     </div></div>
   </div>
+  <!-- FILA DE ESPERA (v45; POSIÇÃO NOVA na v63): o botão de
+       entrar/sair da fila do espectador — dourado, de sempre —
+       agora mora no CANTO INFERIOR DIREITO, logo acima da pílula
+       SAIR DA MESA (a posição é do CSS dele: fixed, no mesmo
+       canto das ações do espectador, nas DUAS telas). No topo ele
+       cobria a foto de quem senta no topo da mesa. Quem
+       mostra/esconde e troca o texto (Entrar/Sair da fila) é o
+       renderFilaEsperaEsp, como sempre. -->
+  <button id="btnEspFila" type="button" class="btn-filaEsp" style="display:none">🪑 Entrar na fila</button>
 </div>
 
 <!-- ================= FIM DE JOGO ================= -->
@@ -4359,10 +4497,19 @@ function assinarMesa(){
       if (valSaida && valSaida.phase === 'lobby') registrarSaidaLocal('');
       else return;
     }
+    /* DISSOLUÇÃO (v63): a mesa SUMIU do banco comigo assinado
+       nela e sem eu ter saído — a sessão fechou por fora
+       (dissolução): desmonta a sessão local e volta pra inicial
+       (mudança 3 da v63). Sem assento salvo não há sessão pra
+       fechar: só ignora. */
+    if (!valSaida){
+      if (meuCodigo && meuAssento !== null && meuAssento !== undefined) encerrarSessaoMesaSumida();
+      return;
+    }
     st = valSaida; if (typeof registrarVazaObservada === 'function') registrarVazaObservada(st); // v46: marca a 1ª vez que ESTE aparelho viu a vaza completa (âncora local do piso de visibilidade — imune a relógio adiantado/atrasado)
     if (typeof observarSessaoVoz === 'function') observarSessaoVoz(); // v44: a geração da sessão de voz anda ANTES do gatilho da voz — partida nova (partidaSeq novo) aposenta as tentativas velhas ANTES de a nova nascer; na ordem antiga, a tentativa de religação da revanche capturava a geração velha, o observarSessaoVoz avançava a geração logo em seguida e a guarda pós-getUserMedia abortava a entrada (a voz só voltava no Atualizar)
     if (typeof verificarDemocaoFila === 'function' && verificarDemocaoFila()) return; // v45: a rotação da fila me tirou da mesa — a função já desmontou tudo e me abriu de público; este snapshot não segue
-    verificarSaidaEncerrada(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila(); if (typeof renderIndicadorFila === 'function') renderIndicadorFila(); // v50.1: a linhazinha "🪑 N na fila" de quem tá jogando — roda em TODO snapshot (a assinatura ignora a fila, então o render da mesa não é o relógio dela)
+    verificarSaidaEncerrada(); verificarAusenciaFatal(); verificarRetornoInicio(); verificarAnuncio(); verificarZoacao(); verificarSinal(); verificarAposta(); verificarRanking(); if (typeof verificarCampeonato === 'function') verificarCampeonato(); if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica(); if (typeof verificarRegistroAoVivo === 'function') verificarRegistroAoVivo(); if (typeof verificarRegistroAbertas === 'function') verificarRegistroAbertas(); if (typeof verificarInicioAutomatico === 'function') verificarInicioAutomatico(); if (typeof verificarMinhaEntradaFila === 'function') verificarMinhaEntradaFila(); if (typeof renderIndicadorFila === 'function') renderIndicadorFila(); // v50.1: a linhazinha "🪑 N na fila" de quem tá jogando — roda em TODO snapshot (a assinatura ignora a fila, então o render da mesa não é o relógio dela)
     const assinatura = assinaturaDoJogo(st);
     const mudouJogo = assinatura !== ultimaAssinaturaJogo;
     ultimaAssinaturaJogo = assinatura;
@@ -4544,7 +4691,7 @@ function avancarParaNovaMao(base){
    dentro da mesma janela de 60ms distribuem duas mãos. */
 function iniciarPartida(base){
   if (!base || base.phase !== 'lobby') return false;
-  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, corMesa: sortearCorMesa() };
+  const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, corMesa: sortearCorMesa() };
   escrever(patch);
   // A distribuição da 1ª mão também é REIVINDICADA: dois inícios
   // quase juntos (botão do anfitrião + início automático) não
@@ -4589,7 +4736,7 @@ $('btnRevanche').onclick = () => {
   // zeram nem distribuem duas vezes.
   const base = st;
   reivindicarTransicao(identidadeTransicao(base), () => {
-    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
+    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
     escrever(patch);
     setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
   }, liberarTravaTransicaoLocal);
@@ -4731,6 +4878,11 @@ function executarJogadaCarta(base, assento, cardId, opts){
     setTimeout(() => resolverVaza(tid), 2000);
     setTimeout(() => resolverVaza(tid), 4200); // reserva, caso o primeiro falhe
   }
+  /* AUSÊNCIA (v63): jogada PRÓPRIA — ele tocou na carta — zera o
+     contador de ausências dele. Jogada automática (o relógio
+     jogou por ele) NÃO zera: ela CONTA (quem soma é o
+     verificarTimeout, o único que sabe que foi estouro). */
+  if (!opts.automatica && base.ausencias && (base.ausencias[assento] || 0) > 0) escrever({ ['ausencias/' + assento]: 0 });
   return true;
 }
 
@@ -5119,7 +5271,7 @@ function iniciarProximoJogo(base){
   // avanço automático chamam aqui — só UM cliente executa.
   reivindicarTransicao(identidadeTransicao(base), () => {
     const jogos = (base.match ? (base.match.A || 0) + (base.match.B || 0) : 0) + 1;
-    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
+    const patch = { scores: { A: 0, B: 0 }, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, handEndAt: null, lastEvent: 'Jogo ' + jogos + ' da partida — valendo!' };
     escrever(patch);
     setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
   }, liberarTravaTransicaoLocal);
@@ -5300,8 +5452,16 @@ function encerrarPartidaPorSaida(){
    recolhe a rotação — as DUAS telas têm o mesmo fluxo. */
 let avisoSaidaChave = '';    // chave (codigo|saidaTs) da anulação já avisada pro jogador sentado NESTE aparelho
 let avisoSaidaEspChave = ''; // a mesma guarda, pro ESPECTADOR
-function avisarMesaEncerradaPorSaida(nome, aoConfirmar){
-  abrirConfirmacao('Partida encerrada', '🏁 ' + nome + ' saiu da mesa — partida encerrada.', 'Voltar ao menu', '', aoConfirmar);
+/* A frase de quem saiu, na tela de quem ficou: a de sempre
+   (🏁 saiu da mesa) ou, quando o fim foi por AUSÊNCIA (v63 —
+   3 jogadas sem tocar na carta), a frase do Loy pra esse caso. */
+function textoSaidaDaMesa(base, nome){
+  return base && base.saidaAusencia
+    ? '⚠️ ' + nome + ' saiu da mesa — ficou 3 jogadas sem jogar.'
+    : '🏁 ' + nome + ' saiu da mesa — partida encerrada.';
+}
+function avisarMesaEncerradaPorSaida(nome, aoConfirmar, texto){
+  abrirConfirmacao('Partida encerrada', texto || ('🏁 ' + nome + ' saiu da mesa — partida encerrada.'), 'Voltar ao menu', '', aoConfirmar);
   $('modalBtnNao').style.display = 'none'; // aviso é de um botão só (a próxima abertura normal restaura — ver abrirConfirmacao)
 }
 
@@ -5321,7 +5481,146 @@ function verificarSaidaEncerrada(){
     sairDaMesa(); // desmonte local de sempre — NÃO grava nada (a fase já não é playing/handEnd)
     if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual(); // no giro, sair da área de jogo recolhe a rotação (sem mexer na preferência)
     if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+  }, textoSaidaDaMesa(st, st.quemSaiu || 'Um jogador')); // v63: fim por ausência mostra a frase das 3 jogadas
+}
+
+/* ==================== AUSÊNCIA: 3 JOGADAS SEM JOGAR (v63) ====================
+   Pedido do Loy (2026-12-16): "se pararem 3 jogadas sem a pessoa
+   tocar na carta pra jogar o jogo finaliza e aparece uma mensagem
+   falando quem saiu da mesa". A régua:
+   - cada ESTOURO do relógio de 15s em que o jogo joga a carta
+     mais fraca NO LUGAR do jogador soma 1 no contador dele
+     (ausencias/{assento} no estado — quem soma é o cliente que
+     executou a jogada automática, um só, no verificarTimeout);
+   - jogada PRÓPRIA (ele tocou na carta) ou RESPOSTA própria ao
+     truco ZERA o contador dele (resets no executarJogadaCarta e
+     no aplicarResposta, caminhos não automáticos);
+   - com 3 seguidas, a partida ACABA pela MESMA régua da saída
+     de jogador (v30): líder com metade ou mais → gameEnd com a
+     contabilidade de sempre; menos da metade ou empate →
+     anulação (encerradaSaida). NENHUMA contabilidade nova: é o
+     encerrarPartidaPorSaida com outro nome no lugar de quem
+     saiu, mais a marca saidaAusencia, que troca a frase do
+     aviso pra "⚠️ {nome} saiu da mesa — ficou 3 jogadas sem
+     jogar." em TODAS as telas (fim de jogo, aviso da anulação —
+     jogadores e espectador).
+   - QUEM DISPARA: qualquer cliente sentado que vê o contador em
+     3 com a partida andando (verificarAusenciaFatal, na corrente
+     da assinarMesa) — a resolução é REIVINDICADA
+     (reivindicarTransicao com a identidade afk|partidaSeq|assento),
+     então acontece UMA vez só, mesmo com 4 aparelhos vendo o
+     mesmo contador ao mesmo tempo. O aparelho do ausente pode
+     estar morto: quem ficou resolve por ele.
+   - FORA: campeonato e treino contra bot (a mesma régua do
+     partidaEmAndamentoParaSaida — bot nunca estoura o relógio,
+     então treino nem contador ganha). */
+function encerrarPartidaPorAusencia(base, assento){
+  if (!base || !partidaEmAndamentoParaSaida(base)) return false;
+  const quem = nomeJogador(base, assento);
+  const frase = '⚠️ ' + quem + ' saiu da mesa — ficou 3 jogadas sem jogar.';
+  if (liderComMetade(base)){
+    /* RAMO VITÓRIA (metade ou mais): os MESMOS campos do ramo de
+       vitória do encerrarPartidaPorSaida — a contabilidade
+       (aposta + ranking) e a tela de fim leem as mesmas marcas. */
+    escrever({
+      phase: 'gameEnd',
+      encerradaManual: true,
+      encerradaPor: quem,
+      encerradaPorSaida: quem,
+      saidaAusencia: true, // a frase vira a das 3 jogadas (textoSaidaDaMesa)
+      'bet/pending': null,
+      turnDeadline: null, trickDoneAt: null,
+      handEndAt: null,
+      lastEvent: frase
+    });
+    return true;
+  }
+  /* RAMO ANULAÇÃO: o mesmo estado terminal da saída antes da
+     metade — nada conta pra ninguém, quem ficou vê o aviso (com
+     a frase da ausência) e volta pro lobby. */
+  escrever({
+    phase: 'encerradaSaida',
+    quemSaiu: quem,
+    saidaAusencia: true,
+    saidaTs: Date.now(),
+    'bet/pending': null,
+    turnDeadline: null, trickDoneAt: null,
+    handEndAt: null,
+    lastEvent: frase
   });
+  return true;
+}
+
+function verificarAusenciaFatal(){
+  if (!st || meuAssento === null || meuAssento === undefined) return;
+  if (!partidaEmAndamentoParaSaida(st)) return; // só partida andando, fora campeonato e treino
+  if (!st.ausencias) return;
+  for (let s = 0; s < (st.mode || 0); s++){
+    if ((st.ausencias[s] || 0) >= 3){
+      const base = st, assento = s;
+      reivindicarTransicao('afk|' + (base.partidaSeq || 1) + '|' + assento, () => encerrarPartidaPorAusencia(base, assento));
+      return;
+    }
+  }
+}
+
+/* ==================== VOLTA PRA INICIAL NO FECHAMENTO (v63) ====================
+   Pedido do Loy (2026-12-16): "se acabar a partida e não tiver
+   fila de espera o jogo volta pra tela inicial". Quando a SESSÃO
+   da mesa fecha de verdade e NÃO tem fila esperando, ninguém
+   fica preso na tela da mesa morta:
+   - JOGADOR SENTADO: a partida acabou (série decidida —
+     matchOver — ou partida encerrada na mão/por saída) e a
+     REVANCHE MORREU porque um assento esvaziou (quem saiu da
+     tela de fim apagou o assento dele, v31) → a sessão fechou:
+     sai pelo desmonte de sempre (sairDaMesa) e cai na inicial.
+     Com todos os assentos ocupados a revanche segue oferecida e
+     NADA muda (a tela de fim é o acerto da aposta — fica).
+     No meio da série (perna) NUNCA dispara. Com fila viva, quem
+     manda é a rotação da v45 — aqui não dispara.
+   - MESA SUMIDA (dissolução): o nó da mesa foi apagado com o
+     jogador assinado nela — o snapshot nulo desmonta a sessão
+     local e devolve pra inicial (encerrarSessaoMesaSumida), sem
+     gravar guarda de saída (ele não saiu; a mesa acabou).
+   - ESPECTADOR: o par dele mora no handler do espectador (a
+     mesa que ele assiste fechou e ele não está na fila →
+     sairDoEspectador).
+   Mesa de campeonato fica FORA: o fechamento dela é pelo painel
+   do campeonato. Dispara UMA vez por fechamento (a chave
+   codigo|partidaSeq; depois do disparo a sessão local some e a
+   corrente nem roda mais). */
+let retornoInicioChave = '';    // chave (codigo|partidaSeq) do fechamento já tratado NESTE aparelho (jogador)
+let retornoInicioEspChave = ''; // a mesma guarda, pro ESPECTADOR
+let avisoAusenciaEspChave = ''; // chave do aviso de ausência já mostrado pro ESPECTADOR (ramo gameEnd)
+
+function verificarRetornoInicio(){
+  if (!st || meuAssento === null || meuAssento === undefined) return;
+  if (st.phase !== 'gameEnd') return;
+  if (!(st.matchOver || st.encerradaManual)) return; // série decidida ou partida encerrada: no meio da série (perna) nunca
+  if (st.campId || st.campConfronto) return;         // campeonato: o fechamento é pelo painel
+  if (filaEsperaEntradas(st).length) return;        // tem fila: a rotação da v45 é quem manda no fim
+  if (assentosCompletos(st)) return;                 // mesa cheia na tela de fim: a revanche segue viva — não é fechamento
+  const chave = meuCodigo + '|' + (st.partidaSeq || 1) + '|fim';
+  if (retornoInicioChave === chave) return;
+  retornoInicioChave = chave;
+  sairDaMesa(); // desmonte local de sempre (na fase gameEnd ele não grava estado de jogo) → inicial
+  if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual();
+  if (typeof atualizarAvisoVirar === 'function') atualizarAvisoVirar();
+}
+
+/* A mesa SUMIU do banco comigo assinado nela (dissolução): o
+   desmonte é o do sairDaMesa SEM as escritas de saída — sem
+   encerrar partida, sem apagar assento (não há mais mesa), sem
+   guarda local (não fui eu que saí; a mesa acabou). */
+function encerrarSessaoMesaSumida(){
+  if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo();
+  if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas();
+  if (typeof pararEscutaVoz === 'function') pararEscutaVoz();
+  if (typeof avancarGeracaoVoz === 'function') avancarGeracaoVoz();
+  if (refMesa) refMesa.off();
+  refMesa = null; st = null; meuCodigo = ''; meuAssento = null; paisagemTentada = false; salvarSessao();
+  history.replaceState(null, '', location.pathname);
+  render();
 }
 
 /* ============================ CORRER DA MÃO (na própria vez) ============================
@@ -5544,6 +5843,10 @@ function aplicarResposta(base, assento, acao, porTimeout){
       lastEvent: porTimeout ? msgTimeout : '🏃 ' + nomeTime(base, meuTime) + ' CORREU do ' + nomeApostaDe(base, pend.level) + '!'
     });
   } else return false;
+  /* AUSÊNCIA (v63): respondeu ao truco POR SI (não foi o relógio
+     correndo por ele) → ele está presente: o contador de
+     ausências dele zera, igual à jogada própria. */
+  if (!porTimeout && base.ausencias && (base.ausencias[assento] || 0) > 0) escrever({ ['ausencias/' + assento]: 0 });
   return true;
 }
 function responderAposta(acao, porTimeout){
@@ -5567,7 +5870,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v62';
+const VERSAO_APP = 'v63';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -5957,6 +6260,22 @@ function cartaMaisFracaDe(base, assento){
 }
 function cartaMaisFraca(){ return cartaMaisFracaDe(st, meuAssento); }
 
+/* CONTADOR DE AUSÊNCIAS (v63 — ver o bloco AUSÊNCIA, junto da
+   saída da mesa): cada vez que o relógio de 15s joga a carta mais
+   fraca NO LUGAR de um jogador, quem executou a jogada automática
+   (um cliente só — a releitura do verificarTimeout garante)
+   soma 1 no contador DELE, gravado no estado da mesa
+   (ausencias/{assento}) pra todos os aparelhos contarem igual.
+   Jogou por si (ou respondeu ao truco por si) → o contador dele
+   zera (os resets moram no executarJogadaCarta e no
+   aplicarResposta, nos caminhos NÃO automáticos). 3 seguidas =
+   a partida acaba pela régua da saída (encerrarPartidaPorAusencia). */
+function contarExpiracaoVez(base, assento){
+  if (!refMesa) return;
+  const n = ((base.ausencias || {})[assento] || 0) + 1;
+  escrever({ ['ausencias/' + assento]: n });
+}
+
 function verificarTimeout(){
   if (!st || !refMesa || st.phase !== 'playing' || !st.turnDeadline) return;
   const agora = Date.now();
@@ -5985,7 +6304,7 @@ function verificarTimeout(){
     st = atual;
     if (pend.tipo === 'carta'){
       const id = cartaMaisFracaDe(atual, acaoAtual.assento);
-      if (id){ cobertaSel = false; selCard = null; executarJogadaCarta(atual, acaoAtual.assento, id, { automatica: true }); }
+      if (id){ cobertaSel = false; selCard = null; if (executarJogadaCarta(atual, acaoAtual.assento, id, { automatica: true })) contarExpiracaoVez(atual, acaoAtual.assento); } // v63: a vez estourou e o jogo jogou por ele — conta a ausência (só quem executou chega aqui)
     } else {
       aplicarResposta(atual, acaoAtual.assentos[0], 'correr', true); // não respondeu a tempo = correu
     }
@@ -6209,6 +6528,10 @@ function mostrarTela(id){
   // aparece (bloco POP-UP DE MESA ABERTA; o typeof protege as
   // primeiras chamadas, o bloco carrega depois).
   if (typeof avaliarPopupMesa === 'function') avaliarPopupMesa();
+  // VOLTAR PRA MESA (v63): toda troca de tela reavalia — entrou na
+  // inicial com assento vivo numa mesa, o botão aparece; saiu da
+  // inicial, a vigia desliga (bloco VOLTAR PRA MESA).
+  if (typeof avaliarBotaoVoltarMesa === 'function') avaliarBotaoVoltarMesa();
   // Wake lock: tela acesa SÓ no jogo rolando (jogando ou
   // assistindo) — a cada troca de tela reavalia: entrou no jogo
   // pede o cadeado, saiu solta (bloco WAKE LOCK).
@@ -6924,7 +7247,9 @@ function renderFim(){
       // antes da metade NÃO chega aqui: é anulação (phase
       // 'encerradaSaida'), sem tela de fim e sem vencedor.
       const vencedorSaida = timeNaFrente(st);
-      $('fimTexto').textContent = '🏁 ' + st.encerradaPorSaida + ' saiu da mesa — partida encerrada. ' +
+      $('fimTexto').textContent = (st.saidaAusencia
+          ? '⚠️ ' + st.encerradaPorSaida + ' saiu da mesa — ficou 3 jogadas sem jogar. ' // v63: o fim foi por ausência — a frase é a das 3 jogadas
+          : '🏁 ' + st.encerradaPorSaida + ' saiu da mesa — partida encerrada. ') +
         'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.' +
         ((st.bestOf || 1) === 3 ? ' Jogos da partida: NÓS ' + mNos + ' × ' + mEles + ' ELES.' : '') +
         (vencedorSaida
@@ -7217,7 +7542,7 @@ function renderAoVivo(){
        a fila dela não existe. */
     h += '<div class="aoVivoItem">' +
       '<div class="aoVivoMesa">Mesa ' + (i + 1) + '</div>' +
-      '<div class="aoVivoSplit">' +
+      '<div class="aoVivoSplit aoVivoSplitViva">' +
         '<button type="button" class="aoVivoMetade aoVivoAssistir" data-aovivo="' + cod + '">Assistir</button>' +
         (m.filaOk
           ? '<button type="button" class="aoVivoMetade aoVivoFila" data-fila="' + cod + '">Fila de espera</button>'
@@ -7267,8 +7592,8 @@ function iniciarAoVivo(){
 iniciarAoVivo();
 
 /* ============================ MESAS ABERTAS (esperando gente) ============================
-   Pedido do Loy (2026-12-14): na inicial, embaixo do ENTRAR COM
-   CÓDIGO, um botão de entrada DIRETA pra cada mesa criada que
+   Pedido do Loy (2026-12-14): na inicial, um botão de entrada
+   DIRETA pra cada mesa criada que
    está ESPERANDO gente: "▶ ENTRAR NESSA MESA · X de Y" (a
    ocupação vai no rótulo do botão, que é IGUAL aos três de cima
    do lobby — moldura, tamanho e largura) + os nomes de quem já
@@ -7279,6 +7604,13 @@ iniciarAoVivo();
    aparece verde com os botões. E o botão da mesa é VERDE
    FLORESCENTE com os nomes PASSANDO DE LADO lá dentro
    (letreiro — ver .btnMesaAberta no CSS).
+
+   POSIÇÃO (v63, pedido do Loy, 2026-12-16): o bloco mora ENTRE o
+   Criar Mesa e o Jogo Rápido (até a v62 ele ficava embaixo do
+   ENTRAR COM CÓDIGO). E o botão VERDE PULSA enquanto a mesa
+   espera (classe .pulsando — mudança 6 da v63: mesa rolando =
+   botão verde piscando, pulso suave no miolo e no brilho, a
+   moldura intacta).
 
    DADOS — nó reservado /mesas/_abertas/{codigo} (mesmo truque do
    _aovivo/_online: as regras só liberam /mesas/{codigo}):
@@ -7384,7 +7716,7 @@ function renderAbertas(){
     const spanTxt = trecho + trecho;
     const dur = Math.max(6, Math.round(spanTxt.length * 0.11));
     h += '<div class="aoVivoItem">' +
-      '<button type="button" class="btn-largo btnImgLargo btnMoldura btnMesaAberta" data-aberta="' + escHtml(m.codigo) + '">' +
+      '<button type="button" class="btn-largo btnImgLargo btnMoldura btnMesaAberta pulsando" data-aberta="' + escHtml(m.codigo) + '">' +
         '<span class="mesaMiolo" aria-hidden="true"></span>' +
         '<span class="molduraRotulo">▶ ENTRAR NESSA MESA · ' + escHtml(ocup) + '</span>' +
         '<span class="mesaLetreiro" aria-hidden="true"><span class="mesaLetreiroTrilha" style="animation-duration:' + dur + 's">' +
@@ -7432,6 +7764,85 @@ function iniciarAbertas(){
   });
 }
 iniciarAbertas();
+
+/* ============================ VOLTAR PRA MESA (v63) ============================
+   Pedido do Loy (2026-12-16): "se eu não tiver jogando e meu nome
+   tiver na mesa tem de ter um botão pra entrar de volta" — na
+   tela inicial. Se este aparelho tem SESSÃO SALVA (truco_mesa +
+   truco_assento, o par do localStorage de sempre) e o assento
+   AINDA é dele na mesa viva (o nome no assento é o dele — a
+   MESMA régua do ramo de reconexão do entrarNaMesa), mas ele
+   está na INICIAL (caiu, recarregou por fora do fluxo, voltou ao
+   lobby sem passar pela SAIR DA MESA), o botão ↩️ VOLTAR PRA
+   MESA aparece no topo da coluna central. Tocar = entrarNaMesa
+   com o código salvo: o ramo de reconexão dele reivindica o
+   assento e assina a mesa — NENHUMA identidade nova, é o caminho
+   de sempre.
+
+   QUANDO NÃO APARECE (nunca):
+   - sem sessão salva ou sem nome (nada pra retomar);
+   - depois da SAÍDA formal (SAIR DA MESA): o sairDaMesa limpa a
+     sessão salva E grava a guarda de saída (euJaSaiDestaMesa) —
+     as duas travas juntas: botão nenhum ressuscita quem saiu;
+   - mesa fechada/sumida ou assento tomado por outro nome: o
+     snapshot da mesa diz e o botão some na hora;
+   - fora da inicial: qualquer outra tela desliga a escuta e
+     esconde o botão (quem avalia é o mostrarTela, como o pop-up
+     de mesa aberta).
+
+   A ESCUTA: uma assinatura leve SÓ da mesa salva, ligada
+   enquanto a inicial está na tela (avaliarBotaoVoltarMesa, pelo
+   mostrarTela) — é ela que apaga o botão no instante em que a
+   mesa fecha ou o assento muda de dono. */
+let voltarMesaRef = null;      // ref da mesa salva sendo vigiada pro botão (só na inicial)
+let voltarMesaCodigo = '';     // código dessa vigia ('' = nenhuma)
+
+function desligarVigiaVoltarMesa(){
+  if (voltarMesaRef){ voltarMesaRef.off(); voltarMesaRef = null; }
+  voltarMesaCodigo = '';
+}
+
+function avaliarBotaoVoltarMesa(){
+  const btn = $('btnVoltarMesa');
+  if (!btn) return;
+  const naInicial = document.body.classList.contains('noLobby');
+  const sessao = !!(meuCodigo && meuAssento !== null && meuAssento !== undefined && meuNome);
+  /* Fora da inicial, sem sessão, assistindo, já assinado numa
+     mesa (o fluxo dela manda na tela) ou com a guarda de saída
+     ativa: botão escondido e vigia desligada. */
+  if (!naInicial || !sessao || modoEsp || refMesa || euJaSaiDestaMesa(meuCodigo)){
+    btn.style.display = 'none';
+    desligarVigiaVoltarMesa();
+    return;
+  }
+  if (!db){ btn.style.display = 'none'; return; }
+  if (voltarMesaCodigo !== meuCodigo){
+    desligarVigiaVoltarMesa();
+    voltarMesaCodigo = meuCodigo;
+    voltarMesaRef = db.ref('mesas/' + meuCodigo);
+    voltarMesaRef.on('value', snap => renderBotaoVoltarMesa(snap.val()));
+  }
+}
+
+/* O snapshot da mesa salva decide: meu assento ainda é meu? */
+function renderBotaoVoltarMesa(mesa){
+  const btn = $('btnVoltarMesa');
+  if (!btn) return;
+  let meu = false;
+  if (mesa && mesa.seats && meuAssento !== null && meuAssento !== undefined){
+    const s = mesa.seats[meuAssento];
+    /* A régua é a do entrarNaMesa (nome no assento = meu nome);
+       quando o assento carrega o deviceId (assentos que a
+       rotação da fila gravou), ele também tem de ser o meu. */
+    if (s && s.name === meuNome && (!s.dev || s.dev === meuDeviceId)) meu = true;
+  }
+  btn.style.display = meu ? '' : 'none';
+}
+
+$('btnVoltarMesa').onclick = () => {
+  if (!meuCodigo) return;
+  entrarNaMesa(meuCodigo); // o ramo de reconexão reivindica o assento e assina a mesa
+};
 
 /* ============================ POP-UP DE MESA ABERTA (topo do lobby) ============================
    Ideia do Loy (ligação, 2026-12-14): quem abre o app (ou já
@@ -10716,10 +11127,45 @@ function assistirConfrontoCamp(codigo, origem){
       const chaveEsp = codigo + '|' + (stEsp.saidaTs || 0);
       if (avisoSaidaEspChave !== chaveEsp){
         avisoSaidaEspChave = chaveEsp;
-        if (typeof avisarMesaEncerradaPorSaida === 'function') avisarMesaEncerradaPorSaida(stEsp.quemSaiu || 'Um jogador', sairDoEspectador);
+        if (typeof avisarMesaEncerradaPorSaida === 'function') avisarMesaEncerradaPorSaida(stEsp.quemSaiu || 'Um jogador', sairDoEspectador, typeof textoSaidaDaMesa === 'function' ? textoSaidaDaMesa(stEsp, stEsp.quemSaiu || 'Um jogador') : undefined); // v63: anulação por ausência mostra a frase das 3 jogadas
         else sairDoEspectador();
       }
       return; // mesa morta: não renderiza o espectador
+    }
+    /* FIM POR AUSÊNCIA com vencedor (v63): a partida acabou
+       porque um jogador ficou 3 jogadas sem jogar e o lado da
+       frente levou (ramo gameEnd) — o público que NÃO está na
+       fila vê o mesmo aviso nomeando quem saiu, uma vez, e sai
+       junto. Quem está NA FILA fica: o alerta da v60 e a rotação
+       da v45 mandam no fluxo dele. */
+    if (stEsp.phase === 'gameEnd' && stEsp.saidaAusencia && (stEsp.matchOver || stEsp.encerradaManual)
+        && !(stEsp.campId || stEsp.campConfronto)
+        && typeof minhaPosicaoFila === 'function' && minhaPosicaoFila(stEsp) === 0){
+      const chaveAus = codigo + '|' + (stEsp.partidaSeq || 1) + '|aus';
+      if (avisoAusenciaEspChave !== chaveAus){
+        avisoAusenciaEspChave = chaveAus;
+        if (typeof avisarMesaEncerradaPorSaida === 'function') avisarMesaEncerradaPorSaida(stEsp.encerradaPorSaida || 'Um jogador', sairDoEspectador, typeof textoSaidaDaMesa === 'function' ? textoSaidaDaMesa(stEsp, stEsp.encerradaPorSaida || 'Um jogador') : undefined);
+        else sairDoEspectador();
+      }
+      return; // avisado: não renderiza mais nada desta mesa
+    }
+    /* FECHAMENTO SEM FILA (v63, mudança 3): a sessão da mesa
+       fechou de verdade — série decidida (ou partida encerrada)
+       e a revanche morreu porque um assento esvaziou — e NÃO tem
+       ninguém na fila: o espectador volta pra inicial sozinho,
+       uma vez por fechamento. Com fila, a rotação da v45 manda
+       (e o alerta da v60 avisa quem espera) — aqui não mexe.
+       Mesa cheia na tela de fim = revanche viva: fica. */
+    if (stEsp.phase === 'gameEnd' && (stEsp.matchOver || stEsp.encerradaManual)
+        && !(stEsp.campId || stEsp.campConfronto)
+        && typeof filaEsperaEntradas === 'function' && !filaEsperaEntradas(stEsp).length
+        && typeof assentosCompletos === 'function' && !assentosCompletos(stEsp)){
+      const chaveFimEsp = codigo + '|' + (stEsp.partidaSeq || 1) + '|fim';
+      if (retornoInicioEspChave !== chaveFimEsp){
+        retornoInicioEspChave = chaveFimEsp;
+        sairDoEspectador();
+      }
+      return;
     }
     verificarAnuncioEsp();
     verificarZoacaoEsp();
@@ -10980,8 +11426,15 @@ function verificarMinhaEntradaFila(){
 function renderFilaEsperaEsp(){
   const bar = $('espFilaBar');
   if (!bar) return;
-  if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){ bar.style.display = 'none'; return; }
+  /* v63: o botão #btnEspFila NÃO mora mais dentro da barrinha
+     (desceu pro canto inferior, junto da SAIR DA MESA) — a
+     visibilidade dele é DELE, mas quem decide segue sendo esta
+     função: mesa elegível = barrinha (linha/escolha) E botão à
+     mostra; fora disso, os dois somem. */
+  const btnFila = $('btnEspFila');
+  if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){ bar.style.display = 'none'; if (btnFila) btnFila.style.display = 'none'; return; }
   bar.style.display = 'block';
+  if (btnFila) btnFila.style.display = 'block';
   const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha');
   const pos = minhaPosicaoFila(stEsp);
   if (pos > 0){
@@ -11274,7 +11727,7 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
     phase: 'lobby',
     scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0,
     dealer: atual.mode - 1, winner: null,
-    encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null,
+    encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null,
     handEndAt: null, turnDeadline: null, trickDoneAt: null, 'bet/pending': null, trick: [],
     partidaSeq: seq + 1, apostaUltimo: null, corMesa: sortearCorMesa(),
     lastEvent: '🪑 Quem perdeu saiu e a fila entrou — mesa nova!'
