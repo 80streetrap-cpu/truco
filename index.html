@@ -3161,7 +3161,7 @@
         <div class="abertasTitulo">🪑 MESAS ABERTAS</div>
         <div id="abertasLista"></div>
       </div>
-      <button id="btnAbrirRapida" type="button" class="btn-largo btnImgLargo btnMoldura"><span class="molduraRotulo">⚡ Jogo Rápido</span></button>
+      <button id="btnAbrirRapida" type="button" class="btn-largo btnImgLargo btnMoldura"><span class="molduraRotulo">⚡ Treino</span></button>
       <a id="btnGrupoWhats" class="btn-largo btnImgLargo btnMoldura" href="https://chat.whatsapp.com/Kc1C4gmEoxCAt7Yr52JCVA?s=cl&p=a&iam=2" target="_blank" rel="noopener"><span class="molduraRotulo">💬 Grupo do WhatsApp</span></a>
       <!-- 👀 AO VIVO (pedido do Loy, 2026-12-13): "coloca embaixo de
            grupo do WhatsApp" — bloco na coluna central, LOGO ABAIXO do
@@ -3687,7 +3687,7 @@
       <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
-      <p class="ajudaItem"><b>⚡ Jogo Rápido</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treino (treino não conta no ranking).</p>
+      <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
       <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
@@ -3701,7 +3701,7 @@
       <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
-      <p class="ajudaItem"><b>🏆 Ranking</b> — cada partida ganha vale 3 pontos; fica salvo pra sempre.</p>
+      <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. No fim de cada temporada, os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
@@ -3839,7 +3839,7 @@
      Um toque entra na fila daquela opção e o painel fecha. -->
 <div id="modalRapida" style="display:none">
   <div class="modalCard rapidaCard">
-    <div class="modalTitulo">⚡ Jogo Rápido</div>
+    <div class="modalTitulo">⚡ Treino</div>
     <div class="mt">
       <h3 class="rapidaFaixa">Mineiro</h3>
       <div class="jogoBtns">
@@ -5916,7 +5916,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v66';
+const VERSAO_APP = 'v67';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -7232,7 +7232,7 @@ function minhaPosicaoRanking(){
       const r = rk[nj] || {};
       const venceu = !!st.winner && timeDoAssento(s) === st.winner;
       rk[nj] = {
-        pontos: (r.pontos || 0) + (venceu ? PONTOS_POR_VITORIA : 0),
+        pontos: (r.pontos || 0) + (venceu ? pontosPorVitoria(st.mode) : 0),
         vitorias: (r.vitorias || 0) + (venceu ? 1 : 0),
         partidas: (r.partidas || 0) + 1
       };
@@ -8201,7 +8201,9 @@ document.addEventListener('webkitfullscreenchange', aoMudarTelaCheia);
    DEPOIS do update do A — e somava +3/+1 por cima dos números já
    contados. Reivindicação com mais de RANKING_CLAIM_VALIDADE_MS é
    órfã (quem reivindicou caiu no meio) e pode ser retomada. */
-const PONTOS_POR_VITORIA = 3;
+const PONTOS_POR_VITORIA = 3; // dupla (2x2)
+const PONTOS_POR_VITORIA_1X1 = 1; // v67 (Loy, 2026-12-17): 1 contra 1 vale só 1 ponto por vitória
+function pontosPorVitoria(modo){ return modo === 2 ? PONTOS_POR_VITORIA_1X1 : PONTOS_POR_VITORIA; }
 const PONTOS_FECHA_TEMPORADA = 100; // TEMPORADA (v40, pedido do Loy 2026-12-15): quem chegar a 100 pontos fecha a temporada
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
@@ -8492,7 +8494,7 @@ function verificarRanking(){
         jogadores.forEach(j => {
           const r = rk[j.nome] || {};
           patch[j.nome] = {
-            pontos: (r.pontos || 0) + (j.venceu ? PONTOS_POR_VITORIA : 0),
+            pontos: (r.pontos || 0) + (j.venceu ? pontosPorVitoria(base.mode) : 0),
             vitorias: (r.vitorias || 0) + (j.venceu ? 1 : 0),
             partidas: (r.partidas || 0) + 1
           };
