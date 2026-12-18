@@ -209,7 +209,6 @@
   .campNomePil { display:inline-block; max-width:100%; background: linear-gradient(180deg,#f0524f,#d92d20); color:#fff; font-weight:800; font-size:14px; padding:5px 12px; border-radius:999px; box-shadow: 0 2px 0 #8f1d14, inset 0 1px 0 rgba(255,255,255,.35); }
   .campDataHoraLinha { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; }
   .campDataPil { display:inline-block; background: rgba(20,83,45,.85); color:#eafff1; border:1px solid rgba(255,255,255,.25); font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; }
-  .campApostaFaixa { display:block; text-align:center; font-weight:800; font-size:13.5px; color:#4a2f00; background: linear-gradient(180deg,#ffd94d,#f5b921); border-radius:10px; padding:5px 10px; box-shadow: 0 2px 0 #b57f0e; }
   /* Fundos dos cards da LISTA de campeonatos (pedido do Loy em voz):
      cada campeonato ganha UMA cor de fundo própria, bem diferente das
      outras, pra não parecer que é tudo o mesmo campeonato. A cor é
@@ -261,7 +260,6 @@
   .chaveNota { font-size:11.5px; text-align:center; margin-top:6px; opacity:.8; }
   .chaveNota.vivo { color:#ff8a80; opacity:1; font-weight:700; }
   .avatar-vazio { background:#333; opacity:.55; }
-  #campConteudo .apostaAviso { font-size:17px; }
   /* ===== PARTIDA RÁPIDA (fila de matchmaking + bot de reserva) =====
      Tela de espera própria: status, variante e o contador regressivo de
      1 minuto bem grande — zerou sem parear, entra o 🤖 Bot. */
@@ -1198,15 +1196,6 @@
     box-shadow: inset 0 0 0 2px rgba(122,78,0,.45), inset 0 1px 0 rgba(255,255,255,.65), 0 3px 0 #b57f0e;
     color:#4a2f00; text-shadow: 0 1px 0 rgba(255,255,255,.35);
   }
-  #modalCriar #btnCriar {
-    background: linear-gradient(180deg,#ffe97a,#ffc61a 55%,#f0a90c);
-    box-shadow: inset 0 0 0 2px rgba(122,78,0,.35), inset 0 1px 0 rgba(255,255,255,.60), 0 4px 0 #b57f0e;
-    letter-spacing:.3px; text-shadow: 0 1px 0 rgba(255,255,255,.35);
-  }
-  #modalCriar #btnFecharCriar {
-    background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
-    box-shadow: inset 0 0 0 2px rgba(255,217,77,.40);
-  }
   /* v54 — AVISO DAS ESCOLHAS FALTANDO no Criar Mesa: os três
      grupos abrem APAGADOS (nada pré-marcado) e o "Criar mesa"
      cobra as três marcas; sem elas, esta linhazinha aparece
@@ -1222,16 +1211,34 @@
      em #listaApostaCriar e só abrem no toque. A linha usa a mesma
      língua verde/dourada das pílulas acima, com o valor escolhido
      em dourado. */
-  .apostaSeletor {
-    width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:10px 12px; font-size:14px; color:#fff; text-align:left;
-    background: linear-gradient(180deg,#2e7d46,#155c2b);
-    box-shadow: inset 0 0 0 2px rgba(255,217,77,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 0 rgba(0,0,0,.35);
-    text-shadow: 0 1px 2px rgba(0,0,0,.45); letter-spacing:.2px;
-  }
-  .apostaSeletor b { color:#ffd94d; font-weight:800; }
-  .apostaSeta { flex:0 0 auto; font-size:12px; color:#ffd94d; }
-  #listaApostaCriar { margin-top:8px; }
+
+  /* v73 — CRIAR MESA / TREINO STEP BY STEP (pedido do Loy,
+     2026-12-18): dois botões FLUTUANTES grandes por passo, com a
+     arte dos botões da inicial (fundo-competicoes + moldura por
+     cima, letras por cima — regra das molduras). Tocar avança o
+     passo e os botões MUDAM; no último toque a mesa nasce.
+     Cabe em pé e deitado: altura dos botões segue a altura da
+     tela (dvh) e o cartão nunca passa de 92dvh. */
+  .passoCard { width:min(480px, 94vw); max-width:480px; max-height:92vh; max-height:92dvh; overflow-y:auto; text-align:center; box-sizing:border-box; }
+  .passoTopo { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .passoTopo .modalTitulo { flex:1; text-align:left; }
+  .passoIndicador { flex:0 0 auto; font-weight:800; color:#ffd94d; font-size:15px; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 2px rgba(255,217,77,.55); border-radius:999px; padding:5px 12px; }
+  .passoFechar { flex:0 0 auto; width:44px; height:44px; border-radius:50%; font-size:19px; font-weight:800; color:#fff;
+    background:linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
+    box-shadow:inset 0 0 0 2px rgba(255,217,77,.55), 0 3px 8px rgba(0,0,0,.45); }
+  .passoTitulo { margin-top:14px; font-size:21px; font-weight:800; color:#fff; text-shadow:0 2px 5px rgba(0,0,0,.55); }
+  .passoBotoes { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  .btnPasso { min-height:92px; height:min(118px, 30vh); height:min(118px, 30dvh); border-radius:18px; padding:10px 6px;
+    box-shadow:0 14px 26px rgba(0,0,0,.55), 0 4px 0 rgba(0,0,0,.45);
+    animation:passoFlutua 2.6s ease-in-out infinite; }
+  .btnPasso:last-child { animation-delay:1.3s; }
+  .btnPasso .molduraRotulo { font-size:clamp(17px, 5.4vw, 23px); white-space:normal; line-height:1.2; }
+  .btnPasso:active { transform:translateY(2px) scale(.985); }
+  .btnPasso.clicado { filter:brightness(1.35) saturate(1.2); }
+  @keyframes passoFlutua { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .btnPasso { animation:none; } }
+  .passoVoltar { margin-top:16px; width:100%; padding:11px 8px; font-size:15px; }
+  .passoResumo { margin-top:10px; font-size:14px; font-weight:700; color:#ffd94d; min-height:18px; }
   /* Seletor de HORA do criar campeonato (pedido do Loy: nada de relógio
      nativo de disco — hora ESCRITA em botões, dentro do próprio app):
      grade 1–12 (6 por linha), minutos :00/:15/:30/:45 em fileira e o
@@ -1340,14 +1347,6 @@
   /* Aviso da aposta "💰 Essa partida vale R$ X": banner dourado destacado,
      texto escuro e grande — aparece em DOIS momentos: ao ENTRAR na mesa
      (junto do botão Entrar, antes de confirmar) e na SALA DE ESPERA. */
-  .apostaAviso {
-    text-align:center; font-weight:800; font-size:20px; color:#4a2f00; letter-spacing:.3px;
-    background: linear-gradient(180deg,#ffe9a8,#f5b921 60%,#e0a50c);
-    border: 2px solid #b57f0e; border-radius: 12px; padding: 14px 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6);
-  }
-  #apostaAvisoEspera { margin-top: 16px; }
-  #apostaAvisoEntrada { margin-bottom: 12px; }
   /* ALERTA DE PARTIDA RÁPIDA no lobby (pedido do Loy, 00:26): banner
      dourado chamativo — com um brilho que pulsa de leve — que aparece
      no topo do lobby quando alguém entra na fila rápida, chamando
@@ -1425,22 +1424,13 @@
     #espColunas { display: flex; gap: 12px; align-items: stretch; margin-top: 8px; }
     #espCardAssentos { flex: 1; min-width: 0; margin-top: 0; padding: 8px 10px; }
     #espAcoes { flex: 0 0 264px; display: flex; flex-direction: column; gap: 8px; }
-    #espAcoes .mt, #espAcoes #apostaAvisoEspera { margin-top: 0; }
+    #espAcoes .mt { margin-top: 0; }
     #telaEspera .assento { padding: 5px 2px; font-size: 15px; }
     #telaEspera .assento .avatar.pq { width: 26px; height: 26px; font-size: 12px; }
     #telaEspera .assento .avatar-emoji.pq { font-size: 15px; }
     #telaEspera button { padding: 10px 12px; font-size: 15px; }
-    #apostaAvisoEspera { padding: 8px 10px; font-size: 16px; }
   }
   /* Caixinha do acerto na tela de fim de partida */
-  .apostaJogador { border-bottom:1px solid rgba(255,255,255,.12); padding:5px 0 9px; }
-  .apostaJogador:last-child { border-bottom:none; }
-  .apostaLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:4px 2px; font-size:16px; }
-  .apostaSaldo { font-weight:800; white-space:nowrap; }
-  .apostaSaldo.pos { color:#8be89a; }
-  .apostaSaldo.neg { color:#ff9a8a; }
-  .apostaNesta { font-size:13px; opacity:.85; white-space:nowrap; }
-  .apostaPixLinha { padding:4px 2px 0; }
   /* Botão "Nome — Copiar Pix": usa a MESMA classe dos botões da tela final
      (btn-gold, largura total) — mesmo tamanho/estilo de "Revanche"/"Encerrar".
      Só nasce na caixinha do acerto, só pra quem tem saldo positivo. */
@@ -3295,7 +3285,6 @@
       <div class="cardbox" id="caixaCodigo" style="display:none">
         <h3>Entrar numa mesa</h3>
         <!-- Se a mesa tem aposta, o valor aparece AQUI, antes de tocar em Entrar -->
-        <div id="apostaAvisoEntrada" class="apostaAviso" style="display:none"></div>
         <div class="row">
           <input id="inpCodigo" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
           <button id="btnEntrar" class="btnImg"><img src="btn-img-entrar.jpg" alt="Entrar"></button>
@@ -3352,7 +3341,6 @@
     <div id="espAcoes">
       <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
       <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
-      <div id="apostaAvisoEspera" class="apostaAviso" style="display:none"></div>
       <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
     </div>
@@ -3751,13 +3739,6 @@
   <div id="fimCelebracao" style="display:none"></div>
   <h1 class="logo" style="font-size:32px" id="fimTitulo">FIM DE JOGO</h1>
   <p class="sub" id="fimTexto"></p>
-  <!-- Acerto da aposta simbólica: acumulado da mesa + Copiar Pix de quem recebe -->
-  <div id="apostaBox" class="cardbox" style="display:none; text-align:left">
-    <h3>💰 Aposta da mesa (acumulado)</h3>
-    <div id="apostaLista"></div>
-    <button id="btnZerarAposta" class="btn-ghost mt" style="width:100%; display:none">🧾 Zerar aposta</button>
-    <p class="pequeno mt">Aposta simbólica entre amigos: o jogo só registra o saldo — o Pix é feito por fora, entre vocês.</p>
-  </div>
   <!-- FILA DE ESPERA (v45): com gente na fila, a revanche some —
        quem perdeu sai e a fila entra sozinha (atualizarFimFila). -->
   <p class="sub" id="fimFilaAviso" style="display:none">🪑 Mão de fora esperando…</p>
@@ -3802,7 +3783,7 @@
   <div class="modalCard ajudaCard">
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
-      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; escolhe Mineiro/Paulista, 2 ou 4 pessoas e aposta.</p>
+      <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; toca em Mineiro ou Paulista, depois 2 ou 4 pessoas, depois mesa livre ou trancada — e a mesa nasce.</p>
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
@@ -3818,14 +3799,13 @@
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone. Na fila de espera você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
-      <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. No fim de cada temporada, os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve, paga a inscrição pro campeão no fim (Pix fora do app); dá pra assistir aos jogos ao vivo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
-      <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios; a chave Pix é opcional e nunca aparece inteira pra ninguém.</p>
+      <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — no Perfil, cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Guarda o PIN: sem ele não tem como entrar de novo.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
@@ -3868,7 +3848,7 @@
     <div class="modalTitulo">👤 Meu perfil</div>
     <!-- Aviso do portão: só aparece no modo bloqueante (cadastro
          incompleto) — nome e foto obrigatórios, Pix opcional -->
-    <div id="perfilAviso" class="mt" style="display:none">🔒 <b>Pra jogar, complete seu cadastro:</b> nome e foto são obrigatórios (a foto pode ser um emoji 😀). A chave Pix é <b>opcional</b>.</div>
+    <div id="perfilAviso" class="mt" style="display:none">🔒 <b>Pra jogar, complete seu cadastro:</b> nome e foto são obrigatórios (a foto pode ser um emoji 😀).</div>
     <div id="perfilBox" class="mt">
       <div id="perfilAvatar"></div>
       <div class="ladoPerfil">
@@ -3882,10 +3862,6 @@
           <button id="btnToggleEmojis" type="button" class="btn-ghost" aria-expanded="false">😀 Escolher emoji</button>
         </div>
         <div class="emojiRow" id="emojiRow" style="display:none"></div>
-        <div class="row mt">
-          <input id="inpPix" type="password" placeholder="Minha chave Pix (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button id="btnOlhoPix" type="button" class="btn-ghost" style="flex:0 0 auto" title="Mostrar/esconder minha chave">👁️</button>
-        </div>
       </div>
     </div>
     <!-- CONTA DO JOGADOR (v68): login nome+PIN ou e-mail pra usar o
@@ -3893,7 +3869,7 @@
     <div id="contaBox">
       <div class="contaTitulo">🔐 Minha conta</div>
       <div id="contaFora">
-        <p class="contaDica">Cria uma conta pra abrir o <b>mesmo perfil</b> (nome, foto e Pix) em outro aparelho. Sem conta, o jogo funciona normal neste aparelho.</p>
+        <p class="contaDica">Cria uma conta pra abrir o <b>mesmo perfil</b> (nome e foto) em outro aparelho. Sem conta, o jogo funciona normal neste aparelho.</p>
         <div class="contaAbas">
           <button id="contaAbaNome" type="button" class="contaAba sel">Nome + PIN</button>
           <button id="contaAbaEmail" type="button" class="contaAba">E-mail</button>
@@ -3947,44 +3923,19 @@
      no toque de quem cria, e o "Criar mesa" cobra as três
      marcas (aviso em #criarAviso). -->
 <div id="modalCriar" style="display:none">
-  <div class="modalCard criarCard">
-    <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
-    <div class="chipsCriar mt" id="chipsCriarVar">
-      <button type="button" class="chipCriar" data-var="mineira">Mineira</button>
-      <button type="button" class="chipCriar" data-var="paulista">Paulista</button>
+  <div class="modalCard criarCard passoCard">
+    <div class="passoTopo">
+      <div class="modalTitulo"><svg class="icoMesa" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="20" height="3.6" rx="1.6"/><rect x="4.6" y="10.1" width="2.4" height="8.4" rx="1"/><rect x="17" y="10.1" width="2.4" height="8.4" rx="1"/></svg> Criar mesa</div>
+      <span class="passoIndicador" id="criarPassoIndicador">1/3</span>
+      <button type="button" class="passoFechar" id="btnFecharCriar" aria-label="Fechar">✕</button>
     </div>
-    <div class="chipsCriar mt" id="chipsCriarQtd">
-      <button type="button" class="chipCriar" data-modo="2">2 pessoas</button>
-      <button type="button" class="chipCriar" data-modo="4">4 pessoas</button>
+    <div class="passoTitulo" id="criarPassoTitulo">Qual truco?</div>
+    <div class="passoBotoes">
+      <button type="button" class="btnMoldura btnPasso" id="btnPassoCriarA"><span class="molduraRotulo">Mineiro</span></button>
+      <button type="button" class="btnMoldura btnPasso" id="btnPassoCriarB"><span class="molduraRotulo">Paulista</span></button>
     </div>
-    <!-- v53: o TIPO da mesa — livre (a de sempre) ou TRANCADA
-         (privada: fora da lista de mesas abertas e sem fila de
-         espera; só entra com código/link). v54: nasce APAGADO,
-         como os outros grupos — a marca é no toque. -->
-    <div class="chipsCriar mt" id="chipsCriarTipo">
-      <button type="button" class="chipCriar" data-tipo="livre">Mesa livre</button>
-      <button type="button" class="chipCriar" data-tipo="trancada">Mesa trancada</button>
-    </div>
-    <!-- v53: a APOSTA virou um seletor FECHADO (pedido do Loy):
-         uma linha só, "Valor da aposta: <escolha> ▾", e os valores
-         escondidos em #listaApostaCriar — abrem no toque da linha
-         e fecham sozinhos ao escolher. -->
-    <div class="mt" id="grupoApostaCriar">
-      <button type="button" class="apostaSeletor" id="btnApostaSeletor" aria-expanded="false"><span>Valor da aposta: <b id="apostaValorRotulo">Sem aposta</b></span><span class="apostaSeta" id="apostaSeta">▾</span></button>
-      <div class="chipsCriar" id="listaApostaCriar" style="display:none">
-        <button type="button" class="chipCriar sel largo" data-aposta="0">Sem aposta</button>
-        <button type="button" class="chipCriar" data-aposta="2">R$ 2</button>
-        <button type="button" class="chipCriar" data-aposta="5">R$ 5</button>
-        <button type="button" class="chipCriar" data-aposta="10">R$ 10</button>
-        <button type="button" class="chipCriar" data-aposta="20">R$ 20</button>
-      </div>
-    </div>
-    <!-- v54: aviso das marcas faltando — nasce escondido e só
-         aparece quando toca em "Criar mesa" sem marcar os três
-         grupos (variante, pessoas e tipo). -->
-    <div id="criarAviso" class="mt" style="display:none">Marca a variante, as pessoas e o tipo de mesa</div>
-    <button id="btnCriar" class="btn-gold mt" style="width:100%; font-size:20px; padding:16px 12px">Criar mesa</button>
-    <button id="btnFecharCriar" class="btn-ghost mt" style="width:100%">Fechar</button>
+    <div class="passoResumo" id="criarPassoResumo"></div>
+    <button type="button" class="btn-ghost passoVoltar" id="btnVoltarPassoCriar" style="display:none">← Voltar</button>
   </div>
 </div>
 
@@ -3996,23 +3947,19 @@
      só mudaram de lugar (da inicial pra cá) e de tamanho (moderado).
      Um toque entra na fila daquela opção e o painel fecha. -->
 <div id="modalRapida" style="display:none">
-  <div class="modalCard rapidaCard">
-    <div class="modalTitulo">⚡ Treino</div>
-    <div class="mt">
-      <h3 class="rapidaFaixa">Mineiro</h3>
-      <div class="jogoBtns">
-        <button id="btnRapidaMin2" type="button" class="btn-jogo">1x1</button>
-        <button id="btnRapidaMin4" type="button" class="btn-jogo">2x2</button>
-      </div>
+  <div class="modalCard rapidaCard passoCard">
+    <div class="passoTopo">
+      <div class="modalTitulo">⚡ Treino</div>
+      <span class="passoIndicador" id="rapidaPassoIndicador">1/2</span>
+      <button type="button" class="passoFechar" id="btnFecharRapida" aria-label="Fechar">✕</button>
     </div>
-    <div class="mt">
-      <h3 class="rapidaFaixa">Paulista</h3>
-      <div class="jogoBtns">
-        <button id="btnRapidaPau2" type="button" class="btn-jogo">1x1</button>
-        <button id="btnRapidaPau4" type="button" class="btn-jogo">2x2</button>
-      </div>
+    <div class="passoTitulo" id="rapidaPassoTitulo">Qual truco?</div>
+    <div class="passoBotoes">
+      <button type="button" class="btnMoldura btnPasso" id="btnPassoRapidaA"><span class="molduraRotulo">Mineiro</span></button>
+      <button type="button" class="btnMoldura btnPasso" id="btnPassoRapidaB"><span class="molduraRotulo">Paulista</span></button>
     </div>
-    <button id="btnFecharRapida" class="btn-ghost mt" style="width:100%">Fechar</button>
+    <div class="passoResumo" id="rapidaPassoResumo"></div>
+    <button type="button" class="btn-ghost passoVoltar" id="btnVoltarPassoRapida" style="display:none">← Voltar</button>
   </div>
 </div>
 
@@ -4176,7 +4123,7 @@ let meuAssento = localStorage.getItem('truco_assento');
 meuAssento = meuAssento === null ? null : parseInt(meuAssento, 10);
 let minhaFoto = localStorage.getItem('truco_foto') || '';
 let meuEmoji  = localStorage.getItem('truco_emoji') || ''; // avatar por emoji (alternativa à foto: um limpa o outro)
-let minhaPix  = localStorage.getItem('truco_pix')  || ''; // chave Pix do jogador (nunca exibida no jogo)
+try { localStorage.removeItem('truco_pix'); } catch(e) {} // v73: Pix saiu do app — apaga a chave guardada
 let meuDeviceId = localStorage.getItem('truco_device') || '';
 if (!meuDeviceId){
   meuDeviceId = 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -4282,7 +4229,6 @@ function euJaSaiDestaMesa(codigo){
 const CONTA_LS = 'truco_conta';
 const CONTA_ITERACOES = 100000;
 let contaSessao = null;      // { chave, nome, tipo } quando logado
-let contaChavePix = null;    // CryptoKey AES-GCM derivada do PIN/senha (só memória)
 let contaSyncTimer = null;
 let contaOcupado = false;
 let contaAba = 'nome';       // 'nome' | 'email'
@@ -4321,28 +4267,6 @@ async function contaHashSegredo(segredo, salB64){
   const bits = await contaDerivarBits(segredo, salB64);
   return Array.from(bits).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-async function contaChavePixDe(segredo, salPixB64){
-  const bits = await contaDerivarBits(segredo, salPixB64);
-  const chave = await crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-  return { chave, brutaB64: contaBytesB64(bits) };
-}
-async function contaChavePixImportar(brutaB64){
-  return crypto.subtle.importKey('raw', contaB64Bytes(brutaB64), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-}
-async function contaCriptografarPix(pix){
-  if (!pix || !contaChavePix) return null;
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const dados = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, contaChavePix, new TextEncoder().encode(pix));
-  return { iv: contaBytesB64(iv), dados: contaBytesB64(dados) };
-}
-async function contaDescriptografarPix(enc){
-  if (!enc || !contaChavePix) return '';
-  try {
-    const claro = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: contaB64Bytes(enc.iv) }, contaChavePix, contaB64Bytes(enc.dados));
-    return new TextDecoder().decode(claro);
-  } catch(e){ return ''; }
-}
 /* Fotografia do perfil local no formato da conta (Pix criptografado). */
 async function contaPerfilAtual(){
   let giro = null; try { giro = giroPref(); } catch(e) {}
@@ -4351,18 +4275,12 @@ async function contaPerfilAtual(){
   return {
     photo: meuEmoji ? null : (minhaFoto || null),
     emoji: meuEmoji || null,
-    pixEnc: await contaCriptografarPix(minhaPix || ''),
     giro: giro, vozVolume: vol, vozCortada: cortada
   };
 }
 function contaSalvarSessaoLocal(brutaB64, ts){
   try {
     const s = { chave: contaSessao.chave, nome: contaSessao.nome, tipo: contaSessao.tipo, ts: ts || Date.now() };
-    if (brutaB64) s.pixKey = brutaB64;
-    else {
-      const antiga = JSON.parse(localStorage.getItem(CONTA_LS) || 'null');
-      if (antiga && antiga.chave === s.chave && antiga.pixKey) s.pixKey = antiga.pixKey;
-    }
     localStorage.setItem(CONTA_LS, JSON.stringify(s));
   } catch(e) {}
 }
@@ -4393,12 +4311,9 @@ async function contaAplicarRegistro(reg){
   meuNome = reg.nome || meuNome;
   meuEmoji = p.emoji || '';
   minhaFoto = meuEmoji ? '' : (p.photo || '');
-  minhaPix = await contaDescriptografarPix(p.pixEnc);
   try { if (meuEmoji) localStorage.setItem('truco_emoji', meuEmoji); else localStorage.removeItem('truco_emoji'); } catch(e) {}
   try { if (minhaFoto) localStorage.setItem('truco_foto', minhaFoto); else localStorage.removeItem('truco_foto'); } catch(e) {}
-  try { if (minhaPix) localStorage.setItem('truco_pix', minhaPix); else localStorage.removeItem('truco_pix'); } catch(e) {}
   const inpN = $('inpNome'); if (inpN) inpN.value = meuNome;
-  const inpP = $('inpPix'); if (inpP) inpP.value = minhaPix;
   salvarSessao();
   if (p.giro === '1' || p.giro === '0'){ try { giroSalvar(p.giro); } catch(e) {} }
   if (typeof p.vozVolume === 'number' && typeof definirVolumeVoz === 'function'){
@@ -4443,26 +4358,23 @@ async function contaCriar(tipo, nome, email, segredo){
       ? 'Esse nome já tem conta com e-mail. Entra pela aba E-mail ou escolhe outro nome.'
       : 'Esse nome já tem conta — entra com o PIN dele ou escolhe outro nome.' };
   }
-  const sal = contaSalNovo(), salPix = contaSalNovo();
-  const derivada = await contaChavePixDe(segredo, salPix);
-  contaChavePix = derivada.chave; // pra criptografar o Pix do perfil atual já na criação
+  const sal = contaSalNovo();
   const reg = {
     tipo, nome: nomeLimpo,
     email: tipo === 'email' ? String(email).trim().toLowerCase() : null,
-    sal, salPix, hash: await contaHashSegredo(segredo, sal),
+    sal, hash: await contaHashSegredo(segredo, sal),
     perfil: await contaPerfilAtual(),
     criadoEm: Date.now(), atualizadoEm: Date.now()
   };
   const refConta = db.ref('mesas/_contas/' + chave);
   const gravou = await refConta.transaction(cur => cur ? undefined : reg);
   if (!gravou.committed){
-    contaChavePix = null;
     return { erro: tipo === 'nome'
       ? 'Esse nome já tem conta — entra com o PIN dele.'
       : 'Esse e-mail já tem conta — entra com a senha dele.' };
   }
   contaSessao = { chave, nome: nomeLimpo, tipo };
-  contaSalvarSessaoLocal(derivada.brutaB64, reg.atualizadoEm);
+  contaSalvarSessaoLocal(null, reg.atualizadoEm);
   await contaAplicarRegistro(reg); // nome da conta vira o nome do perfil/ranking
   renderContaBox();
   return { ok: true };
@@ -4478,16 +4390,14 @@ async function contaEntrar(tipo, nome, email, segredo){
   }
   const hash = await contaHashSegredo(segredo, reg.sal);
   if (hash !== reg.hash) return { erro: tipo === 'nome' ? 'PIN errado. Tenta de novo.' : 'Senha errada. Tenta de novo.' };
-  const derivada = await contaChavePixDe(segredo, reg.salPix);
-  contaChavePix = derivada.chave;
   contaSessao = { chave, nome: reg.nome, tipo: reg.tipo || tipo };
-  contaSalvarSessaoLocal(derivada.brutaB64, reg.atualizadoEm || Date.now());
+  contaSalvarSessaoLocal(null, reg.atualizadoEm || Date.now());
   await contaAplicarRegistro(reg);
   renderContaBox();
   return { ok: true };
 }
 function contaSair(){
-  contaSessao = null; contaChavePix = null;
+  contaSessao = null;
   try { localStorage.removeItem(CONTA_LS); } catch(e) {}
   renderContaBox();
   contaMsg('Você saiu da conta. O perfil continua neste aparelho, sem conta.', true);
@@ -4499,15 +4409,12 @@ async function contaRestaurarSessao(){
   try { s = JSON.parse(localStorage.getItem(CONTA_LS) || 'null'); } catch(e) {}
   if (!s || !s.chave){ renderContaBox(); return; }
   contaSessao = { chave: s.chave, nome: s.nome || '', tipo: s.tipo || 'nome' };
-  if (s.pixKey && contaTemCripto()){
-    try { contaChavePix = await contaChavePixImportar(s.pixKey); } catch(e) {}
-  }
   renderContaBox();
   if (!db) return;
   try {
     const snap = await db.ref('mesas/_contas/' + s.chave).once('value');
     const reg = snap.val();
-    if (!reg){ contaSessao = null; contaChavePix = null; try { localStorage.removeItem(CONTA_LS); } catch(e) {} renderContaBox(); return; }
+    if (!reg){ contaSessao = null; try { localStorage.removeItem(CONTA_LS); } catch(e) {} renderContaBox(); return; }
     if ((reg.atualizadoEm || 0) > (s.ts || 0)){
       contaSessao.nome = reg.nome || contaSessao.nome;
       contaSalvarSessaoLocal(null, reg.atualizadoEm);
@@ -4596,14 +4503,13 @@ function salvarPerfilNuvem(){
   if (typeof agendarSyncConta === 'function') agendarSyncConta(); // v68: logado, o perfil sobe pra conta
   if (!db) return;
   try {
-    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: minhaPix || null, ts: Date.now() }).catch(function(){});
+    db.ref('perfis/' + meuDeviceId).set({ name: meuNome || '', photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: null, ts: Date.now() }).catch(function(){});
   } catch(e) { /* sem nuvem, o perfil continua valendo no aparelho */ }
 }
 function meuObjetoAssento(){
   const o = { name: meuNome };
   if (meuEmoji) o.emoji = meuEmoji; // avatar por emoji escolhido no perfil
   else if (minhaFoto) o.photo = minhaFoto;
-  if (minhaPix) o.pix = minhaPix; // viaja no assento pra mesa poder COPIAR no acerto (nunca é exibida)
   return o;
 }
 /* Garante nome/foto atuais no meu assento (ex.: troquei a foto e voltei pra mesa).
@@ -4614,23 +4520,14 @@ function sincronizarMeuAssento(){
   ref.once('value').then(snap => {
     const atual = snap.val();
     if (atual && atual.name === meuNome){
-      ref.update({ name: meuNome, photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: minhaPix || null }).catch(function(){});
+      ref.update({ name: meuNome, photo: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null, pix: null }).catch(function(){});
     }
   }).catch(function(){});
 }
 
 /* ============================ LOBBY ============================ */
 $('inpNome').value = meuNome;
-$('inpPix').value = minhaPix;
 
-/* Guarda a chave Pix digitada no perfil: localStorage + nuvem + meu assento.
-   A chave NUNCA é renderizada como texto em tela nenhuma do jogo. */
-function salvarPix(){
-  minhaPix = $('inpPix').value.trim();
-  if (minhaPix) localStorage.setItem('truco_pix', minhaPix); else localStorage.removeItem('truco_pix');
-  salvarPerfilNuvem();
-  sincronizarMeuAssento();
-}
 
 /* Exigir nome, na prática, é exigir o CADASTRO COMPLETO (pedido do
    Loy, 2026-12-12): nome + foto (ou emoji) são obrigatórios pra usar
@@ -4641,7 +4538,6 @@ function exigirNome(){
   meuNome = $('inpNome').value.trim();
   if (!cadastroCompleto()){ abrirCadastroBloqueante(); return false; }
   salvarSessao();
-  salvarPix();
   return true;
 }
 function exigirDb(){
@@ -4660,91 +4556,48 @@ function exigirDb(){
    APAGADOS — os estados nascem VAZIOS (null) e nenhuma pílula
    vem marcada; cada grupo só acende no toque de quem cria, e
    o abrirPainelCriar zera tudo de novo a cada abertura. */
-let criarVariante = null; // v54: VAZIA — Mineira ou Paulista, só no toque
-let criarModo = null;     // v54: VAZIO — 2 ou 4 pessoas, só no toque
-let criarAposta = 0;      // Sem aposta pré-selecionada (0 = sem aposta) — a aposta NÃO mudou na v54
-let criarTrancada = null; // v54: VAZIO — livre (false) ou trancada (true), só no toque
-
-document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsCriarVar .chipCriar').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    criarVariante = ch.getAttribute('data-var') || 'mineira';
-    esconderAvisoCriarSeCompleto();
-  };
-});
-document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsCriarQtd .chipCriar').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    criarModo = parseInt(ch.getAttribute('data-modo'), 10) || 2;
-    esconderAvisoCriarSeCompleto();
-  };
-});
-document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(ch => {
-  ch.onclick = () => {
-    document.querySelectorAll('#chipsCriarTipo .chipCriar').forEach(c => c.classList.remove('sel'));
-    ch.classList.add('sel');
-    criarTrancada = ch.getAttribute('data-tipo') === 'trancada';
-    esconderAvisoCriarSeCompleto();
-  };
-});
-
-/* v54: o RESET das escolhas do Criar Mesa — roda a cada abertura
-   do diálogo (abrirPainelCriar): os três estados voltam a VAZIO
-   (null), o sel sai das seis pílulas e o aviso some. A APOSTA
-   fica de fora do reset: segue abrindo em "Sem aposta", como
-   sempre (o criarAposta só muda no seletor dela). */
+/* v73 — CRIAR MESA STEP BY STEP (pedido do Loy, 2026-12-18):
+   botões flutuantes, um passo de cada vez:
+   1) Mineiro | Paulista  2) 2 pessoas | 4 pessoas
+   3) Mesa livre | Mesa trancada → tocou, a mesa NASCE.
+   Sem aposta e sem Pix (saíram do app nesta versão). */
+let criarVariante = null;
+let criarModo = null;
+let criarTrancada = null;
+let criarPasso = 1;
+const PASSOS_CRIAR = [
+  { titulo:'Qual truco?', a:'Mineiro', b:'Paulista' },
+  { titulo:'Quantas pessoas?', a:'2 pessoas', b:'4 pessoas' },
+  { titulo:'Que tipo de mesa?', a:'Mesa livre', b:'Mesa trancada' }
+];
+function resumoCriar(){
+  const partes = [];
+  if (criarVariante) partes.push(criarVariante === 'paulista' ? 'Paulista' : 'Mineiro');
+  if (criarModo) partes.push(criarModo + ' pessoas');
+  return partes.join(' · ');
+}
+function pintarPassoCriar(){
+  const passo = PASSOS_CRIAR[criarPasso - 1];
+  $('criarPassoIndicador').textContent = criarPasso + '/3';
+  $('criarPassoTitulo').textContent = passo.titulo;
+  $('btnPassoCriarA').querySelector('.molduraRotulo').textContent = passo.a;
+  $('btnPassoCriarB').querySelector('.molduraRotulo').textContent = passo.b;
+  $('criarPassoResumo').textContent = resumoCriar();
+  $('btnVoltarPassoCriar').style.display = criarPasso > 1 ? 'block' : 'none';
+}
 function resetarEscolhasCriar(){
-  criarVariante = null;
-  criarModo = null;
-  criarTrancada = null;
-  ['#chipsCriarVar .chipCriar', '#chipsCriarQtd .chipCriar', '#chipsCriarTipo .chipCriar'].forEach(sel => {
-    document.querySelectorAll(sel).forEach(c => c.classList.remove('sel'));
-  });
-  const av = $('criarAviso'); if (av) av.style.display = 'none';
+  criarVariante = null; criarModo = null; criarTrancada = null; criarPasso = 1;
+  pintarPassoCriar();
 }
-/* v54: completou as três marcas, o aviso das faltantes some
-   sozinho (ele só aparece na tentativa frustrada de criar). */
-function esconderAvisoCriarSeCompleto(){
-  if (criarVariante !== null && criarModo !== null && criarTrancada !== null){
-    const av = $('criarAviso'); if (av) av.style.display = 'none';
-  }
+function escolherPassoCriar(ladoB){
+  if (criarPasso === 1){ criarVariante = ladoB ? 'paulista' : 'mineira'; criarPasso = 2; pintarPassoCriar(); return; }
+  if (criarPasso === 2){ criarModo = ladoB ? 4 : 2; criarPasso = 3; pintarPassoCriar(); return; }
+  criarTrancada = !!ladoB;
+  criarMesaAgora();
 }
-
-/* SELETOR DE APOSTA FECHADO (v53, pedido do Loy): a linha
-   "Valor da aposta: <escolha> ▾" mostra a escolha atual; tocar
-   nela abre a lista de valores (escondida de nascença); tocar
-   num valor escolhe E fecha a lista sozinha. O valor escolhido
-   segue no criarAposta de sempre — quem consome (btnCriar →
-   apostaValor da mesa) não mudou em nada. */
-let apostaListaAberta = false; // a lista de valores nasce FECHADA
-function rotuloApostaCriar(v){ return v ? 'R$ ' + v : 'Sem aposta'; }
-function pintarApostaCriar(){
-  const rot = $('apostaValorRotulo');
-  if (rot) rot.textContent = rotuloApostaCriar(criarAposta);
-  document.querySelectorAll('#listaApostaCriar .chipCriar').forEach(c => {
-    c.classList.toggle('sel', (parseInt(c.getAttribute('data-aposta'), 10) || 0) === criarAposta);
-  });
-  const lista = $('listaApostaCriar');
-  if (lista) lista.style.display = apostaListaAberta ? 'grid' : 'none';
-  const seta = $('apostaSeta');
-  if (seta) seta.textContent = apostaListaAberta ? '▴' : '▾';
-  const btn = $('btnApostaSeletor');
-  if (btn) btn.setAttribute('aria-expanded', apostaListaAberta ? 'true' : 'false');
-}
-function selecionarApostaCriar(v){
-  criarAposta = v || 0;
-  apostaListaAberta = false; // escolheu: a lista fecha sozinha
-  pintarApostaCriar();
-}
-$('btnApostaSeletor').onclick = () => { apostaListaAberta = !apostaListaAberta; pintarApostaCriar(); };
-$('listaApostaCriar').addEventListener('click', e => {
-  const b = e.target && e.target.closest ? e.target.closest('[data-aposta]') : null;
-  if (!b) return;
-  selecionarApostaCriar(parseInt(b.getAttribute('data-aposta'), 10) || 0);
-});
-pintarApostaCriar(); // pinta o estado inicial: Sem aposta, lista fechada, setinha ▾
+$('btnPassoCriarA').onclick = () => escolherPassoCriar(false);
+$('btnPassoCriarB').onclick = () => escolherPassoCriar(true);
+$('btnVoltarPassoCriar').onclick = () => { if (criarPasso > 1){ criarPasso--; pintarPassoCriar(); } };
 
 /* ================= TELA DO CÓDIGO (anfitrião) =================
    Mostra o código BEM GRANDE com o botão Copiar e segura a tela por
@@ -4781,20 +4634,13 @@ $('btnCopiarCodigo').onclick = () => {
   } else prompt('Copia o código da mesa:', meuCodigo);
 };
 
-$('btnCriar').onclick = () => {
+function criarMesaAgora(){
   if (!exigirNome()){ fecharPainelCriar(); abrirPainelPerfil(); return; } // o nome mora no painel do Perfil
   if (!exigirDb()) return;
-  /* v54: sem as TRÊS marcas (variante, pessoas e tipo) NÃO cria
-     e NÃO chuta padrão nenhum — só mostra o aviso dentro do
-     diálogo e espera o toque de quem está criando. */
-  if (criarVariante === null || criarModo === null || criarTrancada === null){
-    const av = $('criarAviso'); if (av) av.style.display = 'block';
-    return;
-  }
+  if (criarVariante === null || criarModo === null || criarTrancada === null) return;
   const variant = criarVariante;
   const mode = criarModo;
   const bestOf = 3; // v38: mesa criada é SEMPRE melhor de 3 (decisão do Loy, 2026-12-15 — a turma nunca jogou partida única; sem seletor)
-  const apostaValor = criarAposta || 0; // 0 = sem aposta
   meuCodigo = codigoMesa();
   meuAssento = 0;
   const mesa = {
@@ -4803,7 +4649,7 @@ $('btnCriar').onclick = () => {
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf, match: { A: 0, B: 0 }, matchOver: false,
-    apostaValor, trancada: criarTrancada, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
+    trancada: criarTrancada, partidaSeq: 1, corMesa: sortearCorMesa(),
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
     trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
@@ -4814,7 +4660,7 @@ $('btnCriar').onclick = () => {
   };
   refMesa = db.ref('mesas/' + meuCodigo);
   refMesa.set(mesa).then(() => { fecharPainelCriar(); salvarSessao(); ativarTelaCodigo(); assinarMesa(); });
-};
+}
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
 
@@ -4842,9 +4688,9 @@ function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeo
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
 function fecharPainelPerfil(){ if (cadastroBloqueado) return; $('modalPerfil').style.display = 'none'; }
-function abrirPainelCriar(){ resetarEscolhasCriar(); apostaListaAberta = false; pintarApostaCriar(); $('modalCriar').style.display = 'flex'; } // v54: abre com os três grupos APAGADOS (reset) e a lista de aposta FECHADA
+function abrirPainelCriar(){ resetarEscolhasCriar(); $('modalCriar').style.display = 'flex'; } // v54: abre com os três grupos APAGADOS (reset) e a lista de aposta FECHADA
 function fecharPainelCriar(){ $('modalCriar').style.display = 'none'; }
-function abrirPainelRapida(){ $('modalRapida').style.display = 'flex'; }
+function abrirPainelRapida(){ resetarPassoRapida(); $('modalRapida').style.display = 'flex'; }
 function fecharPainelRapida(){ $('modalRapida').style.display = 'none'; }
 $('btnAbrirPerfil').onclick = abrirPainelPerfil;
 $('btnFecharPerfil').onclick = fecharPainelPerfil;
@@ -4888,7 +4734,7 @@ function liberarCadastro(){
   if (!cadastroBloqueado) return;
   cadastroBloqueado = false; // ANTES de fechar: a guarda do fechar respeita a flag
   meuNome = ($('inpNome').value || '').trim() || meuNome;
-  salvarSessao(); salvarPix(); salvarPerfilNuvem();
+  salvarSessao(); salvarPerfilNuvem();
   $('perfilAviso').style.display = 'none';
   $('btnFecharPerfil').style.display = '';
   fecharPainelPerfil();
@@ -4921,32 +4767,8 @@ function retomarMesaPendente(){
   }
 }
 
-/* ================= APOSTA: AVISO ANTES DE ENTRAR NA MESA =================
-   Entrar na mesa é aceitar a aposta SABENDO o valor: ao abrir o link
-   (?mesa=CODIGO) ou ao completar o código digitado, consultamos a mesa e,
-   se ela tem aposta, o banner "💰 Essa partida vale R$ X" aparece junto do
-   botão Entrar, ANTES de confirmar. Sem aposta (ou mesa inexistente), o
-   banner some. A consulta só lê o apostaValor — nada de chave Pix aqui. */
-let consultaEntradaSeq = 0;
-function consultarApostaEntrada(codigo){
-  const banner = $('apostaAvisoEntrada');
-  const seq = ++consultaEntradaSeq;
-  if (!db || !codigo || codigo.length !== 4){ banner.style.display = 'none'; return; }
-  db.ref('mesas/' + codigo).once('value').then(snap => {
-    if (seq !== consultaEntradaSeq) return; // o código mudou durante a consulta
-    const mesa = snap.val();
-    if (mesa && mesa.apostaValor){
-      banner.textContent = '💰 Essa partida vale R$ ' + mesa.apostaValor;
-      banner.style.display = 'block';
-    } else {
-      banner.style.display = 'none';
-    }
-  }).catch(() => { if (seq === consultaEntradaSeq) banner.style.display = 'none'; });
-}
 $('inpCodigo').addEventListener('input', () => {
   const cod = ($('inpCodigo').value || '').trim().toUpperCase();
-  if (cod.length === 4) consultarApostaEntrada(cod);
-  else $('apostaAvisoEntrada').style.display = 'none';
 });
 
 let entrandoNaMesa = false; // uma entrada por vez NESTE aparelho (toque duplo, banner + botão juntos)
@@ -5078,7 +4900,6 @@ function assinarMesa(){
   }
   if (codMesa){
     $('inpCodigo').value = codMesa;
-    consultarApostaEntrada(codMesa); // link de convite já mostra o valor da aposta antes de entrar
   }
   if (!cadastroCompleto()){
     mesaPendenteAposCadastro = codMesa || ((meuCodigo && meuAssento !== null && meuAssento !== undefined) ? meuCodigo : null);
@@ -5278,7 +5099,7 @@ $('btnRevanche').onclick = () => {
   // zeram nem distribuem duas vezes.
   const base = st;
   reivindicarTransicao(identidadeTransicao(base), () => {
-    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, partidaSeq: (base.partidaSeq || 1) + 1, apostaUltimo: null, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
+    const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, partidaSeq: (base.partidaSeq || 1) + 1, corMesa: sortearCorMesa(), lastEvent: 'Revanche! Placar zerado.' };
     escrever(patch);
     setTimeout(() => novaMao(Object.assign({}, base, patch)), 60);
   }, liberarTravaTransicaoLocal);
@@ -6412,7 +6233,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v72';
+const VERSAO_APP = 'v73';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -6722,31 +6543,7 @@ function timeNaFrente(base){
   if (base.scores.A !== base.scores.B) return base.scores.A > base.scores.B ? 'A' : 'B';
   return null;
 }
-function verificarAposta(){
-  if (!st || !st.apostaValor) return;              // sem aposta: nada muda
-  if (st.phase !== 'gameEnd') return;              // só no fim
-  const seq = st.partidaSeq || 1;
-  if ((st.apostaContabilizada || 0) === seq) return; // esta partida já foi contada
-  let vencedor = null;
-  if (st.encerradaManual){
-    vencedor = timeNaFrente(st);                   // encerrada na mão: quem estava na frente
-  } else {
-    if (!st.matchOver) return;                     // melhor de 3 em andamento: fim de JOGO não conta
-    vencedor = st.winner;                          // vencedor do último jogo = vencedor da partida
-  }
-  if (!vencedor){
-    // Empate ou sem vencedor: não movimenta — só marca como verificada.
-    escrever({ apostaContabilizada: seq, apostaUltimo: null });
-    return;
-  }
-  const valor = st.apostaValor;
-  const saldo = Object.assign({}, st.apostaSaldo || {});
-  for (let s = 0; s < st.mode; s++){
-    const nome = nomeJogador(st, s);
-    saldo[nome] = (saldo[nome] || 0) + (timeDoAssento(s) === vencedor ? valor : -valor);
-  }
-  escrever({ apostaSaldo: saldo, apostaContabilizada: seq, apostaUltimo: { vencedor: vencedor, valor: valor, seq: seq } });
-}
+function verificarAposta(){ /* v73: aposta/Pix saíram do app — mesa antiga com apostaValor é ignorada */ }
 
 /* ============================ TEMPO POR JOGADA (15s) ============================
    O prazo vive no estado da mesa (turnDeadline, em ms) e é renovado a cada
@@ -7280,7 +7077,6 @@ function renderEspera(){
   $('espInfo').textContent = (st.variant === 'paulista' ? 'Truco Paulista' : 'Truco Mineiro') +
     ' • ' + (st.mode === 4 ? '4 jogadores (duplas)' : '2 jogadores') +
     ' • ' + ((st.bestOf || 1) === 3 ? 'Melhor de 3' : 'Partida única') +
-    (st.apostaValor ? ' • 💰 Aposta: R$ ' + st.apostaValor + ' por partida' : '') +
     (st.mode === 4 ? ' • Duplas: assentos 1 & 3 contra 2 & 4' : '');
   const box = $('espAssentos'); box.innerHTML = '';
   let ocupados = 0;
@@ -7294,14 +7090,6 @@ function renderEspera(){
     const falandoEsp = j && (typeof falandoAtual !== 'undefined') && !!falandoAtual[s];
     div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;"><span class="wrapPq' + (falandoEsp ? ' falando' : '') + '" data-falando-assento="' + s + '">' + avatarHtml(j, 'pq') + '<span class="falandoBadge"><i></i><i></i><i></i></span></span><span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
     box.appendChild(div);
-  }
-  // Banner da aposta na sala de espera: bem visível pra quem entra (sem aposta = some)
-  const aviso = $('apostaAvisoEspera');
-  if (st.apostaValor){
-    aviso.style.display = 'block';
-    aviso.textContent = '💰 Essa partida vale R$ ' + st.apostaValor;
-  } else {
-    aviso.style.display = 'none';
   }
   const souAnfitriao = meuAssento === st.hostSeat;
   const btn = $('btnIniciar');
@@ -7835,42 +7623,7 @@ function renderFim(){
    aviso é discreto e a chave continua sem aparecer. Quem está negativo ou
    zerado não ganha botão; quem está positivo sem chave cadastrada mostra
    "Pix não cadastrado". */
-function renderApostaFim(){
-  const box = $('apostaBox');
-  if (!st || !st.apostaValor){ box.style.display = 'none'; return; }
-  /* Melhor de 3 EM ANDAMENTO (v38): o fim de um JOGO intermediário
-     NÃO é acerto — a caixinha (saldo + Copiar Pix) só aparece quando
-     a PARTIDA fecha de verdade: matchOver (série decidida) ou
-     encerradaManual (partida encerrada na mão / por saída, que
-     também encerra a série). Sem isso, o Pix vazava no fim do
-     1º jogo, com a série ainda aberta. */
-  if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){ box.style.display = 'none'; return; }
-  box.style.display = 'block';
-  const saldo = st.apostaSaldo || {};
-  const ultimo = st.apostaUltimo;
-  const nesta = (ultimo && (ultimo.seq || 0) === (st.partidaSeq || 1)) ? ultimo : null;
-  let html = '';
-  for (let s = 0; s < st.mode; s++){
-    const nome = nomeJogador(st, s);
-    const v = saldo[nome] || 0;
-    html += '<div class="apostaJogador"><div class="apostaLinha"><span>' + escHtml(nome) +
-      (nesta ? ' <span class="apostaNesta">(' + (timeDoAssento(s) === nesta.vencedor ? '+' : '−') + 'R$ ' + nesta.valor + ' nesta)</span>' : '') +
-      '</span><span class="apostaSaldo ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + fmtReais(v) + '</span></div>';
-    if (v > 0){
-      const pix = st.seats && st.seats[s] && st.seats[s].pix;
-      if (pix){
-        html += '<div class="apostaPixLinha"><button type="button" class="btn-gold" style="width:100%" data-pix-assento="' + s + '">' + escHtml(nome) + ' — Copiar Pix</button></div>';
-      } else {
-        html += '<div class="apostaPixLinha pequeno">Pix não cadastrado</div>';
-      }
-    }
-    html += '</div>';
-  }
-  $('apostaLista').innerHTML = html;
-  $('apostaLista').querySelectorAll('[data-pix-assento]').forEach(b => { b.onclick = () => copiarPix(b); });
-  const algumSaldo = Object.keys(saldo).some(k => saldo[k]);
-  $('btnZerarAposta').style.display = (meuAssento === st.hostSeat && algumSaldo) ? 'block' : 'none';
-}
+function renderApostaFim(){ /* v73: sem acerto de aposta/Pix na tela de fim */ }
 
 /* Feedback rápido no próprio botão (volta ao texto original em ~1,5s) */
 function feedbackBotaoPix(btn, texto){
@@ -7878,29 +7631,8 @@ function feedbackBotaoPix(btn, texto){
   btn.textContent = texto;
   setTimeout(() => { btn.textContent = btn.dataset.rotulo; }, 1500);
 }
-function copiarPix(btn){
-  const assento = parseInt(btn.getAttribute('data-pix-assento'), 10);
-  const chave = st && st.seats && st.seats[assento] && st.seats[assento].pix;
-  if (!chave) return;
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(chave).then(
-      () => feedbackBotaoPix(btn, 'Copiado! ✅'),
-      () => feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo')
-    );
-  } else {
-    feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo');
-  }
-}
 
 /* Zerar o acumulado: só o anfitrião, com confirmação no modal do jogo */
-$('btnZerarAposta').onclick = () => {
-  if (!st || meuAssento !== st.hostSeat) return;
-  abrirConfirmacao('Zerar o saldo da aposta?', 'Isso zera o acumulado de todo mundo nesta mesa. Use depois que acertarem o Pix entre vocês.', 'Zerar', 'Cancelar', () => {
-    const zerado = {};
-    Object.keys(st.apostaSaldo || {}).forEach(k => { zerado[k] = 0; });
-    escrever({ apostaSaldo: zerado, apostaUltimo: null });
-  });
-};
 
 /* ============================ PRESENÇA (quantas pessoas online) ============================
    Barrinha fina no topo das telas fora da mesa: "🟢 X pessoas online
@@ -8028,7 +7760,7 @@ function verificarRegistroAoVivo(){
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
   const filaOk = filaEsperaElegivel(st) ? '1' : '0'; // v45: mesa elegível pra fila de espera (fora: campeonato, rápida e treino — e v53: mesa trancada; a regra mora SÓ no filaEsperaElegivel)
-  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + (st.apostaValor || 0) + '|' + filaOk;
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + filaOk;
   if (meuCodigo === aoVivoRegCodigo && chave === aoVivoRegChave && Date.now() - aoVivoRegTs < AOVIVO_MIN_MS) return; // nada mudou e o registro está fresco: não escreve
   aoVivoRegCodigo = meuCodigo; aoVivoRegChave = chave; aoVivoRegTs = Date.now();
   const ref = db.ref('mesas/_aovivo/' + meuCodigo);
@@ -8037,7 +7769,6 @@ function verificarRegistroAoVivo(){
     variante: st.variant === 'paulista' ? 'paulista' : 'mineiro',
     nomes: nomes,
     treinoBot: !!st.treinoBot,
-    aposta: st.apostaValor || 0, // v45: o valor aparece no lobby ANTES de entrar na fila (ninguém senta sem saber)
     filaOk: filaOk === '1',
     ts: aoVivoRegTs
   }).catch(() => {});
@@ -8052,7 +7783,7 @@ function textoQuemJogaAoVivo(m){
   if (nomes.length === 2) quem = nomes[0] + ' × ' + nomes[1];
   else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
   else quem = nomes[0] || 'Mesa em andamento';
-  return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '') + (m.aposta ? ' · 💰 vale R$ ' + m.aposta : '');
+  return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '');
 }
 
 function renderAoVivo(){
@@ -8206,7 +7937,7 @@ function verificarRegistroAbertas(){
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
   if (!nomes.length || nomes.length >= (st.mode || 0)){ removerRegistroAbertas(); return; } // ninguém ou mesa cheia: fora do lobby
-  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.mode || 0) + '|' + (st.apostaValor || 0);
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.mode || 0);
   if (meuCodigo === abertasRegCodigo && chave === abertasRegChave && Date.now() - abertasRegTs < ABERTAS_MIN_MS) return; // nada mudou e o anúncio está fresco: não escreve
   abertasRegCodigo = meuCodigo; abertasRegChave = chave; abertasRegTs = Date.now();
   const ref = db.ref('mesas/_abertas/' + meuCodigo);
@@ -8215,7 +7946,6 @@ function verificarRegistroAbertas(){
     variante: st.variant === 'paulista' ? 'paulista' : 'mineiro',
     nomes: nomes,
     total: st.mode || 0,
-    aposta: st.apostaValor || 0,
     ts: abertasRegTs
   }).catch(() => {});
 }
@@ -8232,7 +7962,6 @@ function textoQuemEspera(m){
   else if (nomes.length > 2) quem = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
   else quem = nomes[0] || 'Mesa esperando';
   let linha = quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro');
-  if (m.aposta) linha += ' · 💰 vale R$ ' + m.aposta;
   return linha;
 }
 
@@ -8437,7 +8166,6 @@ function textoPopupMesa(m){
   else quem = nomes[0] || 'Mesa esperando';
   let linha = quem + ' · ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') +
     ' · ' + nomes.length + ' de ' + (m.total || nomes.length);
-  if (m.aposta) linha += ' · 💰 vale R$ ' + m.aposta;
   return linha;
 }
 
@@ -11113,7 +10841,7 @@ function localizarCampDaMesa(confId, campId){
 function campInscritosObj(camp){ return (camp && camp.inscritos) || {}; }
 function campListaInscritos(camp){
   const ins = campInscritosObj(camp);
-  return Object.keys(ins).map(dev => ({ dev: dev, nome: ins[dev].nome || 'Jogador', pix: ins[dev].pix || null }));
+  return Object.keys(ins).map(dev => ({ dev: dev, nome: ins[dev].nome || 'Jogador' }));
 }
 function campConfrontos(camp){
   const cs = (camp && camp.confrontos) || {};
@@ -11283,7 +11011,6 @@ function itemListaCamp(id, camp){
     '<div class="campNomeLinha"><span class="campNomePil">' + escHtml(camp.nome || 'Campeonato') + '</span></div>' +
     (dhp ? '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
       '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
-  if (camp.aposta > 0) h += '<div class="campApostaFaixa" style="margin-top:8px">R$ ' + camp.aposta + ' por pessoa</div>';
   h += '<div class="pequeno" style="margin-top:6px">' + inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
   h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
   return h + '</div>';
@@ -11305,13 +11032,6 @@ function renderFormCriarCamp(box){
         '<option value="mineira" selected>Mineira (manilhas fixas)</option>' +
         '<option value="paulista">Paulista (com vira)</option>' +
       '</select></div>' +
-      '<div class="row mt"><select id="selCampAposta">' +
-        '<option value="0">💰 Sem aposta</option>' +
-        '<option value="2">💰 Vale R$ 2 por pessoa</option>' +
-        '<option value="5" selected>💰 Vale R$ 5 por pessoa</option>' +
-        '<option value="10">💰 Vale R$ 10 por pessoa</option>' +
-        '<option value="20">💰 Vale R$ 20 por pessoa</option>' +
-      '</select></div>' +
       '<div class="mt"><label class="pequeno">Data (se quiser marcar)</label>' +
       '<input id="inpCampData" type="date"></div>' +
       '<div class="mt"><label class="pequeno">Hora (se quiser marcar)</label>' +
@@ -11321,7 +11041,7 @@ function renderFormCriarCamp(box){
         '<div class="chipsMin" id="chipsCampMin">' + minsHtml + '</div>' +
       '</div>' +
       '<div class="pequeno" id="campHoraTxt" style="margin-top:6px">Sem hora marcada</div></div>' +
-      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem se inscrever já entra sabendo o valor — e o dinheiro NÃO passa pelo jogo: no fim, cada um paga o campeão direto por Pix.</p>' +
+      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem ganhar a final é o campeão.</p>' +
       '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
     '</div>';
   ligarBotoesCamp(box);
@@ -11457,10 +11177,6 @@ function renderDetalheCamp(box, id, camp){
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
-    if (camp.aposta > 0){
-      h += '<div class="apostaAviso mt">💰 Esse campeonato vale R$ ' + camp.aposta + ' por pessoa — o campeão leva tudo (R$ ' +
-        camp.aposta + ' × ' + inscritos.length + ' inscritos = R$ ' + (camp.aposta * inscritos.length) + ')</div>';
-    }
     h += '<h4 class="campSub">✍️ Inscritos (' + inscritos.length + ')</h4>';
     h += inscritos.length
       ? inscritos.map(j =>
@@ -11495,19 +11211,6 @@ function renderDetalheCamp(box, id, camp){
   /* ---- Tela do campeão ---- */
   if (camp.estado === 'encerrado' && camp.campeaoDev){
     h += '<div class="campCampeao">🏆 CAMPEÃO<br><span style="display:flex; justify-content:center; margin:6px 0 2px">' + avatarHtml(avatarObjCamp(camp, camp.campeaoDev, camp.campeaoNome), 'grande') + '</span><span>' + escHtml(camp.campeaoNome || '') + '</span></div>';
-    if (camp.aposta > 0){
-      const n = camp.numInscritosInicio || inscritos.length;
-      const premio = camp.aposta * n;
-      const regCamp = campInscritosObj(camp)[camp.campeaoDev] || {};
-      const pixCamp = regCamp.pix || null;
-      h += '<p class="center mt"><b>Prêmio total: R$ ' + premio + '</b> (' + n + ' inscritos × R$ ' + camp.aposta + ' por pessoa)</p>';
-      inscritos.filter(j => j.dev !== camp.campeaoDev).forEach(j => {
-        h += '<div class="campLinha"><span>' + escHtml(j.nome) + '</span><span class="apostaSaldo neg">deve R$ ' + camp.aposta + '</span></div>';
-        if (pixCamp) h += '<button type="button" class="btn-gold" style="width:100%; margin:4px 0 8px" data-camp="pixcampeao" data-id="' + escHtml(id) + '">' + escHtml(camp.campeaoNome || 'Campeão') + ' — Copiar Pix</button>';
-      });
-      if (!pixCamp) h += '<p class="pequeno mt">Pix do campeão não cadastrado</p>';
-      h += '<p class="pequeno mt">Acerto por fora, direto pro campeão — o jogo só registra quem deve.</p>';
-    }
   }
 
   if (souAnfitriao){
@@ -11559,7 +11262,6 @@ function ligarBotoesCamp(box){
       else if (acao === 'assistir') assistirConfrontoCamp(b.getAttribute('data-mesa'));
       else if (acao === 'desistir') desistirConfrontoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'apagar') apagarCamp(id);
-      else if (acao === 'pixcampeao') copiarPixCampeao(id, b);
     };
   });
 }
@@ -11574,7 +11276,6 @@ function criarCamp(){
   const box = $('campConteudo');
   const nome = ((box.querySelector('#inpCampNome').value || '').trim()) || ('Campeonato do ' + meuNome);
   const variante = box.querySelector('#selCampVariante').value;
-  const aposta = parseInt(box.querySelector('#selCampAposta').value, 10) || 0;
   // Data/hora marcada (opcional): só agenda — o início continua manual.
   // A hora vem do seletor de botões (1–12 + AM/PM + minutos); sem número
   // escolhido, horaV fica vazia e vale a data à meia-noite, como antes.
@@ -11591,11 +11292,11 @@ function criarCamp(){
   }
   const inscritos = {};
   // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
-  inscritos[meuDeviceId] = { nome: meuNome, pix: minhaPix || null, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
+  inscritos[meuDeviceId] = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
   // Push na LISTA: criar não apaga nem substitui os outros campeonatos.
   const novaRef = refCamps().push();
   novaRef.set({
-    nome: nome, variante: variante, aposta: aposta,
+    nome: nome, variante: variante,
     anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
     estado: 'inscricoes', criadoEm: Date.now(), dataHora: dataHora,
     rodadaAtual: 0, numInscritosInicio: 0,
@@ -11607,7 +11308,7 @@ function inscreverCamp(id){
   if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
   const camp = campPorId(id);
   if (!camp || camp.estado !== 'inscricoes') return;
-  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, pix: minhaPix || null, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null });
+  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null });
 }
 
 function cancelarInscricaoCamp(id){
@@ -11626,9 +11327,7 @@ function removerInscritoCamp(id, dev){
 function apagarCamp(id){
   const camp = campPorId(id);
   if (!camp || camp.anfitriaoDev !== meuDeviceId) return; // só o dono apaga o SEU
-  const aviso = camp.aposta > 0
-    ? 'Isso apaga esse campeonato inteiro. ATENÇÃO: havendo aposta, apagar CANCELA o bolão desse campeonato aqui no app — qualquer acerto já combinado é entre vocês, por fora.'
-    : 'Isso apaga esse campeonato inteiro. Os outros campeonatos não são afetados.';
+  const aviso = 'Isso apaga esse campeonato inteiro. Os outros campeonatos não são afetados.';
   abrirConfirmacao('Apagar o campeonato?', aviso, 'Apagar', 'Cancelar', () => {
     refCamp(id).remove();
     if (campSel === id) campSel = null;
@@ -11692,7 +11391,7 @@ function jogarConfrontoCamp(id, confId){
       phase: 'lobby',
       scores: { A: 0, B: 0 },
       bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
-      apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
+      partidaSeq: 1, corMesa: sortearCorMesa(),
       campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
       hands: {}, vira: null,
@@ -11862,23 +11561,6 @@ function processarChaveCamp(id){
   }).catch(() => { campProcessando[id] = false; });
 }
 
-/* Copiar o Pix do CAMPEÃO na tela do acerto: a chave sai do registro de
-   inscrição direto pro clipboard — nunca é escrita na tela (mesmo padrão
-   do acerto da aposta das mesas). */
-function copiarPixCampeao(id, btn){
-  const camp = campPorId(id);
-  if (!camp || !camp.campeaoDev) return;
-  const reg = campInscritosObj(camp)[camp.campeaoDev] || {};
-  if (!reg.pix) return;
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(reg.pix).then(
-      () => feedbackBotaoPix(btn, 'Copiado! ✅'),
-      () => feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo')
-    );
-  } else {
-    feedbackBotaoPix(btn, 'Não deu pra copiar — tenta de novo');
-  }
-}
 
 /* ==================== ESPECTADOR — ▶ ASSISTIR AO VIVO ====================
    Pedido do Loy: quem está de fora vê quem está jogando — "eu não quero
@@ -12208,7 +11890,7 @@ function filaEsperaEntradas(base){
   for (const dev in fe){
     const e = fe[dev] || {};
     const ordem = e.entrouEm || e.ts || 0;
-    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, pix: e.pix || null, ts: e.ts || 0, entrouEm: ordem, topicoPush: e.topicoPush || null, duplaId: e.duplaId || null, duplaPapel: e.duplaPapel || null });
+    lista.push({ dev: dev, nome: e.nome || 'Jogador', emoji: e.emoji || null, foto: e.foto || null, ts: e.ts || 0, entrouEm: ordem, topicoPush: e.topicoPush || null, duplaId: e.duplaId || null, duplaPapel: e.duplaPapel || null });
   }
   lista.sort((a, b) => (a.entrouEm - b.entrouEm) || (a.dev < b.dev ? -1 : (a.dev > b.dev ? 1 : 0)));
   return lista;
@@ -12362,7 +12044,6 @@ function meuObjetoFilaEspera(extra){
   if (extra) for (const k in extra) o[k] = extra[k];
   if (meuEmoji) o.emoji = meuEmoji;
   else if (minhaFoto) o.foto = minhaFoto;
-  if (minhaPix) o.pix = minhaPix;
   const topico = topicoPushSalvo();
   if (topico && permissaoPushDada()) o.topicoPush = topico;
   return o;
@@ -12478,7 +12159,7 @@ function renderFilaEsperaEsp(){
   const minhaUnidade = minhaUnidadeFila(stEsp);
   const maoDeFora = unidadeMaoDeFora(stEsp);
   const souMaoDeFora = !!(maoDeFora && maoDeFora.devs.indexOf(meuDeviceId) >= 0);
-  const apostaTxt = stEsp.apostaValor ? ' · 💰 vale R$ ' + stEsp.apostaValor : '';
+  const apostaTxt = '';
   /* v66: com a CONTAGEM viva, a linha é dela — quem é a mão de
      fora + os segundos correndo (o segundo anda pelo relógio de
      200ms, no span). Vale pra quem assiste, na fila ou não:
@@ -12502,8 +12183,8 @@ function renderFilaEsperaEsp(){
     linha.textContent = '🪑 Mão de fora: ' + maoDeFora.nomes + apostaTxt;
     linha.style.display = 'block';
   } else {
-    linha.textContent = stEsp.apostaValor ? ('💰 Essa mesa vale R$ ' + stEsp.apostaValor) : '';
-    linha.style.display = stEsp.apostaValor ? 'block' : 'none';
+    linha.textContent = '';
+    linha.style.display = 'none';
   }
   if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
   else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(); }
@@ -12867,7 +12548,7 @@ function processarFilaEspera(base, ref){
          ENTRAR / já estava assistindo (automática): senta já —
          só esperando a contabilidade do fim pousar (ela lê os
          nomes dos assentos que vão sair), com o teto de sempre. */
-      const contabOk = ((base.rankingContabilizado || 0) === seq) && (!base.apostaValor || (base.apostaContabilizada || 0) === seq);
+      const contabOk = ((base.rankingContabilizado || 0) === seq);
       if (!contabOk && fimHa < FILA_ESP_CONTAB_MS) return;
       const perdedores = assentosDoTimeFila(base, base.winner === 'A' ? 'B' : 'A');
       let ficaSeat = null;
@@ -13197,7 +12878,6 @@ function objetoAssentoDaFila(e){
   const o = { name: e.nome, dev: e.dev };
   if (e.emoji) o.emoji = e.emoji;
   else if (e.foto) o.photo = e.foto;
-  if (e.pix) o.pix = e.pix;
   return o;
 }
 
@@ -13209,7 +12889,7 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
      trocar antes de ela pousar apagaria a partida do ranking e da
      aposta. Ela pousa em segundos; passado o teto, roda mesmo
      assim (mesa abandonada não trava a fila). */
-  const contabOk = ((atual.rankingContabilizado || 0) === seq) && (!atual.apostaValor || (atual.apostaContabilizada || 0) === seq);
+  const contabOk = ((atual.rankingContabilizado || 0) === seq);
   if (!contabOk && (Date.now() - filaEspFimEm) < FILA_ESP_CONTAB_MS) return;
   const entradas = filaEsperaEntradas(atual);
   if (!entradas.length) return;
@@ -13244,7 +12924,7 @@ function aplicarRotacaoFila(ref, atual, seq, ficaSeat){
     dealer: atual.mode - 1, winner: null,
     encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null,
     handEndAt: null, turnDeadline: null, trickDoneAt: null, 'bet/pending': null, trick: [],
-    partidaSeq: seq + 1, apostaUltimo: null, corMesa: sortearCorMesa(),
+    partidaSeq: seq + 1, corMesa: sortearCorMesa(),
     lastEvent: '🪑 A mão de fora entrou — mesa nova!'
   };
   for (const s in novos){
@@ -13596,7 +13276,7 @@ function refFilaOpcao(op){ return db.ref('mesas/_fila/' + op); }
    classe sai quando a fila se encerra (mesa montada ou cancelada —
    ver encerrarFilaLocal) ou quando a entrada na fila não acontece
    (sem nome/sem banco — limpa nos retornos abaixo). */
-function limparCliquesRapida(){ document.querySelectorAll('.btn-jogo.clicado').forEach(b => b.classList.remove('clicado')); }
+function limparCliquesRapida(){ document.querySelectorAll('.btnPasso.clicado, .btn-jogo.clicado').forEach(b => b.classList.remove('clicado')); }
 function marcarBotaoRapida(btn){ limparCliquesRapida(); if (btn) btn.classList.add('clicado'); }
 
 /* UM toque num botão 1x1/2x2 do painel ⚡ Jogo Rápido já entra na
@@ -13648,13 +13328,27 @@ function entrarNaFilaRapida(variante, tamanho){
   fila.refVar.on('value', fila.ouvinte);
 }
 
-/* Os quatro botões do painel ⚡ Jogo Rápido: Mineiro/Paulista ×
-   1x1 (2 pessoas) / 2x2 (4 pessoas) — cada um entra direto na sua fila.
-   No toque, o botão tocado fica DOURADO (.clicado) até a fila abrir. */
-$('btnRapidaMin2').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('mineira', 2); };
-$('btnRapidaMin4').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('mineira', 4); };
-$('btnRapidaPau2').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('paulista', 2); };
-$('btnRapidaPau4').onclick = e => { marcarBotaoRapida(e.currentTarget); entrarNaFilaRapida('paulista', 4); };
+/* v73 — TREINO STEP BY STEP (mesmo estilo do Criar Mesa):
+   1) Mineiro | Paulista  2) 2 pessoas | 4 pessoas → entra na fila. */
+let rapidaPasso = 1;
+let rapidaPassoVariante = null;
+function pintarPassoRapida(){
+  $('rapidaPassoIndicador').textContent = rapidaPasso + '/2';
+  $('rapidaPassoTitulo').textContent = rapidaPasso === 1 ? 'Qual truco?' : 'Quantas pessoas?';
+  $('btnPassoRapidaA').querySelector('.molduraRotulo').textContent = rapidaPasso === 1 ? 'Mineiro' : '2 pessoas';
+  $('btnPassoRapidaB').querySelector('.molduraRotulo').textContent = rapidaPasso === 1 ? 'Paulista' : '4 pessoas';
+  $('rapidaPassoResumo').textContent = rapidaPassoVariante ? (rapidaPassoVariante === 'paulista' ? 'Paulista' : 'Mineiro') : '';
+  $('btnVoltarPassoRapida').style.display = rapidaPasso > 1 ? 'block' : 'none';
+}
+function resetarPassoRapida(){ rapidaPasso = 1; rapidaPassoVariante = null; pintarPassoRapida(); }
+function escolherPassoRapida(ladoB, btn){
+  if (rapidaPasso === 1){ rapidaPassoVariante = ladoB ? 'paulista' : 'mineira'; rapidaPasso = 2; pintarPassoRapida(); return; }
+  marcarBotaoRapida(btn);
+  entrarNaFilaRapida(rapidaPassoVariante || 'mineira', ladoB ? 4 : 2);
+}
+$('btnPassoRapidaA').onclick = e => escolherPassoRapida(false, e.currentTarget);
+$('btnPassoRapidaB').onclick = e => escolherPassoRapida(true, e.currentTarget);
+$('btnVoltarPassoRapida').onclick = () => { if (rapidaPasso > 1){ rapidaPasso--; pintarPassoRapida(); } };
 
 /* Desliga ouvinte/relógios/flag da fila (a entrada no Firebase é tratada
    por quem chama: cancelar apaga; montar a mesa apaga as de todos). */
@@ -13884,7 +13578,7 @@ function mesaRapidaBase(variante, evento, tamanho){
     phase: 'lobby',
     scores: { A: 0, B: 0 },
     bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
-    apostaValor: 0, partidaSeq: 1, apostaSaldo: {}, apostaContabilizada: 0, apostaUltimo: null, corMesa: sortearCorMesa(),
+    partidaSeq: 1, corMesa: sortearCorMesa(),
     rapida: true,
     handNum: 0, dealer: 0, handLeader: 0,
     hands: {}, vira: null,
@@ -14311,10 +14005,6 @@ $('btnSemFoto').onclick = () => {
   renderEmojiRow(); renderPerfilPreview(); salvarPerfilNuvem(); sincronizarMeuAssento();
 };
 $('inpNome').addEventListener('input', renderPerfilPreview);
-/* Chave Pix do perfil: salva ao sair do campo (sem escrever a cada tecla) e
-   o olhinho só destrava a conferência da PRÓPRIA chave, no aparelho dele */
-$('inpPix').addEventListener('change', salvarPix);
-$('btnOlhoPix').onclick = () => { const inp = $('inpPix'); inp.type = inp.type === 'password' ? 'text' : 'password'; };
 $('inpFoto').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
