@@ -758,6 +758,24 @@
   }
   #espFilaBar { text-align:center; margin:8px auto 2px; }
   #espFilaLinha { font-size:13px; font-weight:700; color:#ffd94d; margin-bottom:2px; }
+  /* v69: quem está NA FILA ouve a mesa, sem falar. Linha curta +
+     corte/volume na própria barrinha do público — mesmo DOM nas
+     duas telas (paisagem real e giro manual), sem cobrir a mesa. */
+  #espFilaAudio {
+    display:none; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:6px 8px; margin:5px auto 2px; max-width:min(680px, calc(100% - 12px));
+    color:#eaffef; font-size:12.5px; font-weight:700; line-height:1.25;
+  }
+  #espFilaAudioTxt { flex:1 1 280px; min-width:min(280px, 100%); }
+  #btnVozEspFila {
+    flex:none; border:1px solid rgba(255,217,77,.8); border-radius:999px;
+    background:rgba(0,0,0,.38); color:#fff; font-family:inherit;
+    font-size:12.5px; font-weight:800; padding:5px 10px; cursor:pointer;
+  }
+  #btnVozEspFila:active { transform:translateY(1px); }
+  #espFilaAudio .vozVolumeFila { display:inline-flex; align-items:center; gap:5px; flex:none; }
+  #vozVolumeSliderEspFila { width:92px; max-width:28vw; accent-color:#39d353; }
+  #vozVolumePctEspFila { min-width:34px; text-align:left; font-size:12px; color:#c9f7d4; }
   .espFilaPergunta { font-size:14px; font-weight:800; color:#fff; margin-top:8px; }
   #espFilaEscolha .btn-filaEsp { display:inline-block; margin:6px 4px 0; }
   /* v66 (mão de fora): os botões "Tirar {nome}" da escolha de quem
@@ -3561,6 +3579,14 @@
        parceiro. Quem desenha é o renderFilaEsperaEsp. -->
   <div id="espFilaBar" style="display:none">
     <div id="espFilaLinha"></div>
+    <!-- v69: áudio só de escuta de quem está na fila. Quem mostra é
+         renderFilaEsperaEsp/atualizarAudioFilaEsp; espectador comum
+         (fora da fila) nunca vê nem entra na sala de voz. -->
+    <div id="espFilaAudio">
+      <span id="espFilaAudioTxt">🔊 Você está ouvindo a mesa — microfone desligado na fila</span>
+      <button id="btnVozEspFila" type="button">🔊 Som</button>
+      <label class="vozVolumeFila">🎚️ <input type="range" id="vozVolumeSliderEspFila" min="0" max="100" step="1" value="100" aria-label="Volume da conversa da fila"><span id="vozVolumePctEspFila">100%</span></label>
+    </div>
     <div id="espFilaEscolha" style="display:none"></div>
     <!-- v66: cadastro de dupla (criar dupla / entrar como parceiro
          de quem já espera parceiro). Quem desenha é o
@@ -3704,7 +3730,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -3713,7 +3739,7 @@
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
-      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone.</p>
+      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone. Na fila de espera você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>💰 Aposta</b> — se a mesa tem aposta, o saldo soma a cada partida e no fim quem ganhou recebe por Pix fora do app (botão Copiar Pix no fim).</p>
@@ -4918,6 +4944,7 @@ function assinaturaDoJogo(v){
 }
 
 function assinarMesa(){
+  if (typeof pararVozOuvinteFila === 'function') pararVozOuvinteFila(); // v69: sentado não é ouvinte — papel troca aqui também
   ultimaAssinaturaJogo = null; // mesa nova: o primeiro snapshot sempre renderiza
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // primeiro toque nesta mesa destrava o áudio e tenta a conversa (módulo de voz)
   refMesa.on('value', snap => { const valSaida = snap.val();
@@ -6309,7 +6336,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v68';
+const VERSAO_APP = 'v69';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -9147,6 +9174,20 @@ let vozVolume = 1;
 try { const vv = parseFloat(localStorage.getItem('truco_voz_volume')); if (!isNaN(vv)) vozVolume = Math.min(1, Math.max(0, vv)); } catch(e) {}
 let vozMicNegado = false;
 let vozAutoTentando = false;
+/* PAPEL NA VOZ (v69): 'jogador' = sentado, fala e ouve (o caminho
+   de sempre); 'ouvinte' = está NA FILA DE ESPERA assistindo — ouve
+   a mesa e NÃO fala: nenhum getUserMedia, nenhuma trilha enviada,
+   nenhum pedacinho gravado/enviado. Espectador comum (fora da
+   fila) continua sem áudio nenhum. O papel vai na presença
+   (/vozLive/{dev}.papel) pros sentados saberem que dali não vem
+   voz — e a mesa vê o 🎧 na caixinha (renderIndicadorFila). */
+let vozPapel = null;              // null | 'jogador' | 'ouvinte'
+let vozOuvinteCodigo = null;      // mesa em que sou ouvinte da fila
+let vozOuvintePedacinhos = false; // ouvinte caiu pra escuta de pedacinhos (sem microfone, só recebe)
+let vozOuvinteIntencaoCodigo = null; // toque em Entrar na fila: começa a escuta já no gesto, antes do snapshot confirmar a entrada
+let vozOuvinteIntencaoAte = 0;
+let vozEscutaCodigo = null;       // mesa/papel do listener de pedacinhos atual (não reseta o dedupe à toa)
+let vozEscutaPapel = null;
 
 /* ===== GERAÇÃO DA SESSÃO DE VOZ (correção estrutural, 2026-12-13) =====
    O relato do Loy: na 3ª partida seguida na mesma mesa, o áudio
@@ -9179,19 +9220,31 @@ function avancarGeracaoVoz(){ vozGeracao++; }
    jogador e rotação mexem — e aí a sessão/episódio recomeça,
    com os pares de quem ficou intocados (quem cicla é só o par
    do assento trocado, pela reconciliação de presença). */
-function impressaoComposicaoVoz(){
-  if (!st || !st.seats) return '';
+function impressaoComposicaoVoz(base){
+  const b = base || st;
+  if (!b || !b.seats) return '';
   const partes = [];
-  const total = st.mode || 0;
+  const total = b.mode || 0;
   for (let s = 0; s < total; s++){
-    const j = st.seats[s];
+    const j = b.seats[s];
     if (!j) continue;
     partes.push(s + ':' + (j.bot ? 'bot:' + (j.name || '') : (j.dev || j.name || '?')));
   }
   return partes.join(',');
 }
 function observarSessaoVoz(){
-  const chave = (meuCodigo || '') + '|' + impressaoComposicaoVoz();
+  if (typeof modoEsp !== 'undefined' && modoEsp) return; // público tem observador próprio (ouvinte da fila)
+  const chave = (meuCodigo || '') + '|jogador|' + impressaoComposicaoVoz();
+  if (vozSessaoChave === null){ vozSessaoChave = chave; return; }
+  if (chave !== vozSessaoChave){ vozSessaoChave = chave; avancarGeracaoVoz(); }
+}
+/* Sessão do OUVINTE da fila (v69): mesa + papel + composição. A
+   composição andando (rotação/perna) aposenta tentativas em voo,
+   mas NÃO derruba pares vivos — quem reconcilia é a presença,
+   igual ao sentado desde a v65. Promoção/demoção trocam o papel
+   explicitamente (teardown + entrada no papel novo). */
+function observarSessaoVozOuvinte(){
+  const chave = (espCodigo || '') + '|ouvinte|' + impressaoComposicaoVoz(stEsp);
   if (vozSessaoChave === null){ vozSessaoChave = chave; return; }
   if (chave !== vozSessaoChave){ vozSessaoChave = chave; avancarGeracaoVoz(); }
 }
@@ -9252,7 +9305,7 @@ document.addEventListener('pointerdown', function(ev){
   if (vozPrimeiroToqueFeito) return;
   const alvo = ev && ev.target;
   if (!alvo || !alvo.closest) return;
-  if (!alvo.closest('#telaJogo, #telaEspera')) return; // só vale na mesa/sala — toque no lobby não conta
+  if (!alvo.closest('#telaJogo, #telaEspera, #telaEspectador')) return; // mesa/sala/público na fila — toque no lobby não conta
   vozPrimeiroToqueFeito = true;
   // (a) destravar reprodução e contextos suspensos
   if (typeof ticTacCtx !== 'undefined' && ticTacCtx && ticTacCtx.state === 'suspended'){
@@ -9266,6 +9319,8 @@ document.addEventListener('pointerdown', function(ev){
     });
   }
   // (b) tentar a conversa automática com o gesto real do jogador
+  // (no público, verificarVozAutomatica só age se eu estiver NA FILA:
+  // destrava a reprodução do ouvinte; espectador comum segue sem áudio)
   if (vozMicNegado) vozMicNegado = false; // a tentativa sem gesto foi barrada: com gesto, tenta de novo (uma vez)
   if (typeof verificarVozAutomatica === 'function') verificarVozAutomatica();
 }, { passive: true });
@@ -9297,7 +9352,7 @@ function assentoAudivelAoVivo(assento){
   if ((typeof liveUltimaSala === 'undefined') || !liveUltimaSala) return false;
   return Object.keys(liveUltimaSala).some(dev => {
     const pres = liveUltimaSala[dev];
-    if (!pres || Number(pres.assento) !== Number(assento)) return false;
+    if (!pres || pres.papel === 'ouvinte' || Number(pres.assento) !== Number(assento)) return false; // ouvinte da fila não manda voz
     const par = livePares[dev];
     return !!(par && !par.fechado && par.estado === 'conectado' && par.audioEl && par.audioEl.srcObject);
   });
@@ -9320,13 +9375,22 @@ function tocarVoz(v){
   if (typeof falandoPedacinho === 'function') falandoPedacinho(v.assento);
 }
 
-/* Liga a escuta de áudios da mesa (chamado pelo assinarMesa). O que já
-   estava gravado ao entrar NÃO toca: a marca de dedupe nasce no agora. */
-function iniciarEscutaVoz(){
-  pararEscutaVoz();
-  if (!refMesa) return;
+/* Liga a escuta de pedacinhos da mesa. Sentado: refMesa (caminho de
+   sempre). Ouvinte da fila (v69): refEsp da mesa assistida — recebe
+   os trechos de quem caiu pra reserva, sem gravar nem enviar nada.
+   O que já estava gravado ao entrar NÃO toca: o dedupe nasce no
+   agora. Chamar de novo pra MESMA mesa/papel não reseta nada (o
+   snapshot do público anda a cada escrita de voz). */
+function iniciarEscutaVoz(refBase, codigo, papel){
+  const ref = refBase || refMesa;
+  const cod = codigo || meuCodigo || '';
+  const pap = papel || 'jogador';
+  if (!ref) return;
+  if (vozRef && vozEscutaCodigo === cod && vozEscutaPapel === pap) return;
+  pararListenerPedacinhosVoz();
   vozUltimoTs = Date.now();
-  vozRef = refMesa.child('voz');
+  vozEscutaCodigo = cod; vozEscutaPapel = pap;
+  vozRef = ref.child('voz');
   vozOuvinte = snap => {
     const v = snap.val();
     if (!v || !v.ts || !v.audio) return;
@@ -9339,11 +9403,16 @@ function iniciarEscutaVoz(){
   vozRef.on('child_added', vozOuvinte);
 }
 
-/* Desliga a escuta (chamado pelo sairDaMesa) e desliga o modo conversa. */
-function pararEscutaVoz(){
+function pararListenerPedacinhosVoz(){
   if (vozRef && vozOuvinte) vozRef.off('child_added', vozOuvinte);
   vozRef = null; vozOuvinte = null;
-  cancelarGravacaoVoz(); // modo conversa/ciclo abertos: para tudo e libera o microfone
+  vozEscutaCodigo = null; vozEscutaPapel = null;
+}
+
+/* Desliga a escuta (sair da mesa/fila/público) e desliga a conversa. */
+function pararEscutaVoz(){
+  pararListenerPedacinhosVoz();
+  cancelarGravacaoVoz(); // ao vivo/pedacinhos abertos: para tudo e libera o microfone (ouvinte não tem microfone pra liberar)
 }
 
 function pararTrilhasVoz(){
@@ -9368,7 +9437,7 @@ function pararTrilhasVoz(){
 function estadoVozVisivel(){
   if (vozCortada) return 'cortado';
   const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
-  if (aoVivo || vozConversa) return 'ar';
+  if (aoVivo || vozConversa || vozOuvintePedacinhos) return 'ar';
   let sup = 'ocioso';
   try { sup = vozSupEstado; } catch(e) {} // o supervisor mora mais abaixo neste módulo
   if (sup === 'falhou' || vozMicNegado) return 'falhou';
@@ -9395,6 +9464,28 @@ function atualizarBotaoVoz(){
     const txt = $(par[1]); if (txt) txt.textContent = vozCortada ? 'Cortado' : 'Som';
   });
   const cx = $('btnVozCancela'); if (cx) cx.style.display = 'none';
+  atualizarAudioFilaEsp();
+}
+
+/* Linha de áudio do OUVINTE da fila (v69), na barrinha do público:
+   texto claro do papel + corte e volume próprios. Quem mostra a
+   linha é o renderFilaEsperaEsp (só comigo NA fila); aqui só pinta
+   o estado. Espectador comum nunca vê isto. */
+function atualizarAudioFilaEsp(){
+  const btn = $('btnVozEspFila'), txt = $('espFilaAudioTxt');
+  if (!btn || !txt) return;
+  const estado = estadoVozVisivel();
+  const btnTxt = vozCortada ? '🔇 Cortado' : '🔊 Som';
+  if (btn.textContent !== btnTxt) btn.textContent = btnTxt;
+  const btnTitle = vozCortada ? 'Som cortado — toque pra ouvir a mesa de novo'
+    : 'Você só ouve a mesa na fila — toque pra cortar o som';
+  if (btn.title !== btnTitle) btn.title = btnTitle;
+  const linha = vozCortada
+    ? '🔇 Som cortado — toque em Som pra ouvir a mesa (microfone desligado na fila)'
+    : estado === 'conectando'
+      ? '🔊 Ligando o áudio da mesa — microfone desligado na fila'
+      : '🔊 Você está ouvindo a mesa — microfone desligado na fila';
+  if (txt.textContent !== linha) txt.textContent = linha;
 }
 
 /* Aplica o corte nos DOIS sentidos, na hora, sem renegociar nada:
@@ -9444,7 +9535,7 @@ function definirVolumeVoz(pct){
 }
 function sincronizarVolumeVoz(){
   const pct = Math.round(vozVolume * 100);
-  [['vozVolumeSlider', 'vozVolumePct'], ['vozVolumeSliderEspera', 'vozVolumePctEspera']].forEach(par => {
+  [['vozVolumeSlider', 'vozVolumePct'], ['vozVolumeSliderEspera', 'vozVolumePctEspera'], ['vozVolumeSliderEspFila', 'vozVolumePctEspFila']].forEach(par => {
     const s = $(par[0]); if (s) s.value = pct;
     const t = $(par[1]); if (t) t.textContent = pct + '%';
   });
@@ -9469,6 +9560,14 @@ function sincronizarVolumeVoz(){
    A máquina é a de sempre: ao vivo (WebRTC) primeiro, pedacinhos de
    reserva — só mudou o gatilho. */
 function verificarVozAutomatica(){
+  /* PÚBLICO (v69): só quem está NA FILA ouve a mesa, sem falar —
+     a reconciliação do ouvinte mora em verificarVozOuvinteFila.
+     Espectador comum não entra em sala nenhuma. */
+  if (typeof modoEsp !== 'undefined' && modoEsp){
+    if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila();
+    return;
+  }
+  if (vozPapel === 'ouvinte') return; // transição de papel em curso: quem desmonta é promoção/saída
   if (vozCortada || vozMicNegado || vozAutoTentando) return;
   if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
   if (vozConversa) return;
@@ -9484,6 +9583,8 @@ function verificarVozAutomatica(){
    automática (o supervisor tenta de novo, com limite por episódio);
    só a negação dura marca vozMicNegado — ver o SUPERVISOR DA VOZ. */
 function iniciarVozAutomatica(manual){
+  if (typeof modoEsp !== 'undefined' && modoEsp) return; // público nunca pede microfone (ouvinte é verificarVozOuvinteFila)
+  if (vozPapel === 'ouvinte') return;
   if (vozAutoTentando) return;
   if ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) return;
   if (vozConversa) return;
@@ -9572,7 +9673,8 @@ function chaveEpisodioVoz(){
 }
 
 function supervisionarVoz(){
-  // Sem mesa, sem assento (espectador) ou sem estado: nada a vigiar.
+  // Sem mesa, sem assento (espectador/ouvinte da fila) ou sem estado: nada a vigiar.
+  if ((typeof modoEsp !== 'undefined' && modoEsp) || vozPapel === 'ouvinte'){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
   if (!refMesa || meuAssento === null || meuAssento === undefined || !st){ vozSupEstado = 'ocioso'; vozSupSalaVaziaDesde = 0; return; }
   // Fim de jogo NÃO é mais exceção (v65): a conversa atravessa a
   // pausa do fim — se ela estiver apagada ali (nunca ligou, ou
@@ -9597,7 +9699,7 @@ function supervisionarVoz(){
     // outros falhou do lado deles). Esperar pra sempre não resolve:
     // passado o prazo, cai pros pedacinhos — a mesa nunca fica muda.
     const sala = (typeof liveUltimaSala !== 'undefined') ? liveUltimaSala : null;
-    const presentes = sala ? Object.keys(sala).filter(d => d !== meuDeviceId) : [];
+    const presentes = sala ? Object.keys(sala).filter(d => d !== meuDeviceId && !(sala[d] && sala[d].papel === 'ouvinte')) : []; // ouvinte da fila não conta como par de conversa: sala só com ouvintes segue "vazia" pra reserva
     if (presentes.length === 0 && typeof temOutroHumanoSentadoLive === 'function' && temOutroHumanoSentadoLive()){
       if (!vozSupSalaVaziaDesde) vozSupSalaVaziaDesde = Date.now();
       else if (Date.now() - vozSupSalaVaziaDesde >= VOZ_SUP_SALA_VAZIA_MS){
@@ -9637,28 +9739,41 @@ setInterval(supervisionarVoz, VOZ_SUP_TICK_MS);
    A máquina NÃO é desligada no corte: religar é instantâneo, sem
    reconectar com ninguém. */
 function alternarCorteVoz(){
-  const ativa = ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) || vozConversa;
+  const ativa = ((typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo) || vozConversa || vozOuvintePedacinhos;
+  const souOuvinte = vozPapel === 'ouvinte' || (typeof modoEsp !== 'undefined' && modoEsp);
   if (!vozCortada && !ativa){
     /* Voz APAGADA sem corte nenhum (negação antiga, episódio
        esgotado ou nunca ligou): tocar é TENTAR DE NOVO, não cortar —
        senão o jogador nunca conseguiria religar pelo botão (v44:
        vale pra qualquer voz apagada, não só pra negação marcada). O
-       episódio do supervisor recomeça junto. */
+       episódio do supervisor recomeça junto. Ouvinte da fila: a
+       nova tentativa é só de ESCUTA, sem microfone. */
     vozMicNegado = false;
     vozFalhasSeguidas = 0;
     vozSupTentativas = 0;
     vozSupEstado = 'tentando';
-    iniciarVozAutomatica(true);
+    if (souOuvinte){
+      vozOuvintePedacinhos = false; // força uma entrada ao vivo nova
+      if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(true);
+    } else iniciarVozAutomatica(true);
     atualizarBotaoVoz();
     return;
   }
   vozCortada = !vozCortada;
   try { localStorage.setItem('truco_voz_cortada', vozCortada ? '1' : '0'); } catch(e) {}
   if (typeof agendarSyncConta === 'function') agendarSyncConta(); // v68: preferência vai pra conta
-  if (vozCortada){ aplicarCorteVoz(); return; }
+  if (vozCortada){
+    aplicarCorteVoz();
+    /* Ouvinte cortado SAI da sala: a mesa não pode achar que ele
+       segue ouvindo (presença 🎧 some junto). Religar entra de novo. */
+    if (souOuvinte && typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila();
+    return;
+  }
   vozMicNegado = false; // religou: uma negação antiga não bloqueia mais
   aplicarCorteVoz();
-  if (typeof temOutroHumanoSentadoLive === 'function' && temOutroHumanoSentadoLive()) iniciarVozAutomatica(true);
+  if (souOuvinte){
+    if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(true);
+  } else if (typeof temOutroHumanoSentadoLive === 'function' && temOutroHumanoSentadoLive()) iniciarVozAutomatica(true);
 }
 
 /* Começa um ciclo de gravação do modo conversa: um MediaRecorder NOVO
@@ -9682,6 +9797,7 @@ function opcoesGravadorVoz(){
 }
 
 function iniciarCicloConversa(){
+  if (vozPapel === 'ouvinte') return; // v69: ouvinte da fila NUNCA grava
   if (!vozConversa || !vozStream) return;
   let rec;
   try { rec = new MediaRecorder(vozStream, opcoesGravadorVoz()); }
@@ -9721,6 +9837,8 @@ function encerrarCicloConversa(){
    tudo SEM enviar — modo conversa, ciclo atual e microfone.
    Idempotente. O fim da partida NÃO chama mais isto (v65). */
 function cancelarGravacaoVoz(){
+  vozPapel = null; vozOuvinteCodigo = null; vozOuvintePedacinhos = false;
+  vozOuvinteIntencaoCodigo = null; vozOuvinteIntencaoAte = 0;
   avancarGeracaoVoz(); // toda tentativa de entrada em voo desta sessão aborta ao voltar do await (ver GERAÇÃO DA SESSÃO DE VOZ)
   if (typeof sairVozLive === 'function') sairVozLive(); // voz ao vivo (se ligada) fecha junto: conexões, presença, sinalização e microfone
   vozConversa = false;
@@ -9741,6 +9859,7 @@ function cancelarGravacaoVoz(){
    a entrada AUTOMÁTICA: microfone negado não mostra aviso nem
    insiste — marca vozMicNegado e só o alto-falante tenta de novo. */
 async function iniciarPedacinhosDireto(silencioso){
+  if (vozPapel === 'ouvinte' || (typeof modoEsp !== 'undefined' && modoEsp)){ vozAutoTentando = false; return; } // ouvinte nunca abre microfone
   if (typeof MediaRecorder === 'undefined'){
     vozAutoTentando = false;
     if (!silencioso) alert('Seu navegador não deixa gravar áudio aqui 🎤');
@@ -9763,11 +9882,12 @@ async function iniciarPedacinhosDireto(silencioso){
      sobrescreve o stream de ninguém e libera o microfone
      recém-aberto na hora. O FIM DE JOGO não aborta mais (v65):
      a conversa pode nascer/atravessar a pausa do fim. */
-  if (geracao !== vozGeracao || vozConversa || !refMesa || meuAssento === null || meuAssento === undefined){
+  if (geracao !== vozGeracao || vozConversa || vozPapel === 'ouvinte' || (typeof modoEsp !== 'undefined' && modoEsp) || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
   pararTrilhasVoz(); // stream anterior (se sobrou algum) para ANTES de o novo entrar
   vozStream = stream;
+  vozPapel = 'jogador';
   vozConversa = true;
   if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: liga o medidor do selo de quem fala
   aplicarCorteVoz(); // nasce já respeitando o alto-falante (trilhas + botão)
@@ -9776,6 +9896,7 @@ async function iniciarPedacinhosDireto(silencioso){
 
 /* Converte pra base64, grava em /mesas/{codigo}/voz/{ts} e poda pros 5 */
 function enviarVoz(blob, mime){
+  if (vozPapel === 'ouvinte' || meuAssento === null || meuAssento === undefined) return; // v69: ouvinte da fila NUNCA envia áudio
   if (vozCortada) return; // 🔇 cortado: meu microfone está pausado — nada sai daqui
   if (!refMesa || !blob || !blob.size) return;
   const fr = new FileReader();
@@ -9847,6 +9968,10 @@ $('vozVolumeSlider').oninput = ev => { definirVolumeVoz(Number(ev.target.value))
 $('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
 $('vozVolumeSlider').onchange = () => { agendarFecharPainelVolume(); }; // soltou o slider: a contagem corre da soltura
 $('vozVolumeSliderEspera').onchange = () => { agendarFecharPainelVolume(); };
+/* v69: corte/volume do OUVINTE da fila — mesmos estado/preferência
+   do alto-falante de sempre, na barrinha do público. */
+if ($('btnVozEspFila')) $('btnVozEspFila').onclick = () => { alternarCorteVoz(); };
+if ($('vozVolumeSliderEspFila')) $('vozVolumeSliderEspFila').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); };
 try { sincronizarVolumeVoz(); } catch(e) {} // sliders já nascem na preferência salva
 try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava lembrado, o botão já abre 🔇
 
@@ -9862,13 +9987,17 @@ try { atualizarBotaoVoz(); } catch(e) {} // nasce já pintado: se o corte estava
    TOPOLOGIA: malha (mesh) entre os jogadores HUMANOS SENTADOS que
    entraram na sala de voz — 2P: 1 conexão; 4P: cada um se conecta
    aos outros 3 (RTCPeerConnection direto entre os aparelhos). Bot
-   não entra (não tem aparelho); espectador continua
-   sem voz (não tem botão nem listener).
+   não entra (não tem aparelho). v69: quem está NA FILA DE ESPERA
+   entra como OUVINTE (papel 'ouvinte' na presença): conecta SÓ com
+   os sentados, em recvonly, sem microfone/trilha/pedacinho — ouve
+   a mesa e não fala. Ouvintes não conectam entre si. Espectador
+   comum (fora da fila) continua sem voz nenhuma.
 
    SALA E SINALIZAÇÃO — tudo DENTRO do nó da mesa (as regras do RTDB
    só abrem /mesas/{codigo}; config do Firebase intocada):
    - Presença: /mesas/{codigo}/vozLive/{deviceId} =
-     { nome, assento, ts }, com heartbeat de 10s e onDisconnect
+     { nome, assento, papel, ts } (papel 'jogador'|'ouvinte';
+     ouvinte vai com assento -1), heartbeat de 10s e onDisconnect
      removendo. Quem está na sala é quem aparece nesse nó (os
      assentos da mesa NÃO guardam deviceId — a sala é a fonte).
    - Sinalização por par: /mesas/{codigo}/rtc/{chaveDoPar}, onde
@@ -9928,6 +10057,7 @@ let vozLiveAtivo = false;             // estou na sala de voz ao vivo?
 let liveStream = null;                // microfone do ao vivo (na reserva automática, ele vira o vozStream dos pedacinhos)
 let livePresRef = null;               // minha presença em /vozLive/{meuDeviceId}
 let liveSalaRef = null;               // nó /vozLive da mesa (a sala)
+let liveRefMesaAtiva = null;          // ref da mesa da sala atual (refMesa sentado; refEsp ouvinte da fila)
 let liveSalaOuvinte = null;           // listener 'value' da sala
 let liveHeartbeatId = null;           // intervalo do heartbeat da presença
 let livePares = {};                   // deviceId remoto -> par (ver criarParLive)
@@ -9961,14 +10091,61 @@ function temOutroHumanoSentadoLive(){
   return false;
 }
 
-/* Entrar na sala de voz ao vivo: abre o microfone (uma vez, com os
-   tratamentos de áudio), publica minha presença e passa a escutar a
-   sala — os pares nascem da reconciliação com quem estiver nela.
-   Quem chama é o GATILHO AUTOMÁTICO (verificarVozAutomatica):
-   silencioso=true = entrada automática, microfone negado NÃO mostra
-   aviso — a falha passa pelo registrarFalhaMicAutomatica (v44):
-   transitória não trava; dura marca vozMicNegado. */
+/* Presença é de OUVINTE da fila? (v69 — legado sem papel = jogador) */
+function presencaEhOuvinte(pres){ return !!(pres && pres.papel === 'ouvinte'); }
+
+/* Par desejado na reconciliação: sentado conecta com sentados E
+   ouvintes (manda a voz pra fila); ouvinte conecta SÓ com sentados
+   (nunca com outro ouvinte — ninguém ali tem voz pra mandar). */
+function parVozDesejado(dev, pres){
+  if (!dev || dev === meuDeviceId) return false;
+  if (vozPapel === 'ouvinte') return !presencaEhOuvinte(pres);
+  return true;
+}
+
+/* Pares que contam pra RESERVA (pedacinhos): pro sentado, só pares
+   com JOGADORES — ouvinte conectado não segura a conversa dos
+   sentados nem dispara a reserva sozinho. Pro ouvinte, todos os
+   pares dele (só existem pares com sentados). */
+function devsParesRelevantesLive(){
+  return Object.keys(livePares).filter(dev => {
+    if (vozPapel === 'ouvinte') return true;
+    const pres = liveUltimaSala && liveUltimaSala[dev];
+    return !presencaEhOuvinte(pres);
+  });
+}
+
+/* Monta presença + escuta da sala (sentado ou ouvinte da fila).
+   O papel vai gravado na presença: sentado 'jogador' com o assento;
+   ouvinte 'ouvinte' com assento -1 (não senta, não fala). */
+function montarSalaVozLive(refBase, papel, assento){
+  vozPapel = papel;
+  vozOuvinteCodigo = papel === 'ouvinte' ? espCodigo : null;
+  vozOuvintePedacinhos = false;
+  liveRefMesaAtiva = refBase;
+  vozLiveAtivo = true;
+  livePresRef = refBase.child('vozLive/' + meuDeviceId);
+  try { livePresRef.onDisconnect().remove(); } catch(e){}
+  livePresRef.set({ nome: meuNome || 'Jogador', assento: assento, papel: papel, ts: Date.now() }).catch(function(){});
+  if (liveHeartbeatId) clearInterval(liveHeartbeatId);
+  liveHeartbeatId = setInterval(() => {
+    if (livePresRef) livePresRef.update({ nome: meuNome || 'Jogador', assento: assento, papel: papel, ts: Date.now() }).catch(function(){});
+  }, LIVE_HEARTBEAT_MS);
+  liveSalaRef = refBase.child('vozLive');
+  liveSalaOuvinte = snap => { reconciliarParesLive(snap ? snap.val() : null); };
+  liveSalaRef.on('value', liveSalaOuvinte);
+  aplicarCorteVoz();
+  if (typeof garantirLoopFalando === 'function') garantirLoopFalando();
+}
+
+/* Entrar na sala de voz ao vivo SENTADO: abre o microfone (uma vez,
+   com os tratamentos de áudio), publica minha presença e passa a
+   escutar a sala — os pares nascem da reconciliação. Quem chama é o
+   GATILHO AUTOMÁTICO (verificarVozAutomatica): silencioso=true =
+   entrada automática, microfone negado NÃO mostra aviso — a falha
+   passa pelo registrarFalhaMicAutomatica (v44). */
 async function entrarVozLive(silencioso){
+  if ((typeof modoEsp !== 'undefined' && modoEsp) || vozPapel === 'ouvinte'){ vozAutoTentando = false; return; }
   if (!refMesa || meuAssento === null || meuAssento === undefined){ vozAutoTentando = false; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ vozAutoTentando = false; return; }
   const geracao = vozGeracao; // sessão desta tentativa: se mudar durante o await, ela aborta
@@ -9993,7 +10170,7 @@ async function entrarVozLive(silencioso){
      seguinte. O FIM DE JOGO não aborta mais (v65): perna e
      partida novas usam a MESMA sessão — a entrada que resolve
      durante a pausa do fim entra pra ficar. */
-  if (geracao !== vozGeracao || vozLiveAtivo || !refMesa || meuAssento === null || meuAssento === undefined){
+  if (geracao !== vozGeracao || vozLiveAtivo || vozPapel === 'ouvinte' || (typeof modoEsp !== 'undefined' && modoEsp) || !refMesa || meuAssento === null || meuAssento === undefined){
     stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} }); return;
   }
   // Antes de assumir: qualquer resto de uma entrada anterior é
@@ -10001,22 +10178,75 @@ async function entrarVozLive(silencioso){
   if (liveStream){ liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); liveStream = null; }
   if (liveSalaRef && liveSalaOuvinte){ liveSalaRef.off('value', liveSalaOuvinte); liveSalaOuvinte = null; }
   liveStream = stream;
-  vozLiveAtivo = true;
-  livePresRef = refMesa.child('vozLive/' + meuDeviceId);
-  try { livePresRef.onDisconnect().remove(); } catch(e){}
-  livePresRef.set({ nome: meuNome || 'Jogador', assento: meuAssento, ts: Date.now() }).catch(function(){});
-  if (liveHeartbeatId) clearInterval(liveHeartbeatId);
-  liveHeartbeatId = setInterval(() => {
-    if (livePresRef) livePresRef.update({ ts: Date.now() }).catch(function(){});
-  }, LIVE_HEARTBEAT_MS);
-  liveSalaRef = refMesa.child('vozLive');
-  liveSalaOuvinte = snap => { reconciliarParesLive(snap ? snap.val() : null); };
-  liveSalaRef.on('value', liveSalaOuvinte);
-  aplicarCorteVoz(); // o stream nasce já respeitando o alto-falante (trilha + botão + ponto)
-  if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: liga o medidor do selo de quem fala
+  montarSalaVozLive(refMesa, 'jogador', meuAssento);
   /* Sem NENHUM outro humano sentado, par ao vivo é impossível:
      cai direto pros pedacinhos (o microfone segue aberto). */
   if (st && !temOutroHumanoSentadoLive()) cairParaPedacinhosLive();
+}
+
+/* ===== OUVINTE DA FILA (v69) =====
+   Quem está NA FILA DE ESPERA assistindo ouve a conversa da mesa,
+   sem falar nada: sem getUserMedia (nem pede permissão), sem
+   trilha enviada (pares recvonly), sem gravar/enviar pedacinhos.
+   A escuta de pedacinhos fica ligada junto: se um sentado cair pra
+   reserva, o trecho dele chega aqui (o guarda anti-eco da v62
+   evita ouvir duas vezes quem já está ao vivo). Espectador comum,
+   fora da fila, NÃO entra: sem presença, sem par, sem listener. */
+function ouvinteFilaDesejado(){
+  if (typeof modoEsp === 'undefined' || !modoEsp || !espCodigo || !stEsp || !db || !refEsp) return false;
+  if (typeof filaEsperaElegivel !== 'function' || !filaEsperaElegivel(stEsp)) return false; // trancada/campeonato/treino: sem fila, sem escuta
+  if (typeof minhaPosicaoFila === 'function' && minhaPosicaoFila(stEsp) > 0) return true;
+  // Toque em Entrar na fila acabou de acontecer: o snapshot ainda
+  // não confirmou minha entrada, mas a escuta já nasce no gesto
+  // (reprodução destravada). Intenção velha/mesa errada não vale.
+  return vozOuvinteIntencaoCodigo === espCodigo && Date.now() <= vozOuvinteIntencaoAte;
+}
+
+function pararVozOuvinteFila(){
+  if (vozPapel !== 'ouvinte' && !vozOuvintePedacinhos) return;
+  pararEscutaVoz(); // desmonta ao vivo + listener de pedacinhos e limpa o papel
+  atualizarBotaoVoz();
+}
+
+/* Reconcilia a escuta do ouvinte com o estado atual. Chamado a cada
+   snapshot do público, nos toques da fila e no corte/volume.
+   forcar=true (toque no alto-falante da fila) tenta o ao vivo de
+   novo mesmo se tinha caído pra escuta de pedacinhos. */
+function verificarVozOuvinteFila(forcar){
+  if (!ouvinteFilaDesejado()){
+    pararVozOuvinteFila();
+    return;
+  }
+  if (typeof minhaPosicaoFila === 'function' && minhaPosicaoFila(stEsp) > 0){
+    vozOuvinteIntencaoCodigo = null; vozOuvinteIntencaoAte = 0; // entrada confirmada: intenção cumpriu o papel
+  }
+  observarSessaoVozOuvinte();
+  if (vozCortada){
+    pararVozOuvinteFila(); // cortado não ouve e não aparece como ouvinte pra mesa
+    atualizarBotaoVoz();
+    return;
+  }
+  if (vozPapel === 'ouvinte' && vozOuvinteCodigo !== espCodigo) pararVozOuvinteFila(); // trocou de mesa assistida
+  if (forcar && vozPapel === 'ouvinte' && vozOuvintePedacinhos && !vozLiveAtivo) pararVozOuvinteFila();
+  if (vozPapel === 'ouvinte' && (vozLiveAtivo || vozOuvintePedacinhos)){
+    iniciarEscutaVoz(refEsp, espCodigo, 'ouvinte'); // idempotente na mesma mesa
+    atualizarBotaoVoz();
+    return;
+  }
+  if (vozPapel === 'jogador') return; // transição em curso (promoção/saída desmonta antes)
+  // Nasce a escuta: pedacinhos primeiro (reserva), ao vivo em seguida.
+  vozPapel = 'ouvinte';
+  vozOuvinteCodigo = espCodigo;
+  iniciarEscutaVoz(refEsp, espCodigo, 'ouvinte');
+  if (typeof construtorRTC === 'function' && construtorRTC()){
+    // Sem microfone: qualquer resto de stream é erro de transição.
+    if (liveStream){ liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); liveStream = null; }
+    if (liveSalaRef && liveSalaOuvinte){ liveSalaRef.off('value', liveSalaOuvinte); liveSalaOuvinte = null; }
+    montarSalaVozLive(refEsp, 'ouvinte', -1);
+  } else {
+    vozOuvintePedacinhos = true; // navegador sem WebRTC: só escuta os pedacinhos
+    atualizarBotaoVoz();
+  }
 }
 
 /* A sala mudou: quem entrou ganha um par; quem saiu tem o par fechado. */
@@ -10027,6 +10257,7 @@ function reconciliarParesLive(sala){
   const presentes = Object.keys(sala || {}).filter(dev => {
     if (dev === meuDeviceId) return false;
     const p = sala[dev];
+    if (!parVozDesejado(dev, p)) return false; // v69: ouvinte só conecta com sentado; sentado conecta com todos
     return !p || !p.ts || (agora - p.ts) < LIVE_PRESENCA_VALIDADE_MS;
   });
   // Sessão de presença: quem NÃO estava na reconciliação anterior
@@ -10062,7 +10293,7 @@ function criarParLive(dev){
     sessao: null, ultOfertaTs: 0, ultRespostaTs: 0, ultRestartTs: 0,
     temRemote: false, candidatosPendentes: [],
     discTimer: null, connTimer: null,
-    refSinal: refMesa ? refMesa.child('rtc/' + chave) : null,
+    refSinal: liveRefMesaAtiva ? liveRefMesaAtiva.child('rtc/' + chave) : null,
     ouvinteValor: null, ouvinteCand: null
   };
   livePares[dev] = par;
@@ -10072,7 +10303,15 @@ function criarParLive(dev){
   try { pc = new RTC({ iceServers: LIVE_STUN.concat(TURN_SERVERS) }); }
   catch(e){ par.estado = 'falhou'; avaliarReservaLive(); return par; }
   par.pc = pc;
-  if (liveStream) liveStream.getTracks().forEach(t => { try { pc.addTrack(t, liveStream); } catch(e){} });
+  if (vozPapel === 'ouvinte'){
+    /* v69: ouvinte da fila NÃO publica trilha nenhuma. Como
+       iniciador, a oferta nasce recvonly; como respondedor, a
+       direção é forçada pra recvonly antes da resposta
+       (responderOfertaParLive). Sem microfone aberto aqui. */
+    if (par.souIniciador && pc.addTransceiver){
+      try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch(e){}
+    }
+  } else if (liveStream) liveStream.getTracks().forEach(t => { try { pc.addTrack(t, liveStream); } catch(e){} });
   pc.onicecandidate = ev => {
     if (ev && ev.candidate && par.refSinal && !par.fechado){
       const c = ev.candidate;
@@ -10224,6 +10463,13 @@ async function responderOfertaParLive(par, oferta){
   try {
     await par.pc.setRemoteDescription({ type: 'offer', sdp: oferta.sdp });
     if (par.fechado || !par.pc) return;
+    if (vozPapel === 'ouvinte' && par.pc.getTransceivers){
+      // A resposta do ouvinte é recvonly: ele recebe a voz do
+      // sentado e não manda trilha nenhuma de volta.
+      par.pc.getTransceivers().forEach(tr => {
+        try { if (!tr.receiver || !tr.receiver.track || tr.receiver.track.kind === 'audio') tr.direction = 'recvonly'; } catch(e){}
+      });
+    }
     par.temRemote = true;
     despejarCandidatosParLive(par);
     const respCrua = await par.pc.createAnswer();
@@ -10321,7 +10567,7 @@ function agendarRecriacaoParLive(dev){
   const rec = liveRecriacao[dev] || (liveRecriacao[dev] = { tentativas: 0, timer: null });
   if (rec.timer) return; // já agendada
   if (rec.tentativas >= LIVE_RECRIAR_MAX){
-    const algumParDePe = Object.keys(livePares).some(d => livePares[d].estado !== 'falhou');
+    const algumParDePe = devsParesRelevantesLive().some(d => livePares[d].estado !== 'falhou');
     if (vozLiveAtivo && !algumParDePe) cairParaPedacinhosLive();
     return;
   }
@@ -10331,7 +10577,7 @@ function agendarRecriacaoParLive(dev){
     rec.timer = null;
     if (!vozLiveAtivo || livePares[dev]) return;
     const pres = liveUltimaSala && liveUltimaSala[dev];
-    if (!pres || (pres.ts && Date.now() - pres.ts >= LIVE_PRESENCA_VALIDADE_MS)) return; // a pessoa saiu: sem recriação
+    if (!pres || !parVozDesejado(dev, pres) || (pres.ts && Date.now() - pres.ts >= LIVE_PRESENCA_VALIDADE_MS)) return; // saiu ou não é par do meu papel: sem recriação
     criarParLive(dev);
   }, atraso);
 }
@@ -10341,10 +10587,19 @@ function agendarRecriacaoParLive(dev){
    algum par vivo ou tentando = continuo ao vivo. */
 function avaliarReservaLive(){
   if (!vozLiveAtivo) return;
-  const devs = Object.keys(livePares);
-  if (!devs.length) return;
+  const devs = devsParesRelevantesLive();
+  if (!devs.length) return; // sem par relevante: continuo ao vivo esperando (ouvinte conectado não conta pro sentado)
   const algumNaoFalho = devs.some(dev => livePares[dev].estado !== 'falhou');
-  if (!algumNaoFalho) cairParaPedacinhosLive();
+  if (algumNaoFalho) return;
+  /* Recriação de par relevante já agendada ainda pode salvar o ao
+     vivo — cair pros pedacinhos agora cancelaria essa chance. */
+  const recriando = Object.keys(liveRecriacao).some(dev => {
+    const rec = liveRecriacao[dev];
+    if (!rec || !rec.timer) return false;
+    const pres = liveUltimaSala && liveUltimaSala[dev];
+    return vozPapel === 'ouvinte' || !presencaEhOuvinte(pres);
+  });
+  if (!recriando) cairParaPedacinhosLive();
 }
 
 /* Fecha um par: timers, listeners, <audio> e a conexão. Quem
@@ -10381,7 +10636,7 @@ function encerrarEstruturasLive(apagarSinais){
   liveUltimaSala = null;
   livePresentesAnt = [];
   if (liveSalaRef && liveSalaOuvinte) liveSalaRef.off('value', liveSalaOuvinte);
-  liveSalaRef = null; liveSalaOuvinte = null;
+  liveSalaRef = null; liveSalaOuvinte = null; liveRefMesaAtiva = null;
   Object.keys(livePares).forEach(dev => { fecharParLive(livePares[dev], apagarSinais); });
   livePares = {};
   if (livePresRef){
@@ -10399,6 +10654,7 @@ function encerrarEstruturasLive(apagarSinais){
 function sairVozLive(){
   vozLiveAtivo = false;
   vozAutoTentando = false;
+  vozPapel = null; vozOuvinteCodigo = null; vozOuvintePedacinhos = false;
   encerrarEstruturasLive(true);
   if (liveStream){
     liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
@@ -10412,13 +10668,25 @@ function sairVozLive(){
    modo conversa de pedacinhos, sem o jogador tocar em nada. */
 function cairParaPedacinhosLive(){
   if (!vozLiveAtivo) return;
+  const eraOuvinte = vozPapel === 'ouvinte';
   vozLiveAtivo = false;
   vozAutoTentando = false;
   encerrarEstruturasLive(true);
+  if (eraOuvinte){
+    /* Ouvinte sem par ao vivo: segue SÓ escutando os pedacinhos de
+       quem sentar na reserva. Nenhum microfone, nenhum gravador,
+       nenhum envio — o listener de pedacinhos já está ligado. */
+    vozPapel = 'ouvinte';
+    vozOuvintePedacinhos = true;
+    if (liveStream){ liveStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} }); liveStream = null; }
+    atualizarBotaoVoz();
+    return;
+  }
   const stream = liveStream; liveStream = null;
   if (stream && typeof MediaRecorder !== 'undefined'){
     pararTrilhasVoz(); // stream de pedacinhos anterior (se existia) para ANTES de o reaproveitado entrar
     vozStream = stream;
+    vozPapel = 'jogador';
     vozConversa = true;
     if (typeof garantirLoopFalando === 'function') garantirLoopFalando(); // v34: medidor do selo segue nos pedacinhos
     atualizarBotaoVoz();
@@ -10464,9 +10732,10 @@ try { if (refMesa && meuAssento !== null && meuAssento !== undefined) iniciarEsc
    - PEDACINHOS (reserva): não há fluxo contínuo pra medir; o
      tocarVoz chama falandoPedacinho(assento) e o selo daquele
      assento fica aceso enquanto o trecho toca (~2,4s).
-   - ESPECTADOR: NÃO tem voz nenhuma (não entra na sala, não recebe
-     fluxo de ninguém — ver o cabeçalho do VOZ AO VIVO) — sem fonte
-     de nível, sem selo. Limitação conhecida, não simulada.
+   - ESPECTADOR comum: NÃO tem voz nenhuma. OUVINTE DA FILA (v69):
+     recebe os fluxos dos sentados e vê o selo neles (a foto do
+     público ganhou o mesmo badge); ele próprio nunca tem selo —
+     não manda voz nenhuma.
 
    ANTI-PISCAR: envelope com ataque imediato e queda lenta, DOIS
    limiares (acende em RMS 0,06; enquanto estiver acima de 0,035
@@ -10607,13 +10876,16 @@ function falandoPedacinho(assento){
 function tickFalando(){
   const aoVivo = (typeof vozLiveAtivo !== 'undefined') && vozLiveAtivo;
   const conversa = (typeof vozConversa !== 'undefined') && vozConversa;
-  if (!aoVivo && !conversa){ pararLoopFalando(); return; }
+  const ouvintePedacinhos = (typeof vozOuvintePedacinhos !== 'undefined') && vozOuvintePedacinhos;
+  if (!aoVivo && !conversa && !ouvintePedacinhos){ pararLoopFalando(); return; }
   const agora = Date.now();
   const novo = {};
   // MINHA voz: o microfone aberto da conversa (ao vivo ou pedacinhos)
-  const meuStream = aoVivo ? ((typeof liveStream !== 'undefined') ? liveStream : null)
-                           : ((typeof vozStream !== 'undefined') ? vozStream : null);
-  if (meuStream && meuAssento !== null && meuAssento !== undefined){
+  const souOuvinte = (typeof vozPapel !== 'undefined') && vozPapel === 'ouvinte';
+  const meuStream = souOuvinte ? null
+    : aoVivo ? ((typeof liveStream !== 'undefined') ? liveStream : null)
+             : ((typeof vozStream !== 'undefined') ? vozStream : null);
+  if (meuStream && !souOuvinte && meuAssento !== null && meuAssento !== undefined){
     const f = fonteFalando('eu', meuStream, meuAssento);
     const cortado = (typeof vozCortada !== 'undefined') && vozCortada;
     if (f && !cortado && medirFonteFalando(f, agora)) novo[meuAssento] = true;
@@ -10625,7 +10897,7 @@ function tickFalando(){
       const stream = (par && !par.fechado && par.audioEl) ? par.audioEl.srcObject : null;
       const pres = (typeof liveUltimaSala !== 'undefined' && liveUltimaSala) ? liveUltimaSala[dev] : null;
       const assento = pres ? pres.assento : null;
-      if (stream && assento !== null && assento !== undefined){
+      if (stream && !(pres && pres.papel === 'ouvinte') && assento !== null && assento !== undefined && assento >= 0){
         const f = fonteFalando(dev, stream, assento);
         if (f && medirFonteFalando(f, agora)) novo[assento] = true;
       } else if (falandoFontes[dev]) desligarFonteFalando(dev);
@@ -11597,6 +11869,7 @@ function assistirConfrontoCamp(codigo, origem){
   if (!codigo) return;
   espOrigem = origem === 'lobby' ? 'lobby' : 'campeonato';
   $('modalCampeonato').style.display = 'none';
+  if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // v69: 1º toque no público destrava a escuta de quem já está na fila
   modoEsp = true;
   espCodigo = codigo;
   ultAnuncioEspTs = 0; ultZoaEspTs = 0; ultVazaEspKey = null;
@@ -11606,6 +11879,7 @@ function assistirConfrontoCamp(codigo, origem){
     stEsp = snap.val();
     if (!stEsp){ sairDoEspectador(); return; } // a mesa sumiu: volta pro painel
     if (stEsp.phase === 'encerradaSaida'){
+      if (typeof pararVozOuvinteFila === 'function') pararVozOuvinteFila(); // mesa morta: escuta desliga já, sem esperar o aviso
       /* Mesa ANULADA por saída de jogador (menos da metade do jogo):
          o público vê a MESMA mensagem curta e sai junto — ninguém
          fica assistindo mesa morta. (Mesa de campeonato nunca ganha
@@ -11660,6 +11934,7 @@ function assistirConfrontoCamp(codigo, origem){
     if (typeof verificarFilaEspAuto === 'function') verificarFilaEspAuto(); // v45: vim pelo botão 🪑 Entrar na fila do lobby — entra na fila ao chegar
     if (typeof renderFilaEsperaEsp === 'function') renderFilaEsperaEsp(); // v45: barrinha da fila (posição / escolha do parceiro)
     if (typeof verificarAlertaFilaFim === 'function') verificarAlertaFilaFim(); // v60: fim da partida avisa quem tá na fila (vibra + som + faixa)
+    if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // v69: na fila ouve a mesa (sem falar); fora dela, sem áudio
   });
   espRelogioId = setInterval(atualizarTimerEsp, 200);
   if (typeof tentarTravarPaisagem === 'function') tentarTravarPaisagem(); // assistir também é deitado
@@ -11674,6 +11949,7 @@ function assistirConfrontoCamp(codigo, origem){
    respeita a mesma origem. */
 function sairDoEspectador(){
   if (!modoEsp) return;
+  if (typeof pararVozOuvinteFila === 'function') pararVozOuvinteFila(); // v69: saiu do público, a escuta da fila desliga junto
   if (typeof esconderAlertaFilaFim === 'function') esconderAlertaFilaFim(); // v60: saiu do público, o aviso da fila some junto
   if (typeof sairDaFilaEspera === 'function') sairDaFilaEspera(true); // v45: sair de público = sair da fila desta mesa (antes de o espCodigo sumir)
   if (refEsp){ refEsp.off(); refEsp = null; }
@@ -12011,7 +12287,11 @@ function entrarNaFilaEspera(deDupla){
   ref.set(meuObjetoFilaEspera(extra)).catch(() => {});
   armarBatidaFilaEspera();
   talvezPedirPermissaoPush(); // v64: é aqui que o aviso com o app fechado nasce (uma pergunta só, nunca duas)
+  /* v69: a escuta da mesa nasce já neste toque (gesto destrava a
+     reprodução); o snapshot confirma a entrada logo em seguida. */
+  if (typeof vozOuvinteIntencaoCodigo !== 'undefined'){ vozOuvinteIntencaoCodigo = espCodigo; vozOuvinteIntencaoAte = Date.now() + 15000; }
   renderFilaEsperaEsp();
+  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila();
 }
 
 /* Já estou na fila sozinho e quero esperar DE DUPLA: minha
@@ -12023,6 +12303,7 @@ function virarDuplaFila(){
   db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId)
     .update({ duplaId: meuDeviceId, duplaPapel: 'lider', ts: Date.now() }).catch(() => {});
   renderFilaEsperaEsp();
+  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // já ouvia na fila: segue ouvindo
 }
 
 /* Entrar como PARCEIRO de quem já espera de dupla nesta mesa:
@@ -12036,12 +12317,16 @@ function entrarComoParceiroFila(duplaId){
   ref.set(meuObjetoFilaEspera({ duplaId: duplaId, duplaPapel: 'parceiro' })).catch(() => {});
   armarBatidaFilaEspera();
   talvezPedirPermissaoPush();
+  if (typeof vozOuvinteIntencaoCodigo !== 'undefined'){ vozOuvinteIntencaoCodigo = espCodigo; vozOuvinteIntencaoAte = Date.now() + 15000; }
   renderFilaEsperaEsp();
+  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // v69: entrou na fila, ouve a mesa sem falar
 }
 
 /* Sair da fila (botão da barrinha, ou o sairDoEspectador, que
    chama com silencioso=true: sair de público É sair da fila). */
 function sairDaFilaEspera(silencioso){
+  if (typeof vozOuvinteIntencaoCodigo !== 'undefined'){ vozOuvinteIntencaoCodigo = null; vozOuvinteIntencaoAte = 0; }
+  if (typeof pararVozOuvinteFila === 'function') pararVozOuvinteFila(); // v69: saiu da fila, a escuta desliga (espectador comum não ouve)
   pararBatidaFilaEspera();
   if (db && espCodigo){
     const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
@@ -12090,7 +12375,11 @@ function renderFilaEsperaEsp(){
      função: mesa elegível = barrinha (linha/escolha/dupla) E
      botão à mostra; fora disso, tudo some. */
   const btnFila = $('btnEspFila');
-  if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){ bar.style.display = 'none'; if (btnFila) btnFila.style.display = 'none'; return; }
+  if (!modoEsp || !stEsp || !filaEsperaElegivel(stEsp)){
+    bar.style.display = 'none'; if (btnFila) btnFila.style.display = 'none';
+    const audioOff = $('espFilaAudio'); if (audioOff) audioOff.style.display = 'none';
+    return;
+  }
   bar.style.display = 'block';
   if (btnFila) btnFila.style.display = 'block';
   const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha'), dup = $('espFilaDupla');
@@ -12127,6 +12416,15 @@ function renderFilaEsperaEsp(){
   }
   if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
   else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(false); }
+  /* v69: linha de escuta só pra quem está NA fila (ou acabou de
+     tocar pra entrar). Fora da fila: sem linha, sem áudio. */
+  const audioFila = $('espFilaAudio');
+  if (audioFila){
+    const naFilaAudio = pos > 0 || (typeof vozOuvinteIntencaoCodigo !== 'undefined' && vozOuvinteIntencaoCodigo === espCodigo && Date.now() <= vozOuvinteIntencaoAte);
+    audioFila.style.display = naFilaAudio ? 'flex' : 'none';
+    if (naFilaAudio && typeof atualizarAudioFilaEsp === 'function') atualizarAudioFilaEsp();
+    if (naFilaAudio && typeof sincronizarVolumeVoz === 'function') sincronizarVolumeVoz();
+  }
 
   /* A ESCOLHA DE QUEM SAI (v66, solo): sou a mão de fora, a
      contagem está correndo e ainda não escolhi — os botões
@@ -12403,6 +12701,15 @@ function renderIndicadorFila(){
       if (maoDeFora) txt = '🪑 Mão de fora: ' + maoDeFora.nomes + (total > 1 ? ' (+' + (total - 1) + ' na fila)' : '');
       else if (total > 0) txt = '🪑 ' + total + ' na fila';
     }
+  }
+  /* v69 privacidade: a mesa sabe que a fila está OUVINDO — 🎧 na
+     mesma linhazinha discreta (presença fresca de ouvinte). */
+  if (!modoEsp && st && st.vozLive){
+    const ouvintes = Object.keys(st.vozLive).filter(dev => {
+      const pres = st.vozLive[dev];
+      return dev !== meuDeviceId && pres && pres.papel === 'ouvinte' && (!pres.ts || Date.now() - pres.ts < 60000);
+    }).length;
+    if (ouvintes) txt = (txt ? txt + ' · ' : '') + '🎧 ' + ouvintes + (ouvintes === 1 ? ' ouvindo' : ' ouvindo');
   }
   if (txt){
     if (el.textContent !== txt) el.textContent = txt;
@@ -12913,6 +13220,7 @@ function verificarPromocaoFila(){
   return true;
 }
 function promoverDaFila(codigo, assento){
+  if (typeof pararVozOuvinteFila === 'function') pararVozOuvinteFila(); // v69: ouvinte desmonta; sentado entra falando pelo caminho de sempre (microfone pede aqui, se nunca deu)
   if (typeof esconderAlertaFilaFim === 'function') esconderAlertaFilaFim(); // v60: entrei — o aviso cumpriu o papel, a faixa não atravessa pra mesa
   if (refEsp){ refEsp.off(); refEsp = null; }
   if (espRelogioId){ clearInterval(espRelogioId); espRelogioId = null; }
@@ -12943,6 +13251,9 @@ function verificarDemocaoFila(){
   return true;
 }
 function demoverParaEspectador(codigo){
+  /* v69: demoção desliga a voz de sentado (pararEscutaVoz abaixo).
+     Como público comum ele NÃO ouve; se entrar na fila, vira
+     ouvinte (só escuta) pelo verificarVozOuvinteFila. */
   if (typeof removerRegistroAoVivo === 'function') removerRegistroAoVivo();
   if (typeof removerRegistroAbertas === 'function') removerRegistroAbertas();
   if (typeof pararEscutaVoz === 'function') pararEscutaVoz();
@@ -12977,10 +13288,12 @@ function cabecaJogadorEsp(assento){
   const base = stEsp;
   const j = base.seats && base.seats[assento];
   const ativo = assentosDaVezEsp(base).indexOf(assento) >= 0;
+  const falandoEsp = (typeof falandoAtual !== 'undefined') && !!falandoAtual[assento]; // v69: ouvinte da fila vê quem tá falando
   return '<div class="cabeca">' +
-    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + '">' +
+    '<div class="avatarWrap' + (ativo ? ' ativo' : '') + (falandoEsp ? ' falando' : '') + '" data-falando-assento="' + assento + '">' +
       (ativo ? '<svg class="anel" viewBox="0 0 48 48"><circle class="anelFundo" cx="24" cy="24" r="21"></circle><circle class="anelProgEsp" cx="24" cy="24" r="21"></circle></svg>' : '') +
       avatarHtml(j) +
+      '<span class="falandoBadge"><i></i><i></i><i></i></span>' +
       (ativo ? '<div class="contagemVez" data-assento="' + assento + '" style="display:none"></div>' : '') +
     '</div>' +
     '<div class="nome' + (assento % 2 === 1 ? ' adv' : '') + '">' + escHtml(nomeJogador(base, assento)) + '</div>' +
@@ -13072,6 +13385,7 @@ function renderEspectador(){
    a foto de quem joga, via pintarContagem) — nenhuma escrita no
    Firebase e NENHUM texto no topo, igual ao jogo. */
 function atualizarTimerEsp(){
+  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // v69: escuta da fila acompanha o relógio (intenção expira, entrada some, corte muda)
   if (typeof verificarRotacaoFilaEsp === 'function') verificarRotacaoFilaEsp(); // v45: o relógio do público também toca a rotação da fila (prazos andam sem depender de snapshot)
   if (typeof atualizarContagemChamada === 'function') atualizarContagemChamada(); // v64: os segundos da chamada andam neste relógio (a faixa e a linha da mesa)
   const base = stEsp;
