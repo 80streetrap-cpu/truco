@@ -833,47 +833,81 @@
      então o giro manual clona as regras pro palco girado
      (gerarCssGiro troca vw pela largura efetiva). Retrato de
      verdade segue no fluxo, como antes (altura sobra).
-     Cantos: linha da fila no topo ESQUERDO (abaixo do
-     Voltar/Assistindo; o topo-centro é do avatar, o topo-direito
-     do placar); áudio da fila no canto inferior ESQUERDO;
-     escolha de quem sai logo ACIMA do áudio; alerta da chamada
-     no inferior DIREITO, acima do Sair da fila/SAIR DA MESA.
-     Larguras em vw conferidas nos modelos 915×412, 800×360 e
-     740×360: nada alcança avatar/nome das laterais, do topo ou
-     de baixo (centrado), nem as cartas do tampo. */
+     v72 (print do Loy, 2026-12-17 21:06): a pílula da fila
+     ("🪑 Você é a mão de fora") nasceu em top:48px e montou EM
+     CIMA do Voltar e do "👀 Assistindo" — a faixa do topo mora
+     em y≈33–82 (barra de presença invisível ~28 + padding 4 +
+     margem 2 + botão Voltar ~48). Ordem dele: "ele fica abaixo
+     desse lugar que está aí, mas sem montar em cima de botão
+     nenhum" → a pílula desceu pra top:90px (8px abaixo do
+     Voltar), largura min(290px,37vw) pra não alcançar o bloco
+     do jogador do topo nos aparelhos estreitos; no pior texto
+     (3 linhas, ~62px) a base fica em y≈152, acima do bloco do
+     jogador da esquerda (topo y≈153 no 640×360). No giro
+     manual a barra de presença some do fluxo e o cluster sobe
+     28px — a regra body.giroManual logo abaixo do bloco põe a
+     pílula em top:62px lá (mesma folga de 8px).
+     Cantos: linha da fila ABAIXO do Voltar/Assistindo, à
+     esquerda; áudio da fila compacto no canto inferior
+     ESQUERDO (largura min(300px,36vw) — no print ele era largo
+     e alto demais; agora ~65px de altura e termina antes do
+     jogador de baixo, centrado); escolha de quem sai logo
+     ACIMA do áudio (bottom:77px, botões um degrau menores);
+     alerta da chamada no inferior DIREITO, acima do Sair da
+     fila/SAIR DA MESA, largura min(330px,44vw) e fonte 13px
+     pra base não alcançar o jogador da direita nem o de baixo.
+     Conferido por conta de geometria nos modelos 915×412,
+     890×400, 800×360, 740×360 e 640×360, paisagem e giro:
+     zero sobreposição entre Voltar, Assistindo, pílula, áudio,
+     escolha, alerta, placar, online, Sair da fila, SAIR DA
+     MESA e os blocos dos quatro jogadores. */
   @media (orientation: landscape) {
     #espFilaBar { margin:0; }
     #espFilaLinha {
-      position:fixed; left:6px; top:48px; z-index:900; margin:0;
-      max-width:min(300px, 36vw); text-align:left; line-height:1.3;
+      position:fixed; left:6px; top:90px; z-index:900; margin:0;
+      max-width:min(290px, 37vw); text-align:left; line-height:1.3;
       background:rgba(0,0,0,.45); border:1px solid rgba(255,217,77,.45);
-      border-radius:10px; padding:5px 9px;
+      border-radius:10px; padding:5px 9px; box-sizing:border-box;
     }
     #espFilaAudio {
       position:fixed; left:6px; bottom:6px; z-index:900; margin:0;
-      width:min(330px, calc(100% - 180px)); max-width:none;
-      justify-content:flex-start; text-align:left;
+      width:min(300px, 36vw); max-width:none;
+      justify-content:flex-start; text-align:left; gap:4px 8px;
       background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.18);
-      border-radius:12px; padding:6px 9px; box-sizing:border-box;
+      border-radius:12px; padding:5px 8px; box-sizing:border-box;
+      font-size:11.5px; line-height:1.15;
     }
-    #espFilaAudioTxt { flex:1 1 200px; min-width:0; }
+    #espFilaAudioTxt { flex:1 1 100%; min-width:0; }
+    #btnVozEspFila { font-size:11.5px; padding:4px 8px; }
+    #vozVolumeSliderEspFila { width:64px; }
+    #vozVolumePctEspFila { min-width:30px; font-size:11px; }
     #espFilaEscolha {
       position:fixed; left:6px; bottom:8px; z-index:901;
-      width:min(268px, 36vw); text-align:left;
+      width:min(250px, 36vw); text-align:left;
     }
-    #espFilaBar.comAudio #espFilaEscolha { bottom:84px; }
+    #espFilaBar.comAudio #espFilaEscolha { bottom:77px; }
     #espFilaEscolha .espFilaPergunta {
-      margin-top:0; text-shadow:0 1px 3px rgba(0,0,0,.8);
+      margin-top:0; font-size:13px; text-shadow:0 1px 3px rgba(0,0,0,.8);
     }
     #espFilaEscolha .btnTirarFila {
-      margin:6px 4px 0 0; padding:8px 10px; font-size:15px;
+      margin:4px 4px 0 0; padding:5px 8px; font-size:13.5px; gap:6px;
       max-width:calc(50% - 6px);
     }
+    #espFilaEscolha .btnTirarFila img { width:24px; height:24px; }
+    #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:18px; }
     #espFilaAlerta {
-      position:fixed; right:6px; bottom:80px; z-index:901; margin:0;
-      width:min(320px, 42vw); max-width:none; box-sizing:border-box;
+      position:fixed; right:6px; bottom:78px; z-index:901; margin:0;
+      width:min(330px, 44vw); max-width:none; box-sizing:border-box;
+      padding:8px 10px; font-size:13px; line-height:1.3;
     }
+    #espFilaAlerta #btnEspFilaEntrar { font-size:13.5px; padding:5px 12px; }
   }
+  /* v72: no giro manual a barra de presença é display:none e o
+     cluster Voltar/Assistindo sobe pra y≈6–54 — a pílula da fila
+     acompanha (top:62px, mesma folga de 8px abaixo do Voltar).
+     Especificidade com 2 IDs pra vencer o clone de paisagem
+     (body.giroManual #espFilaLinha, gerado depois no <head>). */
+  body.giroManual #telaEspectador #espFilaLinha { top:62px; }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
      👀 AO VIVO — lista as mesas CRIADAS esperando gente
      (registro /mesas/_abertas), cada uma com o seu botão de
@@ -6378,7 +6412,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v71';
+const VERSAO_APP = 'v72';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
