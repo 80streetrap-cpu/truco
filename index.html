@@ -3730,7 +3730,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, elas formam a dupla e entram juntas no lugar da dupla que perdeu; se tiver uma só, ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -6336,7 +6336,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v69';
+const VERSAO_APP = 'v70';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -12172,10 +12172,41 @@ function filaUnidades(base){
 /* A MÃO DE FORA desta mesa: a primeira unidade PRONTA da fila
    (solo, ou dupla completa; no 1x1, só solo). Dupla incompleta
    na frente não trava a mesa — a pronta de trás é chamada e a
-   incompleta mantém o lugar pra quando o parceiro chegar. */
+   incompleta mantém o lugar pra quando o parceiro chegar.
+   V70 (bug de jogo real, Loy 2026-12-17: "tinha duas pessoas na
+   mão de fora esperando, dava pra formar dupla — acabou a
+   partida, nós perdemos e quem estava de fora não entrou;
+   começou outro jogo com as mesmas pessoas"): com DUAS pessoas
+   esperando numa mesa de 4, os dois primeiros FORMAM A DUPLA e
+   entram juntos no lugar da dupla que perdeu — mesmo que cada
+   um tenha entrado sozinho na fila, e mesmo que cada um tenha
+   tocado em "Entrar de dupla" aguardando parceiro (duas duplas
+   incompletas: antes ninguém era chamado e a revanche liberava
+   na hora). A unidade sintética nasce tipo 'dupla', então todo o
+   fluxo da v66 vale igual: assistindo (um dos dois) entra
+   sozinha; fora do app, um dos dois confirma no ENTRAR em 30s;
+   sem ação, revanche volta e os dois mantêm o lugar. Dupla
+   REGISTRADA completa na frente continua sendo ela (não se
+   quebra uma dupla formada); solo na frente com dupla completa
+   atrás segue solo (a escolha de quem sai é dele). Um só
+   esperando = solo de sempre. No 1x1, nada muda. */
 function unidadeMaoDeFora(base){
   if (!base) return null;
   const unidades = filaUnidades(base);
+  if (base.mode === 4 && unidades.length >= 2){
+    const a = unidades[0], b = unidades[1];
+    /* Os dois primeiros são pessoas avulsas (solo ou dupla
+       aguardando parceiro): formam a dupla da mão de fora. */
+    if (a.entradas.length === 1 && b.entradas.length === 1){
+      const entradas = [a.entradas[0], b.entradas[0]];
+      return {
+        tipo: 'dupla', duplaId: null, formadaNaFila: true,
+        entradas: entradas, devs: entradas.map(e => e.dev),
+        nomes: entradas.map(e => e.nome).join(' e '),
+        completa: true, entrouEm: a.entrouEm
+      };
+    }
+  }
   for (const u of unidades){
     if (!u.completa) continue;
     if (base.mode !== 4 && u.tipo === 'dupla') continue; // 1x1: dupla não se aplica
@@ -12644,7 +12675,11 @@ function verificarAlertaFilaFim(){
      Quem está DENTRO das vagas não ganha este aviso: o dele é a
      chamada, que chega na sequência (a pausa do fim). ---- */
   const vagas = 1; // v66: UMA unidade entra por fim de partida — quem está atrás dela é avisado da posição
-  if (fim && pos > vagas && filaAlertaEstava && filaAlertaChave !== chave){
+  /* v70: os dois primeiros avulsos formam a dupla chamada — o 2º
+     da fila TAMBÉM é mão de fora, não "continua na fila". */
+  const maoAlerta = unidadeMaoDeFora(stEsp);
+  const souDaMaoDeFora = !!(maoAlerta && maoAlerta.devs.indexOf(meuDeviceId) >= 0);
+  if (fim && pos > vagas && !souDaMaoDeFora && filaAlertaEstava && filaAlertaChave !== chave){
     filaAlertaChave = chave;
     filaAlertaPendente = true;
     filaAlertaPosFim = pos;
@@ -12698,7 +12733,8 @@ function renderIndicadorFila(){
     } else {
       const maoDeFora = unidadeMaoDeFora(st);
       const total = filaUnidades(st).length;
-      if (maoDeFora) txt = '🪑 Mão de fora: ' + maoDeFora.nomes + (total > 1 ? ' (+' + (total - 1) + ' na fila)' : '');
+      const consumidas = maoDeFora && maoDeFora.formadaNaFila ? 2 : 1; // v70: dupla formada na fila consome duas unidades avulsas
+      if (maoDeFora) txt = '🪑 Mão de fora: ' + maoDeFora.nomes + (total > consumidas ? ' (+' + (total - consumidas) + ' na fila)' : '');
       else if (total > 0) txt = '🪑 ' + total + ' na fila';
     }
   }
