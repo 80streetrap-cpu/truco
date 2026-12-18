@@ -6233,7 +6233,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v73';
+const VERSAO_APP = 'v74';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -8342,6 +8342,35 @@ let telaCheiaNaMesa = false;  // a tela atual é da área de jogo?
    numa mesa NOVA (ou voltar do lobby pra uma mesa) zera a
    bandeira e a tela cheia volta a valer normalmente. */
 let telaCheiaSaiuNaMesa = false; // o usuário varreu pra fora NESTA mesa: sem reentrada até a próxima mesa
+/* APP INSTALADO (v74 — relato do Loy, 2026-12-18 07:14): o toast do
+   Chrome "80streetrap-cpu.github.io – Para sair da tela cheia…"
+   incomoda — ele denuncia o site dentro do app. Esse toast nasce do
+   requestFullscreen, e no app INSTALADO ele é desnecessário: o
+   manifest já é display:fullscreen (PWA/TWA abre em tela cheia sem
+   pedir nada). Então, rodando instalado, NENHUM pedido de fullscreen
+   nem de orientation.lock sai daqui. Sinais de instalado:
+   - referrer android-app:// (TWA do APK/Play);
+   - navigator.standalone (iPhone instalado na tela de início);
+   - display-mode: standalone (PWA instalado);
+   - display-mode: fullscreen SEM fullscreenElement (manifest
+     fullscreen: a janela já é cheia sem elemento em fullscreen —
+     numa aba comum, display-mode fullscreen só aparece COM
+     fullscreenElement, que é o fullscreen que NÓS pedimos; esse
+     caso continua podendo travar a paisagem, sem toast novo).
+   Numa aba comum do navegador nada muda: o pedido continua como
+   sempre (nasce do toque de entrar na mesa / primeiro toque). */
+function appInstaladoSemToast(){
+  try {
+    if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+    if (window.navigator && navigator.standalone) return true;
+    if (window.matchMedia){
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia('(display-mode: fullscreen)').matches
+          && !document.fullscreenElement && !document.webkitFullscreenElement) return true;
+    }
+  } catch(e) { /* sem sinal: trata como aba comum */ }
+  return false;
+}
 
 function atualizarTelaCheia(id){
   const naMesa = (id === 'telaEspera' || id === 'telaJogo' || id === 'fimJogo' || id === 'telaEspectador');
@@ -8351,6 +8380,7 @@ function atualizarTelaCheia(id){
   else sairDaTelaCheia();
 }
 function pedirTelaCheia(){
+  if (appInstaladoSemToast()) return;     // v74: instalado já é tela cheia — pedir só gera o toast do Chrome
   if (telaCheiaSaiuNaMesa) return;        // ele varreu pra fora nesta mesa: sem reentrada (item #0c)
   if (telaCheiaPedindo) return;           // um pedido por vez
   if (document.fullscreenElement) return; // já está em tela cheia
@@ -8370,6 +8400,7 @@ function pedirTelaCheia(){
   }
 }
 function sairDaTelaCheia(){
+  if (appInstaladoSemToast()) return; // v74: instalado não sai da tela cheia no lobby (é o modo do app)
   if (!document.fullscreenElement) return;
   try {
     const p = document.exitFullscreen();
@@ -14288,6 +14319,10 @@ let paisagemGlobalTentada = false; // já tentou travar nesta ABERTURA do app? (
 function executarTravaPaisagem(){
   // Núcleo único da tentativa: fullscreen (se ainda não estiver) +
   // orientation.lock('landscape'). TODA falha é ignorada em silêncio.
+  // v74: no app instalado NÃO tenta nada — o manifest fullscreen já
+  // abre em tela cheia e o requestFullscreen só gera o toast do
+  // Chrome com o endereço do site (relato do Loy, 2026-12-18).
+  if (typeof appInstaladoSemToast === 'function' && appInstaladoSemToast()) return;
   try {
     const el = document.documentElement;
     if (el.requestFullscreen && !document.fullscreenElement){
