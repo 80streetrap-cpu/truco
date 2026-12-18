@@ -793,18 +793,11 @@
   #espFilaEscolha .btnTirarFila img { width:34px; height:34px; border-radius:50%; object-fit:cover; flex:none; }
   #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:24px; line-height:1; flex:none; }
   #espFilaEscolha .btnTirarFila .tirarNome { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  /* v66: cadastro de DUPLA na barrinha — botões menores que o
-     dourado principal (entrar sozinho segue sendo o caminho
-     óbvio), contorno dourado sobre o feltro. */
-  #espFilaDupla { margin-top:6px; }
-  #espFilaDupla .btnDuplaFila {
-    display:inline-block; margin:4px 4px 0; padding:7px 14px;
-    font-size:13px; font-weight:800; letter-spacing:.2px; border-radius:999px;
-    color:#ffd94d; background:rgba(0,0,0,.35); border:2px solid rgba(255,217,77,.75);
-    cursor:pointer; font-family:inherit; max-width:calc(100% - 12px);
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  #espFilaDupla .btnDuplaFila:active { transform: translateY(1px); }
+  /* v71 (ordem do Loy, 2026-12-17): o cadastro de dupla SAIU da
+     tela ("não preciso desse botão esperar de dupla, se já tiver
+     2 pessoas esperando, elas já entram") — os dois primeiros da
+     fila formam a dupla automaticamente (regra da v70). Sem
+     botão de dupla, sem chamar parceiro. */
   /* v66: na tela de fim de quem joga, o aviso da mão de fora é a
      contagem de 30s — grande e dourada, pra ganhador e perdedor
      verem o tempo correndo enquanto a revanche não volta. */
@@ -829,6 +822,57 @@
   #espFilaAlerta #btnEspFilaEntrar {
     background:#ffd94d; color:#17351d; font-size:15px; padding:7px 18px; border-radius:10px;
     box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  /* v71 (print do Loy, 2026-12-17): a barrinha da fila SAIU do
+     fluxo acima da mesa — no fluxo ela empurrava a pilha e o
+     avatar do topo (que pendura ~70px acima da mesa) caía EM
+     CIMA do botão da barrinha ("Esperar ...la"), com a linha de
+     áudio apertada no topo. Agora cada controle do público mora
+     num canto LIVRE, fora do fluxo (a mesa volta à geometria
+     desenhada), nas DUAS telas: este bloco é @media landscape,
+     então o giro manual clona as regras pro palco girado
+     (gerarCssGiro troca vw pela largura efetiva). Retrato de
+     verdade segue no fluxo, como antes (altura sobra).
+     Cantos: linha da fila no topo ESQUERDO (abaixo do
+     Voltar/Assistindo; o topo-centro é do avatar, o topo-direito
+     do placar); áudio da fila no canto inferior ESQUERDO;
+     escolha de quem sai logo ACIMA do áudio; alerta da chamada
+     no inferior DIREITO, acima do Sair da fila/SAIR DA MESA.
+     Larguras em vw conferidas nos modelos 915×412, 800×360 e
+     740×360: nada alcança avatar/nome das laterais, do topo ou
+     de baixo (centrado), nem as cartas do tampo. */
+  @media (orientation: landscape) {
+    #espFilaBar { margin:0; }
+    #espFilaLinha {
+      position:fixed; left:6px; top:48px; z-index:900; margin:0;
+      max-width:min(300px, 36vw); text-align:left; line-height:1.3;
+      background:rgba(0,0,0,.45); border:1px solid rgba(255,217,77,.45);
+      border-radius:10px; padding:5px 9px;
+    }
+    #espFilaAudio {
+      position:fixed; left:6px; bottom:6px; z-index:900; margin:0;
+      width:min(330px, calc(100% - 180px)); max-width:none;
+      justify-content:flex-start; text-align:left;
+      background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.18);
+      border-radius:12px; padding:6px 9px; box-sizing:border-box;
+    }
+    #espFilaAudioTxt { flex:1 1 200px; min-width:0; }
+    #espFilaEscolha {
+      position:fixed; left:6px; bottom:8px; z-index:901;
+      width:min(268px, 36vw); text-align:left;
+    }
+    #espFilaBar.comAudio #espFilaEscolha { bottom:84px; }
+    #espFilaEscolha .espFilaPergunta {
+      margin-top:0; text-shadow:0 1px 3px rgba(0,0,0,.8);
+    }
+    #espFilaEscolha .btnTirarFila {
+      margin:6px 4px 0 0; padding:8px 10px; font-size:15px;
+      max-width:calc(50% - 6px);
+    }
+    #espFilaAlerta {
+      position:fixed; right:6px; bottom:80px; z-index:901; margin:0;
+      width:min(320px, 42vw); max-width:none; box-sizing:border-box;
+    }
   }
   /* MESAS ABERTAS (pedido do Loy, 2026-12-14): bloco irmão do
      👀 AO VIVO — lista as mesas CRIADAS esperando gente
@@ -3588,10 +3632,8 @@
       <label class="vozVolumeFila">🎚️ <input type="range" id="vozVolumeSliderEspFila" min="0" max="100" step="1" value="100" aria-label="Volume da conversa da fila"><span id="vozVolumePctEspFila">100%</span></label>
     </div>
     <div id="espFilaEscolha" style="display:none"></div>
-    <!-- v66: cadastro de dupla (criar dupla / entrar como parceiro
-         de quem já espera parceiro). Quem desenha é o
-         renderFilaEsperaEsp, como o resto da barrinha. -->
-    <div id="espFilaDupla" style="display:none"></div>
+    <!-- v71: sem cadastro de dupla — os dois primeiros da fila
+         entram juntos automaticamente (ordem do Loy). -->
   </div>
   <!-- (O botão 🪑 Entrar na fila NÃO mora mais nesta barrinha: na
        v63 ele desceu pro canto inferior, junto da pílula SAIR DA
@@ -3730,7 +3772,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, elas formam a dupla e entram juntas no lugar da dupla que perdeu; se tiver uma só, ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve. Dá pra esperar <b>de dupla</b> também: um toca em Entrar de dupla e o parceiro toca em Entrar como parceiro — no fim, um dos dois toca em ENTRAR e a dupla senta no lugar da dupla que perdeu.</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, as duas primeiras da fila formam a dupla <b>automaticamente</b> e entram juntas no lugar da dupla que perdeu — não precisa cadastrar dupla nem chamar parceiro; se tiver uma só, ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve.</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -6336,7 +6378,7 @@ function responderAposta(acao, porTimeout){
    fire-and-forget: se falhar, some em silêncio — NUNCA atrasa nem
    quebra o jogo. Não é renderizado em tela nenhuma e fica FORA da
    assinatura do jogo (ver assinaturaDoJogo). */
-const VERSAO_APP = 'v70';
+const VERSAO_APP = 'v71';
 
 /* Quantas cartas já caíram NESTA mão (vazas fechadas × jogadores +
    cartas da vaza atual). É o fato que separa o "+2" do "+4" na regra
@@ -12212,6 +12254,13 @@ function unidadeMaoDeFora(base){
     if (base.mode !== 4 && u.tipo === 'dupla') continue; // 1x1: dupla não se aplica
     return u;
   }
+  /* v71: sobrou só uma dupla INCOMPLETA antiga (cadastro de dupla
+     saiu da tela): é UMA pessoa esperando — vale como solo, com a
+     escolha de quem sai, em vez de nunca ser chamada. */
+  if (unidades.length === 1 && unidades[0].entradas.length === 1){
+    const e = unidades[0].entradas[0];
+    return { tipo:'solo', duplaId:null, entradas:[e], devs:[e.dev], nomes:e.nome, completa:true, entrouEm:unidades[0].entrouEm };
+  }
   return null;
 }
 
@@ -12304,18 +12353,17 @@ function pararBatidaFilaEspera(){
 /* Entrar na fila da mesa que estou assistindo (botão da barrinha
    ou a chegada pelo botão do lobby). Nome de perfil é obrigatório
    — é ele que vira o assento quando a fila andar. */
-function entrarNaFilaEspera(deDupla){
+function entrarNaFilaEspera(){
   if (!modoEsp || !espCodigo || !db) return;
   if (!filaEsperaElegivel(stEsp)) return;
   if (!exigirNome()) return; // sem cadastro, o portão de perfil abre (o de sempre)
   const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
   /* v64: SEM onDisconnect — fechar o app NÃO tira da fila (o lugar
      fica guardado até a chamada, a saída ou a mesa acabar).
-     v66: deDupla = entro como o primeiro da dupla, aguardando o
-     parceiro tocar em "Entrar como parceiro de {meu nome}" nesta
-     mesma mesa — o duplaId é o meu deviceId, sem código nenhum. */
-  const extra = (deDupla && stEsp.mode === 4) ? { duplaId: meuDeviceId, duplaPapel: 'lider' } : null;
-  ref.set(meuObjetoFilaEspera(extra)).catch(() => {});
+     v71: entrada sempre individual — os dois primeiros da fila
+     formam a dupla automaticamente no fim (v70); não existe mais
+     cadastro de dupla nem chamar parceiro. */
+  ref.set(meuObjetoFilaEspera()).catch(() => {});
   armarBatidaFilaEspera();
   talvezPedirPermissaoPush(); // v64: é aqui que o aviso com o app fechado nasce (uma pergunta só, nunca duas)
   /* v69: a escuta da mesa nasce já neste toque (gesto destrava a
@@ -12325,33 +12373,11 @@ function entrarNaFilaEspera(deDupla){
   if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila();
 }
 
-/* Já estou na fila sozinho e quero esperar DE DUPLA: minha
-   entrada vira a primeira da dupla (o lugar na ordem não muda —
-   o entrouEm fica) e o parceiro entra pelo botão com meu nome. */
-function virarDuplaFila(){
-  if (!modoEsp || !espCodigo || !db || !stEsp || stEsp.mode !== 4) return;
-  if (minhaPosicaoFila(stEsp) === 0) return;
-  db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId)
-    .update({ duplaId: meuDeviceId, duplaPapel: 'lider', ts: Date.now() }).catch(() => {});
-  renderFilaEsperaEsp();
-  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // já ouvia na fila: segue ouvindo
-}
-
-/* Entrar como PARCEIRO de quem já espera de dupla nesta mesa:
-   minha entrada nasce ligada à dele (mesmo duplaId) e a dupla
-   fica completa — a unidade passa a andar junta na fila. */
-function entrarComoParceiroFila(duplaId){
-  if (!modoEsp || !espCodigo || !db || !stEsp || stEsp.mode !== 4 || !duplaId) return;
-  if (!filaEsperaElegivel(stEsp)) return;
-  if (!exigirNome()) return;
-  const ref = db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId);
-  ref.set(meuObjetoFilaEspera({ duplaId: duplaId, duplaPapel: 'parceiro' })).catch(() => {});
-  armarBatidaFilaEspera();
-  talvezPedirPermissaoPush();
-  if (typeof vozOuvinteIntencaoCodigo !== 'undefined'){ vozOuvinteIntencaoCodigo = espCodigo; vozOuvinteIntencaoAte = Date.now() + 15000; }
-  renderFilaEsperaEsp();
-  if (typeof verificarVozOuvinteFila === 'function') verificarVozOuvinteFila(); // v69: entrou na fila, ouve a mesa sem falar
-}
+/* v71: virarDuplaFila/entrarComoParceiroFila saíram junto com os
+   botões de cadastro de dupla (ordem do Loy). Unidades de dupla
+   JÁ gravadas no Firebase seguem valendo na leitura
+   (filaUnidades/unidadeMaoDeFora) — quem já estava de dupla
+   continua entrando; só não dá mais pra criar dupla nova. */
 
 /* Sair da fila (botão da barrinha, ou o sairDoEspectador, que
    chama com silencioso=true: sair de público É sair da fila). */
@@ -12413,7 +12439,7 @@ function renderFilaEsperaEsp(){
   }
   bar.style.display = 'block';
   if (btnFila) btnFila.style.display = 'block';
-  const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha'), dup = $('espFilaDupla');
+  const linha = $('espFilaLinha'), btn = $('btnEspFila'), esc = $('espFilaEscolha');
   const pos = minhaPosicaoFila(stEsp);
   const minhaUnidade = minhaUnidadeFila(stEsp);
   const maoDeFora = unidadeMaoDeFora(stEsp);
@@ -12430,7 +12456,7 @@ function renderFilaEsperaEsp(){
     linha.innerHTML = '🪑 Mão de fora: ' + escHtml(nomesCh) + ' — ⏳ <span id="espChamadaSeg">' + (segCh === null ? '…' : segCh) + '</span>s';
     linha.style.display = 'block';
   } else if (pos > 0 && minhaUnidade && minhaUnidade.tipo === 'dupla' && !minhaUnidade.completa){
-    linha.textContent = '👥 Dupla aguardando parceiro — ele toca em "Entrar como parceiro de ' + meuNome + '" aqui na mesa' + apostaTxt;
+    linha.textContent = '🪑 Você está na fila — os dois primeiros entram juntos no fim da partida' + apostaTxt;
     linha.style.display = 'block';
   } else if (souMaoDeFora){
     linha.textContent = (minhaUnidade.tipo === 'dupla' ? '🪑 Vocês são a mão de fora: ' : '🪑 Você é a mão de fora') + (minhaUnidade.tipo === 'dupla' ? minhaUnidade.nomes : '') + apostaTxt;
@@ -12446,13 +12472,14 @@ function renderFilaEsperaEsp(){
     linha.style.display = stEsp.apostaValor ? 'block' : 'none';
   }
   if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
-  else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(false); }
+  else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(); }
   /* v69: linha de escuta só pra quem está NA fila (ou acabou de
      tocar pra entrar). Fora da fila: sem linha, sem áudio. */
   const audioFila = $('espFilaAudio');
   if (audioFila){
     const naFilaAudio = pos > 0 || (typeof vozOuvinteIntencaoCodigo !== 'undefined' && vozOuvinteIntencaoCodigo === espCodigo && Date.now() <= vozOuvinteIntencaoAte);
     audioFila.style.display = naFilaAudio ? 'flex' : 'none';
+    bar.classList.toggle('comAudio', !!naFilaAudio); // v71: a escolha de quem sai mora acima do áudio quando ele aparece
     if (naFilaAudio && typeof atualizarAudioFilaEsp === 'function') atualizarAudioFilaEsp();
     if (naFilaAudio && typeof sincronizarVolumeVoz === 'function') sincronizarVolumeVoz();
   }
@@ -12480,35 +12507,8 @@ function renderFilaEsperaEsp(){
     esc.innerHTML = '';
   }
 
-  /* CADASTRO DE DUPLA (v66, só mesa de 4): quem não está na fila
-     pode entrar de dupla (aguardando parceiro) ou entrar como
-     parceiro de uma dupla que já espera; quem está sozinho na
-     fila pode virar dupla sem perder o lugar. */
-  if (dup){
-    let htmlDup = '';
-    if (stEsp.mode === 4 && !minha){
-      if (pos === 0){
-        htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-criar="1">👥 Entrar de dupla</button>';
-        filaUnidades(stEsp).forEach(u => {
-          if (u.tipo === 'dupla' && !u.completa){
-            htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-parceiro="' + escHtml(u.duplaId) + '">👥 Entrar como parceiro de ' + escHtml(u.entradas[0].nome) + '</button>';
-          }
-        });
-      } else if (minhaUnidade && minhaUnidade.tipo === 'solo'){
-        htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-virar="1">👥 Esperar de dupla (chamar parceiro)</button>';
-        filaUnidades(stEsp).forEach(u => {
-          if (u.tipo === 'dupla' && !u.completa){
-            htmlDup += '<button type="button" class="btnDuplaFila" data-dupla-parceiro="' + escHtml(u.duplaId) + '">👥 Entrar como parceiro de ' + escHtml(u.entradas[0].nome) + '</button>';
-          }
-        });
-      }
-    }
-    dup.innerHTML = htmlDup;
-    dup.style.display = htmlDup ? 'block' : 'none';
-    dup.querySelectorAll('[data-dupla-criar]').forEach(b => { b.onclick = () => entrarNaFilaEspera(true); });
-    dup.querySelectorAll('[data-dupla-virar]').forEach(b => { b.onclick = () => virarDuplaFila(); });
-    dup.querySelectorAll('[data-dupla-parceiro]').forEach(b => { b.onclick = () => entrarComoParceiroFila(b.getAttribute('data-dupla-parceiro')); });
-  }
+  /* v71: sem cadastro de dupla na barrinha (ordem do Loy) — os
+     dois primeiros da fila entram juntos automaticamente. */
 }
 
 /* ---------------- ALERTA DE FIM DE PARTIDA PRA FILA (v60) ----------------
