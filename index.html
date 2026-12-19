@@ -366,6 +366,27 @@
   /* Tela bem estreita (≤340px): a engrenagem encolhe um degrau pra
      não encostar na ponta da faixa COPO SUJO centrada. */
   @media (max-width: 340px) { #btnConfig { width:38px; height:38px; right:8px; font-size:19px; } }
+  /* SININHO DE NOTIFICAÇÃO (v96, pedido do Loy): canto superior
+     ESQUERDO da inicial, espelho da engrenagem (mesmo tamanho
+     44px, mesmo premium preto-e-ouro) — a pessoa toca e ativa ou
+     desativa a notificação a hora que quiser, na mesma tela de
+     decisão. Estado claro pra leigo: 🔔 com pontinho VERDE =
+     ativada; 🔕 apagado = desativada. */
+  #btnSininho {
+    position:absolute; top:14px; left:14px; z-index:5;
+    width:44px; height:44px; padding:0; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.9), inset 0 1px 0 rgba(255,233,168,.3), 0 4px 14px rgba(0,0,0,.45);
+    color:#ffd94d; font-size:22px; line-height:1;
+  }
+  #btnSininho:active { background: rgba(0,0,0,.75); transform: translateY(1px); }
+  #btnSininho .sininhoPonto {
+    position:absolute; top:5px; right:5px; width:11px; height:11px; border-radius:50%;
+    background:#2fd35f; box-shadow:0 0 0 2px #12100a, 0 0 8px rgba(47,211,95,.8);
+  }
+  #btnSininho.desligado { filter:grayscale(.85); opacity:.75; }
+  @media (max-width: 340px) { #btnSininho { width:38px; height:38px; left:8px; font-size:19px; } }
   #lobbyGrid { display:flex; gap:10px; align-items:stretch; margin-top:16px; }
   /* Coluna lateral esquerda: SÓ o menu empilhado (Perfil · Ranking ·
      Ajuda), começando do topo — foto e nome foram pro bloco central
@@ -474,6 +495,22 @@
   #modalConvidar {
     position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
     align-items:center; justify-content:center; padding:20px;
+  }
+  /* TELA DE DECISÃO DA NOTIFICAÇÃO (v96, regra do Loy): ao abrir o
+     app, quem ainda não decidiu vê esta tela — ou ativa ou
+     desativa. Só fechar (✕/fora) não decide: na próxima abertura
+     ela aparece de novo, até a pessoa tomar a decisão. */
+  #modalNotifDecisao {
+    position:fixed; inset:0; z-index:1100; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #modalNotifDecisao .modalCard { position:relative; }
+  #btnFecharNotifDecisao {
+    position:absolute; top:8px; right:8px; width:34px; height:34px; min-height:34px;
+    padding:0; border-radius:50%; font-size:15px; line-height:1;
+    background: linear-gradient(180deg,rgba(20,26,20,.72),rgba(0,0,0,.55)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.75), inset 0 1px 0 rgba(255,255,255,.15), 0 2px 0 rgba(0,0,0,.6);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
   }
   #convidarLista { max-height:52vh; overflow-y:auto; text-align:left; }
   .convLinha { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.12); }
@@ -3457,6 +3494,10 @@
        Abre o mesmo painel (#modalPerfil): perfil, foto, nome e
        Minha conta — só mudou o lugar e o ícone. -->
   <button id="btnConfig" type="button" aria-label="Configurações" title="Configurações">⚙️</button>
+  <!-- Sininho de notificação (v96): canto superior esquerdo, espelho
+       da engrenagem. Tocar abre a tela de ativar/desativar a
+       notificação, mostrando o estado atual. -->
+  <button id="btnSininho" type="button" aria-label="Notificação" title="Notificação">🔔</button>
   <img class="faixaTitulo" src="faixa-copo-sujo.jpg" alt="COPO SUJO">
 
   <!-- POP-UP DE MESA ABERTA (ideia do Loy, 2026-12-14): escondido
@@ -4069,6 +4110,21 @@
   </div>
 </div>
 
+<!-- TELA DE DECISÃO DA NOTIFICAÇÃO (v96): aparece na abertura pra
+     quem ainda não decidiu; fechar sem decidir = aparece de novo
+     na próxima abertura. Decidiu, nunca mais. -->
+<div id="modalNotifDecisao" style="display:none">
+  <div class="modalCard">
+    <button id="btnFecharNotifDecisao" type="button" aria-label="Fechar">✕</button>
+    <div class="modalTitulo" id="notifDecisaoTitulo">🔔 Ativar notificação</div>
+    <p class="modalTexto" id="notifDecisaoTexto">Pra você saber quando te chamarem pra jogar, mesmo com o jogo fechado.</p>
+    <div class="row mt">
+      <button id="btnNotifDecisaoAgoraNao" class="btn-ghost" type="button">Agora não</button>
+      <button id="btnNotifDecisaoAtivar" class="btn-gold" type="button">✅ Ativar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Convite recebido (v82): faixa no topo quando alguém convida -->
 <div id="conviteRecebido" style="display:none">
   <div id="conviteRecebidoTexto"></div>
@@ -4127,7 +4183,7 @@
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
       <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
       <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
-      <p class="ajudaItem"><b>🔔 Notificações</b> — nas Configurações (⚙️), ativa o aviso igual WhatsApp: chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
+      <p class="ajudaItem"><b>🔔 Notificações</b> — o sininho no canto de cima da tela inicial ativa ou desativa o aviso igual WhatsApp a hora que quiser (também nas Configurações ⚙️): chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
@@ -13695,8 +13751,16 @@ const PUSH_RELAY = 'https://copo-sujo-relay.80streetrap.workers.dev/';
 function topicoPushSalvo(){
   try { return localStorage.getItem('truco_push_topico'); } catch (e) { return null; }
 }
+/* Avisos ATIVOS neste aparelho: permissão do celular concedida E
+   a pessoa não desativou pelo sininho/tela de decisão (v96).
+   Desativar não revoga a permissão do celular (o navegador não
+   deixa), mas para os avisos do jogo: sem inscrição push, sem
+   tópico na conta/fila e sem notificação do sistema. */
 function permissaoPushDada(){
-  try { return 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; }
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    return decisaoNotifSalva() !== 'desativou';
+  } catch (e) { return false; }
 }
 /* O tópico pessoal nasce na primeira permissão e nunca muda:
    trocar de tópico órfã a inscrição que já está no ntfy. */
@@ -13708,68 +13772,210 @@ function garantirTopicoPush(){
   return t;
 }
 
-/* A pergunta da permissão acontece UMA vez na vida do aparelho —
-   negou ou ignorou, nunca mais pergunta sozinho (a guarda é o
-   truco_push_perguntou; só o botão das Configurações pede de
-   novo). Nasceu na ENTRADA da fila (v64); desde a v95 (pedido do
-   Loy: "ela não ativou nada e já recebe" — ninguém ter que
-   PROCURAR onde ativa) ela também nasce no PRIMEIRO TOQUE na
-   tela inicial (armarPedidoPermissaoNaInicial, abaixo). O limite
-   real: o celular exige a pessoa aceitar a permissão uma vez —
-   nenhum app escapa disso, nem o WhatsApp. Com a permissão já
-   dada, só garante a inscrição (uma vez por sessão). */
+/* TELA DE DECISÃO DA NOTIFICAÇÃO (v96, regra do Loy substituindo
+   o pedido automático silencioso da v95): ao abrir o aplicativo,
+   quem ainda não decidiu vê a tela "Ativar notificação" — ou
+   ativa ou desativa ("Agora não"). Só fechar (✕ / tocar fora) NÃO
+   decide: na próxima abertura a tela aparece de novo, até a
+   pessoa tomar a decisão. Decidiu (ativou ou desativou), nunca
+   mais aparece — a decisão fica em truco_push_decisao e quem
+   desativou pode reativar depois nas ⚙️ Configurações. Recusar
+   na pergunta do celular também conta como decisão. Quem já tem
+   a permissão concedida (ou bloqueada) nunca vê a tela, e ela só
+   aparece na abertura/tela inicial — nunca no meio de partida.
+   O limite real segue: o celular exige aceitar a permissão uma
+   vez — nenhum app escapa disso, nem o WhatsApp. */
 /* PUSH-PERMISSAO-INICIO */
+function decisaoNotifSalva(){
+  try { return localStorage.getItem('truco_push_decisao'); } catch (e) { return null; }
+}
+function registrarDecisaoNotif(decisao){
+  try { localStorage.setItem('truco_push_decisao', decisao); } catch (e) {}
+}
+/* Estado do sininho/tela, claro pra leigo:
+   ativado | desativado | bloqueado (celular) | sem-suporte. */
+function estadoSininho(){
+  try {
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'sem-suporte';
+    if (Notification.permission === 'denied') return 'bloqueado';
+    if (Notification.permission === 'granted' && decisaoNotifSalva() !== 'desativou') return 'ativado';
+    return 'desativado';
+  } catch (e) { return 'sem-suporte'; }
+}
+function renderSininho(){
+  try {
+    const btn = document.getElementById('btnSininho');
+    if (!btn) return;
+    const ligado = estadoSininho() === 'ativado';
+    btn.innerHTML = ligado ? '🔔<span class="sininhoPonto"></span>' : '🔕';
+    btn.classList.toggle('desligado', !ligado);
+    const rotulo = ligado ? 'Notificação ativada — tocar pra desativar' : 'Notificação desativada — tocar pra ativar';
+    btn.setAttribute('aria-label', rotulo);
+    btn.setAttribute('title', rotulo);
+  } catch (e) {}
+}
+function deveMostrarTelaNotif(){
+  try {
+    if (!('Notification' in window)) return false;
+    if (Notification.permission !== 'default') return false; // já concedida/bloqueada: nunca vê
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false; // sem Web Push: não mostra
+    if (decisaoNotifSalva()) return false; // já decidiu (ativou ou desativou): nunca mais
+    return true;
+  } catch (e) { return false; }
+}
+function mostrarTelaNotifSePreciso(){
+  try {
+    if (!deveMostrarTelaNotif()) return false;
+    const lobby = document.getElementById('telaLobby');
+    if (!lobby || lobby.style.display === 'none') return false;
+    if (!document.body.classList.contains('noLobby')) return false; // partida/mesa: não interrompe
+    const modal = document.getElementById('modalNotifDecisao');
+    if (!modal || modal.style.display === 'flex') return false;
+    renderTelaNotif();
+    modal.style.display = 'flex';
+    return true;
+  } catch (e) { return false; }
+}
+function fecharTelaNotif(){
+  const modal = document.getElementById('modalNotifDecisao');
+  if (modal) modal.style.display = 'none';
+}
+/* Fechar sem decidir (✕ / tocar fora): não grava nada — na
+   próxima abertura a tela volta, até a pessoa decidir. */
+function fecharTelaNotifSemDecidir(){ fecharTelaNotif(); }
+function decidirNotifAgoraNao(){
+  registrarDecisaoNotif('desativou');
+  fecharTelaNotif();
+  renderSininho();
+}
+/* A mesma tela, mostrando o estado atual (aberta pelo sininho a
+   qualquer hora, ou sozinha na abertura pra quem não decidiu). */
+function renderTelaNotif(){
+  try {
+    const titulo = document.getElementById('notifDecisaoTitulo');
+    const texto = document.getElementById('notifDecisaoTexto');
+    const btnAtivar = document.getElementById('btnNotifDecisaoAtivar');
+    const btnAgora = document.getElementById('btnNotifDecisaoAgoraNao');
+    if (!titulo || !texto || !btnAtivar || !btnAgora) return;
+    const estado = estadoSininho();
+    btnAtivar.disabled = false;
+    if (estado === 'ativado'){
+      titulo.textContent = '🔔 Notificação ativada';
+      texto.textContent = 'Você recebe quando te chamarem pra jogar, mesmo com o jogo fechado.';
+      btnAtivar.textContent = '✅ Manter ativada';
+      btnAgora.textContent = '🔕 Desativar';
+    } else if (estado === 'bloqueado'){
+      titulo.textContent = '🔕 Notificação bloqueada';
+      texto.textContent = 'O celular bloqueou os avisos do jogo. Pra liberar: configurações do celular → Apps → Copo Sujo (ou o navegador) → Notificações → permitir. Depois volta aqui e ativa.';
+      btnAtivar.textContent = '✅ Ativar';
+      btnAtivar.disabled = true;
+      btnAgora.textContent = 'Fechar';
+    } else if (estado === 'sem-suporte'){
+      titulo.textContent = '🔕 Notificação indisponível';
+      texto.textContent = 'Este aparelho/navegador não aceita notificação do jogo. No iPhone, instala o app na tela inicial primeiro (botão COMO INSTALAR) e ativa por lá.';
+      btnAtivar.textContent = '✅ Ativar';
+      btnAtivar.disabled = true;
+      btnAgora.textContent = 'Fechar';
+    } else {
+      titulo.textContent = decisaoNotifSalva() === 'desativou' ? '🔕 Notificação desativada' : '🔔 Ativar notificação';
+      texto.textContent = 'Pra você saber quando te chamarem pra jogar, mesmo com o jogo fechado.';
+      btnAtivar.textContent = '✅ Ativar';
+      btnAgora.textContent = 'Agora não';
+    }
+  } catch (e) {}
+}
+function abrirTelaNotif(){
+  renderTelaNotif();
+  const modal = document.getElementById('modalNotifDecisao');
+  if (modal) modal.style.display = 'flex';
+}
+/* Desativar pelo sininho: para os avisos do jogo NESTE aparelho —
+   cancela a inscrição push e tira o tópico da conta e da fila.
+   Reativar reinscreve no mesmo tópico. */
+async function desativarNotif(){
+  registrarDecisaoNotif('desativou');
+  fecharTelaNotif();
+  renderSininho();
+  pushInscricaoSessao = false;
+  pushInscricaoPromise = null;
+  try {
+    if ('serviceWorker' in navigator){
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+    }
+  } catch (e) {}
+  try {
+    if (db && contaSessao) db.ref('mesas/_contas/' + contaSessao.chave).update({ topicoPush: null }).catch(() => {});
+    if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
+      db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ topicoPush: null }).catch(() => {});
+    }
+  } catch (e) {}
+}
+async function decidirNotifAtivar(){
+  fecharTelaNotif();
+  try {
+    const p = await Notification.requestPermission();
+    if (p === 'granted'){
+      registrarDecisaoNotif('ativou');
+      garantirTopicoPush();
+      pushInscricaoSessao = true;
+      pushInscricaoPromise = null; // reativando: reinscreve do zero
+      inscreverPushNtfy();
+      renderSininho();
+      if (typeof registrarTopicoPushNaConta === 'function') registrarTopicoPushNaConta(); // v82
+      /* Se eu já estou numa fila, o tópico entra na minha
+         entrada na hora (o batimento também levaria, em 20s). */
+      if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
+        db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ topicoPush: garantirTopicoPush() }).catch(() => {});
+      }
+    } else {
+      /* Recusou (ou dispensou) na pergunta do celular: conta
+         como decisão — a tela não volta; Configurações é o
+         caminho pra mudar de ideia. */
+      registrarDecisaoNotif('desativou');
+      renderSininho();
+    }
+  } catch (e) {}
+}
+/* Quem já tem a permissão: só garante a inscrição (uma vez por
+   sessão). Quem não decidiu: a tela de decisão é o caminho —
+   aparece se estiver na tela inicial; fora dela, na próxima
+   abertura. Nada de pergunta automática silenciosa (v95 saiu). */
 function talvezPedirPermissaoPush(){
   try {
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted'){
+      if (decisaoNotifSalva() === 'desativou') return; // desativou pelo sininho: não reinscreve
       garantirTopicoPush();
       if (!pushInscricaoSessao){ pushInscricaoSessao = true; inscreverPushNtfy(); }
       return;
     }
-    if (Notification.permission !== 'default') return; // já decidiu (negou): não pede
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return; // sem Web Push: não gasta a única pergunta
-    if (localStorage.getItem('truco_push_perguntou')) return; // já perguntei uma vez: não insisto
-    localStorage.setItem('truco_push_perguntou', '1');
-    Notification.requestPermission().then(p => {
-      if (p === 'granted'){
-        garantirTopicoPush();
-        pushInscricaoSessao = true;
-        inscreverPushNtfy();
-        if (typeof registrarTopicoPushNaConta === 'function') registrarTopicoPushNaConta(); // v82
-        /* Se eu já estou numa fila, o tópico entra na minha
-           entrada na hora (o batimento também levaria, em 20s). */
-        if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
-          db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId).update({ topicoPush: garantirTopicoPush() }).catch(() => {});
-        }
-      }
-    }).catch(() => {});
+    mostrarTelaNotifSePreciso();
   } catch (e) {}
 }
-
-/* v95: primeiro toque na TELA INICIAL pede a permissão sozinho
-   (gesto da pessoa, exigência do navegador) — quem só abre o
-   jogo e toca em qualquer botão já fica alcançável pelo
-   "Chamar pra jogar" e pela chamada da fila, sem procurar onde
-   ativa. Toque fora da inicial (partida, mesa, modal por cima)
-   NÃO pede: o ouvinte fica armado esperando a pessoa voltar pra
-   inicial. Depois do primeiro toque na inicial ele desarma —
-   quem recusou/ignorou só é perguntado de novo pelo botão das
-   Configurações (a guarda truco_push_perguntou segura). */
-function armarPedidoPermissaoNaInicial(){
-  const aoTocar = ev => {
-    try {
-      const lobby = document.getElementById('telaLobby');
-      if (!lobby || lobby.style.display === 'none') return;
-      if (!document.body.classList.contains('noLobby')) return; // partida/mesa: não interrompe
-      if (ev && ev.target && lobby.contains && !lobby.contains(ev.target)) return; // modal por cima da inicial
-      document.removeEventListener('pointerdown', aoTocar, true);
-      talvezPedirPermissaoPush();
-    } catch (e) {}
-  };
-  document.addEventListener('pointerdown', aoTocar, true);
-}
-armarPedidoPermissaoNaInicial();
+(function armarTelaNotifDecisao(){
+  try {
+    const modal = document.getElementById('modalNotifDecisao');
+    if (!modal) return;
+    document.getElementById('btnNotifDecisaoAtivar').onclick = () => {
+      if (estadoSininho() === 'ativado') fecharTelaNotif(); // Manter ativada
+      else decidirNotifAtivar();
+    };
+    document.getElementById('btnNotifDecisaoAgoraNao').onclick = () => {
+      const estado = estadoSininho();
+      if (estado === 'ativado') return desativarNotif();
+      else if (estado === 'desativado') decidirNotifAgoraNao();
+      else fecharTelaNotif(); // bloqueado/sem suporte: só fecha
+    };
+    document.getElementById('btnFecharNotifDecisao').onclick = fecharTelaNotifSemDecidir;
+    modal.addEventListener('click', e => { if (e.target === modal) fecharTelaNotifSemDecidir(); });
+    const sininho = document.getElementById('btnSininho');
+    if (sininho) sininho.onclick = abrirTelaNotif;
+    renderSininho();
+    mostrarTelaNotifSePreciso(); // abertura do app, na tela inicial
+  } catch (e) {}
+})();
 /* PUSH-PERMISSAO-FIM */
 
 function urlB64ParaUint8(base64){
@@ -14151,7 +14357,10 @@ function suporteNotificacao(){
 function renderNotifBox(){
   const est = $('notifEstado'), btn = $('btnNotifAtivar');
   if (!est || !btn) return;
-  const e = estadoNotif(('Notification' in window) ? Notification.permission : 'default', suporteNotificacao());
+  const e = (decisaoNotifSalva() === 'desativou' && ('Notification' in window) && Notification.permission === 'granted')
+    ? 'desativado' // desativou pelo sininho (a permissão do celular continua)
+    : estadoNotif(('Notification' in window) ? Notification.permission : 'default', suporteNotificacao());
+  renderSininho();
   if (e === 'ativado'){
     est.innerHTML = '✅ <b>Notificações ativadas</b> neste aparelho.';
     btn.textContent = '🔔 Notificações ativadas ✓';
@@ -14232,9 +14441,12 @@ async function ativarNotificacoes(){
     if (!suporteNotificacao()){ renderNotifBox(); return; }
     let p = Notification.permission;
     if (p === 'default') p = await Notification.requestPermission();
+    if (p === 'granted') registrarDecisaoNotif('ativou'); // v96: decidiu, a tela não volta
+    else if (p === 'denied') registrarDecisaoNotif('desativou');
     if (p === 'granted'){
       garantirTopicoPush();
       pushInscricaoSessao = true;
+      pushInscricaoPromise = null; // reativando: reinscreve do zero
       const insc = await inscreverPushNtfy(); // inscrito no tópico: app fechado recebe
       if (!insc.ok){
         const msg = $('notifTesteMsg');
