@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v86';
+var CACHE_NAME = 'truco-v87';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -103,14 +103,19 @@ self.addEventListener('push', function (event) {
   } catch (e) {
     try { var t = event.data && event.data.text(); if (t) corpo = String(t); } catch (e2) { /* fica o texto padrão */ }
   }
+  /* v87: a tag separa convite de chamada da fila — e é a MESMA tag
+     da notificação local (app em segundo plano), então um aviso
+     substitui o outro na gaveta em vez de empilhar dois. */
+  var tag = /convidou/.test(titulo) ? 'copo-sujo-convite' : 'copo-sujo-fila';
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: corpo,
       icon: './icon-192.png',
       badge: './icon-192.png',
-      tag: 'copo-sujo-fila',
+      tag: tag,
       renotify: true,
       vibrate: [180, 90, 180, 90, 320],
+      actions: [{ action: 'abrir', title: 'Entrar' }],
       data: { url: alvo }
     })
   );

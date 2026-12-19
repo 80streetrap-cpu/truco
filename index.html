@@ -4122,6 +4122,7 @@
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
       <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
       <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista quem tem conta criada no jogo; toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
+      <p class="ajudaItem"><b>🔔 Notificações</b> — nas Configurações (⚙️), ativa o aviso igual WhatsApp: convite pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
@@ -4263,6 +4264,17 @@
         </div>
       </div>
       <div id="contaMsg" class="contaMsg"></div>
+    </div>
+    <!-- NOTIFICAÇÕES (v87): aviso igual WhatsApp — som, vibração e
+         gaveta de notificações, com o app aberto, em segundo plano
+         ou fechado (push pelo ntfy, bloco PUSH). -->
+    <div id="notifBox">
+      <div class="contaTitulo">🔔 Notificações</div>
+      <p class="contaDica" id="notifEstado"></p>
+      <div class="row">
+        <button id="btnNotifAtivar" type="button" class="btn-gold">🔔 Ativar notificações</button>
+      </div>
+      <p class="contaDica">Convite pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
     </div>
     <p id="contaNomeTravado">🔒 Nome da conta não muda (é ele que vale no ranking). Pra jogar com outro nome, sai da conta e cria outra.</p>
     <button id="btnFecharPerfil" class="btn-gold mt" style="width:100%">Fechar</button>
@@ -5294,7 +5306,7 @@ $('btnAbrirCodigo').onclick = () => {
    No redesign da inicial, o perfil, o criar mesa e as opções da
    partida rápida saíram da página e viraram painéis (modais) —
    mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
-function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeof renderPerfilPreview === 'function') renderPerfilPreview(); if (typeof renderContaBox === 'function') renderContaBox(); } // v68/v85: conta e rótulo da foto sempre atuais ao abrir
+function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeof renderPerfilPreview === 'function') renderPerfilPreview(); if (typeof renderContaBox === 'function') renderContaBox(); if (typeof renderNotifBox === 'function') renderNotifBox(); } // v68/v85: conta e rótulo da foto sempre atuais ao abrir
 /* No modo bloqueante (portão do cadastro), o painel de Perfil NÃO
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
@@ -13211,6 +13223,10 @@ function verificarAlertaFilaFim(){
       filaChamadaBuzzId = minha.id;
       try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
       tocarAvisoFila();
+      notificarSeSegundoPlano(
+        minha.tipo === 'dupla' ? '👥 Vocês são a mão de fora!' : '🪑 Você é a mão de fora!',
+        'A partida acabou — você tem 30 segundos pra entrar na mesa.',
+        location.origin + location.pathname + '?mesa=' + espCodigo, 'copo-sujo-fila');
     }
     filaAlertaPendente = true;
     filaNotaExpirada = false;
@@ -13274,6 +13290,9 @@ function verificarAlertaFilaFim(){
     filaAlertaPosFim = pos;
     try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
     tocarAvisoFila();
+    notificarSeSegundoPlano('🏁 A partida acabou!',
+      'Você continua na fila: ' + pos + 'ª posição.',
+      location.origin + location.pathname + '?mesa=' + espCodigo, 'copo-sujo-fila');
     mostrarAlertaFilaFim('🏁 A partida acabou! Você continua na fila: ' + pos + 'ª posição.');
     return;
   }
@@ -13890,6 +13909,114 @@ function registrarTopicoPushNaConta(){
   } catch(e) {}
 }
 
+
+/* ================= NOTIFICAÇÃO IGUAL WHATSAPP (v87) =================
+   Pedido do Loy: som, vibração e gaveta de notificações.
+   - App ABERTO na frente: faixa na tela + som do jogo + vibração
+     (como já era).
+   - App em SEGUNDO PLANO (aberto, mas atrás de outro app): além
+     da faixa esperando, notificação do SISTEMA via service worker
+     (showNotification) — cai na gaveta, com som e vibração do
+     aparelho; tocar nela foca o app já no lugar certo.
+   - App FECHADO: o push do ntfy (bloco PUSH acima) entrega na
+     gaveta pelo service worker — mesma notificação.
+   A permissão é pedida no botão das ⚙️ Configurações (nunca do
+   nada na abertura); quem ativa fica inscrito no tópico pessoal
+   e, logado, o tópico fica registrado na conta (convite alcança
+   com o app fechado). No iPhone, Web Push só existe com o app
+   instalado na tela inicial (iOS 16.4+). */
+/* NOTIF-INICIO */
+function estadoNotif(permissao, temSuporte){
+  if (!temSuporte) return 'sem-suporte';
+  if (permissao === 'granted') return 'ativado';
+  if (permissao === 'denied') return 'negado';
+  return 'desativado';
+}
+function suporteNotificacao(){
+  try { return ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window); }
+  catch(e){ return false; }
+}
+/* NOTIF-FIM */
+function renderNotifBox(){
+  const est = $('notifEstado'), btn = $('btnNotifAtivar');
+  if (!est || !btn) return;
+  const e = estadoNotif(('Notification' in window) ? Notification.permission : 'default', suporteNotificacao());
+  if (e === 'ativado'){
+    est.innerHTML = '✅ <b>Notificações ativadas</b> neste aparelho.';
+    btn.textContent = '🔔 Notificações ativadas ✓';
+    btn.disabled = true;
+  } else if (e === 'negado'){
+    est.innerHTML = '🚫 As notificações estão <b>bloqueadas</b> neste aparelho. Pra liberar: configurações do celular → Apps → Copo Sujo (ou o navegador) → Notificações → permitir. Depois volta aqui.';
+    btn.textContent = '🔔 Ativar notificações';
+    btn.disabled = false;
+  } else if (e === 'sem-suporte'){
+    est.innerHTML = '📱 Este aparelho/navegador não aceita notificação do jogo. No iPhone, instala o app na tela inicial primeiro (botão COMO INSTALAR) e ativa por lá.';
+    btn.textContent = '🔔 Ativar notificações';
+    btn.disabled = true;
+  } else {
+    est.innerHTML = '🔕 Notificações <b>desativadas</b> neste aparelho.';
+    btn.textContent = '🔔 Ativar notificações';
+    btn.disabled = false;
+  }
+}
+/* Notificação do sistema (gaveta), pelo service worker. A tag é a
+   mesma do push do ntfy pro mesmo aviso: se os dois chegarem
+   (segundo plano + push), um substitui o outro na gaveta em vez
+   de empilhar dois. */
+function mostrarNotificacaoSistema(titulo, corpo, url, tag){
+  try {
+    if (!permissaoPushDada()) return Promise.resolve(false);
+    const opcoes = {
+      body: corpo,
+      icon: 'icon-192.png',
+      badge: 'icon-192.png',
+      tag: tag || 'copo-sujo',
+      renotify: true,
+      vibrate: [180, 90, 180, 90, 320],
+      data: { url: url || (location.origin + location.pathname) }
+    };
+    if ('serviceWorker' in navigator){
+      return navigator.serviceWorker.ready
+        .then(reg => reg.showNotification(titulo, opcoes))
+        .then(() => true)
+        .catch(() => false);
+    }
+    new Notification(titulo, opcoes);
+    return Promise.resolve(true);
+  } catch(e){ return Promise.resolve(false); }
+}
+/* Com o app na frente, a faixa na tela basta; atrás de outro app,
+   quem chama é a notificação do sistema. */
+function notificarSeSegundoPlano(titulo, corpo, url, tag){
+  try { if (!document.hidden) return; } catch(e){ return; }
+  mostrarNotificacaoSistema(titulo, corpo, url, tag);
+}
+async function ativarNotificacoes(){
+  try {
+    if (!suporteNotificacao()){ renderNotifBox(); return; }
+    let p = Notification.permission;
+    if (p === 'default') p = await Notification.requestPermission();
+    if (p === 'granted'){
+      garantirTopicoPush();
+      pushInscricaoSessao = true;
+      await inscreverPushNtfy();           // inscrito no tópico: app fechado recebe
+      registrarTopicoPushNaConta();        // logado: convite alcança pelo tópico da conta
+      /* Se eu já estou numa fila, o tópico entra na minha entrada. */
+      if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
+        db.ref('mesas/' + espCodigo + '/filaEspera/entradas/' + meuDeviceId)
+          .update({ topicoPush: garantirTopicoPush() }).catch(() => {});
+      }
+      renderNotifBox();
+      mostrarNotificacaoSistema('🔔 Notificações ativadas!',
+        'É assim que o convite e a chamada da fila vão chegar: com som e vibração.',
+        location.origin + location.pathname, 'copo-sujo-ativado');
+    } else {
+      renderNotifBox();
+    }
+  } catch(e){ renderNotifBox(); }
+}
+$('btnNotifAtivar').onclick = ativarNotificacoes;
+
 /* Escuta do convite recebido: o índice é o do meu nome — re-arma se
    o nome mudar (login troca o nome). Convite velho (+10min), meu
    próprio ou já visto não pipoca. */
@@ -13915,6 +14042,9 @@ function armarEscutaConvite(){
     if (faixa) faixa.style.display = 'block';
     try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
     tocarAvisoFila();
+    notificarSeSegundoPlano('📩 ' + (c.de || 'Alguém') + ' te convidou pra jogar!',
+      c.mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
+      location.origin + location.pathname + (c.mesa ? '?mesa=' + c.mesa : ''), 'copo-sujo-convite');
   });
 }
 setInterval(armarEscutaConvite, 5000); // nome pode trocar no login
