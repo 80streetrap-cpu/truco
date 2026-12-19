@@ -13529,11 +13529,17 @@ function criarChamadaFila(ref, base, unidade){
     return nova;
   }, (erro, confirmado) => {
     if (erro || !confirmado) return;
-    /* Só quem criou avisa — e só quem NÃO está assistindo precisa
-       do push (quem assiste já está vendo a contagem na tela). */
-    unidade.entradas.forEach((e, i) => {
-      if (!assistindo[i]) enviarPushChamada(e, ref.key, unidade.tipo, automatica);
-    });
+    /* Só quem criou avisa. V91 (Loy, 2026-12-19: "entrou na mão
+       de fora, pode deixar o telefone em qualquer lugar — na vez
+       dele tem que receber a notificação com barulho"): o push
+       vai pra TODOS os chamados, mesmo quem consta "assistindo"
+       (batimento fresco não quer dizer olho na tela — telefone
+       no bolso/mesa também bate). Antes, quem assistia NÃO
+       recebia push nenhum: era o furo do aviso sem barulho.
+       E o alerta REPETE (repetirPushChamada) enquanto a janela
+       de 30s estiver aberta e ninguém confirmar a entrada. */
+    unidade.entradas.forEach(e => enviarPushChamada(e, ref.key, unidade.tipo, automatica));
+    if (!automatica) repetirPushChamada(ref, nova.id, unidade.entradas, unidade.tipo);
   });
 }
 
@@ -13793,7 +13799,26 @@ async function publicarPushNtfy(topico, titulo, mensagem, link, tag){
    notificação abre o app já com o código da mesa — a faixa com a
    contagem e o ENTRAR espera na tela do público. */
 function enviarPushChamada(entrada, codigo, tipo, automatica){
-  if (!entrada || !entrada.topicoPush || !codigo) return;
+  if (!entrada || !codigo) return;
+  if (!entrada.topicoPush){
+    /* FURO fechado na v91: entrada na fila feita antes de ativar
+       as notificações (ou aparelho antigo) não tem topicoPush —
+       mas quem tem conta tem o tópico registrado nela (v82).
+       Busca pelo nome e avisa do mesmo jeito. */
+    if (db && entrada.nome){
+      db.ref('mesas/_contas').once('value').then(snap => {
+        const contas = snap.val() || {};
+        for (const chave in contas){
+          const reg = contas[chave] || {};
+          if (reg.topicoPush && contaNormNome(reg.nome || '') === contaNormNome(entrada.nome)){
+            enviarPushChamada(Object.assign({}, entrada, { topicoPush: reg.topicoPush }), codigo, tipo, automatica);
+            return;
+          }
+        }
+      }).catch(() => {});
+    }
+    return;
+  }
   const link = location.origin + location.pathname + '?mesa=' + codigo;
   const titulo = automatica
     ? '👥 Sua dupla entrou na mesa!'
@@ -13804,6 +13829,33 @@ function enviarPushChamada(entrada, codigo, tipo, automatica){
       ? 'A partida acabou — um de vocês tem 30 segundos pra tocar em ENTRAR e a dupla senta no lugar de quem perdeu.'
       : 'A partida acabou — você tem 30 segundos pra escolher quem sai e sentar no lugar dele.');
   publicarPushNtfy(entrada.topicoPush, titulo, mensagem, link, 'chair');
+}
+
+/* REPETIÇÃO DO ALERTA DA CHAMADA (v91, pedido do Loy: som alto
+   igual WhatsApp, telefone longe da mão): quem criou a chamada
+   reenvia o push aos ~8s e ~16s (3 alertas em ~20s, dentro da
+   janela de 30s) — cada reenvio cai na MESMA tag da gaveta com
+   renotify, então o aparelho toca/vibra de novo em vez de
+   empilhar aviso. Para na hora se a chamada resolver, se alguém
+   confirmar a entrada (status 'entrou') ou se o prazo fechar —
+   conferido no banco antes de cada reenvio, nunca no escuro.
+   O SOM em si é o toque de notificação do aparelho (a web não
+   escolhe toque): o que o jogo garante é alertar de novo. */
+function repetirPushChamada(ref, chamadaId, entradas, tipo){
+  [8000, 16000].forEach(atraso => {
+    setTimeout(() => {
+      try {
+        ref.child('filaEspera/chamada').once('value').then(snap => {
+          const ch = snap.val();
+          if (!ch || ch.id !== chamadaId || ch.resolvida) return;      // já resolveu/desfez
+          if ((ch.devs || []).some(d => ch.status && ch.status[d] === 'entrou')) return; // já entrou
+          const prazo = chamadaPrazo(ch);
+          if (prazo !== null && Date.now() > prazo) return;            // janela fechou
+          (entradas || []).forEach(e => enviarPushChamada(e, ref.key, tipo, false));
+        }).catch(() => {});
+      } catch (e) {}
+    }, atraso);
+  });
 }
 
 /* ============================ CONVIDAR JOGADOR (v82) ============================
@@ -14033,7 +14085,7 @@ async function renderNotifDiag(){
   box.innerHTML = 'Permissão: <b>' + escHtml(perm === 'granted' ? 'permitida' : perm === 'denied' ? 'bloqueada' : perm) +
     '</b> · Inscrição push neste aparelho: <b>' + inscricao +
     '</b> · Registro no servidor de avisos: <b>' + escHtml(registro) + '</b>.' +
-    '<br>Se chega sem som: configurações do celular → Apps → Copo Sujo (ou Chrome) → Notificações → deixa o som ligado e a importância em <b>Alta/Urgente</b>. Isso quem manda é o Android, o jogo não consegue ligar por você.';
+    '<br>🔊 O toque do aviso se escolhe nas configurações do celular pro Copo Sujo (Apps → Copo Sujo → Notificações → som ligado, importância <b>Alta/Urgente</b>) — o jogo alerta de novo até você entrar, mas quem manda no som é o celular.';
 }
 /* Notificação do sistema (gaveta), pelo service worker. A tag é a
    mesma do push do ntfy pro mesmo aviso: se os dois chegarem
@@ -14051,7 +14103,7 @@ function mostrarNotificacaoSistema(titulo, corpo, url, tag){
       silent: false,
       requireInteraction: true,
       timestamp: Date.now(),
-      vibrate: [180, 90, 180, 90, 320],
+      vibrate: tag === 'copo-sujo-fila' ? [400, 120, 400, 120, 400, 120, 600] : [180, 90, 180, 90, 320], // v91: fila vibra forte
       data: { url: url || (location.origin + location.pathname) }
     };
     if ('serviceWorker' in navigator){

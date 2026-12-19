@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v90';
+var CACHE_NAME = 'truco-v91';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -132,7 +132,12 @@ self.addEventListener('push', function (event) {
       silent: false,
       requireInteraction: true,
       timestamp: Date.now(),
-      vibrate: [180, 90, 180, 90, 320],
+      /* v91: chamada da fila vibra FORTE e longa (telefone longe
+         da mão); convite/teste seguem no padrão. Com renotify,
+         cada repetição do alerta toca e vibra de novo. */
+      vibrate: tag === 'copo-sujo-fila'
+        ? [400, 120, 400, 120, 400, 120, 600]
+        : [180, 90, 180, 90, 320],
       actions: [{ action: 'abrir', title: 'Entrar' }],
       data: { url: alvo }
     })
