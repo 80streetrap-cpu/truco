@@ -11639,6 +11639,24 @@ function campListaInscritos(camp){
   const ins = campInscritosObj(camp);
   return Object.keys(ins).map(dev => ({ dev: dev, nome: ins[dev].nome || 'Jogador' }));
 }
+/* Teto de inscritos (v100, ordem do Loy 2026-12-19: "quando fechar os
+   12 vc fecha as inscrições"): camp.limiteInscritos opcional; sem ele,
+   comportamento antigo (sem teto). Fechar inscrição NÃO começa o
+   campeonato — sortear a chave continua manual, na hora marcada.
+   Quem já está inscrito pode cancelar; cancelando, abre vaga de novo. */
+function campLimiteInscritos(camp){
+  const n = camp ? Number(camp.limiteInscritos) : 0;
+  return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+}
+function campLotado(camp){
+  const lim = campLimiteInscritos(camp);
+  return lim > 0 && campListaInscritos(camp).length >= lim;
+}
+function campContagemInscritos(camp){
+  const lim = campLimiteInscritos(camp);
+  const n = campListaInscritos(camp).length;
+  return lim > 0 ? (n + '/' + lim) : String(n);
+}
 function campConfrontos(camp){
   const cs = (camp && camp.confrontos) || {};
   return Object.keys(cs).map(id => Object.assign({ id: id }, cs[id]));
@@ -11810,7 +11828,7 @@ function itemListaCamp(id, camp){
     (dhp ? '<div class="campDiaSemana">' + dhp.diaSemana + '</div>' +
       '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
       '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
-  h += '<div class="pequeno" style="margin-top:6px; text-align:center">' + inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
+  h += '<div class="pequeno" style="margin-top:6px; text-align:center">' + campContagemInscritos(camp) + ' inscrito' + (inscritos.length === 1 && !campLimiteInscritos(camp) ? '' : 's') + (campLotado(camp) ? ' — inscrições fechadas' : '') + '</div>';
   h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
   h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
   return h + '</div>';
@@ -11982,14 +12000,15 @@ function renderDetalheCamp(box, id, camp){
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
-    h += '<h4 class="campSub">✍️ Inscritos (' + inscritos.length + ')</h4>';
+    h += '<h4 class="campSub">✍️ Inscritos (' + campContagemInscritos(camp) + ')</h4>';
     h += inscritos.length
       ? inscritos.map(j =>
           '<div class="campLinha"><span style="display:flex; align-items:center; gap:8px;">' + avatarHtml(avatarObjCamp(camp, j.dev, j.nome), 'pq') + '<span>' + escHtml(j.nome) + (j.dev === camp.anfitriaoDev ? ' 👑' : '') + '</span></span>' +
           (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-id="' + escHtml(id) + '" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
           '</div>').join('')
       : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
-    if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">✍️ Quero participar</button>';
+    if (!estouInscrito && campLotado(camp)) h += '<button type="button" class="btn-ghost mt" style="width:100%" disabled>🔒 Inscrições fechadas (' + campContagemInscritos(camp) + ')</button>';
+    else if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">✍️ Quero participar</button>';
     else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar" data-id="' + escHtml(id) + '">Cancelar minha inscrição</button>';
     if (souAnfitriao){
       h += '<button type="button" class="btn-green mt" style="width:100%" data-camp="comecar" data-id="' + escHtml(id) + '"' + (inscritos.length < 2 ? ' disabled' : '') + '>▶️ Começar campeonato (sortear a chave)</button>';
@@ -12121,6 +12140,15 @@ function mostrarFlyerCamp(){
   if (Date.now() >= FLYER_CAMP_FIM) return;
   const el = $('flyerCamp'), cont = $('flyerCampContagem');
   if (!el || !cont) return;
+  /* v100: campeonato lotado troca o INSCREVER por fechado (12/12) */
+  const btnFlyer = $('btnFlyerInscrever');
+  if (btnFlyer){
+    const abertosFlyer = Object.keys(campsMap).filter(id => campsMap[id] && campsMap[id].estado === 'inscricoes');
+    const unico = abertosFlyer.length === 1 ? campsMap[abertosFlyer[0]] : null;
+    btnFlyer.textContent = (unico && campLotado(unico))
+      ? 'INSCRIÇÕES FECHADAS (' + campContagemInscritos(unico) + ')'
+      : 'INSCREVER';
+  }
   if (flyerCampTimer) clearInterval(flyerCampTimer);
   let restam = 10;
   cont.textContent = '⏳ ' + restam;
@@ -12188,7 +12216,29 @@ function inscreverCamp(id){
   if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
   const camp = campPorId(id);
   if (!camp || camp.estado !== 'inscricoes') return;
-  refCamp(id).child('inscritos/' + meuDeviceId).set({ nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null });
+  const lim = campLimiteInscritos(camp);
+  const jaInscrito = !!campInscritosObj(camp)[meuDeviceId];
+  if (lim > 0 && !jaInscrito && campLotado(camp)){
+    alert('Inscrições fechadas — já fechou os ' + lim + '.');
+    return;
+  }
+  const registro = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
+  if (!(lim > 0)){
+    refCamp(id).child('inscritos/' + meuDeviceId).set(registro);
+    return;
+  }
+  /* Com teto, transação no nó de inscritos: dois aparelhos disputando
+     a última vaga ao mesmo tempo não furam o limite — quem chega
+     depois aborta e recebe o aviso. */
+  refCamp(id).child('inscritos').transaction(ins => {
+    ins = ins || {};
+    if (ins[meuDeviceId]) return ins;
+    if (Object.keys(ins).length >= lim) return; // aborta: lotado
+    ins[meuDeviceId] = registro;
+    return ins;
+  }, (erro, confirmado) => {
+    if (!confirmado) alert('Inscrições fechadas — já fechou os ' + lim + '.');
+  });
 }
 
 function cancelarInscricaoCamp(id){
