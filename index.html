@@ -193,7 +193,7 @@
   }
   .campCard { max-width:460px; max-height:88vh; overflow-y:auto; text-align:left; }
   .campCab { text-align:center; }
-  .campNome { font-size:19px; font-weight:800; color:#ffd94d; }
+  .campNome { font-size:27px; font-weight:900; color:#ffd94d; line-height:1.15; text-shadow:0 2px 0 #7a5200, 0 4px 12px rgba(0,0,0,.55); word-break:break-word; }
   .campSub { margin:16px 0 6px; font-size:15px; color:#ffd94d; }
   .campLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.12); font-size:15px; }
   .campLinha:last-child { border-bottom:none; }
@@ -205,10 +205,50 @@
      hora na direita); e a aposta numa faixa fininha estilo botão, só
      "R$ X por pessoa". Só a lista usa isto — o detalhe do campeonato
      segue com o .apostaAviso grande. */
+  /* v75 (pedido do Loy vendo a tela): NOME do campeonato bem grande e
+     destacado no card (saiu a pílula vermelha pequena); embaixo o DIA
+     DA SEMANA bem destacado (DOMINGO) e só depois a data e a hora. */
   .campNomeLinha { text-align:center; }
-  .campNomePil { display:inline-block; max-width:100%; background: linear-gradient(180deg,#f0524f,#d92d20); color:#fff; font-weight:800; font-size:14px; padding:5px 12px; border-radius:999px; box-shadow: 0 2px 0 #8f1d14, inset 0 1px 0 rgba(255,255,255,.35); }
-  .campDataHoraLinha { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; }
-  .campDataPil { display:inline-block; background: rgba(20,83,45,.85); color:#eafff1; border:1px solid rgba(255,255,255,.25); font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; }
+  .campNomePil { display:block; max-width:100%; color:#ffd94d; font-weight:900; font-size:26px; line-height:1.15; letter-spacing:.4px; text-shadow:0 2px 0 #7a5200, 0 4px 12px rgba(0,0,0,.55); word-break:break-word; }
+  .campDiaSemana { text-align:center; color:#fff; font-weight:900; font-size:21px; letter-spacing:2px; margin-top:8px; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .campDataHoraLinha { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:6px; }
+  .campDataPil { display:inline-block; background: rgba(0,0,0,.45); color:#ffe9a8; border:1px solid rgba(255,217,77,.55); font-weight:800; font-size:14px; padding:5px 12px; border-radius:999px; }
+  /* v75: botões PREMIUM na tela do campeonato (pedido do Loy) —
+     preto-e-ouro com moldura dourada por cima, sem amarelo chapado.
+     Só dentro do #modalCampeonato; o resto do app não muda. Tamanhos
+     proporcionais aos de sempre, nada exagerado. */
+  #modalCampeonato .btn-gold {
+    background: linear-gradient(180deg,#2b2b2b,#0d0d0d); color:#ffd94d;
+    border:2px solid #c9a227; box-shadow: 0 3px 0 #6e5410, inset 0 1px 0 rgba(255,233,168,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.7); letter-spacing:.3px;
+  }
+  #modalCampeonato .btn-green {
+    background: linear-gradient(180deg,#14532d,#0a2e18); color:#eafff1;
+    border:2px solid #c9a227; box-shadow: 0 3px 0 #6e5410, inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  #modalCampeonato .btn-ghost {
+    background: rgba(0,0,0,.45); color:#ffe9a8;
+    border:2px solid rgba(201,162,39,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  #modalCampeonato .btn-red {
+    background: linear-gradient(180deg,#5c1610,#380c08); color:#ffd9d4;
+    border:2px solid rgba(201,162,39,.75); box-shadow: 0 3px 0 #200604, inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  /* v75: FLYER de abertura das Competições (pedido do Loy) — foto em
+     tela cheia travada por 30 segundos ao abrir Competições, com a
+     contagem discreta embaixo; expira sozinho no fim de domingo
+     20/12/2026 (ver FLYER_CAMP_FIM no JS). z-index 960: acima do
+     painel do campeonato (950), abaixo da confirmação (1000). */
+  #flyerCamp {
+    position:fixed; inset:0; z-index:960; background:#000;
+    align-items:center; justify-content:center;
+  }
+  #flyerCamp img { width:100%; height:100%; object-fit:contain; display:block; }
+  #flyerCampContagem {
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
+    background:rgba(0,0,0,.72); color:#ffe9a8; border:1.5px solid rgba(201,162,39,.85);
+    font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px; white-space:nowrap;
+  }
   /* Fundos dos cards da LISTA de campeonatos (pedido do Loy em voz):
      cada campeonato ganha UMA cor de fundo própria, bem diferente das
      outras, pra não parecer que é tudo o mesmo campeonato. A cor é
@@ -3775,6 +3815,13 @@
     <div id="campConteudo" class="mt"></div>
     <button id="btnFecharCamp" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
+</div>
+
+<!-- FLYER DO CAMPEONATO (v75): aparece travado por 30s ao abrir
+     Competições, até o fim de domingo 20/12/2026; depois nunca mais. -->
+<div id="flyerCamp" style="display:none">
+  <img src="flyer-campeonato.jpg" alt="Campeonato Copo Sujo — domingo, 6PM">
+  <div id="flyerCampContagem">⏳ 30</div>
 </div>
 
 <!-- ================= AJUDA (abre pelo botão ❓ do lobby) =================
@@ -10991,7 +11038,8 @@ function dataHoraPartesCamp(camp){
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const hh = String(d.getHours()).padStart(2, '0');
   const mi = String(d.getMinutes()).padStart(2, '0');
-  return { data: '🗓️ ' + dd + '/' + mm, hora: '🕐 ' + hh + ':' + mi };
+  const diasSemana = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+  return { diaSemana: diasSemana[d.getDay()], data: '🗓️ ' + dd + '/' + mm, hora: '🕐 ' + hh + ':' + mi };
 }
 
 function renderCampeonato(){
@@ -11040,10 +11088,12 @@ function itemListaCamp(id, camp){
   const dhp = dataHoraPartesCamp(camp);
   let h = '<div class="campConf ' + fundoCamp(id) + '">' +
     '<div class="campNomeLinha"><span class="campNomePil">' + escHtml(camp.nome || 'Campeonato') + '</span></div>' +
-    (dhp ? '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
+    (dhp ? '<div class="campDiaSemana">' + dhp.diaSemana + '</div>' +
+      '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
       '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
-  h += '<div class="pequeno" style="margin-top:6px">' + inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
+  h += '<div class="pequeno" style="margin-top:6px; text-align:center">' + inscritos.length + ' inscrito' + (inscritos.length === 1 ? '' : 's') + '</div>';
   h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
+  h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
   return h + '</div>';
 }
 
@@ -11202,9 +11252,14 @@ function renderDetalheCamp(box, id, camp){
   carregarPerfisCamp(devsAvatar);
   const souAnfitriao = camp.anfitriaoDev === meuDeviceId;
   const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
+  const dhpDet = dataHoraPartesCamp(camp);
   let h = '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
     '<div class="campCab mt"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
-    '</div>';
+    (dhpDet ? '<div class="campDiaSemana">' + dhpDet.diaSemana + '</div>' +
+      '<div class="campDataHoraLinha"><span class="campDataPil">' + dhpDet.data + '</span>' +
+      '<span class="campDataPil">' + dhpDet.hora + '</span></div>' : '') +
+    '</div>' +
+    '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
@@ -11293,11 +11348,65 @@ function ligarBotoesCamp(box){
       else if (acao === 'assistir') assistirConfrontoCamp(b.getAttribute('data-mesa'));
       else if (acao === 'desistir') desistirConfrontoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'apagar') apagarCamp(id);
+      else if (acao === 'compartilhar') compartilharCamp(id);
     };
   });
 }
 
-$('btnCampeonato').onclick = () => { if (!exigirNome()) return; campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); };
+/* Compartilhar o campeonato (v75, pedido do Loy): usa o compartilhar
+   do celular quando houver; sem ele, copia o convite com o link. */
+function compartilharCamp(id){
+  const camp = (id && campsMap[id]) || {};
+  const dhp = dataHoraPartesCamp(camp);
+  const quando = dhp ? ' ' + dhp.diaSemana.charAt(0) + dhp.diaSemana.slice(1).toLowerCase() + ' ' + dhp.data.replace('🗓️ ','') + ' às ' + dhp.hora.replace('🕐 ','') : '';
+  const texto = '🏆 ' + (camp.nome || 'Campeonato Copo Sujo') + ' no Copo Sujo!' + quando +
+    ' Mata-mata: perdeu, tá fora! Entra e se inscreve 👇\nhttps://80streetrap-cpu.github.io/truco/';
+  if (navigator.share){
+    navigator.share({ title: camp.nome || 'Campeonato Copo Sujo', text: texto }).catch(() => {});
+    return;
+  }
+  const copiado = () => alert('Convite copiado! Manda no WhatsApp da turma 🔗');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(copiado).catch(() => copiarTextoFallback(texto, copiado));
+  } else copiarTextoFallback(texto, copiado);
+}
+function copiarTextoFallback(texto, ok){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta); ok();
+  } catch (e) { alert(texto); }
+}
+
+/* FLYER de abertura das Competições (v75, pedido do Loy): ao abrir
+   Competições, a foto do flyer aparece em tela cheia TRAVADA por 30
+   segundos (sem fechar antes, contagem discreta embaixo) e depois
+   libera a tela do campeonato. Vale uma vez por abertura (fechou e
+   reabriu, mostra de novo). Expira sozinho no fim de domingo
+   20/12/2026 no horário de Nova York (meia-noite EST = 05:00 UTC do
+   dia 21); depois disso nunca mais aparece. */
+const FLYER_CAMP_FIM = Date.UTC(2026, 11, 21, 5, 0, 0);
+let flyerCampTimer = null;
+function mostrarFlyerCamp(){
+  if (Date.now() >= FLYER_CAMP_FIM) return;
+  const el = $('flyerCamp'), cont = $('flyerCampContagem');
+  if (!el || !cont) return;
+  if (flyerCampTimer) clearInterval(flyerCampTimer);
+  let restam = 30;
+  cont.textContent = '⏳ ' + restam;
+  el.style.display = 'flex';
+  flyerCampTimer = setInterval(() => {
+    restam--;
+    if (restam <= 0){
+      clearInterval(flyerCampTimer); flyerCampTimer = null;
+      el.style.display = 'none';
+    } else cont.textContent = '⏳ ' + restam;
+  }, 1000);
+}
+if (Date.now() < FLYER_CAMP_FIM){ const pre = new Image(); pre.src = 'flyer-campeonato.jpg'; }
+
+$('btnCampeonato').onclick = () => { if (!exigirNome()) return; campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); mostrarFlyerCamp(); };
 $('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; sincronizarVivas(); };
 $('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')){ $('modalCampeonato').style.display = 'none'; sincronizarVivas(); } });
 

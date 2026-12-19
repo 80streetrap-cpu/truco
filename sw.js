@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v74';
+var CACHE_NAME = 'truco-v75';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ var CORE_ASSETS = [
   './fundo-competicoes.jpg',
   './moldura-competicoes-preta.jpg',
   './moldura-painel.png',
+  './flyer-campeonato.jpg',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
