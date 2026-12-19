@@ -4282,7 +4282,7 @@
         <button id="btnNotifTestar" type="button" class="btn-ghost">📩 Testar notificação</button>
       </div>
       <p class="contaDica" id="notifTesteMsg"></p>
-      <p class="contaDica">Chamada pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
+      <p class="contaDica">🔔 Aceita os avisos pra saber quando te chamarem pra jogar — o celular pede essa permissão uma vez só. Chamada pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
     </div>
     <p id="contaNomeTravado">🔒 Nome da conta não muda (é ele que vale no ranking). Pra jogar com outro nome, sai da conta e cria outra.</p>
     <button id="btnFecharPerfil" class="btn-gold mt" style="width:100%">Fechar</button>
@@ -13708,11 +13708,17 @@ function garantirTopicoPush(){
   return t;
 }
 
-/* A pergunta da permissão mora na ENTRADA da fila (o momento
-   natural: quem espera é quem precisa do aviso) e acontece UMA
-   vez na vida do aparelho — negou ou ignorou, nunca mais
-   pergunta (a guarda é o truco_push_perguntou). Com a permissão
-   já dada, só garante a inscrição (uma vez por sessão). */
+/* A pergunta da permissão acontece UMA vez na vida do aparelho —
+   negou ou ignorou, nunca mais pergunta sozinho (a guarda é o
+   truco_push_perguntou; só o botão das Configurações pede de
+   novo). Nasceu na ENTRADA da fila (v64); desde a v95 (pedido do
+   Loy: "ela não ativou nada e já recebe" — ninguém ter que
+   PROCURAR onde ativa) ela também nasce no PRIMEIRO TOQUE na
+   tela inicial (armarPedidoPermissaoNaInicial, abaixo). O limite
+   real: o celular exige a pessoa aceitar a permissão uma vez —
+   nenhum app escapa disso, nem o WhatsApp. Com a permissão já
+   dada, só garante a inscrição (uma vez por sessão). */
+/* PUSH-PERMISSAO-INICIO */
 function talvezPedirPermissaoPush(){
   try {
     if (!('Notification' in window)) return;
@@ -13721,7 +13727,8 @@ function talvezPedirPermissaoPush(){
       if (!pushInscricaoSessao){ pushInscricaoSessao = true; inscreverPushNtfy(); }
       return;
     }
-    if (Notification.permission !== 'default') return;
+    if (Notification.permission !== 'default') return; // já decidiu (negou): não pede
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return; // sem Web Push: não gasta a única pergunta
     if (localStorage.getItem('truco_push_perguntou')) return; // já perguntei uma vez: não insisto
     localStorage.setItem('truco_push_perguntou', '1');
     Notification.requestPermission().then(p => {
@@ -13739,6 +13746,31 @@ function talvezPedirPermissaoPush(){
     }).catch(() => {});
   } catch (e) {}
 }
+
+/* v95: primeiro toque na TELA INICIAL pede a permissão sozinho
+   (gesto da pessoa, exigência do navegador) — quem só abre o
+   jogo e toca em qualquer botão já fica alcançável pelo
+   "Chamar pra jogar" e pela chamada da fila, sem procurar onde
+   ativa. Toque fora da inicial (partida, mesa, modal por cima)
+   NÃO pede: o ouvinte fica armado esperando a pessoa voltar pra
+   inicial. Depois do primeiro toque na inicial ele desarma —
+   quem recusou/ignorou só é perguntado de novo pelo botão das
+   Configurações (a guarda truco_push_perguntou segura). */
+function armarPedidoPermissaoNaInicial(){
+  const aoTocar = ev => {
+    try {
+      const lobby = document.getElementById('telaLobby');
+      if (!lobby || lobby.style.display === 'none') return;
+      if (!document.body.classList.contains('noLobby')) return; // partida/mesa: não interrompe
+      if (ev && ev.target && lobby.contains && !lobby.contains(ev.target)) return; // modal por cima da inicial
+      document.removeEventListener('pointerdown', aoTocar, true);
+      talvezPedirPermissaoPush();
+    } catch (e) {}
+  };
+  document.addEventListener('pointerdown', aoTocar, true);
+}
+armarPedidoPermissaoNaInicial();
+/* PUSH-PERMISSAO-FIM */
 
 function urlB64ParaUint8(base64){
   const pad = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -14098,8 +14130,9 @@ function registrarTopicoPushNaConta(){
      aparelho; tocar nela foca o app já no lugar certo.
    - App FECHADO: o push do ntfy (bloco PUSH acima) entrega na
      gaveta pelo service worker — mesma notificação.
-   A permissão é pedida no botão das ⚙️ Configurações (nunca do
-   nada na abertura); quem ativa fica inscrito no tópico pessoal
+   A permissão é pedida uma vez só: no primeiro toque na tela
+   inicial (v95) ou no botão das ⚙️ Configurações; quem ativa
+   fica inscrito no tópico pessoal
    e, logado, o tópico fica registrado na conta (convite alcança
    com o app fechado). No iPhone, Web Push só existe com o app
    instalado na tela inicial (iOS 16.4+). */
