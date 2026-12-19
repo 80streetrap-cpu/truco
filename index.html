@@ -3850,7 +3850,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. No fim de cada temporada, os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo. Não entrou pra jogar em 10 minutos, perde por W.O.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — no Perfil, cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Guarda o PIN: sem ele não tem como entrar de novo.</p>
@@ -10843,7 +10843,10 @@ function pintarFalando(assento, aceso){
      byes: [ { dev, nome } ],                  // quem passou direto na 1ª rodada
      confrontos: { 'c<rodada>_<ordem>': {
         rodada, ordem, p1dev, p1nome, p2dev, p2nome,
-        mesa (código ou null), vencedorDev, vencedorNome, wo, bye } },
+        mesa (código ou null), vencedorDev, vencedorNome, wo, bye,
+        liberadoEm (timestamp de quando o confronto ficou disponível;
+        W.O. automático 10 min depois — v76), woMotivo
+        ('desistiu' | 'prazo') } },
      campeaoDev, campeaoNome
    }
    Cada campeonato é independente: criador (anfitriaoDev) próprio, e a
@@ -10985,6 +10988,7 @@ function assinarCampeonato(){
     campsMap = snap.val() || {};
     renderCampeonato();
     Object.keys(campsMap).forEach(id => processarChaveCamp(id));
+    verificarWoCamp();
   });
   // Compatibilidade: se existir um campeonato no nó antigo, importa ele.
   refCampLegado().once('value').then(snap => {
@@ -11122,7 +11126,7 @@ function renderFormCriarCamp(box){
         '<div class="chipsMin" id="chipsCampMin">' + minsHtml + '</div>' +
       '</div>' +
       '<div class="pequeno" id="campHoraTxt" style="margin-top:6px">Sem hora marcada</div></div>' +
-      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem ganhar a final é o campeão.</p>' +
+      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 10 minutos, perde por W.O.</p>' +
       '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
     '</div>';
   ligarBotoesCamp(box);
@@ -11192,7 +11196,7 @@ function caixaConfrontoChave(camp, c){
     '<div class="chaveVs">×</div>' +
     chaveJogadorHtml(camp, c.p2dev, c.p2nome, e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
     '</div>';
-  if (temV && c.wo) h += '<div class="chaveNota">adversário desistiu</div>';
+  if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em 10 min' : 'adversário desistiu') + '</div>';
   else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
   return h + '</div>';
 }
@@ -11311,7 +11315,7 @@ function linhaConfrontoCamp(id, camp, c){
   let h = '<div class="campConf"><div class="campConfNomes">' + escHtml(c.p1nome) + ' <b>×</b> ' + escHtml(c.p2nome || '—') + '</div>';
   if (c.vencedorDev){
     h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
-      (c.wo ? ' (desistência do adversário)' : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
+      (c.wo ? (c.woMotivo === 'prazo' ? ' (W.O. — adversário não entrou em 10 min)' : ' (desistência do adversário)') : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
   } else if (camp.estado === 'em_andamento' && meu){
     if (c.mesa) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Entrar na mesa ' + escHtml(c.mesa) + '</button>';
     else h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Jogar esta partida</button>';
@@ -11320,6 +11324,11 @@ function linhaConfrontoCamp(id, camp, c){
     h += '<div class="pequeno" style="margin-top:4px">Mesa ' + escHtml(c.mesa) + ' — aguardando o resultado…</div>';
   } else {
     h += '<div class="pequeno" style="margin-top:4px">Aguardando os dois jogarem…</div>';
+  }
+  // W.O. automático (v76): o prazo fica visível no confronto pendente
+  if (!c.vencedorDev && camp.estado === 'em_andamento'){
+    const prazo = textoPrazoWoCamp(c, Date.now());
+    if (prazo) h += '<div class="pequeno" style="margin-top:4px">' + prazo + '</div>';
   }
   // ▶ Assistir ao vivo: confronto com partida EM ANDAMENTO ganha o botão
   // verde de público — visível pra TODO mundo (inscritos ou não), porque
@@ -11491,12 +11500,14 @@ function sortearChaveCamp(id){
     const byes = lista.slice(0, pot - lista.length);
     const jogadores = lista.slice(pot - lista.length);
     const confrontos = {};
+    const liberadoEm = Date.now(); // relógio do W.O. automático (v76)
     for (let i = 0; i < jogadores.length; i += 2){
       confrontos['c0_' + (i / 2)] = {
         rodada: 0, ordem: i / 2,
         p1dev: jogadores[i].dev, p1nome: jogadores[i].nome,
         p2dev: jogadores[i + 1].dev, p2nome: jogadores[i + 1].nome,
-        mesa: null, vencedorDev: null, vencedorNome: null, wo: false
+        mesa: null, vencedorDev: null, vencedorNome: null, wo: false,
+        liberadoEm: liberadoEm
       };
     }
     refCamp(id).update({
@@ -11567,10 +11578,108 @@ function desistirConfrontoCamp(id, confId){
       const adv = conf.p1dev === meuDeviceId
         ? { dev: conf.p2dev, nome: conf.p2nome }
         : { dev: conf.p1dev, nome: conf.p1nome };
-      refCamp(id).child('confrontos/' + confId).update({ vencedorDev: adv.dev, vencedorNome: adv.nome, wo: true, mesa: null });
+      refCamp(id).child('confrontos/' + confId).update({ vencedorDev: adv.dev, vencedorNome: adv.nome, wo: true, woMotivo: 'desistiu', mesa: null });
     });
   });
 }
+
+/* ==================== W.O. AUTOMÁTICO — 10 MINUTOS (v76) ====================
+   Regra do Loy (2026-12-18): se inscreveu e não entrou pra jogar o
+   confronto em 10 minutos, perde por W.O. e o adversário avança
+   sozinho. (Repescagem de eliminados foi recusada por ele — não tem.)
+   O relógio é o liberadoEm do confronto (gravado no sorteio e na
+   geração de cada rodada; confronto antigo sem liberadoEm ganha o
+   carimbo na primeira vez que um cliente o vê, via transaction).
+   Quem decide: partida andando NUNCA dá W.O.; um sentado na mesa e o
+   outro fora = sentado avança; nenhum sentado = quem estiver online
+   no app avança; os dois online ou nenhum online = avança o primeiro
+   sorteado (p1). A verificação roda em todo cliente com o app aberto
+   (tick de 5s + snapshot do campeonato), relê o confronto antes de
+   gravar e grava o vencedor por transaction — vários aparelhos ao
+   mesmo tempo, um só W.O. */
+const WO_CAMP_MS = 10 * 60 * 1000;
+let campWoTentando = {}; // trava local por confronto: carimbo/W.O. em andamento
+
+function textoPrazoWoCamp(c, agora){
+  if (!c || c.vencedorDev || c.bye || !c.p2dev || !c.liberadoEm) return null;
+  const restam = c.liberadoEm + WO_CAMP_MS - agora;
+  if (restam <= 0) return '⏳ Prazo de 10 min vencido — W.O. sendo aplicado…';
+  const seg = Math.ceil(restam / 1000);
+  return '⏳ W.O. em ' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') + ' se não entrar';
+}
+
+/* Decisão pura do W.O. (testável): devolve { dev, nome } de quem avança
+   ou null se ainda não é hora / não cabe W.O. mesaSt = estado da mesa
+   do confronto (ou null); online = mapa _online { deviceId: { ts } }. */
+function decidirWoCamp(conf, mesaSt, online, agora){
+  if (!conf || conf.vencedorDev || conf.bye || !conf.p2dev) return null;
+  if (!conf.liberadoEm || agora - conf.liberadoEm < WO_CAMP_MS) return null;
+  if (mesaSt && (mesaSt.phase === 'playing' || mesaSt.phase === 'handEnd' || mesaSt.phase === 'gameEnd')) return null;
+  const nomesSentados = [];
+  if (mesaSt && mesaSt.seats) Object.keys(mesaSt.seats).forEach(k => {
+    const j = mesaSt.seats[k];
+    if (j && j.name) nomesSentados.push(j.name);
+  });
+  const p1sentou = nomesSentados.indexOf(conf.p1nome) !== -1;
+  const p2sentou = nomesSentados.indexOf(conf.p2nome) !== -1;
+  if (p1sentou && p2sentou) return null; // os dois entraram: joga
+  if (p1sentou) return { dev: conf.p1dev, nome: conf.p1nome };
+  if (p2sentou) return { dev: conf.p2dev, nome: conf.p2nome };
+  const p1online = !!(online && online[conf.p1dev] && agora - (online[conf.p1dev].ts || 0) <= ONLINE_JANELA_MS);
+  const p2online = !!(online && online[conf.p2dev] && agora - (online[conf.p2dev].ts || 0) <= ONLINE_JANELA_MS);
+  if (p1online && !p2online) return { dev: conf.p1dev, nome: conf.p1nome };
+  if (p2online && !p1online) return { dev: conf.p2dev, nome: conf.p2nome };
+  return { dev: conf.p1dev, nome: conf.p1nome }; // nenhum entrou (ou os dois só online): p1 avança
+}
+
+function verificarWoCamp(){
+  if (!db) return;
+  const agora = Date.now();
+  Object.keys(campsMap).forEach(id => {
+    const camp = campsMap[id];
+    if (!camp || camp.estado !== 'em_andamento') return;
+    const r = camp.rodadaAtual || 0;
+    campConfrontos(camp).filter(c => c.rodada === r && !c.vencedorDev && !c.bye && c.p2dev).forEach(c => {
+      const chave = id + '/' + c.id;
+      if (campWoTentando[chave]) return;
+      if (!c.liberadoEm){
+        // Confronto de antes da v76: carimba o início do prazo uma vez só
+        campWoTentando[chave] = true;
+        refCamp(id).child('confrontos/' + c.id + '/liberadoEm')
+          .transaction(atual => atual || Date.now())
+          .then(() => { delete campWoTentando[chave]; })
+          .catch(() => { delete campWoTentando[chave]; });
+        return;
+      }
+      if (agora - c.liberadoEm < WO_CAMP_MS) return;
+      campWoTentando[chave] = true;
+      const lerMesa = c.mesa ? db.ref('mesas/' + c.mesa).once('value').then(s => s.val()).catch(() => null)
+                             : Promise.resolve(null);
+      Promise.all([lerMesa, db.ref('mesas/_online').once('value').then(s => s.val() || {}).catch(() => ({}))])
+        .then(([mesaSt, online]) => refCamp(id).child('confrontos/' + c.id).once('value').then(snap => {
+          const conf = snap.val(); // relê: outro aparelho pode já ter resolvido
+          const vencedor = decidirWoCamp(conf, mesaSt, online, Date.now());
+          if (!vencedor) return null;
+          return refCamp(id).child('confrontos/' + c.id).transaction(atual => {
+            if (!atual || atual.vencedorDev) return atual; // já tem vencedor: não mexe
+            atual.vencedorDev = vencedor.dev;
+            atual.vencedorNome = vencedor.nome;
+            atual.wo = true;
+            atual.woMotivo = 'prazo';
+            atual.mesa = null;
+            return atual;
+          });
+        }))
+        .then(() => { delete campWoTentando[chave]; })
+        .catch(() => { delete campWoTentando[chave]; });
+    });
+  });
+}
+/* Tick do W.O.: verifica prazos e atualiza a contagem no painel aberto */
+setInterval(() => {
+  verificarWoCamp();
+  if ($('modalCampeonato').style.display !== 'none' && campSel && !campCriando) renderCampeonato();
+}, 5000);
 
 /* ==================== RESULTADO DA MESA → CHAVE ====================
    Chamado a cada snapshot da mesa (junto de verificarAposta/Ranking).
@@ -11693,7 +11802,8 @@ function processarChaveCamp(id){
       } else {
         patch['confrontos/c' + (r + 1) + '_' + (i / 2)] = {
           rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, p2dev: p2.dev, p2nome: p2.nome,
-          mesa: null, vencedorDev: null, vencedorNome: null, wo: false
+          mesa: null, vencedorDev: null, vencedorNome: null, wo: false,
+          liberadoEm: Date.now() // relógio do W.O. automático (v76)
         };
       }
     }
