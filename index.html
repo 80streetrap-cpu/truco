@@ -438,12 +438,49 @@
      do botão, sem aumentar o botão (nas laterais mais estreitas
      das media queries ela desce mais um degrau: ver as regras do
      #btnInstalar nas MQs de retrato). Abre o #modalInstalar. */
-  #btnInstalar {
+  #btnInstalar, #btnConvidar {
     display:flex; align-items:center; justify-content:center;
     background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
     color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
   }
-  #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
+  #btnInstalar:active, #btnConvidar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
+  /* CONVIDAR (v82, pedido do Loy): botão de texto da lateral, mesmo
+     tamanho/clima do COMO INSTALAR, entre ele e o Ajuda — ocupa o
+     espaço que ficava vazio no painel. Abre #modalConvidar com a
+     lista de quem tem conta criada; tocar num nome manda o convite. */
+  #modalConvidar {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #convidarLista { max-height:52vh; overflow-y:auto; text-align:left; }
+  .convLinha { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .convLinha:last-child { border-bottom:none; }
+  .convAvatar { flex:0 0 auto; width:40px; height:40px; border-radius:50%; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    background:rgba(0,0,0,.4); box-shadow:inset 0 0 0 2px rgba(201,162,39,.7); color:#ffe9a8; font-weight:800; }
+  .convAvatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .convQuem { flex:1 1 auto; min-width:0; }
+  .convNome { font-size:15px; font-weight:800; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .convEstado { font-size:12px; opacity:.85; }
+  .convPonto { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:#8a8a8a; }
+  .convPonto.on { background:#2fd35f; }
+  .convBtn { flex:0 0 auto; border:none; border-radius:10px; padding:9px 12px; cursor:pointer;
+    font-family:inherit; font-size:13.5px; font-weight:800; color:#1a1206;
+    background:linear-gradient(180deg,#ffe9a8,#d9a92c); box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .convBtn:active { transform:translateY(1px); }
+  .convBtn:disabled { opacity:.55; cursor:default; }
+  #convidarMsg { min-height:20px; font-size:13.5px; font-weight:700; color:#c8f7d4; text-align:center; }
+  /* Aviso de convite RECEBIDO (v82): faixa no topo, por cima de tudo,
+     com som/vibração — Entrar leva pra mesa de quem convidou (se ele
+     tiver mesa) ou só fecha na inicial. */
+  #conviteRecebido {
+    position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:1200;
+    width:min(430px, calc(100vw - 24px)); box-sizing:border-box;
+    background:rgba(10,26,16,.96); border:2px solid rgba(201,162,39,.85); border-radius:16px;
+    padding:14px 16px; text-align:center; color:#fff; box-shadow:0 10px 34px rgba(0,0,0,.6);
+  }
+  #conviteRecebidoTexto { font-size:16px; font-weight:800; line-height:1.35; }
+  #conviteRecebido .row { display:flex; gap:10px; justify-content:center; margin-top:12px; }
   /* MOLDURA DAS COMPETIÇÕES (pedido do Loy, 2026-12-14): a borda
      dourada ornamentada da faixa das Competições (arte recortada em
      moldura-competicoes.jpg, miolo verde limpo) vira o fundo dos
@@ -3287,6 +3324,9 @@
            abre o modal com o passo a passo de iPhone e Android
            (#modalInstalar). -->
       <button id="btnInstalar" type="button" class="btn-lado">COMO INSTALAR</button>
+      <!-- Convidar (v82, pedido do Loy): lista de quem tem conta/perfil
+           criado; tocar num nome manda notificação convidando pra jogar. -->
+      <button id="btnConvidar" type="button" class="btn-lado">📩 Convidar</button>
       <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
            pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
            Atualizar, que morava abaixo dele, foi pra tela do JOGO
@@ -3833,6 +3873,26 @@
   </div>
 </div>
 
+<!-- ================= CONVIDAR (v82: botão 📩 Convidar da lateral) ================= -->
+<div id="modalConvidar" style="display:none">
+  <div class="modalCard">
+    <div class="modalTitulo">📩 Convidar pra jogar</div>
+    <p class="modalTexto">Quem tem conta criada no Copo Sujo. Toca em <b>Convidar</b> que a pessoa recebe o aviso pra entrar no jogo.</p>
+    <div id="convidarMsg" class="mt"></div>
+    <div id="convidarLista" class="mt"></div>
+    <button id="btnFecharConvidar" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
+<!-- Convite recebido (v82): faixa no topo quando alguém convida -->
+<div id="conviteRecebido" style="display:none">
+  <div id="conviteRecebidoTexto"></div>
+  <div class="row">
+    <button id="btnConviteEntrar" class="btn-gold" type="button">Entrar</button>
+    <button id="btnConviteDepois" class="btn-ghost" type="button">Agora não</button>
+  </div>
+</div>
+
 <!-- ================= CAMPEONATO (abre pelo botão 🏆 Campeonato do lobby) ================= -->
 <div id="modalCampeonato" style="display:none">
   <div class="modalCard campCard">
@@ -3880,6 +3940,7 @@
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>👤 Perfil</b> — nome e foto são obrigatórios.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — no Perfil, cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Guarda o PIN: sem ele não tem como entrar de novo.</p>
+      <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista quem tem conta criada no jogo; toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
@@ -4402,6 +4463,7 @@ async function contaAplicarRegistro(reg){
   }
   if (typeof renderEmojiRow === 'function') renderEmojiRow();
   if (typeof renderPerfilPreview === 'function') renderPerfilPreview();
+  if (typeof registrarTopicoPushNaConta === 'function') registrarTopicoPushNaConta(); // v82: convite com app fechado
   salvarPerfilNuvem();
   sincronizarMeuAssento();
 }
@@ -7728,12 +7790,18 @@ function feedbackBotaoPix(btn, texto){
 const PRESENCA_MS = 25000;       // de quanto em quanto tempo o coração bate
 const ONLINE_JANELA_MS = 60000;  // heartbeat dentro de 60s = online
 const PRESENCA_LIXO_MS = 600000; // faxina: registro com +10min é apagado
+let presencaNomesOnline = {};    // v82: nomes (normalizados) com heartbeat fresco — pro Convidar
 function iniciarPresenca(){
   if (!db || !meuDeviceId) return; // sem nuvem, a barrinha simplesmente não aparece
   const refEu = db.ref('mesas/_online/' + meuDeviceId);
   const bater = () => {
     refEu.onDisconnect().remove(); // (re)arma a limpeza ao desconectar — inclusive após reconexão
-    refEu.set({ ts: Date.now() }).catch(() => {});
+    /* v82: o heartbeat leva também o NOME (e o índice da conta, se
+       logado) — é assim que a lista do Convidar marca quem está
+       online agora. Campo novo, aditivo: quem só conta continua igual. */
+    const batida = { ts: Date.now(), nome: meuNome || '' };
+    try { if (typeof contaSessao !== 'undefined' && contaSessao) batida.conta = contaIndiceNome(contaSessao.nome); } catch(e) {}
+    refEu.set(batida).catch(() => {});
   };
   bater();
   setInterval(bater, PRESENCA_MS);
@@ -7742,9 +7810,13 @@ function iniciarPresenca(){
     const dados = snap.val() || {};
     const agora = Date.now();
     let online = 0;
+    const nomesOn = {};
     Object.keys(dados).forEach(k => {
       const ts = (dados[k] && dados[k].ts) || 0;
-      if (agora - ts <= ONLINE_JANELA_MS) online++;
+      if (agora - ts <= ONLINE_JANELA_MS){
+        online++;
+        if (dados[k] && dados[k].nome) nomesOn[contaNormNome(dados[k].nome)] = true; // v82: pro Convidar
+      }
       else if (agora - ts > PRESENCA_LIXO_MS) db.ref('mesas/_online/' + k).remove().catch(() => {}); // faxina do registro preso
     });
     const barra = $('barraOnline');
@@ -7754,6 +7826,8 @@ function iniciarPresenca(){
     // some (o avatar do parceiro cobria o texto) e a contagem mora
     // nelas, na faixa acima da tela, acima da caixinha de placar
     // — texto curto pra caber.
+    presencaNomesOnline = nomesOn; // v82
+    if (typeof renderConvidarLista === 'function' && $('modalConvidar') && $('modalConvidar').style.display !== 'none') renderConvidarLista();
     const txtPilula = online === 1 ? '🟢 1 online' : '🟢 ' + online + ' online';
     ['onlinePilula', 'espOnlinePilula'].forEach(pid => {
       const p = $(pid);
@@ -13102,6 +13176,7 @@ function talvezPedirPermissaoPush(){
         garantirTopicoPush();
         pushInscricaoSessao = true;
         inscreverPushNtfy();
+        if (typeof registrarTopicoPushNaConta === 'function') registrarTopicoPushNaConta(); // v82
         /* Se eu já estou numa fila, o tópico entra na minha
            entrada na hora (o batimento também levaria, em 20s). */
         if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
@@ -13174,6 +13249,211 @@ function enviarPushChamada(entrada, codigo, tipo, automatica){
     }).catch(() => {});
   } catch (e) {}
 }
+
+/* ============================ CONVIDAR JOGADOR (v82) ============================
+   Pedido do Loy (2026-12-19, print da home): botão 📩 Convidar no
+   painel esquerdo abre a lista com TODOS os nomes de quem tem
+   conta/perfil criado; clicar num nome manda notificação convidando
+   a pessoa pra entrar no jogo.
+   LISTA: fonte é /mesas/_contas (toda conta criada mora lá, com nome
+   e foto/emoji do perfil) — lida uma vez ao abrir o modal, só os
+   campos de exibição são usados. Quem está online agora é marcado
+   pelo heartbeat da presença (v82: a batida leva o nome).
+   CONVITE: grava em /mesas/_convitesJogador/{índice do nome} (mesmo
+   truque de nó reservado do _online/_convites) { id, de, deDev, mesa,
+   ts } — mesa = código da minha mesa se eu tiver assento nela, senão
+   null (convite pra abrir o jogo). O aparelho da pessoa escuta o
+   próprio índice: app aberto → faixa no topo com som/vibração e
+   botão Entrar (leva pra mesa de quem convidou, pelo entrarNaMesa
+   de sempre); app fechado → push pelo ntfy no tópico pessoal dela,
+   SE ela já tiver ativado as notificações (o tópico fica registrado
+   na conta dela — registrarTopicoPushNaConta — quando ela entra na
+   conta com a permissão dada; quem nunca ativou só recebe com o
+   app aberto). Anti-spam: 1 convite por pessoa por minuto, neste
+   aparelho. Não convida a si mesmo. */
+/* CONVIDAR-INICIO */
+const CONVITE_COOLDOWN_MS = 60000;
+const CONVITE_VALIDADE_MS = 600000; // convite com +10min não pipoca ao abrir o app
+let convidarEntradas = [];          // lista montada na última abertura do modal
+let conviteCooldown = {};           // índice -> ts do último convite que EU mandei
+let conviteEscutaIndice = '';       // índice que este aparelho está escutando
+let conviteRecebidoAtual = null;    // convite exibido na faixa (pra botão Entrar)
+
+/* Monta a lista a partir do nó de contas: nome/foto/emoji/tópico,
+   sem eu mesmo, online primeiro e depois ordem alfabética. */
+function convidarMontarLista(contas, nomesOnline, meuNomeNorm, minhaChave){
+  const lista = [];
+  Object.keys(contas || {}).forEach(chave => {
+    const reg = contas[chave] || {};
+    const nome = String(reg.nome || '').trim();
+    if (!nome) return;
+    if (minhaChave && chave === minhaChave) return;               // não convido a mim mesmo
+    if (meuNomeNorm && contaNormNome(nome) === meuNomeNorm) return;
+    const perfil = reg.perfil || {};
+    lista.push({
+      chave: chave,
+      indice: contaIndiceNome(nome),
+      nome: nome,
+      emoji: perfil.emoji || '',
+      foto: perfil.emoji ? '' : (perfil.photo || ''),
+      topicoPush: reg.topicoPush || '',
+      online: !!(nomesOnline && nomesOnline[contaNormNome(nome)])
+    });
+  });
+  lista.sort((a, b) => (b.online - a.online) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  return lista;
+}
+function convidarPodeEnviar(cooldown, indice, agora){
+  return !cooldown[indice] || (agora - cooldown[indice]) >= CONVITE_COOLDOWN_MS;
+}
+/* A mesa que vai no convite: só se eu tiver assento numa mesa viva. */
+function convidarMesaAtual(codigo, assento){
+  return (codigo && assento !== null && assento !== undefined) ? codigo : null;
+}
+/* CONVIDAR-FIM */
+
+function renderConvidarLista(){
+  const box = $('convidarLista'); if (!box) return;
+  /* Online é ao vivo: re-marca a partir da presença a cada render. */
+  convidarEntradas.forEach(e => { e.online = !!presencaNomesOnline[contaNormNome(e.nome)]; });
+  convidarEntradas.sort((a, b) => (b.online - a.online) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  /* A presença chama este render a cada batida: só repinta se algo
+     visível mudou (online/cooldown), pra não resetar a rolagem. */
+  const assinatura = convidarEntradas.map(e =>
+    e.indice + (e.online ? '1' : '0') + (convidarPodeEnviar(conviteCooldown, e.indice, Date.now()) ? '1' : '0')).join('|');
+  if (assinatura === renderConvidarLista._assinatura && box.children.length) return;
+  renderConvidarLista._assinatura = assinatura;
+  if (!convidarEntradas.length){
+    box.innerHTML = '<p class="modalTexto">Ninguém com conta criada ainda. Quando a turma criar o perfil (👤 Perfil → Minha conta), os nomes aparecem aqui.</p>';
+    return;
+  }
+  box.innerHTML = convidarEntradas.map((e, i) => {
+    const avatar = e.foto
+      ? '<img src="' + escHtml(e.foto) + '" alt="">'
+      : escHtml(e.emoji || e.nome.charAt(0).toUpperCase());
+    const esfriando = !convidarPodeEnviar(conviteCooldown, e.indice, Date.now());
+    return '<div class="convLinha">' +
+      '<div class="convAvatar">' + avatar + '</div>' +
+      '<div class="convQuem"><div class="convNome">' + escHtml(e.nome) + '</div>' +
+      '<div class="convEstado"><span class="convPonto' + (e.online ? ' on' : '') + '"></span>' +
+      (e.online ? 'online agora' : 'offline') + '</div></div>' +
+      '<button type="button" class="convBtn" data-conv="' + i + '"' + (esfriando ? ' disabled' : '') + '>' +
+      (esfriando ? 'Convidado ✓' : '📩 Convidar') + '</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-conv]').forEach(btn => {
+    btn.onclick = () => enviarConviteJogador(convidarEntradas[Number(btn.dataset.conv)], btn);
+  });
+}
+
+async function abrirConvidar(){
+  $('modalConvidar').style.display = 'flex';
+  const msg = $('convidarMsg'); if (msg) msg.textContent = '';
+  const box = $('convidarLista');
+  if (!db){ if (box) box.innerHTML = '<p class="modalTexto">Sem conexão com o servidor agora. Tenta de novo daqui a pouco.</p>'; return; }
+  if (box) box.innerHTML = '<p class="modalTexto">Carregando a turma…</p>';
+  try {
+    const snap = await db.ref('mesas/_contas').once('value');
+    convidarEntradas = convidarMontarLista(snap.val() || {}, presencaNomesOnline,
+      contaNormNome(meuNome), contaSessao ? contaSessao.chave : '');
+    renderConvidarLista();
+  } catch(e) {
+    if (box) box.innerHTML = '<p class="modalTexto">Não deu pra carregar a lista agora. Confere a internet e tenta de novo.</p>';
+  }
+}
+
+function enviarConviteJogador(entrada, btn){
+  if (!entrada || !db) return;
+  const agora = Date.now();
+  if (!convidarPodeEnviar(conviteCooldown, entrada.indice, agora)) return;
+  conviteCooldown[entrada.indice] = agora;
+  const mesa = convidarMesaAtual(meuCodigo, meuAssento);
+  const convite = {
+    id: meuDeviceId + ':' + agora,
+    de: meuNome || 'Alguém',
+    deDev: meuDeviceId,
+    mesa: mesa,
+    ts: agora
+  };
+  db.ref('mesas/_convitesJogador/' + entrada.indice).set(convite).catch(() => {});
+  /* App fechado: push no tópico pessoal dela, se ela ativou as
+     notificações (tópico registrado na conta). Mesmo POST da
+     chamada da fila. */
+  if (entrada.topicoPush){
+    const link = location.origin + location.pathname + (mesa ? '?mesa=' + mesa : '');
+    try {
+      fetch(NTFY_BASE + '/', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: entrada.topicoPush,
+          title: '📩 ' + convite.de + ' te convidou pra jogar!',
+          message: mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
+          click: link, priority: 5, tags: ['envelope']
+        })
+      }).catch(() => {});
+    } catch(e) {}
+  }
+  const msg = $('convidarMsg');
+  if (msg) msg.textContent = '✅ Convite enviado pra ' + entrada.nome;
+  renderConvidarLista(); // botão vira "Convidado ✓" durante o cooldown
+  setTimeout(() => {
+    if ($('modalConvidar') && $('modalConvidar').style.display !== 'none') renderConvidarLista();
+  }, CONVITE_COOLDOWN_MS + 500);
+}
+
+/* O tópico de push mora na CONTA (além do aparelho): é assim que
+   quem convida alcança a pessoa com o app fechado. Registra quando
+   ela está logada E já deu permissão de notificação — nunca pede
+   permissão aqui (o pedido continua sendo só na entrada da fila). */
+function registrarTopicoPushNaConta(){
+  try {
+    if (!db || !contaSessao || !permissaoPushDada()) return;
+    const topico = garantirTopicoPush();
+    if (!topico) return;
+    if (!pushInscricaoSessao){ pushInscricaoSessao = true; inscreverPushNtfy(); }
+    db.ref('mesas/_contas/' + contaSessao.chave).update({ topicoPush: topico }).catch(() => {});
+  } catch(e) {}
+}
+
+/* Escuta do convite recebido: o índice é o do meu nome — re-arma se
+   o nome mudar (login troca o nome). Convite velho (+10min), meu
+   próprio ou já visto não pipoca. */
+function armarEscutaConvite(){
+  if (!db || !meuNome) return;
+  const indice = contaIndiceNome(meuNome);
+  if (indice === conviteEscutaIndice) return;
+  if (conviteEscutaIndice) db.ref('mesas/_convitesJogador/' + conviteEscutaIndice).off();
+  conviteEscutaIndice = indice;
+  db.ref('mesas/_convitesJogador/' + indice).on('value', snap => {
+    const c = snap.val();
+    if (!c || !c.id || c.deDev === meuDeviceId) return;
+    if (Date.now() - (c.ts || 0) > CONVITE_VALIDADE_MS) return;
+    let visto = '';
+    try { visto = localStorage.getItem('truco_convite_visto') || ''; } catch(e) {}
+    if (visto === c.id) return;
+    try { localStorage.setItem('truco_convite_visto', c.id); } catch(e) {}
+    conviteRecebidoAtual = c;
+    const txt = $('conviteRecebidoTexto');
+    if (txt) txt.textContent = '📩 ' + (c.de || 'Alguém') + ' te convidou pra jogar truco!' +
+      (c.mesa ? ' Entra na mesa dele:' : '');
+    const faixa = $('conviteRecebido');
+    if (faixa) faixa.style.display = 'block';
+    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
+    tocarAvisoFila();
+  });
+}
+setInterval(armarEscutaConvite, 5000); // nome pode trocar no login
+armarEscutaConvite();
+
+$('btnConvidar').onclick = abrirConvidar;
+$('btnFecharConvidar').onclick = () => { $('modalConvidar').style.display = 'none'; };
+$('modalConvidar').addEventListener('click', e => { if (e.target === $('modalConvidar')) $('modalConvidar').style.display = 'none'; });
+$('btnConviteDepois').onclick = () => { $('conviteRecebido').style.display = 'none'; conviteRecebidoAtual = null; };
+$('btnConviteEntrar').onclick = () => {
+  const c = conviteRecebidoAtual;
+  $('conviteRecebido').style.display = 'none';
+  conviteRecebidoAtual = null;
+  if (c && c.mesa) entrarNaMesa(c.mesa); // leva pra mesa de quem convidou
+};
 
 /* Reivindica a rotação desta partida e, ganhando, relê a mesa
    fresca e aplica. Quem perde a reivindicação não faz nada — o
