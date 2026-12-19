@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v87';
+var CACHE_NAME = 'truco-v88';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -90,23 +90,38 @@ self.addEventListener('fetch', function (event) {
    com a contagem regressiva e o botão ENTRAR espera na tela do
    público. */
 self.addEventListener('push', function (event) {
-  var titulo = '🪑 Você é a mão de fora!';
-  var corpo = 'A partida acabou — você tem 30 segundos pra entrar na mesa.';
+  var titulo = '🃏 Copo Sujo';
+  var corpo = 'Tem aviso pra você no jogo. Toca pra abrir.';
   var alvo = './';
   try {
     var d = event.data ? event.data.json() : null;
-    if (d) {
-      if (d.title) titulo = String(d.title);
-      if (d.message) corpo = String(d.message);
-      if (d.click) alvo = String(d.click);
+    /* Formato REAL do ntfy: { event:'message', message:{ title,
+       message, click, priority, tags } } — o texto vem ANINHADO.
+       (Até a v87 lia d.title/d.message direto: título caía no
+       padrão e o corpo virava "[object Object]".) Aceita também
+       o formato plano, por segurança. */
+    var m = (d && d.message && typeof d.message === 'object') ? d.message : d;
+    if (m) {
+      if (m.title) titulo = String(m.title);
+      if (typeof m.message === 'string' && m.message) corpo = m.message;
+      else if (typeof m.body === 'string' && m.body) corpo = m.body;
+      if (m.click) alvo = String(m.click);
+      else if (m.url) alvo = String(m.url);
+    }
+    if (d && d.event === 'subscription_expiring') {
+      titulo = '🔔 Copo Sujo';
+      corpo = 'Abre o app pra renovar os avisos de convite e da fila.';
     }
   } catch (e) {
     try { var t = event.data && event.data.text(); if (t) corpo = String(t); } catch (e2) { /* fica o texto padrão */ }
   }
-  /* v87: a tag separa convite de chamada da fila — e é a MESMA tag
-     da notificação local (app em segundo plano), então um aviso
-     substitui o outro na gaveta em vez de empilhar dois. */
-  var tag = /convidou/.test(titulo) ? 'copo-sujo-convite' : 'copo-sujo-fila';
+  /* A tag separa convite de chamada da fila — e é a MESMA tag da
+     notificação local (app em segundo plano), então um aviso
+     substitui o outro na gaveta em vez de empilhar dois.
+     SEMPRE mostra notificação visível (mesmo payload estranho):
+     push sem notificação faz o Chrome punir/revogar a inscrição. */
+  var tag = /convidou/.test(titulo) ? 'copo-sujo-convite'
+    : (/Teste/.test(titulo) ? 'copo-sujo-teste' : 'copo-sujo-fila');
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: corpo,
@@ -114,6 +129,9 @@ self.addEventListener('push', function (event) {
       badge: './icon-192.png',
       tag: tag,
       renotify: true,
+      silent: false,
+      requireInteraction: true,
+      timestamp: Date.now(),
       vibrate: [180, 90, 180, 90, 320],
       actions: [{ action: 'abrir', title: 'Entrar' }],
       data: { url: alvo }

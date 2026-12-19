@@ -4271,9 +4271,12 @@
     <div id="notifBox">
       <div class="contaTitulo">🔔 Notificações</div>
       <p class="contaDica" id="notifEstado"></p>
+      <p class="contaDica" id="notifDiag"></p>
       <div class="row">
         <button id="btnNotifAtivar" type="button" class="btn-gold">🔔 Ativar notificações</button>
+        <button id="btnNotifTestar" type="button" class="btn-ghost">📩 Testar notificação</button>
       </div>
+      <p class="contaDica" id="notifTesteMsg"></p>
       <p class="contaDica">Convite pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
     </div>
     <p id="contaNomeTravado">🔒 Nome da conta não muda (é ele que vale no ranking). Pra jogar com outro nome, sai da conta e cria outra.</p>
@@ -13695,26 +13698,82 @@ function urlB64ParaUint8(base64){
    pública do servidor, assina pelo pushManager do NOSSO sw e
    registra a assinatura no tópico. Qualquer passo que falhe
    desliga o push em silêncio — a fila funciona sem ele. */
-async function inscreverPushNtfy(){
-  const topico = garantirTopicoPush();
-  if (!topico) return false;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+let pushInscricaoPromise = null;
+function pushDiagSalvar(d){
+  try { localStorage.setItem('truco_push_diag', JSON.stringify(Object.assign({ ts: Date.now() }, d))); } catch(e){}
+}
+function pushDiagLer(){
+  try { return JSON.parse(localStorage.getItem('truco_push_diag') || 'null'); } catch(e){ return null; }
+}
+function chavePushIgual(sub, chaveB64){
   try {
-    const cfgTxt = await (await fetch(NTFY_BASE + '/config.js')).text();
-    const m = /"web_push_public_key"\s*:\s*"([^"]+)"/.exec(cfgTxt || '');
-    if (!m) return false; // servidor sem web push: nada a inscrever
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ParaUint8(m[1]) });
-    if (!sub) return false;
-    const sj = JSON.parse(JSON.stringify(sub));
-    if (!sj || !sj.endpoint || !sj.keys) return false;
-    const resp = await fetch(NTFY_BASE + '/v1/webpush', {
+    const atual = sub && sub.options && sub.options.applicationServerKey;
+    if (!atual) return false;
+    const a = new Uint8Array(atual), b = urlB64ParaUint8(chaveB64);
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  } catch(e){ return false; }
+}
+async function inscreverPushNtfy(){
+  if (pushInscricaoPromise) return pushInscricaoPromise;
+  pushInscricaoPromise = (async () => {
+    const topico = garantirTopicoPush();
+    const falhar = erro => { pushDiagSalvar({ ok: false, erro: erro }); return { ok: false, erro: erro }; };
+    if (!topico) return falhar('sem tópico pessoal neste aparelho');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window))
+      return falhar('este aparelho/navegador não tem Web Push (no iPhone, só com o app instalado na tela inicial)');
+    try {
+      const cfgResp = await fetch(NTFY_BASE + '/config.js');
+      if (!cfgResp.ok) return falhar('o servidor de avisos respondeu ' + cfgResp.status + ' ao pedir a chave');
+      const cfgTxt = await cfgResp.text();
+      const m = /"?web_push_public_key"?\s*:\s*"([^"]+)"/.exec(cfgTxt || '');
+      if (!m || !m[1]) return falhar('o servidor de avisos está sem Web Push ligado');
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      /* Inscrição velha com OUTRA chave (ex.: de outro serviço) nunca
+         recebe: cancela e assina de novo com a chave certa. */
+      if (sub && !chavePushIgual(sub, m[1])){
+        try { await sub.unsubscribe(); } catch(e){}
+        sub = null;
+      }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ParaUint8(m[1]) });
+      if (!sub) return falhar('o navegador não criou a inscrição de push');
+      const sj = JSON.parse(JSON.stringify(sub));
+      if (!sj || !sj.endpoint || !sj.keys || !sj.keys.auth || !sj.keys.p256dh)
+        return falhar('a inscrição de push veio incompleta do navegador');
+      /* Registra (de novo, toda abertura) o endpoint atual no tópico:
+         endpoint que muda/expira é refeito aqui, nunca fica órfão. */
+      const resp = await fetch(NTFY_BASE + '/v1/webpush', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: sj.endpoint, auth: sj.keys.auth, p256dh: sj.keys.p256dh, topics: [topico] })
+      });
+      if (!resp.ok) return falhar('o servidor de avisos recusou o registro (código ' + resp.status + ')');
+      pushDiagSalvar({ ok: true, erro: '' });
+      return { ok: true, erro: '' };
+    } catch (e) {
+      return falhar('falha de rede/servidor ao inscrever: ' + ((e && e.message) || e));
+    }
+  })();
+  try { return await pushInscricaoPromise; }
+  finally { pushInscricaoPromise = null; }
+}
+/* Publica um aviso no tópico (convite/chamada/teste) e DEVOLVE o
+   resultado — antes o erro morria em silêncio. Desde 16/12/2026 o
+   ntfy.sh bloqueia publicação vinda de páginas de outros sites
+   (403/CORS): se isso acontecer, o erro aparece no diagnóstico. */
+async function publicarPushNtfy(topico, titulo, mensagem, link, tag){
+  try {
+    const resp = await fetch(NTFY_BASE + '/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ endpoint: sj.endpoint, auth: sj.keys.auth, p256dh: sj.keys.p256dh, topics: [topico] })
+      body: JSON.stringify({ topic: topico, title: titulo, message: mensagem,
+        click: link, priority: 5, tags: [tag || 'bell'] })
     });
-    return !!(resp && resp.ok);
-  } catch (e) { return false; }
+    if (!resp.ok) return { ok: false, erro: 'o servidor de avisos recusou o envio (código ' + resp.status + ')' };
+    return { ok: true, erro: '' };
+  } catch(e){
+    return { ok: false, erro: 'o envio foi bloqueado ou falhou na rede (' + ((e && e.message) || e) + ')' };
+  }
 }
 
 /* O aviso da chamada no tópico de quem foi chamado: UM POST por
@@ -13732,17 +13791,7 @@ function enviarPushChamada(entrada, codigo, tipo, automatica){
     : (tipo === 'dupla'
       ? 'A partida acabou — um de vocês tem 30 segundos pra tocar em ENTRAR e a dupla senta no lugar de quem perdeu.'
       : 'A partida acabou — você tem 30 segundos pra escolher quem sai e sentar no lugar dele.');
-  try {
-    fetch(NTFY_BASE + '/', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        topic: entrada.topicoPush,
-        title: titulo,
-        message: mensagem,
-        click: link, priority: 5, tags: ['chair']
-      })
-    }).catch(() => {});
-  } catch (e) {}
+  publicarPushNtfy(entrada.topicoPush, titulo, mensagem, link, 'chair');
 }
 
 /* ============================ CONVIDAR JOGADOR (v82) ============================
@@ -13875,17 +13924,10 @@ function enviarConviteJogador(entrada, btn){
      chamada da fila. */
   if (entrada.topicoPush){
     const link = location.origin + location.pathname + (mesa ? '?mesa=' + mesa : '');
-    try {
-      fetch(NTFY_BASE + '/', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic: entrada.topicoPush,
-          title: '📩 ' + convite.de + ' te convidou pra jogar!',
-          message: mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
-          click: link, priority: 5, tags: ['envelope']
-        })
-      }).catch(() => {});
-    } catch(e) {}
+    publicarPushNtfy(entrada.topicoPush,
+      '📩 ' + convite.de + ' te convidou pra jogar!',
+      mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
+      link, 'envelope');
   }
   const msg = $('convidarMsg');
   if (msg) msg.textContent = '✅ Convite enviado pra ' + entrada.nome;
@@ -13958,6 +14000,28 @@ function renderNotifBox(){
     btn.textContent = '🔔 Ativar notificações';
     btn.disabled = false;
   }
+  renderNotifDiag();
+}
+/* Diagnóstico honesto (v88): permissão, inscrição push neste
+   aparelho e último registro no servidor de avisos. */
+async function renderNotifDiag(){
+  const box = $('notifDiag'); if (!box) return;
+  const perm = ('Notification' in window) ? Notification.permission : 'sem suporte';
+  let inscricao = 'não';
+  try {
+    if ('serviceWorker' in navigator && 'PushManager' in window){
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      inscricao = sub ? 'sim' : 'não';
+    }
+  } catch(e){ inscricao = 'não deu pra conferir'; }
+  const d = pushDiagLer();
+  const registro = !d ? 'ainda não tentou'
+    : (d.ok ? 'ok' : 'FALHOU — ' + (d.erro || 'erro desconhecido'));
+  box.innerHTML = 'Permissão: <b>' + escHtml(perm === 'granted' ? 'permitida' : perm === 'denied' ? 'bloqueada' : perm) +
+    '</b> · Inscrição push neste aparelho: <b>' + inscricao +
+    '</b> · Registro no servidor de avisos: <b>' + escHtml(registro) + '</b>.' +
+    '<br>Se chega sem som: configurações do celular → Apps → Copo Sujo (ou Chrome) → Notificações → deixa o som ligado e a importância em <b>Alta/Urgente</b>. Isso quem manda é o Android, o jogo não consegue ligar por você.';
 }
 /* Notificação do sistema (gaveta), pelo service worker. A tag é a
    mesma do push do ntfy pro mesmo aviso: se os dois chegarem
@@ -13972,6 +14036,9 @@ function mostrarNotificacaoSistema(titulo, corpo, url, tag){
       badge: 'icon-192.png',
       tag: tag || 'copo-sujo',
       renotify: true,
+      silent: false,
+      requireInteraction: true,
+      timestamp: Date.now(),
       vibrate: [180, 90, 180, 90, 320],
       data: { url: url || (location.origin + location.pathname) }
     };
@@ -13999,7 +14066,13 @@ async function ativarNotificacoes(){
     if (p === 'granted'){
       garantirTopicoPush();
       pushInscricaoSessao = true;
-      await inscreverPushNtfy();           // inscrito no tópico: app fechado recebe
+      const insc = await inscreverPushNtfy(); // inscrito no tópico: app fechado recebe
+      if (!insc.ok){
+        const msg = $('notifTesteMsg');
+        if (msg) msg.textContent = '⚠️ A permissão foi dada, mas a inscrição falhou: ' + insc.erro + '. Fecha e abre o app e tenta de novo.';
+        renderNotifBox();
+        return;
+      }
       registrarTopicoPushNaConta();        // logado: convite alcança pelo tópico da conta
       /* Se eu já estou numa fila, o tópico entra na minha entrada. */
       if (modoEsp && espCodigo && db && minhaPosicaoFila(stEsp) > 0){
@@ -14016,6 +14089,37 @@ async function ativarNotificacoes(){
   } catch(e){ renderNotifBox(); }
 }
 $('btnNotifAtivar').onclick = ativarNotificacoes;
+/* Teste de verdade (v88): publica no MEU tópico pelo mesmo caminho
+   do convite/chamada. Se o servidor aceitar, a notificação chega
+   na gaveta mesmo fechando o app; se recusar, o erro aparece aqui. */
+async function testarNotificacao(){
+  const msg = $('notifTesteMsg');
+  if (!permissaoPushDada()){
+    if (msg) msg.textContent = 'Primeiro toca em "Ativar notificações" e permite.';
+    return;
+  }
+  if (msg) msg.textContent = 'Inscrevendo e mandando o teste…';
+  const insc = await inscreverPushNtfy();
+  renderNotifDiag();
+  if (!insc.ok){
+    if (msg) msg.textContent = '⚠️ Não deu pra inscrever: ' + insc.erro;
+    return;
+  }
+  registrarTopicoPushNaConta();
+  const r = await publicarPushNtfy(garantirTopicoPush(),
+    '🔔 Teste do Copo Sujo',
+    'Se você está vendo isto na gaveta, com som e vibração, o aviso com o app fechado está funcionando.',
+    location.origin + location.pathname, 'bell');
+  if (msg) msg.textContent = r.ok
+    ? '✅ Teste enviado! Fecha o app e confere a gaveta de notificações — tem que chegar com som e vibração.'
+    : '⚠️ O servidor de avisos não aceitou o teste: ' + r.erro + '. É esse o motivo de o convite não chegar com o app fechado.';
+}
+$('btnNotifTestar').onclick = testarNotificacao;
+/* v88: com a permissão já dada, refaz a inscrição a CADA abertura
+   (endpoint muda/expira; o registro no tópico precisa acompanhar). */
+if (permissaoPushDada()){
+  inscreverPushNtfy().then(() => { if (typeof registrarTopicoPushNaConta === 'function') registrarTopicoPushNaConta(); });
+}
 
 /* Escuta do convite recebido: o índice é o do meu nome — re-arma se
    o nome mudar (login troca o nome). Convite velho (+10min), meu
