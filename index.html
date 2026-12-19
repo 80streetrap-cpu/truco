@@ -13628,19 +13628,22 @@ function limparChamadaFila(ref, id){
    ntfy empurra pro telefone — o som é o da notificação do
    sistema, como qualquer app. O fluxo foi conferido no código do
    próprio ntfy (servidor + web app, github.com/binwiederhier/
-   ntfy): a chave pública VAPID sai do GET /config.js do servidor
+   ntfy): a chave pública VAPID sai do config.js do servidor
    (campo web_push_public_key), a inscrição é o pushManager do
    NOSSO service worker e o registro é POST /v1/webpush com
    {endpoint, auth, p256dh, topics}. No iPhone, Web Push só
    existe com o app INSTALADO na tela inicial (iOS 16.4+) — sem
    instalar, o aviso de app fechado não chega (o da tela, com o
    app aberto, funciona igual). */
-const NTFY_BASE = 'https://ntfy.sh';
-/* v89: publicar direto no ntfy.sh foi bloqueado (envio cross-site,
-   16/12/2026). Quem publica agora é o relay do Loy na Cloudflare
-   (Worker copo-sujo-relay, conta gratuita): o jogo manda
-   {topic,title,message,click} pra ele e ele repassa pro ntfy com
-   prioridade 5. A INSCRIÇÃO push continua direto no ntfy. */
+/* v89/v90: falar direto com o ntfy.sh foi bloqueado (cross-site,
+   16/12/2026) — primeiro a publicação, depois também o registro
+   da inscrição ("Failed to fetch" no aparelho do Loy). Quem fala
+   com o ntfy agora é o relay do Loy na Cloudflare (Worker
+   copo-sujo-relay, conta gratuita): publicar = POST na raiz
+   {topic,title,message,click} (repassa com prioridade 5); chave
+   VAPID = GET /config (devolve o config.js do ntfy); registrar a
+   inscrição = POST /inscrever (corpo idêntico ao do /v1/webpush).
+   NENHUM fetch direto ao ntfy.sh resta no jogo. */
 const PUSH_RELAY = 'https://copo-sujo-relay.80streetrap.workers.dev/';
 
 function topicoPushSalvo(){
@@ -13730,7 +13733,7 @@ async function inscreverPushNtfy(){
     if (!('serviceWorker' in navigator) || !('PushManager' in window))
       return falhar('este aparelho/navegador não tem Web Push (no iPhone, só com o app instalado na tela inicial)');
     try {
-      const cfgResp = await fetch(NTFY_BASE + '/config.js');
+      const cfgResp = await fetch(PUSH_RELAY + 'config');
       if (!cfgResp.ok) return falhar('o servidor de avisos respondeu ' + cfgResp.status + ' ao pedir a chave');
       const cfgTxt = await cfgResp.text();
       const m = /"?web_push_public_key"?\s*:\s*"([^"]+)"/.exec(cfgTxt || '');
@@ -13750,7 +13753,7 @@ async function inscreverPushNtfy(){
         return falhar('a inscrição de push veio incompleta do navegador');
       /* Registra (de novo, toda abertura) o endpoint atual no tópico:
          endpoint que muda/expira é refeito aqui, nunca fica órfão. */
-      const resp = await fetch(NTFY_BASE + '/v1/webpush', {
+      const resp = await fetch(PUSH_RELAY + 'inscrever', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ endpoint: sj.endpoint, auth: sj.keys.auth, p256dh: sj.keys.p256dh, topics: [topico] })
       });
