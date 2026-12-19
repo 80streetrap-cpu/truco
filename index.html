@@ -4021,7 +4021,7 @@
       <div class="ladoPerfil">
         <input id="inpNome" maxlength="14" placeholder="Seu nome. Ex.: Loy">
         <div class="row mt">
-          <button id="btnFoto" type="button" class="btn-ghost">📷 Colocar foto</button>
+          <button id="btnFoto" type="button" class="btn-gold">📷 Colocar foto</button>
           <button id="btnSemFoto" type="button" class="btn-ghost" style="display:none">Remover foto</button>
         </div>
         <input type="file" id="inpFoto" accept="image/*" style="display:none">
@@ -5146,7 +5146,7 @@ $('btnAbrirCodigo').onclick = () => {
    No redesign da inicial, o perfil, o criar mesa e as opções da
    partida rápida saíram da página e viraram painéis (modais) —
    mesmo padrão abrir/fechar dos modais do Ranking e da Ajuda. */
-function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeof renderContaBox === 'function') renderContaBox(); } // v68: caixa da conta sempre atual ao abrir
+function abrirPainelPerfil(){ $('modalPerfil').style.display = 'flex'; if (typeof renderPerfilPreview === 'function') renderPerfilPreview(); if (typeof renderContaBox === 'function') renderContaBox(); } // v68/v85: conta e rótulo da foto sempre atuais ao abrir
 /* No modo bloqueante (portão do cadastro), o painel de Perfil NÃO
    fecha: nem pelo botão Fechar (que some), nem tocando fora — a
    guarda aqui é o ponto único por onde os dois caminhos passam. */
@@ -14886,6 +14886,9 @@ function renderPerfilPreview(){
   const nomeEl = $('lobbyNome'); if (nomeEl) nomeEl.textContent = (($('inpNome').value || '').trim() || meuNome) || 'Sem nome';
   $('btnSemFoto').style.display = (minhaFoto || meuEmoji) ? 'block' : 'none';
   $('btnSemFoto').textContent = meuEmoji ? 'Remover emoji' : 'Remover foto';
+  // v85: o botão da foto diz o que ele faz AGORA — quem já tem foto
+  // troca, quem não tem coloca (emoji sozinho não é foto).
+  const btnFoto = $('btnFoto'); if (btnFoto) btnFoto.textContent = minhaFoto ? '📷 Trocar foto' : '📷 Colocar foto';
   // Cadastro obrigatório: TODA mudança do perfil (nome digitado, foto
   // ou emoji escolhido/removido) reavalia o portão — completou, libera
   // na hora; apagou nome/imagem, volta a bloquear.
