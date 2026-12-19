@@ -4186,7 +4186,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -11841,7 +11841,7 @@ function renderFormCriarCamp(box){
         '<div class="chipsMin" id="chipsCampMin">' + minsHtml + '</div>' +
       '</div>' +
       '<div class="pequeno" id="campHoraTxt" style="margin-top:6px">Sem hora marcada</div></div>' +
-      '<p class="pequeno mt">Mata-mata: perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 10 minutos, perde por W.O.</p>' +
+      '<p class="pequeno mt">Mata-mata, melhor de 3: tem que ganhar duas pernas pra ganhar o confronto. Perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 10 minutos, perde por W.O.</p>' +
       '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
     '</div>';
   ligarBotoesCamp(box);
@@ -12272,7 +12272,9 @@ function jogarConfrontoCamp(id, confId){
       seats: { 0: meuObjetoAssento() },
       phase: 'lobby',
       scores: { A: 0, B: 0 },
-      bestOf: 1, match: { A: 0, B: 0 }, matchOver: false,
+      // v99: confronto de campeonato é MELHOR DE 3 (Loy, 2026-12-19:
+      // "tem que ganhar duas pernas pra ganhar o jogo") — igual mesa comum
+      bestOf: 3, match: { A: 0, B: 0 }, matchOver: false,
       partidaSeq: 1, corMesa: sortearCorMesa(),
       campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
