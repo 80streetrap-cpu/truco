@@ -249,11 +249,18 @@
     background:rgba(0,0,0,.72); color:#ffe9a8; border:1.5px solid rgba(201,162,39,.85);
     font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px; white-space:nowrap;
   }
-  /* v79: botãozinho INSCREVER sobre o flyer (pedido do Loy) — premium
-     preto-e-ouro, tamanho normal, acima da contagem pra não cobrir os
-     10s; clicou, fecha o flyer e cai na inscrição. */
+  /* v79/v80: botãozinho INSCREVER sobre o flyer (pedido do Loy) —
+     premium preto-e-ouro, tamanho normal; clicou, fecha o flyer e cai
+     na inscrição. A posição é proporcional à ALTURA DA IMAGEM exibida
+     (object-fit:contain pode deixar faixa preta em cima/embaixo):
+     a base do botão fica a 11% da altura da imagem acima da base dela,
+     ou seja, sobre a mesa/cartas e ACIMA da faixa vermelha
+     "Mata-mata" (que começa a ~90,5% da imagem), sem cobrir texto
+     nenhum do flyer nem a contagem ⏳ embaixo. */
   #btnFlyerInscrever {
-    position:absolute; left:50%; bottom:64px; transform:translateX(-50%);
+    position:absolute; left:50%;
+    bottom:calc((100vh - min(100vh, 177.778vw)) / 2 + min(100vh, 177.778vw) * 0.11);
+    transform:translateX(-50%);
     background:linear-gradient(180deg,#2b2110,#14100a); color:#ffe9a8;
     border:2px solid rgba(201,162,39,.9); border-radius:999px;
     box-shadow:0 3px 0 #000, inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.55);
@@ -261,6 +268,12 @@
     padding:11px 34px; cursor:pointer; white-space:nowrap;
   }
   #btnFlyerInscrever:active { transform:translateX(-50%) translateY(2px); box-shadow:0 1px 0 #000, inset 0 1px 0 rgba(255,255,255,.22); }
+  /* v80: em paisagem a imagem fica estreita no centro e a contagem
+     centralizada encostaria no botão — ela vai pro canto, na faixa
+     preta lateral, longe do botão e do texto do flyer. */
+  @media (orientation:landscape) {
+    #flyerCampContagem { left:auto; right:16px; transform:none; }
+  }
   /* Fundos dos cards da LISTA de campeonatos (pedido do Loy em voz):
      cada campeonato ganha UMA cor de fundo própria, bem diferente das
      outras, pra não parecer que é tudo o mesmo campeonato. A cor é
