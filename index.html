@@ -1289,6 +1289,16 @@
     background:rgba(224,52,44,.16); border:1px solid rgba(255,120,110,.65); color:#ffd9d4; }
   .contaMsg.ok { background:rgba(57,211,83,.16); border-color:rgba(110,255,150,.55); color:#d9ffe2; }
   #contaNomeTravado { display:none; font-size:12.5px; opacity:.85; margin-top:6px; line-height:1.4; }
+  /* CONFIGURAÇÕES (v84): dados do perfil/conta + trocar senha +
+     código de recuperação, dentro do mesmo painel ⚙️ */
+  #contaDados { margin-top:8px; background:rgba(255,255,255,.07); border:1px solid rgba(255,217,77,.30);
+    border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.55; }
+  #contaDados b { color:#ffd94d; }
+  .contaSub { margin-top:12px; border-top:1px dashed rgba(255,217,77,.30); padding-top:10px; }
+  .contaSubTitulo { font-weight:800; color:#ffd94d; font-size:14.5px; }
+  #contaCodigoValor { display:none; margin-top:10px; text-align:center; font-size:26px; font-weight:900;
+    letter-spacing:3px; color:#ffd94d; background:rgba(0,0,0,.35); border:1px dashed rgba(255,217,77,.6);
+    border-radius:12px; padding:12px 6px; }
   #inpNome[readonly] { opacity:.75; }
   /* Botões do CRIAR MESA: mesmos grupos da partida rápida, mas o
      selecionado é AMARELO (mesmo dourado do btn-gold) pra não confundir
@@ -3960,8 +3970,9 @@
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
-      <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios).</p>
-      <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Guarda o PIN: sem ele não tem como entrar de novo.</p>
+      <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
+      <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
+      <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
       <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista quem tem conta criada no jogo; toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
@@ -4024,6 +4035,9 @@
          mesmo perfil em outro aparelho. Sem conta, joga normal. -->
     <div id="contaBox">
       <div class="contaTitulo">🔐 Minha conta</div>
+      <!-- DADOS DO PERFIL/CONTA (v84): nome, ranking, tipo de login,
+           e-mail e desde quando — preenchido pelo renderContaDados -->
+      <div id="contaDados"></div>
       <div id="contaFora">
         <p class="contaDica">Cria uma conta pra abrir o <b>mesmo perfil</b> (nome e foto) em outro aparelho. Sem conta, o jogo funciona normal neste aparelho.</p>
         <div class="contaAbas">
@@ -4037,7 +4051,7 @@
             <button id="btnContaEntrarNome" type="button" class="btn-gold">Entrar</button>
             <button id="btnContaCriarNome" type="button" class="btn-ghost">Criar conta</button>
           </div>
-          <p class="contaDica">⚠️ Guarda o PIN: sem ele não tem como entrar de novo.</p>
+          <p class="contaDica">⚠️ Guarda o PIN. Se esquecer, só entra de novo com o código de recuperação (gera nas Configurações, logado).</p>
         </div>
         <div id="contaPainelEmail" style="display:none">
           <input id="inpContaNomeEmail" maxlength="14" placeholder="Seu nome de jogador (só pra criar a conta)" autocomplete="username">
@@ -4047,11 +4061,55 @@
             <button id="btnContaEntrarEmail" type="button" class="btn-gold">Entrar</button>
             <button id="btnContaCriarEmail" type="button" class="btn-ghost">Criar conta</button>
           </div>
-          <p class="contaDica">⚠️ Guarda a senha: sem ela não tem como entrar de novo.</p>
+          <p class="contaDica">⚠️ Guarda a senha. Se esquecer, só entra de novo com o código de recuperação (gera nas Configurações, logado).</p>
+        </div>
+        <!-- ESQUECI A SENHA (v84): nome + código de recuperação +
+             PIN/senha nova. Sem código gerado, não tem recuperação. -->
+        <div class="row">
+          <button id="btnContaEsqueci" type="button" class="btn-ghost">🔑 Esqueci minha senha</button>
+        </div>
+        <div id="contaRecuperar" class="contaSub" style="display:none">
+          <div class="contaSubTitulo">🔑 Recuperar a conta</div>
+          <p class="contaDica">Escreve seu <b>nome de jogador</b>, o <b>código de recuperação</b> que você gerou nas Configurações e o PIN/senha nova. Sem o código não tem como recuperar — o jogo não manda e-mail de recuperação.</p>
+          <input id="inpRecNome" maxlength="14" placeholder="Seu nome de jogador. Ex.: Loy 244" autocomplete="username">
+          <input id="inpRecCodigo" placeholder="Código de recuperação. Ex.: AB3D-7K9P" autocapitalize="characters" spellcheck="false">
+          <input id="inpRecNova" type="password" placeholder="PIN novo (4 números) ou senha nova" autocomplete="new-password">
+          <input id="inpRecNova2" type="password" placeholder="Repete o PIN/senha nova" autocomplete="new-password">
+          <div class="row">
+            <button id="btnContaRecuperar" type="button" class="btn-gold">Recuperar e entrar</button>
+            <button id="btnContaRecVoltar" type="button" class="btn-ghost">Voltar</button>
+          </div>
         </div>
       </div>
       <div id="contaDentro" style="display:none">
         <p class="contaDica" id="contaQuem"></p>
+        <div class="row">
+          <button id="btnContaTrocarAbrir" type="button" class="btn-ghost">🔁 Trocar PIN/senha</button>
+          <button id="btnContaCodigoAbrir" type="button" class="btn-ghost">🔑 Código de recuperação</button>
+        </div>
+        <!-- TROCAR PIN/SENHA (v84): pede o atual, confere, grava o novo -->
+        <div id="contaTrocar" class="contaSub" style="display:none">
+          <div class="contaSubTitulo" id="contaTrocarTitulo">🔁 Trocar PIN/senha</div>
+          <input id="inpTrocaAtual" type="password" placeholder="PIN/senha atual" autocomplete="current-password">
+          <input id="inpTrocaNova" type="password" placeholder="Novo PIN (4 números) ou nova senha" autocomplete="new-password">
+          <input id="inpTrocaNova2" type="password" placeholder="Repete o novo PIN/senha" autocomplete="new-password">
+          <div class="row">
+            <button id="btnContaTrocar" type="button" class="btn-gold">Trocar</button>
+            <button id="btnContaTrocarVoltar" type="button" class="btn-ghost">Voltar</button>
+          </div>
+        </div>
+        <!-- CÓDIGO DE RECUPERAÇÃO (v84): gera logado, aparece uma vez -->
+        <div id="contaCodigo" class="contaSub" style="display:none">
+          <div class="contaSubTitulo">🔑 Código de recuperação</div>
+          <p class="contaDica" id="contaCodigoEstado"></p>
+          <p class="contaDica">Se um dia esquecer o PIN/senha, esse código é o <b>único jeito</b> de recuperar a conta (o jogo não manda e-mail). Gera, anota num lugar seguro e não mostra pra ninguém. Gerar um novo apaga o antigo.</p>
+          <div id="contaCodigoValor"></div>
+          <div class="row">
+            <button id="btnContaGerarCodigo" type="button" class="btn-gold">Gerar código</button>
+            <button id="btnContaCopiarCodigo" type="button" class="btn-ghost" style="display:none">📋 Copiar</button>
+            <button id="btnContaCodigoVoltar" type="button" class="btn-ghost">Voltar</button>
+          </div>
+        </div>
         <div class="row">
           <button id="btnContaSair" type="button" class="btn-ghost">Sair da conta</button>
         </div>
@@ -4374,8 +4432,9 @@ function euJaSaiDestaMesa(codigo){
      conta não piora nada disso.)
    - Nome é ÚNICO entre contas (índice /mesas/_contasNomes): dois jogadores
      não reivindicam o mesmo nome; o nome da conta é o nome do ranking.
-   - Sem recuperação de PIN/senha (não há e-mail de verdade por trás):
-     a tela avisa "guarda o PIN".
+   - Recuperação (v84): não há e-mail de verdade por trás, então é
+     por CÓDIGO DE RECUPERAÇÃO gerado logado (hash na conta, uso
+     único). Sem código gerado, não tem recuperação — tela avisa.
    O que sincroniza: nome, foto/emoji, Pix, giro manual, volume e corte
    da voz. A sessão fica neste aparelho (localStorage truco_conta, com a
    chave derivada do Pix — quem tem o aparelho desbloqueado está "logado",
@@ -4388,6 +4447,7 @@ let contaSessao = null;      // { chave, nome, tipo } quando logado
 let contaSyncTimer = null;
 let contaOcupado = false;
 let contaAba = 'nome';       // 'nome' | 'email'
+let contaRegAtual = null;    // v84: registro da conta logada (dados exibidos; nunca hash/sal na tela)
 
 function contaTemCripto(){ return !!(window.crypto && crypto.subtle && crypto.getRandomValues); }
 function contaNormNome(nome){
@@ -4531,6 +4591,7 @@ async function contaCriar(tipo, nome, email, segredo){
       : 'Esse e-mail já tem conta — entra com a senha dele.' };
   }
   contaSessao = { chave, nome: nomeLimpo, tipo };
+  contaRegAtual = reg;
   contaSalvarSessaoLocal(null, reg.atualizadoEm);
   await contaAplicarRegistro(reg); // nome da conta vira o nome do perfil/ranking
   renderContaBox();
@@ -4548,6 +4609,7 @@ async function contaEntrar(tipo, nome, email, segredo){
   const hash = await contaHashSegredo(segredo, reg.sal);
   if (hash !== reg.hash) return { erro: tipo === 'nome' ? 'PIN errado. Tenta de novo.' : 'Senha errada. Tenta de novo.' };
   contaSessao = { chave, nome: reg.nome, tipo: reg.tipo || tipo };
+  contaRegAtual = reg;
   contaSalvarSessaoLocal(null, reg.atualizadoEm || Date.now());
   await contaAplicarRegistro(reg);
   renderContaBox();
@@ -4555,6 +4617,7 @@ async function contaEntrar(tipo, nome, email, segredo){
 }
 function contaSair(){
   contaSessao = null;
+  contaRegAtual = null;
   try { localStorage.removeItem(CONTA_LS); } catch(e) {}
   renderContaBox();
   contaMsg('Você saiu da conta. O perfil continua neste aparelho, sem conta.', true);
@@ -4571,18 +4634,20 @@ async function contaRestaurarSessao(){
   try {
     const snap = await db.ref('mesas/_contas/' + s.chave).once('value');
     const reg = snap.val();
-    if (!reg){ contaSessao = null; try { localStorage.removeItem(CONTA_LS); } catch(e) {} renderContaBox(); return; }
+    if (!reg){ contaSessao = null; contaRegAtual = null; try { localStorage.removeItem(CONTA_LS); } catch(e) {} renderContaBox(); return; }
+    contaRegAtual = reg;
     if ((reg.atualizadoEm || 0) > (s.ts || 0)){
       contaSessao.nome = reg.nome || contaSessao.nome;
       contaSalvarSessaoLocal(null, reg.atualizadoEm);
       await contaAplicarRegistro(reg);
-      renderContaBox();
     }
+    renderContaBox();
   } catch(e) { /* offline: vale o perfil que já está no aparelho */ }
 }
 function renderContaBox(){
   const fora = $('contaFora'), dentro = $('contaDentro');
   if (!fora || !dentro) return;
+  if (typeof renderContaDados === 'function') renderContaDados(); // v84
   const inpN = $('inpNome');
   if (inpN) inpN.readOnly = !!contaSessao; // nome da conta é a identidade (ranking)
   const trava = $('contaNomeTravado');
@@ -4637,6 +4702,225 @@ async function contaAcao(criando){
   }
   contaOcupado = false;
 }
+/* ================= CONFIGURAÇÕES: DADOS + TROCAR + RECUPERAR (v84) =================
+   Pedido do Loy (2026-12-19): a engrenagem ⚙️ mostra os dados do
+   perfil/dono, troca o PIN/senha e tem "esqueci a senha".
+   RECUPERAÇÃO HONESTA: não há e-mail de verdade por trás da conta
+   (RTDB + hash), então nada de "link no e-mail". O caminho que
+   funciona é o CÓDIGO DE RECUPERAÇÃO: logado, a pessoa gera um
+   código (mostrado uma vez; na conta fica só o hash PBKDF2 dele,
+   com sal próprio — recSal/recHash). Deslogado, nome + código +
+   PIN/senha nova recupera e já entra. Usar o código APAGA ele
+   (uso único): depois de recuperar, gera outro nas Configurações.
+   Conta que nunca gerou código não tem recuperação — a tela diz
+   isso na lata e orienta gerar enquanto lembra a senha. */
+function contaEscHtml(t){
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function contaDataTxt(ts){
+  if (!ts) return '';
+  try { return new Date(ts).toLocaleDateString('pt-BR'); } catch(e) { return ''; }
+}
+/* Linha do ranking do dono do perfil (posição/pontos/vitórias/
+   partidas) — mesma régua do cartão MEUS NÚMEROS. O ranking mora
+   num script depois deste: try/catch cobre a primeira chamada. */
+function contaRankingTxt(nome){
+  try {
+    if (typeof listaRankingOrdenada !== 'function') return '';
+    const lista = listaRankingOrdenada(rankingGlobal);
+    const idx = lista.findIndex(j => j.nome === nome);
+    if (idx < 0) return '🏆 Ranking: sem pontos ainda — jogue sua primeira partida!';
+    const eu = lista[idx];
+    return '🏆 Ranking: <b>' + (idx + 1) + 'º lugar</b> · ' + eu.pontos + ' pts · ' +
+      eu.vitorias + (eu.vitorias === 1 ? ' vitória' : ' vitórias') + ' em ' +
+      eu.partidas + (eu.partidas === 1 ? ' partida' : ' partidas');
+  } catch(e) { return ''; }
+}
+function renderContaDados(){
+  const box = $('contaDados');
+  if (!box) return;
+  const linhas = [];
+  if (contaSessao){
+    const reg = contaRegAtual || {};
+    linhas.push('👤 Jogador: <b>' + contaEscHtml(contaSessao.nome) + '</b>');
+    const rk = contaRankingTxt(contaSessao.nome);
+    if (rk) linhas.push(rk);
+    linhas.push('🔐 Conta: <b>logado</b> · ' +
+      (contaSessao.tipo === 'email' ? 'login por e-mail' : 'login por nome + PIN'));
+    if (reg.email) linhas.push('📧 E-mail da conta: <b>' + contaEscHtml(reg.email) + '</b>');
+    if (reg.criadoEm) linhas.push('📅 Conta criada em <b>' + contaDataTxt(reg.criadoEm) + '</b>');
+    linhas.push(reg.recHash
+      ? '🔑 Código de recuperação: <b>gerado</b> ✅ (se esquecer a senha, ele recupera)'
+      : '🔑 Código de recuperação: <b>ainda não gerado</b> ⚠️ — gera um aqui embaixo pra não perder a conta se esquecer a senha.');
+  } else {
+    const nome = meuNome || (($('inpNome') && $('inpNome').value.trim()) || '');
+    if (nome) linhas.push('👤 Jogador: <b>' + contaEscHtml(nome) + '</b>');
+    const rk = nome ? contaRankingTxt(nome) : '';
+    if (rk) linhas.push(rk);
+    linhas.push('🔐 Conta: <b>convidado</b> (sem conta neste aparelho) — cria uma aqui embaixo pra abrir o mesmo perfil em outro aparelho.');
+  }
+  box.innerHTML = linhas.join('<br>');
+  const est = $('contaCodigoEstado');
+  if (est && contaSessao){
+    est.textContent = (contaRegAtual && contaRegAtual.recHash)
+      ? '✅ Você já tem um código gerado. Gerar outro apaga o antigo.'
+      : '⚠️ Você ainda não tem código de recuperação.';
+  }
+  const tit = $('contaTrocarTitulo');
+  if (tit && contaSessao) tit.textContent = contaSessao.tipo === 'email' ? '🔁 Trocar a senha' : '🔁 Trocar o PIN';
+}
+function contaValidarNovoSegredo(tipo, nova, nova2){
+  if (tipo === 'nome'){
+    if (!/^\d{4}$/.test(nova || '')) return 'O PIN novo são 4 números. Ex.: 1234.';
+  } else if (!nova || nova.length < 6){
+    return 'A senha nova precisa de pelo menos 6 letras/números.';
+  }
+  if (nova !== nova2) return 'O PIN/senha nova não bateu com a repetição. Confere e tenta de novo.';
+  return '';
+}
+/* Trocar PIN/senha logado: confere o atual com o hash guardado e
+   grava hash+sal novos. A sessão continua logada. */
+async function contaTrocarSegredo(atual, nova, nova2){
+  if (!contaSessao) return { erro: 'Entra na conta primeiro pra trocar.' };
+  const problema = contaValidarNovoSegredo(contaSessao.tipo, nova, nova2);
+  if (problema) return { erro: problema };
+  if (!atual) return { erro: 'Escreve o PIN/senha atual pra confirmar que é você.' };
+  const snap = await db.ref('mesas/_contas/' + contaSessao.chave).once('value');
+  const reg = snap.val();
+  if (!reg) return { erro: 'Não achei sua conta no servidor agora. Tenta de novo daqui a pouco.' };
+  const hashAtual = await contaHashSegredo(atual, reg.sal);
+  if (hashAtual !== reg.hash){
+    return { erro: contaSessao.tipo === 'nome' ? 'PIN atual errado. Confere e tenta de novo.' : 'Senha atual errada. Confere e tenta de novo.' };
+  }
+  if (nova === atual) return { erro: 'O novo é igual ao atual — escolhe outro.' };
+  const sal = contaSalNovo();
+  const patch = { sal, hash: await contaHashSegredo(nova, sal), atualizadoEm: Date.now() };
+  await db.ref('mesas/_contas/' + contaSessao.chave).update(patch);
+  contaRegAtual = Object.assign({}, reg, patch);
+  contaSalvarSessaoLocal(null, patch.atualizadoEm);
+  return { ok: true };
+}
+/* Código de recuperação: 8 letras/números sem caractere confuso
+   (sem O/0/I/1), exibido como XXXX-XXXX. Na conta, só o hash. */
+const CONTA_CODIGO_LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function contaGerarCodigoTxt(){
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let c = '';
+  for (let i = 0; i < 8; i++) c += CONTA_CODIGO_LETRAS[bytes[i] % CONTA_CODIGO_LETRAS.length];
+  return c.slice(0, 4) + '-' + c.slice(4);
+}
+function contaNormCodigo(codigo){
+  return String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+async function contaGerarCodigo(){
+  if (!contaSessao) return { erro: 'Entra na conta primeiro pra gerar o código.' };
+  const codigo = contaGerarCodigoTxt();
+  const recSal = contaSalNovo();
+  const patch = {
+    recSal, recHash: await contaHashSegredo(contaNormCodigo(codigo), recSal),
+    recGeradoEm: Date.now(), atualizadoEm: Date.now()
+  };
+  await db.ref('mesas/_contas/' + contaSessao.chave).update(patch);
+  contaRegAtual = Object.assign({}, contaRegAtual || {}, patch);
+  contaSalvarSessaoLocal(null, patch.atualizadoEm);
+  return { ok: true, codigo };
+}
+/* Esqueci a senha: nome + código + PIN/senha nova. Acha a conta
+   pelo índice de nomes (vale pra conta de PIN e de e-mail), confere
+   o código com o hash, grava o segredo novo, apaga o código usado
+   e já entra logado. */
+async function contaRecuperar(nome, codigo, nova, nova2){
+  const nomeLimpo = String(nome || '').trim().replace(/\s+/g, ' ');
+  if (nomeLimpo.length < 2) return { erro: 'Escreve seu nome de jogador.' };
+  if (contaNormCodigo(codigo).length !== 8) return { erro: 'O código de recuperação tem 8 letras/números. Ex.: AB3D-7K9P.' };
+  const snapChave = await db.ref('mesas/_contasNomes/' + contaIndiceNome(nomeLimpo)).once('value');
+  const chave = snapChave.val();
+  if (!chave) return { erro: 'Não achei conta com esse nome. Confere o nome de jogador.' };
+  const snap = await db.ref('mesas/_contas/' + chave).once('value');
+  const reg = snap.val();
+  if (!reg) return { erro: 'Não achei conta com esse nome. Confere o nome de jogador.' };
+  if (!reg.recHash){
+    return { erro: 'Essa conta nunca gerou um código de recuperação, então não tem como recuperar por aqui (o jogo não manda e-mail). Se lembrar a senha, entra e gera um código nas Configurações (⚙️).' };
+  }
+  const problema = contaValidarNovoSegredo(reg.tipo || 'nome', nova, nova2);
+  if (problema) return { erro: problema };
+  const hashCodigo = await contaHashSegredo(contaNormCodigo(codigo), reg.recSal);
+  if (hashCodigo !== reg.recHash) return { erro: 'Código de recuperação errado. Confere o código anotado e tenta de novo.' };
+  const sal = contaSalNovo();
+  const patch = {
+    sal, hash: await contaHashSegredo(nova, sal),
+    recSal: null, recHash: null, recGeradoEm: null, atualizadoEm: Date.now()
+  };
+  await db.ref('mesas/_contas/' + chave).update(patch);
+  contaSessao = { chave, nome: reg.nome, tipo: reg.tipo || 'nome' };
+  contaRegAtual = Object.assign({}, reg, patch);
+  contaSalvarSessaoLocal(null, patch.atualizadoEm);
+  await contaAplicarRegistro(contaRegAtual);
+  renderContaBox();
+  return { ok: true };
+}
+function contaMostrarSub(id){
+  ['contaTrocar', 'contaCodigo', 'contaRecuperar'].forEach(x => {
+    const el = $(x); if (el) el.style.display = (x === id) ? 'block' : 'none';
+  });
+}
+async function contaAcaoTrocar(){
+  if (contaOcupado) return;
+  if (!db){ contaMsg('Sem conexão com o servidor agora. Tenta de novo daqui a pouco.'); return; }
+  if (!contaTemCripto()){ contaMsg('Este navegador não suporta a conta.'); return; }
+  contaOcupado = true;
+  contaMsg('Trocando…', true);
+  try {
+    const r = await contaTrocarSegredo($('inpTrocaAtual').value.trim(), $('inpTrocaNova').value.trim(), $('inpTrocaNova2').value.trim());
+    if (r.erro) contaMsg(r.erro);
+    else {
+      $('inpTrocaAtual').value = ''; $('inpTrocaNova').value = ''; $('inpTrocaNova2').value = '';
+      contaMostrarSub(null);
+      renderContaBox();
+      contaMsg(contaSessao.tipo === 'email' ? 'Senha trocada! Da próxima vez, entra com a senha nova.' : 'PIN trocado! Da próxima vez, entra com o PIN novo.', true);
+    }
+  } catch(e){ contaMsg('Não deu pra falar com o servidor agora. Confere a internet e tenta de novo.'); }
+  contaOcupado = false;
+}
+async function contaAcaoGerarCodigo(){
+  if (contaOcupado) return;
+  if (!db){ contaMsg('Sem conexão com o servidor agora. Tenta de novo daqui a pouco.'); return; }
+  if (!contaTemCripto()){ contaMsg('Este navegador não suporta a conta.'); return; }
+  contaOcupado = true;
+  contaMsg('Gerando seu código…', true);
+  try {
+    const r = await contaGerarCodigo();
+    if (r.erro) contaMsg(r.erro);
+    else {
+      const v = $('contaCodigoValor');
+      if (v){ v.textContent = r.codigo; v.style.display = 'block'; }
+      const cp = $('btnContaCopiarCodigo');
+      if (cp) cp.style.display = '';
+      renderContaBox();
+      contaMsg('Código gerado! Anota ele num lugar seguro — ele só aparece agora. Se esquecer a senha, é ele que recupera sua conta.', true);
+    }
+  } catch(e){ contaMsg('Não deu pra falar com o servidor agora. Confere a internet e tenta de novo.'); }
+  contaOcupado = false;
+}
+async function contaAcaoRecuperar(){
+  if (contaOcupado) return;
+  if (!db){ contaMsg('Sem conexão com o servidor agora. Tenta de novo daqui a pouco.'); return; }
+  if (!contaTemCripto()){ contaMsg('Este navegador não suporta a conta.'); return; }
+  contaOcupado = true;
+  contaMsg('Recuperando sua conta…', true);
+  try {
+    const r = await contaRecuperar($('inpRecNome').value, $('inpRecCodigo').value,
+      $('inpRecNova').value.trim(), $('inpRecNova2').value.trim());
+    if (r.erro) contaMsg(r.erro);
+    else {
+      $('inpRecCodigo').value = ''; $('inpRecNova').value = ''; $('inpRecNova2').value = '';
+      contaMostrarSub(null);
+      contaMsg('Conta recuperada e você já entrou! O código usado foi apagado — gera um novo aqui nas Configurações pra ficar protegido.', true);
+    }
+  } catch(e){ contaMsg('Não deu pra falar com o servidor agora. Confere a internet e tenta de novo.'); }
+  contaOcupado = false;
+}
 /* CONTA-FIM */
 
 /* Fiação da conta (v68): botões/abas do painel de Perfil + restaura a
@@ -4648,6 +4932,28 @@ $('btnContaCriarNome').onclick = () => contaAcao(true);
 $('btnContaEntrarEmail').onclick = () => contaAcao(false);
 $('btnContaCriarEmail').onclick = () => contaAcao(true);
 $('btnContaSair').onclick = contaSair;
+/* v84: trocar PIN/senha, código de recuperação e esqueci a senha */
+$('btnContaTrocarAbrir').onclick = () => { contaMostrarSub('contaTrocar'); contaMsg(''); };
+$('btnContaTrocarVoltar').onclick = () => contaMostrarSub(null);
+$('btnContaTrocar').onclick = contaAcaoTrocar;
+$('btnContaCodigoAbrir').onclick = () => { contaMostrarSub('contaCodigo'); renderContaDados(); contaMsg(''); };
+$('btnContaCodigoVoltar').onclick = () => contaMostrarSub(null);
+$('btnContaGerarCodigo').onclick = contaAcaoGerarCodigo;
+$('btnContaCopiarCodigo').onclick = () => {
+  const v = $('contaCodigoValor');
+  const txt = v ? v.textContent.trim() : '';
+  if (!txt) return;
+  const feito = () => contaMsg('Código copiado! Cola num lugar seguro.', true);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(feito).catch(() => contaMsg('Não deu pra copiar — anota o código na mão: ' + txt, true));
+  else contaMsg('Anota o código na mão: ' + txt, true);
+};
+$('btnContaEsqueci').onclick = () => {
+  contaMostrarSub('contaRecuperar'); contaMsg('');
+  const rn = $('inpRecNome');
+  if (rn && !rn.value) rn.value = (($('inpContaNome') && $('inpContaNome').value.trim()) || meuNome || '');
+};
+$('btnContaRecVoltar').onclick = () => contaMostrarSub(null);
+$('btnContaRecuperar').onclick = contaAcaoRecuperar;
 renderContaBox();
 setTimeout(contaRestaurarSessao, 800);
 
