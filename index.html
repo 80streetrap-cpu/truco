@@ -13636,6 +13636,12 @@ function limparChamadaFila(ref, id){
    instalar, o aviso de app fechado não chega (o da tela, com o
    app aberto, funciona igual). */
 const NTFY_BASE = 'https://ntfy.sh';
+/* v89: publicar direto no ntfy.sh foi bloqueado (envio cross-site,
+   16/12/2026). Quem publica agora é o relay do Loy na Cloudflare
+   (Worker copo-sujo-relay, conta gratuita): o jogo manda
+   {topic,title,message,click} pra ele e ele repassa pro ntfy com
+   prioridade 5. A INSCRIÇÃO push continua direto no ntfy. */
+const PUSH_RELAY = 'https://copo-sujo-relay.80streetrap.workers.dev/';
 
 function topicoPushSalvo(){
   try { return localStorage.getItem('truco_push_topico'); } catch (e) { return null; }
@@ -13761,18 +13767,21 @@ async function inscreverPushNtfy(){
 /* Publica um aviso no tópico (convite/chamada/teste) e DEVOLVE o
    resultado — antes o erro morria em silêncio. Desde 16/12/2026 o
    ntfy.sh bloqueia publicação vinda de páginas de outros sites
-   (403/CORS): se isso acontecer, o erro aparece no diagnóstico. */
+   (403/CORS), então o envio vai pelo relay do Loy na Cloudflare
+   (v89, PUSH_RELAY acima), que repassa pro ntfy. A tag do aviso
+   na gaveta é decidida pelo título no service worker, por isso o
+   parâmetro tag não viaja mais. Erro aparece no diagnóstico. */
 async function publicarPushNtfy(topico, titulo, mensagem, link, tag){
   try {
-    const resp = await fetch(NTFY_BASE + '/', {
+    const resp = await fetch(PUSH_RELAY, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ topic: topico, title: titulo, message: mensagem,
-        click: link, priority: 5, tags: [tag || 'bell'] })
+        click: link })
     });
-    if (!resp.ok) return { ok: false, erro: 'o servidor de avisos recusou o envio (código ' + resp.status + ')' };
+    if (!resp.ok) return { ok: false, erro: 'o mensageiro de avisos recusou o envio (código ' + resp.status + ')' };
     return { ok: true, erro: '' };
   } catch(e){
-    return { ok: false, erro: 'o envio foi bloqueado ou falhou na rede (' + ((e && e.message) || e) + ')' };
+    return { ok: false, erro: 'o envio pelo mensageiro foi bloqueado ou falhou na rede (' + ((e && e.message) || e) + ')' };
   }
 }
 
