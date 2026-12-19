@@ -1595,8 +1595,11 @@
     #espInfo { margin-top: 2px; line-height: 1.3; }
     #espColunas { display: flex; gap: 12px; align-items: stretch; margin-top: 8px; }
     #espCardAssentos { flex: 1; min-width: 0; margin-top: 0; padding: 8px 10px; }
-    #espAcoes { flex: 0 0 264px; display: flex; flex-direction: column; gap: 8px; }
+    #espAcoes { flex: 0 0 264px; display: flex; flex-direction: column; gap: 6px; }
     #espAcoes .mt { margin-top: 0; }
+    /* v98: a coluna de ações ganhou o 📩 Chamar pra jogar (4 botões)
+       — um degrau mais compacta pra sala seguir cabendo sem rolar. */
+    #espAcoes button { padding: 8px 12px; }
     #telaEspera .assento { padding: 5px 2px; font-size: 15px; }
     #telaEspera .assento .avatar.pq { width: 26px; height: 26px; font-size: 12px; }
     #telaEspera .assento .avatar-emoji.pq { font-size: 15px; }
@@ -3672,6 +3675,12 @@
     </div>
     <div id="espAcoes">
       <button id="btnCopiar" class="btn-ghost mt" style="width:100%">🔗 Copiar link da mesa</button>
+      <!-- CHAMAR PRA JOGAR NA SALA (v98, pedido do Loy com print da
+           sala de espera): mesmo botão/modal da tela inicial — lista
+           a turma e o convite leva direto pra ESTA mesa (quem chama
+           já está sentado nela). Premium preto-e-ouro como os outros
+           botões da sala (btn-ghost da v86). -->
+      <button id="btnConvidarEspera" type="button" class="btn-ghost mt" style="width:100%">📩 Chamar pra jogar</button>
       <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
       <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
@@ -4182,7 +4191,7 @@
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
       <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
-      <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
+      <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial e na sala de espera da mesa lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você — chamando da sala de espera, ela cai direto na sua mesa.</p>
       <p class="ajudaItem"><b>🔔 Notificações</b> — o sininho no canto de cima da tela inicial ativa ou desativa o aviso igual WhatsApp a hora que quiser (também nas Configurações ⚙️): chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
@@ -14295,11 +14304,11 @@ function enviarConviteJogador(entrada, btn){
     const link = location.origin + location.pathname + (mesa ? '?mesa=' + mesa : '');
     publicarPushNtfy(entrada.topicoPush,
       '📩 ' + convite.de + ' te chamou pra jogar!',
-      mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
+      mesa ? ('Entra na mesa ' + mesa + ' no Copo Sujo e vem jogar truco!') : 'Abre o Copo Sujo e vem jogar truco com a turma!',
       link, 'envelope');
   }
   const msg = $('convidarMsg');
-  if (msg) msg.textContent = '✅ Chamei ' + entrada.nome + ' pra jogar';
+  if (msg) msg.textContent = '✅ Chamei ' + entrada.nome + ' pra jogar' + (mesa ? (' na mesa ' + mesa) : '');
   renderConvidarLista(); // botão vira "Chamado ✓" durante o cooldown
   setTimeout(() => {
     if ($('modalConvidar') && $('modalConvidar').style.display !== 'none') renderConvidarLista();
@@ -14517,13 +14526,13 @@ function armarEscutaConvite(){
     conviteRecebidoAtual = c;
     const txt = $('conviteRecebidoTexto');
     if (txt) txt.textContent = '📩 ' + (c.de || 'Alguém') + ' te chamou pra jogar truco!' +
-      (c.mesa ? ' Entra na mesa dele:' : '');
+      (c.mesa ? (' Entra na mesa ' + c.mesa + ':') : '');
     const faixa = $('conviteRecebido');
     if (faixa) faixa.style.display = 'block';
     try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
     tocarAvisoFila();
     notificarSeSegundoPlano('📩 ' + (c.de || 'Alguém') + ' te chamou pra jogar!',
-      c.mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
+      c.mesa ? ('Entra na mesa ' + c.mesa + ' no Copo Sujo e vem jogar truco!') : 'Abre o Copo Sujo e vem jogar truco com a turma!',
       location.origin + location.pathname + (c.mesa ? '?mesa=' + c.mesa : ''), 'copo-sujo-convite');
   });
 }
@@ -14531,6 +14540,9 @@ setInterval(armarEscutaConvite, 5000); // nome pode trocar no login
 armarEscutaConvite();
 
 $('btnConvidar').onclick = abrirConvidar;
+/* v98: o gêmeo da sala de espera abre o MESMO modal — sentado na
+   mesa, o convite já leva o código dela (convidarMesaAtual). */
+$('btnConvidarEspera').onclick = abrirConvidar;
 $('btnFecharConvidar').onclick = () => { $('modalConvidar').style.display = 'none'; };
 $('modalConvidar').addEventListener('click', e => { if (e.target === $('modalConvidar')) $('modalConvidar').style.display = 'none'; });
 $('btnConviteDepois').onclick = () => { $('conviteRecebido').style.display = 'none'; conviteRecebidoAtual = null; };
@@ -15890,7 +15902,7 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
   const ancora = $('telaEspera');
   if (!ancora) return;
   ancora.parentNode.insertBefore(wrap, ancora);
-  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco']){
+  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco','modalConvidar']){
     const el = $(id);
     if (el) wrap.appendChild(el);
   }
