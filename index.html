@@ -4121,7 +4121,7 @@
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
       <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
-      <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista quem tem conta criada no jogo; toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
+      <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista todo mundo da turma (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
       <p class="ajudaItem"><b>🔔 Notificações</b> — nas Configurações (⚙️), ativa o aviso igual WhatsApp: convite pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
@@ -13863,9 +13863,13 @@ function repetirPushChamada(ref, chamadaId, entradas, tipo){
    painel esquerdo abre a lista com TODOS os nomes de quem tem
    conta/perfil criado; clicar num nome manda notificação convidando
    a pessoa pra entrar no jogo.
-   LISTA: fonte é /mesas/_contas (toda conta criada mora lá, com nome
-   e foto/emoji do perfil) — lida uma vez ao abrir o modal, só os
-   campos de exibição são usados. Quem está online agora é marcado
+   LISTA (v92): TODO MUNDO conhecido — /mesas/_contas (foto/emoji/
+   tópico) + nomes do /mesas/_ranking, sem duplicar; lida uma vez
+   ao abrir o modal, só os campos de exibição são usados. Quem não
+   tem conta recebe igual: o convite grava pelo nome e a faixa
+   aparece quando ela abrir o jogo com aquele nome no perfil
+   (armarEscutaConvite escuta pelo meuNome, logado ou não); push
+   com app fechado só se houver tópico registrado na conta. Quem está online agora é marcado
    pelo heartbeat da presença (v82: a batida leva o nome).
    CONVITE: grava em /mesas/_convitesJogador/{índice do nome} (mesmo
    truque de nó reservado do _online/_convites) { id, de, deDev, mesa,
@@ -13887,26 +13891,46 @@ let conviteCooldown = {};           // índice -> ts do último convite que EU m
 let conviteEscutaIndice = '';       // índice que este aparelho está escutando
 let conviteRecebidoAtual = null;    // convite exibido na faixa (pra botão Entrar)
 
-/* Monta a lista a partir do nó de contas: nome/foto/emoji/tópico,
-   sem eu mesmo, online primeiro e depois ordem alfabética. */
-function convidarMontarLista(contas, nomesOnline, meuNomeNorm, minhaChave){
+/* Monta a lista com TODO MUNDO conhecido (v92, pedido do Loy:
+   "não aparece todo mundo" — só 4 contas criadas, mas 14 nomes no
+   ranking): contas (/mesas/_contas, com foto/emoji/tópico) + nomes
+   do ranking (/mesas/_ranking, chave = nome). Mesmo nome nos dois
+   (comparação normalizada, sem acento/caixa) = UMA linha só, com a
+   foto/tópico da conta. /perfis não lista (regras negam), então não
+   entra. Sem eu mesmo, online primeiro, depois alfabético. */
+function convidarMontarLista(contas, ranking, nomesOnline, meuNomeNorm, minhaChave){
+  const porNome = {};
   const lista = [];
+  function garantir(nome){
+    const norm = contaNormNome(nome);
+    if (!norm) return null;
+    if (meuNomeNorm && norm === meuNomeNorm) return null; // não convido a mim mesmo
+    if (!porNome[norm]){
+      porNome[norm] = {
+        chave: '', indice: contaIndiceNome(nome), nome: nome,
+        emoji: '', foto: '', topicoPush: '',
+        online: !!(nomesOnline && nomesOnline[norm])
+      };
+      lista.push(porNome[norm]);
+    }
+    return porNome[norm];
+  }
+  /* Ranking primeiro (nome como a turma conhece); a conta, quando
+     existe, enriquece a mesma linha com foto/emoji/tópico. */
+  Object.keys(ranking || {}).forEach(nome => { garantir(String(nome || '').trim()); });
   Object.keys(contas || {}).forEach(chave => {
     const reg = contas[chave] || {};
     const nome = String(reg.nome || '').trim();
     if (!nome) return;
-    if (minhaChave && chave === minhaChave) return;               // não convido a mim mesmo
-    if (meuNomeNorm && contaNormNome(nome) === meuNomeNorm) return;
+    if (minhaChave && chave === minhaChave) return;
+    const e = garantir(nome);
+    if (!e) return;
     const perfil = reg.perfil || {};
-    lista.push({
-      chave: chave,
-      indice: contaIndiceNome(nome),
-      nome: nome,
-      emoji: perfil.emoji || '',
-      foto: perfil.emoji ? '' : (perfil.photo || ''),
-      topicoPush: reg.topicoPush || '',
-      online: !!(nomesOnline && nomesOnline[contaNormNome(nome)])
-    });
+    e.chave = chave;
+    e.nome = nome;
+    e.emoji = perfil.emoji || '';
+    e.foto = perfil.emoji ? '' : (perfil.photo || '');
+    e.topicoPush = reg.topicoPush || e.topicoPush || '';
   });
   lista.sort((a, b) => (b.online - a.online) || a.nome.localeCompare(b.nome, 'pt-BR'));
   return lista;
@@ -13932,7 +13956,7 @@ function renderConvidarLista(){
   if (assinatura === renderConvidarLista._assinatura && box.children.length) return;
   renderConvidarLista._assinatura = assinatura;
   if (!convidarEntradas.length){
-    box.innerHTML = '<p class="modalTexto">Ninguém com conta criada ainda. Quando a turma criar o perfil (👤 Perfil → Minha conta), os nomes aparecem aqui.</p>';
+    box.innerHTML = '<p class="modalTexto">Ninguém conhecido ainda. Quando a turma jogar e entrar no ranking, os nomes aparecem aqui.</p>';
     return;
   }
   box.innerHTML = convidarEntradas.map((e, i) => {
@@ -13960,8 +13984,16 @@ async function abrirConvidar(){
   if (!db){ if (box) box.innerHTML = '<p class="modalTexto">Sem conexão com o servidor agora. Tenta de novo daqui a pouco.</p>'; return; }
   if (box) box.innerHTML = '<p class="modalTexto">Carregando a turma…</p>';
   try {
-    const snap = await db.ref('mesas/_contas').once('value');
-    convidarEntradas = convidarMontarLista(snap.val() || {}, presencaNomesOnline,
+    /* v92: contas + ranking juntos; se um falhar, o outro ainda
+       monta a lista (ranking também vive em rankingGlobal). */
+    const [snapContas, snapRanking] = await Promise.all([
+      db.ref('mesas/_contas').once('value').catch(() => null),
+      db.ref('mesas/_ranking').once('value').catch(() => null)
+    ]);
+    const contas = snapContas ? (snapContas.val() || {}) : {};
+    const ranking = snapRanking ? (snapRanking.val() || {}) : (rankingGlobal || {});
+    if (!snapContas && !snapRanking) throw new Error('sem lista');
+    convidarEntradas = convidarMontarLista(contas, ranking, presencaNomesOnline,
       contaNormNome(meuNome), contaSessao ? contaSessao.chave : '');
     renderConvidarLista();
   } catch(e) {
