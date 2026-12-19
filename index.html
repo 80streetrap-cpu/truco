@@ -13721,31 +13721,26 @@ function limparChamadaFila(ref, id){
 
 /* ---------------- PUSH DA CHAMADA — app fechado (v64) ----------------
    Pedido do Loy (2026-12-16): "o telefone emite um som de aviso
-   quando chegar a vez dela" — ATÉ COM O APP FECHADO. O caminho é
-   Web Push de verdade, via ntfy.sh (grátis, sem conta): cada
-   jogador tem um TÓPICO pessoal (nome aleatório, guardado no
-   aparelho e na própria entrada da fila); o navegador dele se
-   inscreve nesse tópico no servidor do ntfy; quando a chamada o
-   escolhe, quem criou a chamada publica UM aviso no tópico e o
-   ntfy empurra pro telefone — o som é o da notificação do
-   sistema, como qualquer app. O fluxo foi conferido no código do
-   próprio ntfy (servidor + web app, github.com/binwiederhier/
-   ntfy): a chave pública VAPID sai do config.js do servidor
-   (campo web_push_public_key), a inscrição é o pushManager do
-   NOSSO service worker e o registro é POST /v1/webpush com
-   {endpoint, auth, p256dh, topics}. No iPhone, Web Push só
-   existe com o app INSTALADO na tela inicial (iOS 16.4+) — sem
-   instalar, o aviso de app fechado não chega (o da tela, com o
-   app aberto, funciona igual). */
-/* v89/v90: falar direto com o ntfy.sh foi bloqueado (cross-site,
-   16/12/2026) — primeiro a publicação, depois também o registro
-   da inscrição ("Failed to fetch" no aparelho do Loy). Quem fala
-   com o ntfy agora é o relay do Loy na Cloudflare (Worker
-   copo-sujo-relay, conta gratuita): publicar = POST na raiz
-   {topic,title,message,click} (repassa com prioridade 5); chave
-   VAPID = GET /config (devolve o config.js do ntfy); registrar a
-   inscrição = POST /inscrever (corpo idêntico ao do /v1/webpush).
-   NENHUM fetch direto ao ntfy.sh resta no jogo. */
+   quando chegar a vez dela" — ATÉ COM O APP FECHADO. Web Push de
+   verdade: cada jogador tem um TÓPICO pessoal (nome aleatório,
+   guardado no aparelho e na própria entrada da fila); o navegador
+   dele assina o pushManager do NOSSO service worker com a chave
+   VAPID do servidor de avisos; quando a chamada o escolhe, quem
+   criou a chamada publica UM aviso no tópico e o telefone recebe
+   mesmo fechado — o som é o da notificação do sistema.
+   v97 (2026-12-19): o ntfy.sh saiu da jogada — a cota diária
+   grátis dele acabou (HTTP 429 "daily message quota reached") e
+   a notificação com app fechado parou (só aparecia ao abrir o
+   app, pelo banner interno). Agora quem envia o Web Push direto
+   pros aparelhos é o Worker do Loy na Cloudflare (copo-sujo-relay,
+   mesma URL): GET /config devolve a chave pública VAPID dele
+   (campo web_push_public_key), POST /inscrever guarda a inscrição
+   {endpoint,auth,p256dh} no tópico (Firebase /mesas/_push) e
+   POST na raiz {topic,title,message,click} criptografa e entrega.
+   Como a chave VAPID mudou, chavePushIgual cancela a inscrição
+   velha (da era ntfy) e assina de novo na primeira abertura.
+   No iPhone, Web Push só existe com o app INSTALADO na tela
+   inicial (iOS 16.4+). */
 const PUSH_RELAY = 'https://copo-sujo-relay.80streetrap.workers.dev/';
 
 function topicoPushSalvo(){
@@ -13763,7 +13758,7 @@ function permissaoPushDada(){
   } catch (e) { return false; }
 }
 /* O tópico pessoal nasce na primeira permissão e nunca muda:
-   trocar de tópico órfã a inscrição que já está no ntfy. */
+   trocar de tópico órfã a inscrição já registrada no servidor. */
 function garantirTopicoPush(){
   let t = topicoPushSalvo();
   if (t) return t;
@@ -13987,7 +13982,7 @@ function urlB64ParaUint8(base64){
   return arr;
 }
 
-/* Inscreve o navegador no meu tópico no ntfy: pega a chave
+/* Inscreve o navegador no meu tópico no servidor de avisos: pega a chave
    pública do servidor, assina pelo pushManager do NOSSO sw e
    registra a assinatura no tópico. Qualquer passo que falhe
    desliga o push em silêncio — a fila funciona sem ele. */
@@ -14053,9 +14048,9 @@ async function inscreverPushNtfy(){
 }
 /* Publica um aviso no tópico (convite/chamada/teste) e DEVOLVE o
    resultado — antes o erro morria em silêncio. Desde 16/12/2026 o
-   ntfy.sh bloqueia publicação vinda de páginas de outros sites
-   (403/CORS), então o envio vai pelo relay do Loy na Cloudflare
-   (v89, PUSH_RELAY acima), que repassa pro ntfy. A tag do aviso
+   envio vai pelo Worker do Loy na Cloudflare (PUSH_RELAY acima),
+   que entrega o Web Push direto no aparelho (v97, sem ntfy).
+   A tag do aviso
    na gaveta é decidida pelo título no service worker, por isso o
    parâmetro tag não viaja mais. Erro aparece no diagnóstico. */
 async function publicarPushNtfy(topico, titulo, mensagem, link, tag){

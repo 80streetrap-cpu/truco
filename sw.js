@@ -8,7 +8,7 @@
    IMPORTANTE: o jogo sincroniza ao vivo pelo Firebase — as chamadas pro
    Firebase (firebaseio.com, googleapis.com, gstatic.com) e qualquer recurso
    de fora NUNCA são interceptados nem cacheados: vão sempre direto pra rede. */
-var CACHE_NAME = 'truco-v96';
+var CACHE_NAME = 'truco-v97';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -81,10 +81,11 @@ self.addEventListener('fetch', function (event) {
 });
 
 /* PUSH DA FILA DE ESPERA (v64) — o aviso "é a sua vez" com o app
-   FECHADO. A inscrição é Web Push de verdade via ntfy.sh: o
-   navegador do jogador assina o tópico pessoal dele usando ESTE
-   service worker, o ntfy guarda o endpoint e, quando a chamada
-   publica no tópico, o serviço de push do sistema entrega aqui —
+   FECHADO. A inscrição é Web Push de verdade: o navegador do
+   jogador assina usando ESTE service worker com a chave VAPID do
+   Worker do Loy (v97, sem ntfy — cota diária dele acabou), o
+   Worker guarda o endpoint e, quando a chamada publica no
+   tópico, o serviço de push do sistema entrega aqui —
    mesmo com o app fechado. O som é o da notificação do aparelho.
    O clique abre (ou foca) o app já com o código da mesa: a faixa
    com a contagem regressiva e o botão ENTRAR espera na tela do
@@ -95,11 +96,9 @@ self.addEventListener('push', function (event) {
   var alvo = './';
   try {
     var d = event.data ? event.data.json() : null;
-    /* Formato REAL do ntfy: { event:'message', message:{ title,
-       message, click, priority, tags } } — o texto vem ANINHADO.
-       (Até a v87 lia d.title/d.message direto: título caía no
-       padrão e o corpo virava "[object Object]".) Aceita também
-       o formato plano, por segurança. */
+    /* Formato atual (v97, Worker direto): plano { title, message,
+       click }. Aceita também o aninhado da era ntfy
+       { message:{ title, message, click } }, por segurança. */
     var m = (d && d.message && typeof d.message === 'object') ? d.message : d;
     if (m) {
       if (m.title) titulo = String(m.title);
