@@ -461,6 +461,11 @@
     background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
     color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
   }
+  /* v93 (pedido do Loy): "Convidar" virou "📩 Chamar pra jogar" —
+     convidar passava impressão de chamar quem ainda não tem o jogo;
+     é chamar quem JÁ tem. Rótulo em duas linhas centrado, mesmo
+     tamanho/posição do botão, fonte igual (12px). */
+  #btnConvidar { white-space:normal; text-align:center; line-height:1.3; padding:4px; }
   #btnInstalar:active, #btnConvidar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
   /* CONVIDAR (v82, pedido do Loy): botão de texto da lateral, mesmo
      tamanho/clima do COMO INSTALAR, entre ele e o Ajuda — ocupa o
@@ -3507,7 +3512,7 @@
       <button id="btnInstalar" type="button" class="btn-lado">COMO INSTALAR</button>
       <!-- Convidar (v82, pedido do Loy): lista de quem tem conta/perfil
            criado; tocar num nome manda notificação convidando pra jogar. -->
-      <button id="btnConvidar" type="button" class="btn-lado">📩 Convidar</button>
+      <button id="btnConvidar" type="button" class="btn-lado">📩 Chamar<br>pra jogar</button>
       <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
            pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
            Atualizar, que morava abaixo dele, foi pra tela do JOGO
@@ -4057,7 +4062,7 @@
 <!-- ================= CONVIDAR (v82: botão 📩 Convidar da lateral) ================= -->
 <div id="modalConvidar" style="display:none">
   <div class="modalCard">
-    <div class="modalTitulo">📩 Convidar pra jogar</div>
+    <div class="modalTitulo">📩 Chamar pra jogar</div>
     <div id="convidarMsg" class="mt"></div>
     <div id="convidarLista" class="mt"></div>
     <button id="btnFecharConvidar" class="btn-gold mt" style="width:100%">Fechar</button>
@@ -4121,8 +4126,8 @@
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
       <p class="ajudaItem"><b>🔑 Esqueci minha senha</b> — nas Configurações (⚙️), gera um código de recuperação e anota num lugar seguro: se esquecer o PIN/senha, é ele que recupera a conta (o jogo não manda e-mail). Sem o código, não tem como recuperar.</p>
-      <p class="ajudaItem"><b>📩 Convidar</b> — o botão na tela inicial lista todo mundo da turma (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
-      <p class="ajudaItem"><b>🔔 Notificações</b> — nas Configurações (⚙️), ativa o aviso igual WhatsApp: convite pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
+      <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você.</p>
+      <p class="ajudaItem"><b>🔔 Notificações</b> — nas Configurações (⚙️), ativa o aviso igual WhatsApp: chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
       <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
@@ -4277,7 +4282,7 @@
         <button id="btnNotifTestar" type="button" class="btn-ghost">📩 Testar notificação</button>
       </div>
       <p class="contaDica" id="notifTesteMsg"></p>
-      <p class="contaDica">Convite pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
+      <p class="contaDica">Chamada pra jogar e a chamada da fila chegam igual mensagem: com som, vibração e na gaveta de notificações, mesmo com o app fechado. No iPhone, só funciona com o app instalado na tela inicial.</p>
     </div>
     <p id="contaNomeTravado">🔒 Nome da conta não muda (é ele que vale no ranking). Pra jogar com outro nome, sai da conta e cria outra.</p>
     <button id="btnFecharPerfil" class="btn-gold mt" style="width:100%">Fechar</button>
@@ -13970,7 +13975,7 @@ function renderConvidarLista(){
       '<div class="convEstado"><span class="convPonto' + (e.online ? ' on' : '') + '"></span>' +
       (e.online ? 'online agora' : 'offline') + '</div></div>' +
       '<button type="button" class="convBtn" data-conv="' + i + '"' + (esfriando ? ' disabled' : '') + '>' +
-      (esfriando ? 'Convidado ✓' : '📩 Convidar') + '</button></div>';
+      (esfriando ? 'Chamado ✓' : '📩 Chamar') + '</button></div>';
   }).join('');
   box.querySelectorAll('[data-conv]').forEach(btn => {
     btn.onclick = () => enviarConviteJogador(convidarEntradas[Number(btn.dataset.conv)], btn);
@@ -14021,13 +14026,13 @@ function enviarConviteJogador(entrada, btn){
   if (entrada.topicoPush){
     const link = location.origin + location.pathname + (mesa ? '?mesa=' + mesa : '');
     publicarPushNtfy(entrada.topicoPush,
-      '📩 ' + convite.de + ' te convidou pra jogar!',
+      '📩 ' + convite.de + ' te chamou pra jogar!',
       mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
       link, 'envelope');
   }
   const msg = $('convidarMsg');
-  if (msg) msg.textContent = '✅ Convite enviado pra ' + entrada.nome;
-  renderConvidarLista(); // botão vira "Convidado ✓" durante o cooldown
+  if (msg) msg.textContent = '✅ Chamei ' + entrada.nome + ' pra jogar';
+  renderConvidarLista(); // botão vira "Chamado ✓" durante o cooldown
   setTimeout(() => {
     if ($('modalConvidar') && $('modalConvidar').style.display !== 'none') renderConvidarLista();
   }, CONVITE_COOLDOWN_MS + 500);
@@ -14177,7 +14182,7 @@ async function ativarNotificacoes(){
       }
       renderNotifBox();
       mostrarNotificacaoSistema('🔔 Notificações ativadas!',
-        'É assim que o convite e a chamada da fila vão chegar: com som e vibração.',
+        'É assim que a chamada pra jogar e a chamada da fila vão chegar: com som e vibração.',
         location.origin + location.pathname, 'copo-sujo-ativado');
     } else {
       renderNotifBox();
@@ -14208,7 +14213,7 @@ async function testarNotificacao(){
     location.origin + location.pathname, 'bell');
   if (msg) msg.textContent = r.ok
     ? '✅ Teste enviado! Fecha o app e confere a gaveta de notificações — tem que chegar com som e vibração.'
-    : '⚠️ O servidor de avisos não aceitou o teste: ' + r.erro + '. É esse o motivo de o convite não chegar com o app fechado.';
+    : '⚠️ O servidor de avisos não aceitou o teste: ' + r.erro + '. É esse o motivo de a chamada pra jogar não chegar com o app fechado.';
 }
 $('btnNotifTestar').onclick = testarNotificacao;
 /* v88: com a permissão já dada, refaz a inscrição a CADA abertura
@@ -14236,13 +14241,13 @@ function armarEscutaConvite(){
     try { localStorage.setItem('truco_convite_visto', c.id); } catch(e) {}
     conviteRecebidoAtual = c;
     const txt = $('conviteRecebidoTexto');
-    if (txt) txt.textContent = '📩 ' + (c.de || 'Alguém') + ' te convidou pra jogar truco!' +
+    if (txt) txt.textContent = '📩 ' + (c.de || 'Alguém') + ' te chamou pra jogar truco!' +
       (c.mesa ? ' Entra na mesa dele:' : '');
     const faixa = $('conviteRecebido');
     if (faixa) faixa.style.display = 'block';
     try { if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 320]); } catch(e) {}
     tocarAvisoFila();
-    notificarSeSegundoPlano('📩 ' + (c.de || 'Alguém') + ' te convidou pra jogar!',
+    notificarSeSegundoPlano('📩 ' + (c.de || 'Alguém') + ' te chamou pra jogar!',
       c.mesa ? 'Entra na mesa dele no Copo Sujo e vem jogar truco!' : 'Abre o Copo Sujo e vem jogar truco com a turma!',
       location.origin + location.pathname + (c.mesa ? '?mesa=' + c.mesa : ''), 'copo-sujo-convite');
   });
