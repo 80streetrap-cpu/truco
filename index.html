@@ -3277,6 +3277,155 @@
   #btnAbrirCriar {
     background: url('moldura-competicoes-preta.jpg') center / 100% 100% no-repeat;
   }
+
+  /* ===== v86 — TODOS OS BOTÕES PREMIUM (pedido do Loy, print do
+     modal Convidar: "todos os botão do jogo, independente de onde
+     esteja eu quero que seja botões premium"; o Fechar amarelo
+     chapado sai). A língua é a que já era aprovada no campeonato
+     (v75) e no INSCREVER do flyer: fundo ESCURO em degradê, moldura
+     DOURADA por cima (anel interno via box-shadow inset — não muda
+     tamanho nenhum), letra clara/dourada e relevo leve. Só o
+     visual: tamanhos, posições e comportamento intactos. Ficam de
+     fora, de propósito: botões-IMAGEM/moldura da inicial (arte do
+     Loy), CORRER/TRUCO da mesa (arte própria), o miolo verde
+     pulsante de mesa rolando (sinal de "tem jogo", pedido dele) e
+     a placa amarela da mão de dez (só os botões dela entram). */
+  .btn-gold, #modalCampeonato .btn-gold {
+    background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
+    border:none; box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.7); letter-spacing:.3px;
+  }
+  .btn-green, #modalCampeonato .btn-green {
+    background: linear-gradient(180deg,#14532d,#0a2e18); color:#eafff1;
+    border:none; box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,255,255,.25), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .btn-red, #modalCampeonato .btn-red {
+    background: linear-gradient(180deg,#5c1610,#380c08); color:#ffd9d4;
+    border:none; box-shadow: inset 0 0 0 2px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,255,255,.18), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .btn-ghost, #modalCampeonato .btn-ghost {
+    background: linear-gradient(180deg,rgba(20,26,20,.72),rgba(0,0,0,.55)); color:#ffe9a8;
+    border:none; box-shadow: inset 0 0 0 2px rgba(201,162,39,.75), inset 0 1px 0 rgba(255,255,255,.15), 0 3px 0 rgba(0,0,0,.6);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .btn-gold:active, .btn-green:active, .btn-red:active, .btn-ghost:active { transform: translateY(2px); filter:brightness(1.15); }
+  /* Convidar: o botão de cada nome na lista */
+  .convBtn {
+    background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 2px 0 #000, 0 3px 8px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  /* WhatsApp e Assistir ao vivo: verde escuro premium, moldura dourada */
+  .btn-whats, .btn-aoVivo {
+    background: linear-gradient(180deg,#14532d,#0a2e18); color:#eafff1;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,255,255,.25), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .btn-whats:active, .btn-aoVivo:active { box-shadow: inset 0 0 0 2px #c9a227, 0 1px 0 #000; }
+  /* Fila / mão de fora: entrar na fila e tirar quem sai */
+  .btn-filaEsp, #espFilaEscolha .btnTirarFila {
+    background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  .btn-filaEsp:active, #espFilaEscolha .btnTirarFila:active { box-shadow: inset 0 0 0 2px #c9a227, 0 1px 0 #000; }
+  #btnVozEspFila {
+    background: linear-gradient(180deg,rgba(20,26,20,.8),rgba(0,0,0,.6)); color:#ffe9a8;
+    border:none; box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  /* Alerta da fila: ENTRAR premium e o ✕ discreto no mesmo clima */
+  #espFilaAlerta #btnEspFilaEntrar {
+    background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 2px 0 #000, 0 3px 8px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  #espFilaAlerta button {
+    background: linear-gradient(180deg,rgba(20,26,20,.8),rgba(0,0,0,.6)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.7);
+  }
+  /* Treino/jogo rápido 1x1 e 2x2 (+ toque confirmado) */
+  .btn-jogo {
+    background: linear-gradient(180deg,#14532d,#0a2e18); color:#eafff1;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,255,255,.25), 0 4px 0 #000, 0 5px 12px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .btn-jogo:active, .btn-jogo.clicado {
+    background: linear-gradient(180deg,#3a341e,#1c180c); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #ffd94d, inset 0 1px 0 rgba(255,233,168,.4), 0 2px 0 #000;
+  }
+  /* Abas da conta e chips de escolha (criar mesa/campeonato) */
+  .contaAba, .chipCriar, #modalCriar .chipCriar {
+    background: linear-gradient(180deg,rgba(20,26,20,.72),rgba(0,0,0,.55)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.6), inset 0 1px 0 rgba(255,255,255,.15), 0 2px 0 rgba(0,0,0,.6);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  .contaAba.sel, .chipCriar.sel, #modalCriar .chipCriar.sel {
+    background: linear-gradient(180deg,#3a341e,#1c180c); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #ffd94d, inset 0 1px 0 rgba(255,233,168,.4), 0 3px 0 #000, 0 4px 10px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  /* Mão de dez: JOGAR verde escuro, CORRER vermelho escuro, moldura dourada */
+  #btnMaoDezJogar {
+    background: linear-gradient(180deg,#14532d,#0a2e18); color:#eafff1;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,255,255,.25), 0 3px 0 #000;
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  #btnMaoDezCorrer {
+    background: linear-gradient(180deg,#5c1610,#380c08); color:#ffd9d4;
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,255,255,.18), 0 3px 0 #000;
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+  /* Girar tela (véu), fechar passo, fechar popup, emoji do perfil */
+  #btnGirarTela {
+    background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
+    box-shadow: inset 0 0 0 2px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 4px 0 #000, 0 12px 28px rgba(0,0,0,.55);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  #btnGirarTela:active { box-shadow: inset 0 0 0 2px #c9a227, 0 2px 0 #000, 0 8px 20px rgba(0,0,0,.5); }
+  .passoFechar, #btnPopupMesaFechar {
+    background: linear-gradient(180deg,rgba(20,26,20,.85),rgba(0,0,0,.65)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,255,255,.18), 0 3px 8px rgba(0,0,0,.45);
+  }
+  .emojiBtn {
+    border:none; background: linear-gradient(180deg,rgba(20,26,20,.8),rgba(0,0,0,.6));
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.55), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .emojiBtn.sel { background: linear-gradient(180deg,#3a341e,#1c180c); box-shadow: inset 0 0 0 2px #ffd94d, 0 0 0 1px rgba(255,217,77,.5); }
+  /* Lateral da mesa: ZOAR/DAR SINAL/voz/atualizar/girar/sair — preto-e-ouro */
+  #lateralJogo button, #lateralJogo #btnZoar, #lateralJogo #btnDarSinal {
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
+  }
+  #lateralJogo > #btnAtualizar, #btnAtualizar, #btnGirarTelaMesa {
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
+  }
+  #btnVozCancela { background: linear-gradient(180deg,#5c1610,#380c08); }
+  #vozUnico button { background: linear-gradient(180deg,#2e2a1c,#12100a); }
+  #zoaPainel button, #sinalPainel button {
+    background: linear-gradient(180deg,rgba(24,30,22,.9),rgba(0,0,0,.65)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.65), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  #btnSairMesaGiro {
+    background: linear-gradient(180deg,rgba(24,26,18,.9),rgba(0,0,0,.7)); color:#ffe9a8; opacity:1;
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,255,255,.15), 0 3px 8px rgba(0,0,0,.45);
+  }
+  /* Painel esquerdo da inicial (texto) + cartão + engrenagem: mesmo relevo */
+  #btnInstalar, #btnConvidar, #cartaoMeusNumeros {
+    background: linear-gradient(180deg,rgba(24,28,18,.78),rgba(0,0,0,.6));
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  #btnConfig {
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.9), inset 0 1px 0 rgba(255,233,168,.3), 0 4px 14px rgba(0,0,0,.45);
+  }
+  #alertaRapida .btn-ghost {
+    background: linear-gradient(180deg,rgba(24,26,18,.92),rgba(0,0,0,.75)); color:#ffe9a8;
+    box-shadow: inset 0 0 0 2px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,255,255,.15), 0 3px 0 rgba(0,0,0,.6);
+  }
 </style>
 </head>
 <body class="noLobby">
@@ -3909,7 +4058,6 @@
 <div id="modalConvidar" style="display:none">
   <div class="modalCard">
     <div class="modalTitulo">📩 Convidar pra jogar</div>
-    <p class="modalTexto">Quem tem conta criada no Copo Sujo. Toca em <b>Convidar</b> que a pessoa recebe o aviso pra entrar no jogo.</p>
     <div id="convidarMsg" class="mt"></div>
     <div id="convidarLista" class="mt"></div>
     <button id="btnFecharConvidar" class="btn-gold mt" style="width:100%">Fechar</button>
