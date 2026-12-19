@@ -4119,7 +4119,7 @@
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
-      <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. No fim de cada temporada, os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
+      <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata; inscreve e joga; dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
@@ -9106,12 +9106,13 @@ const PONTOS_FECHA_TEMPORADA = 100; // TEMPORADA (v40, pedido do Loy 2026-12-15)
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
-let divisoesInfo = null; // espelho do nó /mesas/_divisoes: { primeira: [nomes da 1ª divisão], ciclo: N } — null = nenhum ciclo fechou ainda (1ª divisão dinâmica: top 12 do momento)
+let divisoesInfo = null; // espelho do nó /mesas/_divisoes: { primeira: [nomes da 1ª divisão], ciclo: N } — a composição fica CONGELADA durante a rodada (v94); null só até a primeira abertura congelar o estado atual
+let divisoesCongelarTentativaEm = 0; // trava da tentativa de congelar a composição inicial (v94)
 let rankingTentando = false; // trava local: minha contagem desta partida já está em andamento
 
 function assinarRanking(){
   if (!db) return;
-  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; garantirDivisoesCongeladas(); renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
 }
 
 function assinarTemporada(){
@@ -9121,7 +9122,7 @@ function assinarTemporada(){
 
 function assinarDivisoes(){
   if (!db) return;
-  db.ref('mesas/_divisoes').on('value', snap => { divisoesInfo = snap.val() || null; renderRanking(); });
+  db.ref('mesas/_divisoes').on('value', snap => { divisoesInfo = snap.val() || null; garantirDivisoesCongeladas(); renderRanking(); });
 }
 
 /* Ordenação ÚNICA do ranking — painel, Meus Números e a FOTO do pódio
@@ -9149,8 +9150,14 @@ function listaRankingOrdenada(rk){
    fim do ciclo: os 4 ÚLTIMOS da 1ª caem pra 2ª e os 4 MELHORES da
    2ª sobem (ver calcularNovaPrimeira, chamada dentro do fechamento
    da temporada, na mesma gravação atômica que salva o pódio e zera
-   os pontos). Antes do primeiro ciclo fechar (sem nó _divisoes), a
-   1ª divisão é DINÂMICA: os 12 primeiros do momento.
+   os pontos). A composição fica CONGELADA durante a rodada inteira
+   (regra do Loy, v94, 2026-12-19): marcar ponto NÃO sobe ninguém
+   da 2ª pra 1ª no meio da rodada — subir/descer só quando fechar
+   os 100. Como o nó _divisoes só era gravado no fechamento, a
+   primeira rodada rodava com a 1ª DINÂMICA (top 12 do momento) e
+   pontuar trocava de divisão na hora; a v94 congela a composição
+   do estado atual na primeira abertura (garantirDivisoesCongeladas)
+   e daí em diante quem entra novo no ranking entra na 2ª divisão.
    RÉGUA DO CORTE (pontos ↓, vitórias ↓, partidas ↓, nome A→Z):
    é a régua de calcularNovaPrimeira E da exibição dentro de cada
    divisão — a mesma ordem nas duas pontas, pra posição que a turma
@@ -9225,6 +9232,33 @@ function calcularNovaPrimeira(rk, membros){
     while (nova.length < TAMANHO_PRIMEIRA_DIVISAO && resto.length) nova.push(resto.shift());
   }
   return nova.sort(cmpDivisao).map(j => j.nome);
+}
+
+/* Congela a composição das divisões (v94): se o nó _divisoes ainda
+   não tem a lista da 1ª divisão, grava os 12 primeiros do ranking
+   DE AGORA (a mesma foto que a tela dinâmica mostrava) — quem já
+   estava na 2ª continua na 2ª até fechar a rodada dos 100, mesmo
+   pontuando. A gravação é por transaction: se outro aparelho (ou o
+   fechamento da temporada) gravar primeiro, esta tentativa aborta
+   sem sobrescrever. Ranking vazio não congela nada (tenta de novo
+   quando alguém pontuar). Depois de congelado, esta função vira
+   no-op e a composição só muda no fechamento (calcularNovaPrimeira). */
+function garantirDivisoesCongeladas(){
+  if (!db) return;
+  if (divisoesInfo && Array.isArray(divisoesInfo.primeira) && divisoesInfo.primeira.length) return;
+  const agora = Date.now();
+  if (agora - divisoesCongelarTentativaEm < 30000) return;
+  divisoesCongelarTentativaEm = agora;
+  db.ref('mesas/_ranking').once('value').then(snap => {
+    const rk = snap.val() || {};
+    const todos = Object.keys(rk).map(n => statsRanking(rk, n)).filter(j => j.partidas > 0).sort(cmpDivisao);
+    if (!todos.length){ divisoesCongelarTentativaEm = 0; return; }
+    const primeira = todos.slice(0, TAMANHO_PRIMEIRA_DIVISAO).map(j => j.nome);
+    db.ref('mesas/_divisoes').transaction(atual => {
+      if (atual && Array.isArray(atual.primeira) && atual.primeira.length) return; // já congelado: não sobrescreve
+      return { primeira: primeira, ciclo: (atual && atual.ciclo) || 0, congeladoEm: Date.now() };
+    });
+  }).catch(() => { divisoesCongelarTentativaEm = 0; });
 }
 
 /* Bolinha da posição DENTRO da divisão (1-based): na 1ª, 1º–4º
@@ -9479,6 +9513,7 @@ function fecharTemporadaSePreciso(){
               upd['_temporada/fechamento'] = null;
               upd['_divisoes/primeira'] = calcularNovaPrimeira(rkFinal, membrosAtuais);
               upd['_divisoes/ciclo'] = ((divAtual && divAtual.ciclo) || 0) + 1;
+              upd['_divisoes/congeladoEm'] = Date.now(); // nova composição congelada pra rodada seguinte (v94)
               upd['_ranking'] = null; // zera TODO MUNDO: a temporada nova começa do zero
               return db.ref('mesas').update(upd).then(() => resolve(true)).catch(() => resolve(false));
             });
