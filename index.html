@@ -4173,7 +4173,7 @@
       <button type="button" data-sinal="😐|Mais ou menos"><span class="stDir grande">+ ou −</span></button>
       <button type="button" data-sinal="👎|Fraco"><span class="stDir">FRACO</span></button>
       <button type="button" data-sinal="🚫|Nada"><span class="stDir">NADA</span></button>
-      <button type="button" data-sinal="⬆️|Truca"><span class="stDir">TRUCA</span></button>
+      <button type="button" data-sinal="✋|Espera"><span class="stDir">ESPERA</span></button>
     </div>
     <!-- SOM + VOLUME LADO A LADO EMBAIXO (v101, pedido do Loy,
          2026-12-19: "botão do alto-falante embaixo e o volume do
@@ -4433,7 +4433,7 @@
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e tocando no botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abre uma barrinha pra deslizar pra direita ou pra esquerda e ajustar o volume da conversa — soltou o dedo, a barrinha some sozinha. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
-      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e TRUCA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
+      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e ESPERA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
@@ -7373,6 +7373,98 @@ function verificarMaoDez(){
      nome de quem correu + "CORREU!" acima do monte (~1,35s).
    Vale também pro correr por timeout, porque ele passa pelo mesmo
    aplicarResposta. */
+/* ===== SOM DO CORRER: o "fiiiiiuuu" de desenho animado (v119) =====
+   Pedido do Loy (2026-12-19): "faz um som de desenho animado
+   correndo — Fiiiiiiuuuu". Junto do bonequinho atravessando a mesa
+   (~1,35s), toca um assobio de cartoon que sobe e passa: oscilador
+   senoidal deslizando de ~650Hz pra ~2000Hz e descendo no fim, com
+   vibratozinho, mais um ventinho de ruído filtrado varrendo junto e
+   o som viajando da esquerda pra direita (pan), igual o bonequinho.
+   Tudo gerado no WebAudio, sem arquivo e sem biblioteca, no MESMO
+   AudioContext do tic-tac (ticTacCtx, destravado no primeiro toque).
+   Volume: segue o volume da conversa salvo (vozVolume, a barrinha
+   🔊/−+) — volume zero ou conversa cortada (🔇) = silêncio. Teto
+   baixo de propósito: é graça, não pode competir com a voz. Se o
+   navegador bloquear (sem gesto ainda), falha em silêncio. Os nós
+   se desconectam sozinhos no fim — nada vaza a cada corrida. */
+function tocarFiuuuCorrer(){
+  try {
+    const vol = (typeof vozVolume === 'number') ? vozVolume : 1;
+    if (vol <= 0.01) return; // barrinha no zero: não toca
+    if (typeof vozCortada !== 'undefined' && vozCortada) return; // 🔇 cortado: silêncio
+    if (!ticTacCtx) ticTacCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ticTacCtx) return;
+    if (ticTacCtx.state === 'suspended'){ const p = ticTacCtx.resume(); if (p && p.catch) p.catch(function(){}); }
+    const ctx = ticTacCtx;
+    const t0 = ctx.currentTime + 0.02;
+    const DUR = 1.15; // acompanha a travessia do bonequinho (1,35s)
+    const pico = 0.12 * vol; // teto do assobio — divertido, não alto
+
+    // Saída com pan esquerda -> direita (o bonequinho atravessando)
+    let saida = ctx.destination;
+    let pan = null;
+    if (ctx.createStereoPanner){
+      pan = ctx.createStereoPanner();
+      pan.pan.setValueAtTime(-0.7, t0);
+      pan.pan.linearRampToValueAtTime(0.7, t0 + DUR);
+      pan.connect(ctx.destination);
+      saida = pan;
+    }
+
+    // Assobio: sobe rápido, segura tremulando e desce passando
+    const osc = ctx.createOscillator();
+    const gan = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(650, t0);
+    osc.frequency.exponentialRampToValueAtTime(2000, t0 + 0.45);
+    osc.frequency.exponentialRampToValueAtTime(2100, t0 + 0.75);
+    osc.frequency.exponentialRampToValueAtTime(850, t0 + DUR);
+    // Vibrato de cartoon (tremidinha no tom, crescendo no meio)
+    const lfo = ctx.createOscillator();
+    const lfoGan = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.value = 28;
+    lfoGan.gain.setValueAtTime(0, t0);
+    lfoGan.gain.linearRampToValueAtTime(45, t0 + 0.5);
+    lfoGan.gain.linearRampToValueAtTime(0, t0 + DUR);
+    lfo.connect(lfoGan); lfoGan.connect(osc.frequency);
+    gan.gain.setValueAtTime(0.0001, t0);
+    gan.gain.exponentialRampToValueAtTime(pico, t0 + 0.18);
+    gan.gain.setValueAtTime(pico, t0 + 0.7);
+    gan.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
+    osc.connect(gan); gan.connect(saida);
+    osc.start(t0); osc.stop(t0 + DUR + 0.05);
+    lfo.start(t0); lfo.stop(t0 + DUR + 0.05);
+
+    // Ventinho: ruído branco num filtro que varre junto do assobio
+    const tam = Math.floor(ctx.sampleRate * DUR);
+    const buf = ctx.createBuffer(1, tam, ctx.sampleRate);
+    const dados = buf.getChannelData(0);
+    for (let i = 0; i < tam; i++) dados[i] = Math.random() * 2 - 1;
+    const fonte = ctx.createBufferSource();
+    fonte.buffer = buf;
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = 'bandpass';
+    filtro.Q.value = 1.1;
+    filtro.frequency.setValueAtTime(700, t0);
+    filtro.frequency.exponentialRampToValueAtTime(2600, t0 + 0.5);
+    filtro.frequency.exponentialRampToValueAtTime(900, t0 + DUR);
+    const ganRuido = ctx.createGain();
+    ganRuido.gain.setValueAtTime(0.0001, t0);
+    ganRuido.gain.exponentialRampToValueAtTime(0.045 * vol, t0 + 0.3);
+    ganRuido.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
+    fonte.connect(filtro); filtro.connect(ganRuido); ganRuido.connect(saida);
+    fonte.start(t0); fonte.stop(t0 + DUR + 0.05);
+
+    // Limpeza: quando o assobio acaba, desconecta tudo (sem vazamento)
+    osc.onended = function(){
+      try { osc.disconnect(); gan.disconnect(); lfo.disconnect(); lfoGan.disconnect(); } catch(e) {}
+      try { fonte.disconnect(); filtro.disconnect(); ganRuido.disconnect(); } catch(e) {}
+      try { if (pan) pan.disconnect(); } catch(e) {}
+    };
+  } catch(e) {} // áudio bloqueado/sem suporte: silêncio, o jogo segue
+}
+
 let ultimoAnuncioTs = 0;
 function verificarAnuncio(){
   const a = st && st.anuncio;
@@ -7382,6 +7474,7 @@ function verificarAnuncio(){
   const nome = nomeJogador(st, a.assento);
   if (a.tipo === 'correr'){
     $('correNome').textContent = nome;
+    tocarFiuuuCorrer(); // v119: o "fiiiiiuuu" de cartoon junto do bonequinho
     const box = $('correSplash');
     box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
     box.classList.add('mostrando');
@@ -7432,7 +7525,9 @@ function verificarZoacao(){
    botão DAR SINAL saíram e os sinais viraram botões DIRETOS na
    lateral, na ordem dele: ⭐ Manilha · 💪 Forte · ✌️ Duas boa ·
    👍 Uma boa · 😐 Mais ou menos ("+ ou −" no botão) · 👎 Fraco ·
-   🚫 Nada · ⬆️ Truca (Cheio/Ruim/Rei/Espera/Deixa/Joga saíram).
+   🚫 Nada · ✋ Espera (v119: o antigo ⬆️ Truca virou ESPERA, com a
+   mão pedindo pra esperar — pedido do Loy; Cheio/Ruim/Rei/Deixa/Joga
+   já tinham saído).
    Tocar num grava `sinal` no estado da mesa, pelo mesmo
    escrever() dos demais eventos, marcado com o assento de quem
    mandou.
@@ -7461,8 +7556,11 @@ function verificarSinal(){
   if (!st || st.mode !== 4) return; // sinal só existe em mesa de dupla
   if (meuAssento === null || meuAssento === undefined) return; // quem não está sentado não vê
   if (timeDoAssento(s.assento) !== timeDoAssento(meuAssento)) return; // ← adversário: NUNCA desenha
-  $('sinalEmoji').textContent = s.emoji || '';
-  $('sinalTexto').textContent = s.texto || '';
+  // v119: versão antiga ainda manda o sinal como ⬆️ Truca — aqui ele
+  // aparece já como ✋ Espera, o nome novo que o Loy pediu.
+  const sinalAntigoTruca = (s.texto === 'Truca' || s.emoji === '⬆️');
+  $('sinalEmoji').textContent = sinalAntigoTruca ? '✋' : (s.emoji || '');
+  $('sinalTexto').textContent = sinalAntigoTruca ? 'Espera' : (s.texto || '');
   const box = $('sinalSplash');
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
@@ -15737,6 +15835,7 @@ function verificarAnuncioEsp(){
   const nome = nomeJogador(stEsp, a.assento);
   if (a.tipo === 'correr'){
     $('espCorreNome').textContent = nome;
+    tocarFiuuuCorrer(); // v119: espectador também ouve o "fiiiiiuuu"
     const box = $('espCorreSplash');
     box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
     box.classList.add('mostrando');
