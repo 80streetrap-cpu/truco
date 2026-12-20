@@ -5923,7 +5923,9 @@ function tentarOcuparAssento(ref, codigo, tentativas){
   ref.once('value').then(snap => {
     const mesa = snap.val();
     if (!mesa){ entrandoNaMesa = false; alert('Mesa ' + codigo + ' não encontrada.'); return; }
-    if (mesa.phase !== 'lobby'){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
+    const retomandoDoBot = mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined &&
+      mesa.seats && mesa.seats[mesa.campAssentos[meuDeviceId]] && mesa.seats[mesa.campAssentos[meuDeviceId]].bot;
+    if (mesa.phase !== 'lobby' && !retomandoDoBot){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
     let livre = -1;
     // v147: mesa de campeonato de dupla tem assento certo por jogador
     if (mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined){
@@ -5961,7 +5963,9 @@ function entrarNaMesa(codigo){
     if (meuCodigo === codigo && meuAssento !== null && mesa.seats && mesa.seats[meuAssento] && mesa.seats[meuAssento].name === meuNome){
       entrandoNaMesa = false; refMesa = ref; assinarMesa(); return;
     }
-    if (mesa.phase !== 'lobby'){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
+    const retomandoDoBot = mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined &&
+      mesa.seats && mesa.seats[mesa.campAssentos[meuDeviceId]] && mesa.seats[mesa.campAssentos[meuDeviceId]].bot;
+    if (mesa.phase !== 'lobby' && !retomandoDoBot){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
     tentarOcuparAssento(ref, codigo, 0);
   }).catch(() => { entrandoNaMesa = false; });
 }
@@ -14347,11 +14351,10 @@ setInterval(() => {
    envia, pra não duplicar. */
 const pushParceiroEnviado = {};
 setInterval(() => {
-  if (!st || !refMesa || !st.campDupla || st.phase !== 'lobby') return;
+  if (!st || !refMesa || !st.campDupla) return;
   if (meuAssento === null || meuAssento === undefined || !st.campAssentos) return;
   const prazo = st.campWoMs || 5 * 60 * 1000;
   const decorrido = Date.now() - (st.campLiberadoEm || Date.now());
-  if (decorrido >= prazo) return;
   const sentados = Object.keys(st.campAssentos)
     .filter(d => st.seats && st.seats[st.campAssentos[d]] && !st.seats[st.campAssentos[d]].bot)
     .sort();
@@ -14360,7 +14363,7 @@ setInterval(() => {
   const faltamMin = Math.max(1, Math.ceil((prazo - decorrido) / 60000));
   Object.keys(st.campAssentos).forEach(dev => {
     const assento = st.campAssentos[dev];
-    if (st.seats && st.seats[assento]) return;
+    if (st.seats && st.seats[assento] && !st.seats[assento].bot) return; // já entrou: sem notificação
     if (String(dev).indexOf('dev-bot') === 0) return;
     const chave = (st.campId || '') + ':' + dev + ':' + minuto;
     if (pushParceiroEnviado[chave]) return;
@@ -14378,7 +14381,7 @@ setInterval(() => {
           if (reg.topicoPush && contaNormNome(reg.nome || '') === contaNormNome(nome)){
             publicarPushNtfy(reg.topicoPush,
               '🏆 Sua dupla tá te esperando!',
-              'Entra no campeonato agora — faltam ' + faltamMin + ' min e o bot entra no seu lugar!',
+              decorrido < prazo ? 'Entra no campeonato agora — faltam ' + faltamMin + ' min e o bot entra no seu lugar!' : 'O bot tá jogando no seu lugar — entra agora e assume sua cadeira!',
               location.origin + location.pathname, 'chair');
             return;
           }
