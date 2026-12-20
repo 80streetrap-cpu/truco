@@ -234,46 +234,7 @@
     background: linear-gradient(180deg,#5c1610,#380c08); color:#ffd9d4;
     border:2px solid rgba(201,162,39,.75); box-shadow: 0 3px 0 #200604, inset 0 1px 0 rgba(255,255,255,.18);
   }
-  /* v75/v78: FLYER de abertura das Competições (pedido do Loy) — foto em
-     tela cheia travada por 10 segundos ao abrir Competições, com a
-     contagem discreta embaixo; expira sozinho no fim de domingo
-     20/12/2026 (ver FLYER_CAMP_FIM no JS). z-index 960: acima do
-     painel do campeonato (950), abaixo da confirmação (1000). */
-  #flyerCamp {
-    position:fixed; inset:0; z-index:960; background:#000;
-    align-items:center; justify-content:center;
-  }
-  #flyerCamp img { width:100%; height:100%; object-fit:contain; display:block; }
-  #flyerCampContagem {
-    position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
-    background:rgba(0,0,0,.72); color:#ffe9a8; border:1.5px solid rgba(201,162,39,.85);
-    font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px; white-space:nowrap;
-  }
-  /* v79/v80: botãozinho INSCREVER sobre o flyer (pedido do Loy) —
-     premium preto-e-ouro, tamanho normal; clicou, fecha o flyer e cai
-     na inscrição. A posição é proporcional à ALTURA DA IMAGEM exibida
-     (object-fit:contain pode deixar faixa preta em cima/embaixo):
-     a base do botão fica a 11% da altura da imagem acima da base dela,
-     ou seja, sobre a mesa/cartas e ACIMA da faixa vermelha
-     "Mata-mata" (que começa a ~90,5% da imagem), sem cobrir texto
-     nenhum do flyer nem a contagem ⏳ embaixo. */
-  #btnFlyerInscrever {
-    position:absolute; left:50%;
-    bottom:calc((100vh - min(100vh, 177.778vw)) / 2 + min(100vh, 177.778vw) * 0.11);
-    transform:translateX(-50%);
-    background:linear-gradient(180deg,#2b2110,#14100a); color:#ffe9a8;
-    border:2px solid rgba(201,162,39,.9); border-radius:999px;
-    box-shadow:0 3px 0 #000, inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.55);
-    font-weight:900; font-size:16px; letter-spacing:1.5px;
-    padding:11px 34px; cursor:pointer; white-space:nowrap;
-  }
-  #btnFlyerInscrever:active { transform:translateX(-50%) translateY(2px); box-shadow:0 1px 0 #000, inset 0 1px 0 rgba(255,255,255,.22); }
-  /* v80: em paisagem a imagem fica estreita no centro e a contagem
-     centralizada encostaria no botão — ela vai pro canto, na faixa
-     preta lateral, longe do botão e do texto do flyer. */
-  @media (orientation:landscape) {
-    #flyerCampContagem { left:auto; right:16px; transform:none; }
-  }
+  /* v108: flyer do campeonato removido a pedido do Loy (2026-12-19). */
   /* Fundos dos cards da LISTA de campeonatos (pedido do Loy em voz):
      cada campeonato ganha UMA cor de fundo própria, bem diferente das
      outras, pra não parecer que é tudo o mesmo campeonato. A cor é
@@ -3463,7 +3424,7 @@
      modal Convidar: "todos os botão do jogo, independente de onde
      esteja eu quero que seja botões premium"; o Fechar amarelo
      chapado sai). A língua é a que já era aprovada no campeonato
-     (v75) e no INSCREVER do flyer: fundo ESCURO em degradê, moldura
+     (v75): fundo ESCURO em degradê, moldura
      DOURADA por cima (anel interno via box-shadow inset — não muda
      tamanho nenhum), letra clara/dourada e relevo leve. Só o
      visual: tamanhos, posições e comportamento intactos. Ficam de
@@ -4269,14 +4230,6 @@
     <div id="campConteudo" class="mt"></div>
     <button id="btnFecharCamp" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
-</div>
-
-<!-- FLYER DO CAMPEONATO (v75/v78): aparece travado por 10s ao abrir
-     Competições, até o fim de domingo 20/12/2026; depois nunca mais. -->
-<div id="flyerCamp" style="display:none">
-  <img src="flyer-campeonato.jpg" alt="Campeonato Copo Sujo — domingo, 6PM">
-  <button type="button" id="btnFlyerInscrever">INSCREVER</button>
-  <div id="flyerCampContagem">⏳ 10</div>
 </div>
 
 <!-- ================= AJUDA (abre pelo botão ❓ do lobby) =================
@@ -12252,59 +12205,8 @@ function copiarTextoFallback(texto, ok){
   } catch (e) { alert(texto); }
 }
 
-/* FLYER de abertura das Competições (v75/v78, pedido do Loy): ao abrir
-   Competições, a foto do flyer aparece em tela cheia TRAVADA por 10
-   segundos (sem fechar antes, contagem discreta embaixo) e depois
-   libera a tela do campeonato. Vale uma vez por abertura (fechou e
-   reabriu, mostra de novo). Expira sozinho no fim de domingo
-   20/12/2026 no horário de Nova York (meia-noite EST = 05:00 UTC do
-   dia 21); depois disso nunca mais aparece. */
-const FLYER_CAMP_FIM = Date.UTC(2026, 11, 21, 5, 0, 0);
-let flyerCampTimer = null;
-function fecharFlyerCamp(){
-  if (flyerCampTimer){ clearInterval(flyerCampTimer); flyerCampTimer = null; }
-  const el = $('flyerCamp');
-  if (el) el.style.display = 'none';
-}
-function mostrarFlyerCamp(){
-  if (Date.now() >= FLYER_CAMP_FIM) return;
-  const el = $('flyerCamp'), cont = $('flyerCampContagem');
-  if (!el || !cont) return;
-  /* v100: campeonato lotado troca o INSCREVER por fechado (12/12) */
-  const btnFlyer = $('btnFlyerInscrever');
-  if (btnFlyer){
-    const abertosFlyer = Object.keys(campsMap).filter(id => campsMap[id] && campsMap[id].estado === 'inscricoes');
-    const unico = abertosFlyer.length === 1 ? campsMap[abertosFlyer[0]] : null;
-    btnFlyer.textContent = (unico && campLotado(unico))
-      ? 'INSCRIÇÕES FECHADAS (' + campContagemInscritos(unico) + ')'
-      : 'INSCREVER';
-  }
-  if (flyerCampTimer) clearInterval(flyerCampTimer);
-  let restam = 10;
-  cont.textContent = '⏳ ' + restam;
-  el.style.display = 'flex';
-  flyerCampTimer = setInterval(() => {
-    restam--;
-    if (restam <= 0) fecharFlyerCamp();
-    else cont.textContent = '⏳ ' + restam;
-  }, 1000);
-}
-/* v79: botão INSCREVER sobre o flyer (pedido do Loy) — fecha o flyer na
-   hora e cai direto na inscrição: se houver UM campeonato com inscrições
-   abertas, abre o detalhe dele (onde fica o "Quero participar"); se
-   houver mais de um ou nenhum, cai na lista de Competições pra escolher.
-   Sem clicar, o flyer continua fechando sozinho aos 10s. */
-$('btnFlyerInscrever').onclick = () => {
-  fecharFlyerCamp();
-  const abertos = Object.keys(campsMap).filter(id => campsMap[id] && campsMap[id].estado === 'inscricoes');
-  campCriando = false;
-  campSel = abertos.length === 1 ? abertos[0] : null;
-  $('modalCampeonato').style.display = 'flex';
-  renderCampeonato();
-};
-if (Date.now() < FLYER_CAMP_FIM){ const pre = new Image(); pre.src = 'flyer-campeonato.jpg'; }
-
-$('btnCampeonato').onclick = () => { if (!exigirNome()) return; campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); mostrarFlyerCamp(); };
+/* v108: flyer do campeonato removido a pedido do Loy (2026-12-19) — Competições abre direto na tela do campeonato. */
+$('btnCampeonato').onclick = () => { if (!exigirNome()) return; campSel = null; campCriando = false; $('modalCampeonato').style.display = 'flex'; renderCampeonato(); };
 $('btnFecharCamp').onclick = () => { $('modalCampeonato').style.display = 'none'; sincronizarVivas(); };
 $('modalCampeonato').addEventListener('click', e => { if (e.target === $('modalCampeonato')){ $('modalCampeonato').style.display = 'none'; sincronizarVivas(); } });
 
