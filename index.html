@@ -6938,6 +6938,13 @@ function partidaEmAndamentoParaSaida(base){
 function liderComMetade(base){
   if (!base || !base.scores) return null;
   const a = base.scores.A || 0, b = base.scores.B || 0;
+  /* v160 (Loy): melhor de três já passou da metade (2ª perna
+     rolando) — quem tá na frente leva o ponto, mesmo com o
+     placar da perna abaixo de 6. */
+  const m = base.match || { A: 0, B: 0 };
+  if ((base.bestOf || 1) === 3 && ((m.A || 0) + (m.B || 0)) >= 1 && (a + b) > 0){
+    return timeNaFrente(base);
+  }
   if (a === b) return null;
   const lider = a > b ? 'A' : 'B';
   return (lider === 'A' ? a : b) >= 6 ? lider : null;
