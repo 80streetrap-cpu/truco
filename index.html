@@ -3418,6 +3418,15 @@
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
   }
   body.giroManual #btnGirarTelaMesa { display:flex; }
+  /* v140 (Loy): ABANDONAR PARTIDA embaixo do GIRAR TELA, só na
+     mesa do campeonato, sem atropelar os outros botões. */
+  #btnAbandonarCamp {
+    position:absolute; top:188px; right:8px; z-index:70;
+    padding:8px 10px; border:2px solid #ff8a8a; border-radius:14px;
+    background:linear-gradient(180deg,#b32020,#7d1212); color:#fff;
+    font-family:inherit; font-weight:800; font-size:12px; line-height:1.25;
+    text-align:center; cursor:pointer;
+  }
   #btnGirarTelaMesa:active { background: rgba(0,0,0,.78); }
 
   /* BLOCO DO PARCEIRO CORTADO NO TOPO DO GIRO (teste do Loy,
@@ -4218,6 +4227,7 @@
        A fiação mora no iniciarGiroManual, junto da pílula
        SAIR DA MESA. -->
   <button type="button" id="btnGirarTelaMesa"><span class="tgTxt">GIRAR<br>TELA</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
+      <button type="button" id="btnAbandonarCamp" style="display:none">🏳️ ABANDONAR<br>PARTIDA</button>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -14223,6 +14233,60 @@ function verificarVitoriaWoCamp(){
 }
 setInterval(verificarVitoriaWoCamp, 1000);
 
+/* v140: abandonar o confronto — adversário vencedor (desistiu),
+   mesa encerrada e volta pra chave mostrando a eliminação. */
+function abandonarConfrontoCamp(){
+  if (!st || !mesaDeCampeonato(st)) { sairDaMesa(); return; }
+  const campId = st.campId, confId = st.campConfronto;
+  refCamp(campId).once('value').then(snap => {
+    const camp = snap.val();
+    const conf = camp && camp.confrontos && confId ? camp.confrontos[confId] : null;
+    if (conf && !conf.vencedorDev){
+      const souP1 = conf.p1dev === meuDeviceId;
+      refCamp(campId).child('confrontos/' + confId).update({
+        vencedorDev: souP1 ? conf.p2dev : conf.p1dev,
+        vencedorNome: souP1 ? conf.p2nome : conf.p1nome,
+        wo: true, woMotivo: 'desistiu'
+      }).catch(() => {});
+    }
+    if (refMesa) refMesa.update({
+      phase: 'gameEnd', matchOver: true, campContabilizado: true,
+      winner: timeDoAssento(meuAssento) === 'A' ? 'B' : 'A',
+      lastEvent: '🏳️ ' + (meuNome || 'Jogador') + ' abandonou a partida.'
+    }).catch(() => {});
+    setTimeout(() => {
+      sairDaMesa();
+      setTimeout(() => {
+        campSel = campId; campCriando = false;
+        $('modalCampeonato').style.display = 'flex'; renderCampeonato();
+      }, 400);
+    }, 600);
+  }).catch(() => sairDaMesa());
+}
+/* Rótulo da pílula: ABANDONAR PARTIDA na mesa do campeonato */
+setInterval(() => {
+  const b = $('btnSairMesaGiro'); if (!b) return;
+  const emCamp = typeof st !== 'undefined' && st && typeof mesaDeCampeonato === 'function' &&
+    mesaDeCampeonato(st) && !(typeof modoEsp !== 'undefined' && modoEsp) &&
+    typeof meuAssento !== 'undefined' && meuAssento !== null && meuAssento !== undefined;
+  if (b.textContent !== 'SAIR DA MESA') b.textContent = 'SAIR DA MESA';
+  const ab = $('btnAbandonarCamp');
+  if (ab){
+    ab.style.display = emCamp ? 'block' : 'none';
+    if (!ab.dataset.ligado){
+      ab.dataset.ligado = '1';
+      ab.addEventListener('click', () => {
+        abrirConfirmacao('Abandonar partida?',
+          'Você perde este confronto e o adversário avança pra próxima fase. Não tem volta.',
+          'Abandonar partida', 'Continuar jogando', () => {
+            abandonarConfrontoCamp();
+            if (typeof passoAsideGiroManual === 'function') passoAsideGiroManual();
+          });
+      });
+    }
+  }
+}, 800);
+
 /* ==================== ESPECTADOR — ▶ ASSISTIR AO VIVO ====================
    Pedido do Loy: quem está de fora vê quem está jogando — "eu não quero
    jogar, não estou jogando nenhum, mas eu quero só assistir".
@@ -17800,6 +17864,22 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
        a vitória de quem está ganhando (antes disso, anula sem
        contar nada). Espectador e fora de partida ficam com o texto
        de sempre — assistir e sair não encerra nada. */
+    /* v140 (Loy 2026-12-20): na mesa do CAMPEONATO o botão é
+       ABANDONAR PARTIDA — abandonar perde o confronto e o
+       adversário avança na chave. */
+    const emCamp = !(typeof modoEsp !== 'undefined' && modoEsp)
+      && typeof st !== 'undefined' && st && typeof mesaDeCampeonato === 'function'
+      && mesaDeCampeonato(st)
+      && typeof meuAssento !== 'undefined' && meuAssento !== null && meuAssento !== undefined;
+    if (emCamp){
+      abrirConfirmacao('Abandonar partida?',
+        'Você perde este confronto e o adversário avança pra próxima fase. Não tem volta.',
+        'Abandonar partida', 'Continuar jogando', () => {
+          abandonarConfrontoCamp();
+          passoAsideGiroManual();
+        });
+      return;
+    }
     const emPartida = !(typeof modoEsp !== 'undefined' && modoEsp)
       && typeof partidaEmAndamentoParaSaida === 'function'
       && typeof st !== 'undefined' && st && partidaEmAndamentoParaSaida(st)
