@@ -226,6 +226,19 @@
   .campLinha:last-child { border-bottom:none; }
   .campConf { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; margin-top:8px; }
   .campConfNomes { font-size:16px; font-weight:700; }
+  /* v128 levas do campeonato (Loy 2026-12-20): mensagem de quem aguarda
+     + linhas de assistir com bolinha verde piscando no fim. */
+  .campLevaMsg { font-size:19px; font-weight:800; line-height:1.35; margin-top:14px; }
+  .campAssistirLinha { display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box;
+    margin-top:8px; padding:13px 14px; border:none; border-radius:14px; cursor:pointer;
+    background:rgba(38,110,66,.55); color:#fff; font-family:inherit; font-size:16px; text-align:left; }
+  .campAssistirLinha:nth-of-type(even) { background:rgba(0,0,0,.28); }
+  .campAssistirLinha .mesaNome { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .campAssistirLinha .assistirTxt { color:#7dff9e; font-weight:800; }
+  .bolinhaViva { flex:none; width:14px; height:14px; border-radius:50%; background:#3cff6e;
+    box-shadow:0 0 0 2px rgba(220,255,230,.85), 0 0 10px rgba(60,255,110,.9);
+    animation: bolinhaPisca 1s ease-in-out infinite; }
+  @keyframes bolinhaPisca { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.25; transform:scale(.75); } }
   /* Card da LISTA de campeonatos (layout FINAL do Loy, ditado em voz):
      nome numa pílula VERMELHA pequena CENTRALIZADA no topo; data e hora
      em pílulas VERDES separadas na linha de baixo (data na esquerda,
@@ -4607,7 +4620,7 @@
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🟢 Online</b> — o botão na lateral da tela inicial mostra quantas pessoas estão com o jogo aberto agora; tocando nele você vê quem são.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 5 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Jogam 4 mesas por vez: quem tá na próxima leva aguarda assistindo as mesas (bolinha verde piscando) e, quando uma mesa acaba, a próxima entra — na sua vez o app apita bem grande e aparece o botão de jogar. Com horário marcado, a entrada trava e o sorteio sai 30 minutos antes. Não entrou pra jogar em 5 minutos depois que sua mesa liberou, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -12598,6 +12611,48 @@ function campByes(camp){
   if (Array.isArray(b)) return b;
   return Object.keys(b).sort().map(k => b[k]); // RTDB pode devolver objeto em vez de array
 }
+/* ===== LEVAS DO CAMPEONATO (v128, Loy 2026-12-20) =====
+   4 mesas por vez: os confrontos pendentes da rodada, na ordem da
+   chave, formam a fila — os 4 primeiros estão LIBERADOS (botão de
+   jogar), o resto aguarda assistindo. Uma mesa acaba, a próxima da
+   fila entra sozinha (é derivado do estado, sem gravar nada).
+   Horário: com dataHora marcada, as inscrições TRAVAM 30 min antes
+   e o sorteio sai sozinho nessa hora (ver verificarSorteioCamp);
+   as mesas só liberam na dataHora. O relógio do W.O. (liberadoEm)
+   só carimba quando o confronto entra nas 4 mesas E o horário
+   chegou — quem aguarda na leva nunca toma W.O. esperando. */
+/* LEVAS-INICIO */
+const CAMP_MESAS_POR_VEZ = 4;
+const CAMP_TRAVA_MS = 30 * 60 * 1000; // trava a entrada e sorteia 30 min antes
+function campInicioMs(camp){ return (camp && camp.dataHora) ? camp.dataHora : 0; }
+function campInscricoesTravadas(camp, agora){
+  return !!(camp && camp.estado === 'inscricoes' && campInicioMs(camp) &&
+    agora >= campInicioMs(camp) - CAMP_TRAVA_MS);
+}
+function campPendentesRodada(camp){
+  const r = (camp && camp.rodadaAtual) || 0;
+  return campConfrontos(camp)
+    .filter(c => c.rodada === r && !c.vencedorDev && !c.bye && c.p2dev)
+    .sort((a, b) => a.ordem - b.ordem);
+}
+/* Onde o confronto está na fila das mesas: indice 0..3 = liberado
+   (se o horário já chegou); leva = 1ª, 2ª, 3ª... pela posição. */
+function campInfoLeva(camp, conf, agora){
+  const pend = campPendentesRodada(camp);
+  const indice = pend.findIndex(c => c.id === conf.id);
+  if (indice < 0) return { indice: -1, leva: 0, liberado: false, pendentes: pend };
+  const inicio = campInicioMs(camp);
+  const liberado = indice < CAMP_MESAS_POR_VEZ && (!inicio || agora >= inicio);
+  return { indice: indice, leva: Math.floor(indice / CAMP_MESAS_POR_VEZ) + 1,
+           liberado: liberado, pendentes: pend };
+}
+function campConfrontoLiberado(camp, conf, agora){
+  return campInfoLeva(camp, conf, agora).liberado;
+}
+function ordinalLevaCamp(n){
+  return ['primeira','segunda','terceira','quarta','quinta','sexta'][n - 1] || (n + 'ª');
+}
+/* LEVAS-FIM */
 /* ===== AVATARES DOS INSCRITOS (foto/emoji pro gráfico da chave) =====
    O registro de inscrição guarda um instantâneo do avatar (foto/emoji)
    no ato da inscrição — canal garantido, dentro de /mesas. Como reforço,
@@ -12660,6 +12715,7 @@ function assinarCampeonato(){
     /* v111: adversário iniciou o confronto → aviso tela cheia pra mim */
     if (typeof verificarChamadoCamp === 'function') verificarChamadoCamp();
     Object.keys(campsMap).forEach(id => processarChaveCamp(id));
+    verificarSorteioCamp();
     verificarWoCamp();
   });
   // Compatibilidade: se existir um campeonato no nó antigo, importa ele.
@@ -12930,6 +12986,34 @@ function botaoIniciarPartidaCamp(id, camp, c){
   '</button>';
 }
 
+/* Quem aguarda na leva (v128): mensagem + as mesas jogando agora pra
+   assistir, cada linha com "assistir" e a bolinha verde piscando. */
+function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
+  const inicio = campInicioMs(camp);
+  let h = '';
+  if (inicio && agora < inicio && info.indice < CAMP_MESAS_POR_VEZ){
+    const d = new Date(inicio);
+    const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    h += '<div class="campLevaMsg">Você está na primeira leva de mesas.<br>As mesas liberam às ' + hh + '.</div>';
+    return h;
+  }
+  h += '<div class="campLevaMsg">Você está na ' + ordinalLevaCamp(info.leva) +
+    ' leva de mesas, aguardando os jogos.</div>';
+  const jogando = info.pendentes.slice(0, CAMP_MESAS_POR_VEZ);
+  if (jogando.length){
+    h += '<p class="pequeno mt">Toque pra assistir:</p>';
+    jogando.forEach((c, i) => {
+      const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
+        escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
+        '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>';
+      h += c.mesa
+        ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
+        : '<div class="campAssistirLinha">' + rotulo + '</div>';
+    });
+  }
+  return h;
+}
+
 function renderDetalheCamp(box, id, camp){
 
   const inscritos = campListaInscritos(camp);
@@ -12952,10 +13036,15 @@ function renderDetalheCamp(box, id, camp){
   /* v112: quem tem confronto pendente vê o INICIAR PARTIDA verde logo
      ao entrar no campeonato, antes de compartilhar/chave/lista. */
   if (camp.estado === 'em_andamento'){
+    const agoraTopo = Date.now();
     campConfrontos(camp)
       .filter(c => !c.vencedorDev && (meuDeviceId === c.p1dev || meuDeviceId === c.p2dev))
       .sort((a, b) => (a.rodada - b.rodada) || (a.ordem - b.ordem))
-      .forEach(c => { h += botaoIniciarPartidaCamp(id, camp, c); });
+      .forEach(c => {
+        const info = campInfoLeva(camp, c, agoraTopo);
+        if (info.liberado) h += botaoIniciarPartidaCamp(id, camp, c);
+        else if (info.indice >= 0) h += blocoAguardandoLevaCamp(id, camp, c, info, agoraTopo);
+      });
   }
   h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
   /* v115: regra da 1ª divisão visível na tela do campeonato restrito */
@@ -12972,7 +13061,8 @@ function renderDetalheCamp(box, id, camp){
           (souAnfitriao ? '<button type="button" class="btn-ghost btnDiscreto" data-camp="remover" data-id="' + escHtml(id) + '" data-dev="' + escHtml(j.dev) + '">✖ Remover</button>' : '') +
           '</div>').join('')
       : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
-    if (!estouInscrito && campLotado(camp)) h += '<button type="button" class="btn-ghost mt" style="width:100%" disabled>🔒 Inscrições fechadas (' + campContagemInscritos(camp) + ')</button>';
+    if (campInscricoesTravadas(camp, Date.now())) h += '<button type="button" class="btn-ghost mt" style="width:100%" disabled>🔒 Inscrições encerradas — sorteio a caminho</button>';
+    else if (!estouInscrito && campLotado(camp)) h += '<button type="button" class="btn-ghost mt" style="width:100%" disabled>🔒 Inscrições fechadas (' + campContagemInscritos(camp) + ')</button>';
     else if (!estouInscrito && campSoPrimeiraDivisao(camp) && minhaDivisao() !== 1) h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">🔒 Só pra 1ª divisão</button>';
     else if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">✍️ Quero participar</button>';
     else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar" data-id="' + escHtml(id) + '">Cancelar minha inscrição</button>';
@@ -13016,8 +13106,13 @@ function linhaConfrontoCamp(id, camp, c){
   if (c.vencedorDev){
     h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
       (c.wo ? (c.woMotivo === 'prazo' ? ' (W.O. — adversário não entrou em 5 min)' : ' (desistência do adversário)') : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
-  } else if (camp.estado === 'em_andamento' && meu){
+  } else if (camp.estado === 'em_andamento' && meu && campConfrontoLiberado(camp, c, Date.now())){
     h += botaoIniciarPartidaCamp(id, camp, c);
+    h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🏃 Desistir</button>';
+  } else if (camp.estado === 'em_andamento' && meu){
+    const infoLinha = campInfoLeva(camp, c, Date.now());
+    h += '<div class="pequeno" style="margin-top:4px">⏳ Aguardando sua vez (' +
+      ordinalLevaCamp(Math.max(infoLinha.leva, 1)) + ' leva)</div>';
     h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🏃 Desistir</button>';
   } else if (c.mesa){
     h += '<div class="pequeno" style="margin-top:4px">Mesa ' + escHtml(c.mesa) + ' — aguardando o resultado…</div>';
@@ -13025,7 +13120,7 @@ function linhaConfrontoCamp(id, camp, c){
     h += '<div class="pequeno" style="margin-top:4px">Aguardando os dois jogarem…</div>';
   }
   // W.O. automático (v76): o prazo fica visível no confronto pendente
-  if (!c.vencedorDev && camp.estado === 'em_andamento'){
+  if (!c.vencedorDev && camp.estado === 'em_andamento' && campConfrontoLiberado(camp, c, Date.now())){
     const prazo = textoPrazoWoCamp(c, Date.now());
     if (prazo) h += '<div class="pequeno" style="margin-top:4px">' + prazo + '</div>';
   }
@@ -13139,6 +13234,10 @@ function inscreverCamp(id){
   if (!exigirNome() || !exigirDb()) return; // exigirNome já salva nome + Pix do perfil
   const camp = campPorId(id);
   if (!camp || camp.estado !== 'inscricoes') return;
+  if (campInscricoesTravadas(camp, Date.now())){
+    alert('Inscrições encerradas — a entrada trava 30 minutos antes e o sorteio já sai. 🔒');
+    return;
+  }
   const lim = campLimiteInscritos(camp);
   const jaInscrito = !!campInscritosObj(camp)[meuDeviceId];
   /* v115: campeonato restrito só aceita inscrição de quem tá na 1ª
@@ -13196,9 +13295,10 @@ function apagarCamp(id){
 /* Sorteio da chave: embaralha os inscritos; se a quantidade não fecha
    potência de 2, os primeiros sorteados ganham bye (avançam direto) e os
    demais jogam a rodada 0 — daí em diante a chave é sempre potência de 2. */
-function sortearChaveCamp(id){
+function sortearChaveCamp(id, automatico){
   const camp0 = campPorId(id);
-  if (!db || !camp0 || camp0.anfitriaoDev !== meuDeviceId) return; // só o dono começa o SEU
+  if (!db || !camp0) return;
+  if (!automatico && camp0.anfitriaoDev !== meuDeviceId) return; // manual: só o dono; automático (trava): qualquer aparelho
   refCamp(id).once('value').then(snap => {
     const camp = snap.val();
     if (!camp || camp.estado !== 'inscricoes') return;
@@ -13210,20 +13310,49 @@ function sortearChaveCamp(id){
     const byes = lista.slice(0, pot - lista.length);
     const jogadores = lista.slice(pot - lista.length);
     const confrontos = {};
-    const liberadoEm = Date.now(); // relógio do W.O. automático (v76)
+    // v128: liberadoEm nasce null — carimba quando a mesa entra nas 4
+    // da vez e o horário chega (ver verificarWoCamp).
     for (let i = 0; i < jogadores.length; i += 2){
       confrontos['c0_' + (i / 2)] = {
         rodada: 0, ordem: i / 2,
         p1dev: jogadores[i].dev, p1nome: jogadores[i].nome,
         p2dev: jogadores[i + 1].dev, p2nome: jogadores[i + 1].nome,
         mesa: null, vencedorDev: null, vencedorNome: null, wo: false,
-        liberadoEm: liberadoEm
+        liberadoEm: null
       };
     }
     refCamp(id).update({
       estado: 'em_andamento', rodadaAtual: 0,
       confrontos: confrontos, byes: byes,
       numInscritosInicio: lista.length, campeaoDev: null, campeaoNome: null
+    });
+  });
+}
+
+/* Sorteio automático (v128): 30 min antes da dataHora a entrada trava
+   e o sorteio sai sozinho — quem tiver o app aberto dispara, com
+   claim por transaction pra dois aparelhos não sortearem dobrado
+   (claim velho de 60s pode ser retomado). Sem ninguém com o app
+   aberto, sorteia na primeira abertura depois da trava. */
+let campSorteioTentando = {};
+function verificarSorteioCamp(){
+  if (!db) return;
+  const agora = Date.now();
+  Object.keys(campsMap).forEach(id => {
+    const camp = campsMap[id];
+    if (!campInscricoesTravadas(camp, agora)) return;
+    if (campListaInscritos(camp).length < 2) return;
+    if (campSorteioTentando[id]) return;
+    campSorteioTentando[id] = true;
+    const meuClaim = { dev: meuDeviceId, ts: Date.now() };
+    refCamp(id).child('sorteioClaim').transaction(atual => {
+      if (atual && atual.ts && Date.now() - atual.ts < 60000) return; // outro aparelho sorteando
+      return meuClaim;
+    }, (erro, confirmado, snap) => {
+      delete campSorteioTentando[id];
+      const val = snap && snap.val();
+      if (confirmado && val && val.dev === meuDeviceId && val.ts === meuClaim.ts)
+        sortearChaveCamp(id, true);
     });
   });
 }
@@ -13241,6 +13370,13 @@ function jogarConfrontoCamp(id, confId){
     if (!camp || camp.estado !== 'em_andamento' || !conf){ alert('Esse confronto não está mais valendo.'); return; }
     if (conf.vencedorDev){ alert('Esse confronto já terminou.'); return; }
     if (meuDeviceId !== conf.p1dev && meuDeviceId !== conf.p2dev){ alert('Esse confronto não é seu 🙂'); return; }
+    if (!campConfrontoLiberado(camp, Object.assign({ id: confId }, conf), Date.now())){
+      const inicioJ = campInicioMs(camp);
+      alert(inicioJ && Date.now() < inicioJ
+        ? 'As mesas ainda não liberaram — segura aí que na hora o app te chama! 🏆'
+        : 'Ainda não é sua vez — você tá aguardando na leva. Na sua vez o app te chama! 🏆');
+      return;
+    }
     $('modalCampeonato').style.display = 'none';
     /* v111: iniciei/entrei no confronto → o adversário recebe a
        mensagem bem grande obrigando a entrar (ver registrarChamadoCamp).
@@ -13401,12 +13537,61 @@ function pushChamadoCamp(id, confId, adv, mesaCodigo){
   }).catch(() => {});
 }
 
+/* Push de "chegou sua vez" (v128): quem carimbou o liberadoEm avisa
+   os DOIS jogadores pelo tópico da conta (mesmo caminho do chamado).
+   Sem conta/tópico, o aviso tela cheia pega ao abrir o app. */
+function pushVezCamp(id, conf){
+  if (!db || typeof publicarPushNtfy !== 'function') return;
+  const nomes = [conf.p1nome, conf.p2nome].filter(Boolean);
+  db.ref('mesas/_contas').once('value').then(snap => {
+    const contas = snap.val() || {};
+    nomes.forEach(nome => {
+      for (const k in contas){
+        const reg = contas[k] || {};
+        if (reg.topicoPush && typeof contaNormNome === 'function' &&
+            contaNormNome(reg.nome || '') === contaNormNome(nome)){
+          publicarPushNtfy(reg.topicoPush,
+            '🏆 CHEGOU SUA VEZ NO CAMPEONATO',
+            'Sua mesa liberou! Entra agora pra jogar — W.O. em 5 minutos.',
+            location.origin + location.pathname, 'trophy');
+          break;
+        }
+      }
+    });
+  }).catch(() => {});
+}
+
+/* Minha vez chegou (v128): meu confronto entrou nas 4 mesas da vez e
+   ninguém criou a mesa ainda — aviso tela cheia igual ao chamado.
+   Se o adversário já criou a mesa, quem avisa é o chamado (v111). */
+function vezCampPendente(camps, meuDev, codigoAtual, agora){
+  let melhor = null;
+  Object.keys(camps || {}).forEach(id => {
+    const camp = camps[id];
+    if (!camp || camp.estado !== 'em_andamento' || !camp.confrontos) return;
+    campPendentesRodada(camp).forEach(c => {
+      if (c.mesa || c.vencedorDev) return;
+      if (c.p1dev !== meuDev && c.p2dev !== meuDev) return;
+      if (!campConfrontoLiberado(camp, c, agora)) return;
+      const item = {
+        campId: id, confId: c.id, campNome: camp.nome || 'Campeonato',
+        deNome: c.p1dev === meuDev ? (c.p2nome || 'adversário') : (c.p1nome || 'adversário'),
+        mesa: null, chamadoEm: c.liberadoEm || campInicioMs(camp) || 1,
+        liberadoEm: c.liberadoEm || null, rodada: c.rodada, vez: true
+      };
+      if (!melhor || item.chamadoEm > melhor.chamadoEm) melhor = item;
+    });
+  });
+  return melhor;
+}
+
 /* Mostra/esconde o aviso tela cheia conforme o chamado pendente.
    Roda a cada snapshot do campeonato e num tick de 1s (contagem do
    W.O. + volta do adiado + eu entrei/saí da mesa). */
 function verificarChamadoCamp(){
   const caixa = $('chamadoCamp'); if (!caixa) return;
-  const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo);
+  const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo) ||
+    vezCampPendente(campsMap, meuDeviceId, meuCodigo, Date.now());
   if (!pend){
     chamadoCampAtual = null;
     if (caixa.style.display !== 'none') caixa.style.display = 'none';
@@ -13420,7 +13605,9 @@ function verificarChamadoCamp(){
   }
   chamadoCampAtual = pend;
   const txt = $('chamadoCampTexto');
-  if (txt) txt.innerHTML = '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
+  if (txt) txt.innerHTML = pend.vez
+    ? 'Chegou sua vez de jogar!<br>Contra <b>' + escHtml(pend.deNome) + '</b>'
+    : '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
   const sub = $('chamadoCampSub');
   if (sub){
     const camp = campPorId(pend.campId);
@@ -13438,8 +13625,9 @@ function verificarChamadoCamp(){
     if (typeof tocarAvisoFila === 'function') tocarAvisoFila();
     if (typeof notificarSeSegundoPlano === 'function')
       notificarSeSegundoPlano('🏆 PARTIDA DO CAMPEONATO',
-        pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 5 minutos.',
-        location.origin + location.pathname + '?mesa=' + pend.mesa, 'copo-sujo-campeonato');
+        pend.vez ? 'Chegou sua vez no campeonato! Entra agora — W.O. em 5 minutos.'
+                 : pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 5 minutos.',
+        location.origin + location.pathname + (pend.mesa ? '?mesa=' + pend.mesa : ''), 'copo-sujo-campeonato');
   }
 }
 setInterval(verificarChamadoCamp, 1000);
@@ -13533,16 +13721,25 @@ function verificarWoCamp(){
   Object.keys(campsMap).forEach(id => {
     const camp = campsMap[id];
     if (!camp || camp.estado !== 'em_andamento') return;
-    const r = camp.rodadaAtual || 0;
-    campConfrontos(camp).filter(c => c.rodada === r && !c.vencedorDev && !c.bye && c.p2dev).forEach(c => {
+    campPendentesRodada(camp).forEach(c => {
+      // v128: só confronto LIBERADO (4 mesas da vez + horário) tem
+      // relógio de W.O. — quem aguarda na leva nunca toma W.O.
+      if (!campConfrontoLiberado(camp, c, agora)) return;
       const chave = id + '/' + c.id;
       if (campWoTentando[chave]) return;
-      if (!c.liberadoEm){
-        // Confronto de antes da v76: carimba o início do prazo uma vez só
+      const inicioCamp = campInicioMs(camp);
+      if (!c.liberadoEm || (inicioCamp && c.liberadoEm < inicioCamp)){
+        // Entrou nas mesas da vez: carimba o início do prazo (uma vez
+        // só, por transaction) e quem carimbou avisa os dois por push.
         campWoTentando[chave] = true;
+        const meuCarimbo = Date.now();
         refCamp(id).child('confrontos/' + c.id + '/liberadoEm')
-          .transaction(atual => atual || Date.now())
-          .then(() => { delete campWoTentando[chave]; })
+          .transaction(atual => (atual && (!inicioCamp || atual >= inicioCamp)) ? atual : meuCarimbo)
+          .then(res => {
+            delete campWoTentando[chave];
+            if (res && res.committed && res.snapshot && res.snapshot.val() === meuCarimbo)
+              pushVezCamp(id, c);
+          })
           .catch(() => { delete campWoTentando[chave]; });
         return;
       }
@@ -13572,6 +13769,7 @@ function verificarWoCamp(){
 }
 /* Tick do W.O.: verifica prazos e atualiza a contagem no painel aberto */
 setInterval(() => {
+  verificarSorteioCamp();
   verificarWoCamp();
   if ($('modalCampeonato').style.display !== 'none' && campSel && !campCriando) renderCampeonato();
 }, 5000);
@@ -13706,7 +13904,7 @@ function processarChaveCamp(id){
         patch['confrontos/c' + (r + 1) + '_' + (i / 2)] = {
           rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, p2dev: p2.dev, p2nome: p2.nome,
           mesa: null, vencedorDev: null, vencedorNome: null, wo: false,
-          liberadoEm: Date.now() // relógio do W.O. automático (v76)
+          liberadoEm: null // v128: carimba ao entrar nas 4 mesas da vez
         };
       }
     }
