@@ -13408,6 +13408,20 @@ function sortearChaveCamp(id, automatico){
     if (lista.length < 2){ alert('Precisa de pelo menos 2 inscritos pra começar.'); return; }
     embaralhar(lista);
     if (camp.modoDupla){
+      /* v148 (Loy): casais NÃO saem juntos na dupla — reembaralha
+         até nenhuma dupla proibida aparecer. */
+      const proibidas = camp.duplasProibidas || [];
+      const normN = n => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const ehProibida = (a, b) => proibidas.some(par =>
+        (normN(a.nome).indexOf(normN(par[0])) !== -1 && normN(b.nome).indexOf(normN(par[1])) !== -1) ||
+        (normN(a.nome).indexOf(normN(par[1])) !== -1 && normN(b.nome).indexOf(normN(par[0])) !== -1));
+      for (let tent = 0; tent < 200; tent++){
+        let ruim = false;
+        for (let i = 0; i + 1 < lista.length; i += 2)
+          if (ehProibida(lista[i], lista[i + 1])){ ruim = true; break; }
+        if (!ruim) break;
+        embaralhar(lista);
+      }
       const duplas = [];
       for (let i = 0; i < lista.length; i += 2){
         const a = lista[i], b = lista[i + 1] || { dev: 'dev-bot-dupla-' + i, nome: 'Bot' };
