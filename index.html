@@ -620,6 +620,28 @@
   }
   .btn-aoVivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #14662c; }
   .aoVivoQuem { margin-top:4px; font-size:12px; color:#e8e2d0; line-height:1.35; }
+  /* v110 (pedido do Loy, 2026-12-19): botão ÚNICO "🏆 Mesas do
+     campeonato" na inicial, logo abaixo do 👀 AO VIVO — só existe
+     com campeonato ROLANDO (quem mostra/esconde é o
+     renderBotaoMesasCamp). Clicou, abre a lista das mesas dos
+     confrontos jogando agora (#blocoMesasCamp), cada uma um botão
+     premium preto-e-ouro (mesma pele dos botões do painel do
+     campeonato): quem × quem em cima, fase/série/pontos embaixo.
+     As mesas do campeonato NÃO aparecem mais soltas no 👀 AO VIVO
+     geral ("para não aparecer um monte de link de mesa"). */
+  #btnMesasCamp .molduraRotulo { font-size:15.5px; }
+  #blocoMesasCamp { flex-direction:column; }
+  #mesasCampLista { display:flex; flex-direction:column; gap:8px; }
+  #blocoMesasCamp .btnMesaCamp {
+    width:100%; text-align:left; padding:10px 14px; border-radius:12px;
+    background: linear-gradient(180deg,#2b2b2b,#0d0d0d); color:#ffd94d;
+    border:2px solid #c9a227; box-shadow: 0 3px 0 #6e5410, inset 0 1px 0 rgba(255,233,168,.35);
+    font-family:inherit; cursor:pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #blocoMesasCamp .btnMesaCamp:active { transform: translateY(1px); }
+  #blocoMesasCamp .mesaCampNomes { display:block; font-size:15px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+  #blocoMesasCamp .mesaCampInfo { display:block; margin-top:2px; font-size:12px; font-weight:700; color:#ffe9a8; }
+  #blocoMesasCamp .mesasCampVazio { text-align:center; font-size:12.5px; color:#e8e2d0; padding:2px 0; }
   /* BOTÃO DIVIDIDO DO AO VIVO (v50, pedido do Loy, 2026-12-16): no
      lugar do botão único "▶ Assistir ao vivo · Mesa N", UM botão do
      mesmo tamanho (mesma altura/fonte/preenchimento do .btn-aoVivo),
@@ -3714,6 +3736,20 @@
       <div id="blocoAoVivo">
         <div id="aoVivoLista"><div class="aoVivoItem"><div class="aoVivoSplit aoVivoSplitOff"><button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button><button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button></div><div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div></div></div>
       </div>
+      <!-- 🏆 MESAS DO CAMPEONATO (v110, pedido do Loy, 2026-12-19):
+           "na hora que estiver rolando o campeonato, cria um botão só
+           para esse campeonato... para eu clicar nesse botão mostrar
+           as mesas de quem está jogando... para não aparecer um monte
+           de link de mesa". O botão nasce escondido e SÓ aparece com
+           campeonato em andamento (renderBotaoMesasCamp); clicando,
+           abre #blocoMesasCamp com as mesas dos confrontos jogando
+           agora — tocar numa entra pra assistir (fluxo de espectador
+           de sempre). As mesas do campeonato saíram do 👀 AO VIVO
+           geral: moram só aqui dentro. -->
+      <button id="btnMesasCamp" type="button" class="btn-largo btnImgLargo btnMoldura" style="display:none"><span class="molduraRotulo">🏆 Mesas do campeonato</span></button>
+      <div id="blocoMesasCamp" style="display:none">
+        <div id="mesasCampLista"></div>
+      </div>
       <!-- ENTRAR COM CÓDIGO (pedido do Loy, 2026-12-14): o campo de
            código NÃO fica mais sempre visível — no lugar dele entra
            este botão, da MESMA largura e família dos botões de cima
@@ -4257,7 +4293,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -8605,7 +8641,15 @@ function verificarRegistroAoVivo(){
   const nomes = [];
   for (let s = 0; s < (st.mode || 0); s++){ if (st.seats && st.seats[s]) nomes.push(nomeJogador(st, s)); }
   const filaOk = filaEsperaElegivel(st) ? '1' : '0'; // v45: mesa elegível pra fila de espera (fora: campeonato, rápida e treino — e v53: mesa trancada; a regra mora SÓ no filaEsperaElegivel)
-  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + filaOk;
+  /* v110: mesa de CAMPEONATO se marca no registro (camp) e leva a
+     série (match A×B) e os pontos do jogo atual (scores A×B) — é o
+     que a lista do botão 🏆 Mesas do campeonato mostra. Assento 0 =
+     time A, assento 1 = time B (1x1), mesma ordem dos nomes. */
+  const ehCamp = !!(st.campId || st.campConfronto);
+  const serieA = (st.match && st.match.A) || 0, serieB = (st.match && st.match.B) || 0;
+  const pontosA = (st.scores && st.scores.A) || 0, pontosB = (st.scores && st.scores.B) || 0;
+  const chave = (st.variant === 'paulista' ? 'paulista' : 'mineiro') + '|' + nomes.join('|') + '|' + (st.treinoBot ? '1' : '0') + '|' + filaOk +
+    '|' + (ehCamp ? 'camp' : '') + '|' + serieA + '-' + serieB + '|' + pontosA + '-' + pontosB;
   if (meuCodigo === aoVivoRegCodigo && chave === aoVivoRegChave && Date.now() - aoVivoRegTs < AOVIVO_MIN_MS) return; // nada mudou e o registro está fresco: não escreve
   aoVivoRegCodigo = meuCodigo; aoVivoRegChave = chave; aoVivoRegTs = Date.now();
   const ref = db.ref('mesas/_aovivo/' + meuCodigo);
@@ -8615,6 +8659,9 @@ function verificarRegistroAoVivo(){
     nomes: nomes,
     treinoBot: !!st.treinoBot,
     filaOk: filaOk === '1',
+    camp: ehCamp,
+    serieA: serieA, serieB: serieB,
+    pontosA: pontosA, pontosB: pontosB,
     ts: aoVivoRegTs
   }).catch(() => {});
 }
@@ -8631,12 +8678,97 @@ function textoQuemJogaAoVivo(m){
   return quem + ' — ' + (m.variante === 'paulista' ? 'Paulista' : 'Mineiro') + (m.treinoBot ? ' · treino' : '');
 }
 
+/* ===== v110: MESAS DO CAMPEONATO atrás de UM botão só =====
+   Pedido do Loy (2026-12-19): com o campeonato rolando, as mesas dos
+   confrontos NÃO aparecem soltas no 👀 AO VIVO geral ("um monte de
+   link de mesa") — moram dentro do botão 🏆 Mesas do campeonato da
+   inicial, que só existe enquanto há campeonato em andamento.
+   Como saber que uma mesa ao vivo é do campeonato: o registro novo
+   já vem marcado (camp, v110) E, pra mesa de aparelho em versão
+   antiga (registro sem a marca), o código é cruzado com os
+   confrontos vivos dos campeonatos em andamento (campsMap, o
+   snapshot de /mesas/_campeonatos que o app já assina). */
+let mesasCampAberto = false; // lista do botão 🏆 aberta/fechada neste aparelho
+
+function campeonatoRolando(){
+  if (typeof campsMap === 'undefined' || !campsMap) return false;
+  return Object.keys(campsMap).some(id => campsMap[id] && campsMap[id].estado === 'em_andamento');
+}
+/* codigo da mesa -> { campId, camp, conf } dos confrontos ainda sem
+   vencedor dos campeonatos em andamento. */
+function mapaMesasCamp(){
+  const mapa = {};
+  if (typeof campsMap === 'undefined' || !campsMap) return mapa;
+  Object.keys(campsMap).forEach(id => {
+    const camp = campsMap[id];
+    if (!camp || camp.estado !== 'em_andamento') return;
+    campConfrontos(camp).forEach(c => {
+      if (c.mesa && !c.vencedorDev) mapa[c.mesa] = { campId: id, camp: camp, conf: c };
+    });
+  });
+  return mapa;
+}
+function ehMesaCampAoVivo(m, mapa){
+  return !!(m && (m.camp || (mapa && mapa[m.codigo])));
+}
+/* Mesas do campeonato jogando agora: registro ao vivo marcado/cruzado
+   + o confronto correspondente (pra fase e nomes certos). */
+function mesasCampAoVivo(){
+  const mapa = mapaMesasCamp();
+  return aoVivoMesas.filter(m => ehMesaCampAoVivo(m, mapa))
+    .map(m => Object.assign({}, m, { _campInfo: mapa[m.codigo] || null }));
+}
+
+/* Botão 🏆 + lista: aparece SÓ com campeonato rolando; sem
+   campeonato, botão e lista somem da inicial. */
+function renderBotaoMesasCamp(){
+  const btn = $('btnMesasCamp');
+  const bloco = $('blocoMesasCamp');
+  if (!btn || !bloco) return;
+  if (!campeonatoRolando()){
+    btn.style.display = 'none';
+    bloco.style.display = 'none';
+    mesasCampAberto = false;
+    return;
+  }
+  btn.style.display = '';
+  bloco.style.display = mesasCampAberto ? 'flex' : 'none';
+  if (!mesasCampAberto) return;
+  const lista = $('mesasCampLista');
+  if (!lista) return;
+  const mesas = mesasCampAoVivo();
+  if (!mesas.length){
+    lista.innerHTML = '<div class="mesasCampVazio">Nenhuma mesa do campeonato jogando agora — já já começa o próximo confronto.</div>';
+    return;
+  }
+  lista.innerHTML = mesas.map(m => {
+    const info = m._campInfo;
+    const conf = info && info.conf;
+    const nomes = (m.nomes && m.nomes.length >= 2) ? m.nomes
+      : (conf ? [conf.p1nome, conf.p2nome] : (m.nomes || []));
+    const quem = nomes.length >= 2 ? nomes[0] + ' × ' + nomes[1] : (nomes[0] || 'Confronto do campeonato');
+    const partes = [];
+    if (info && conf) partes.push(nomeRodadaCamp(info.camp, conf.rodada));
+    if (typeof m.serieA === 'number' && typeof m.serieB === 'number') partes.push('Série ' + m.serieA + ' × ' + m.serieB);
+    if (typeof m.pontosA === 'number' && typeof m.pontosB === 'number') partes.push('pontos ' + m.pontosA + ' × ' + m.pontosB);
+    partes.push('toque pra assistir');
+    return '<button type="button" class="btnMesaCamp" data-mesacamp="' + escHtml(m.codigo) + '">' +
+      '<span class="mesaCampNomes">🔴 ' + escHtml(quem) + '</span>' +
+      '<span class="mesaCampInfo">' + escHtml(partes.join(' · ')) + '</span>' +
+    '</button>';
+  }).join('');
+}
+
 function renderAoVivo(){
   const bloco = $('blocoAoVivo');
   if (!bloco) return;
   const lista = $('aoVivoLista');
   bloco.style.display = 'block'; // SEMPRE visível: quem muda é a cor e o conteúdo
-  if (!aoVivoMesas.length){
+  /* v110: mesa de campeonato fora da lista geral — ela mora no
+     botão 🏆 Mesas do campeonato (renderBotaoMesasCamp). */
+  const mapaCamp = mapaMesasCamp();
+  const mesasGerais = aoVivoMesas.filter(m => !ehMesaCampAoVivo(m, mapaCamp));
+  if (!mesasGerais.length){
     bloco.classList.remove('aoVivoOn'); // CINZA: nenhuma mesa rolando ("desligado")
     /* v50: sem mesa, o botão dividido segue presente no mesmo
        tamanho — CINZA e DESLIGADO (as duas metades disabled, sem
@@ -8652,7 +8784,7 @@ function renderAoVivo(){
   }
   bloco.classList.add('aoVivoOn'); // VERDE: tem mesa ao vivo ("ligado")
   let h = '';
-  aoVivoMesas.forEach((m, i) => {
+  mesasGerais.forEach((m, i) => {
     const cod = escHtml(m.codigo);
     /* v50 — BOTÃO DIVIDIDO (pedido do Loy): um botão só por mesa,
        do tamanho do antigo: ESQUERDA 25% "Assistir" (data-aovivo,
@@ -8698,18 +8830,41 @@ function iniciarAoVivo(){
         nomes: Array.isArray(e.nomes) ? e.nomes : [],
         treinoBot: !!e.treinoBot,
         aposta: e.aposta || 0,
-        filaOk: !!e.filaOk
+        filaOk: !!e.filaOk,
+        /* v110: marca de campeonato + série/pontos (registro de
+           versão antiga não tem — fica null e a lista mostra só
+           quem × quem e a fase, pelo cruzamento com a chave) */
+        camp: !!e.camp,
+        serieA: typeof e.serieA === 'number' ? e.serieA : null,
+        serieB: typeof e.serieB === 'number' ? e.serieB : null,
+        pontosA: typeof e.pontosA === 'number' ? e.pontosA : null,
+        pontosB: typeof e.pontosB === 'number' ? e.pontosB : null
       });
     });
     vivas.sort((a, b) => a.codigo < b.codigo ? -1 : (a.codigo > b.codigo ? 1 : 0)); // ordem estável dos códigos: Mesa 1, 2, 3… iguais em todo aparelho
     aoVivoMesas = vivas;
     renderAoVivo();
+    renderBotaoMesasCamp(); // v110: a lista do botão 🏆 acompanha as mesas vivas
   });
   $('blocoAoVivo').addEventListener('click', e => {
     const bf = e.target && e.target.closest ? e.target.closest('[data-fila]') : null;
     if (bf && typeof entrarAssistindoNaFila === 'function'){ entrarAssistindoNaFila(bf.getAttribute('data-fila')); return; } // v45: assistir já dentro da fila
     const b = e.target && e.target.closest ? e.target.closest('[data-aovivo]') : null;
     if (b && typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(b.getAttribute('data-aovivo'), 'lobby');
+  });
+  /* v110: botão 🏆 abre/fecha a lista das mesas do campeonato;
+     tocar numa mesa entra pra assistir pelo fluxo de espectador de
+     sempre (ouve os jogadores, microfone desligado), voltando pra
+     inicial ao sair — mesma origem 'lobby' do 👀 AO VIVO. */
+  const btnCamp = $('btnMesasCamp');
+  if (btnCamp) btnCamp.addEventListener('click', () => {
+    mesasCampAberto = !mesasCampAberto;
+    renderBotaoMesasCamp();
+  });
+  const blocoCamp = $('blocoMesasCamp');
+  if (blocoCamp) blocoCamp.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-mesacamp]') : null;
+    if (b && typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(b.getAttribute('data-mesacamp'), 'lobby');
   });
 }
 iniciarAoVivo();
@@ -11861,6 +12016,11 @@ function assinarCampeonato(){
   refCamps().on('value', snap => {
     campsMap = snap.val() || {};
     renderCampeonato();
+    /* v110: campeonato começou/encerrou ou confronto ganhou mesa →
+       o botão 🏆 Mesas do campeonato nasce/some na inicial e o
+       👀 AO VIVO geral re-separa as mesas do campeonato. */
+    if (typeof renderBotaoMesasCamp === 'function') renderBotaoMesasCamp();
+    if (typeof renderAoVivo === 'function') renderAoVivo();
     Object.keys(campsMap).forEach(id => processarChaveCamp(id));
     verificarWoCamp();
   });
