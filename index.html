@@ -13146,18 +13146,24 @@ function mesasDeAgoraCampHtml(id, camp){
   if (camp.estado !== 'em_andamento') return '';
   /* v159 (Loy): só mesa ROLANDO aparece; sem mesa, sem linha.
      Na MINHA mesa: VOLTAR PRA MESA, não assistir. */
-  const pend = campPendentesRodada(camp).slice(0, CAMP_MESAS_POR_VEZ).filter(c => c.mesa);
+  /* v165 (Loy, campeonato real): confronto liberado SEM mesa ainda
+     TAMBÉM aparece — participante vê 🎮 INICIAR PARTIDA na linha,
+     senão ninguém cria a mesa e o W.O. desclassifica todo mundo. */
+  const pend = campPendentesRodada(camp).slice(0, CAMP_MESAS_POR_VEZ);
   if (!pend.length) return '';
   let h = '<h4 class="campSub">Mesas de agora</h4>';
   pend.forEach((c, i) => {
     const minha = confEhParticipante(c, meuDeviceId);
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
-      (minha ? '<span class="assistirTxt">↩️ VOLTAR PRA MESA</span><span class="bolinhaViva"></span>'
-             : '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>');
+      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : '🎮 INICIAR PARTIDA') + '</span><span class="bolinhaViva"></span>'
+             : c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>'
+                      : '<span class="assistirTxt">aguardando</span>');
     h += minha
       ? '<button type="button" class="campAssistirLinha" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' + rotulo + '</button>'
-      : '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>';
+      : c.mesa
+        ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
+        : '<div class="campAssistirLinha">' + rotulo + '</div>';
   });
   return h;
 }
