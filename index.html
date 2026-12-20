@@ -9280,57 +9280,55 @@ $('btnPopupMesaEntrar').onclick = () => {
 $('btnPopupMesaDepois').onclick = dispensarPopupMesa;
 $('btnPopupMesaFechar').onclick = dispensarPopupMesa;
 
-/* ============================ WAKE LOCK — TELA ACESA SÓ NO JOGO ============================
-   Pedido do Loy (ligação, 2026-12-14, escopo ESTREITO dele):
-   "só na tela que tiver o jogo rolando — tanto para quem está
-   assistindo tanto para quem está jogando". A tela do celular
-   não pode apagar no meio da partida: quem está JOGANDO
-   (telaJogo) e quem está ASSISTINDO (telaEspectador) ficam com
-   a tela acesa; lobby, sala de espera, fila, código e menus
-   dormem NORMAL. Vale pras DUAS telas do jogo (paisagem real e
-   giro manual): o wake lock é da tela do aparelho, não do
-   layout, então este mesmo código cobre as duas.
+/* ============================ WAKE LOCK — TELA ACESA COM O JOGO ABERTO ============================
+   Pedido do Loy (2026-12-19 22:49, v117): "quero a tela acesa
+   enquanto o jogo estiver aberto" — o app inteiro, menu
+   inclusive. (Amplia o escopo estreito de 2026-12-14, que era
+   só jogando/assistindo e deixava o lobby dormir.)
 
-   COMO: o mostrarTela chama atualizarWakeLock a cada troca de
-   tela — a classe naMesa do <body> (que o próprio mostrarTela
-   liga só no jogo/espectador) é o portão. Entrando no jogo:
-   navigator.wakeLock.request('screen'); saindo (fim da partida
-   troca a tela, voltou pro lobby etc.): release. O navegador
-   solta o cadeado sozinho quando a aba some/apaga: no
-   visibilitychange de volta pro visível, pede de novo se ainda
-   estiver no jogo. Sem a API (navegador sem suporte) ou com
-   erro qualquer: try/catch e silêncio — o jogo NUNCA quebra
+   COMO: navigator.wakeLock.request('screen') na abertura do
+   jogo e a cada volta pra visível (visibilitychange) — o
+   sistema solta o cadeado sozinho quando o app esconde, então
+   ao voltar pede de novo. Escondendo/fechando (visibilitychange
+   pra hidden e pagehide): release explícito, sem vazar. O
+   mostrarTela também chama atualizarWakeLock a cada troca de
+   tela (rede de segurança). Sem a API (navegador sem suporte)
+   ou com recusa qualquer: try/catch e silêncio — nenhuma
+   permissão nova, nenhum aviso na tela, o jogo NUNCA quebra
    por causa do cadeado. */
 let wakeLockJogo = null;      // o WakeLockSentinel ativo (ou null)
 let wakeLockPedindo = false;  // pedido em andamento (não empilha)
 
 async function atualizarWakeLock(){
-  const noJogo = document.body.classList.contains('naMesa'); // telaJogo ou telaEspectador
-  if (noJogo){
-    if (wakeLockJogo || wakeLockPedindo) return; // já acesa (ou pedindo): nada a fazer
-    if (!('wakeLock' in navigator)) return;      // navegador sem a API: segue o jogo
-    wakeLockPedindo = true;
-    try {
-      const wl = await navigator.wakeLock.request('screen');
-      wakeLockPedindo = false;
-      // Entre o pedido e a resposta a tela pode ter trocado:
-      // se não é mais o jogo, solta na hora e não guarda.
-      if (!document.body.classList.contains('naMesa')){ try { await wl.release(); } catch(e){} return; }
-      wakeLockJogo = wl;
-      // O navegador soltou sozinho (aba escondida etc.): limpa
-      // a referência — o visibilitychange abaixo pede de novo.
-      wl.addEventListener('release', () => { if (wakeLockJogo === wl) wakeLockJogo = null; });
-    } catch(e){ wakeLockPedindo = false; /* documento escondido/sem gesto: silêncio */ }
-  } else if (wakeLockJogo){
-    const wl = wakeLockJogo; wakeLockJogo = null;
-    try { await wl.release(); } catch(e){}
-  }
+  if (document.visibilityState && document.visibilityState !== 'visible') return; // escondido: não pede
+  if (wakeLockJogo || wakeLockPedindo) return; // já acesa (ou pedindo): nada a fazer
+  if (!('wakeLock' in navigator)) return;      // navegador sem a API: segue o jogo
+  wakeLockPedindo = true;
+  try {
+    const wl = await navigator.wakeLock.request('screen');
+    wakeLockPedindo = false;
+    // Entre o pedido e a resposta o app pode ter escondido:
+    // solta na hora e não guarda (o retorno ao visível repede).
+    if (document.visibilityState && document.visibilityState !== 'visible'){ try { await wl.release(); } catch(e){} return; }
+    wakeLockJogo = wl;
+    // O navegador soltou sozinho (aba escondida etc.): limpa
+    // a referência — o visibilitychange abaixo pede de novo.
+    wl.addEventListener('release', () => { if (wakeLockJogo === wl) wakeLockJogo = null; });
+  } catch(e){ wakeLockPedindo = false; /* recusado/sem gesto: silêncio */ }
+}
+function soltarWakeLock(){
+  if (!wakeLockJogo) return;
+  const wl = wakeLockJogo; wakeLockJogo = null;
+  try { const p = wl.release(); if (p && p.catch) p.catch(function(){}); } catch(e){}
 }
 document.addEventListener('visibilitychange', () => {
-  // Voltou pra aba (ou a tela religou) ainda no jogo: o
-  // navegador já soltou o cadeado — pede de novo.
+  // Voltou pro app: o sistema já soltou o cadeado — pede de
+  // novo. Escondeu: solta explícito, sem vazar.
   if (document.visibilityState === 'visible') atualizarWakeLock();
+  else soltarWakeLock();
 });
+window.addEventListener('pagehide', soltarWakeLock); // fechou o jogo: solta
+atualizarWakeLock(); // abertura do jogo: tela acesa desde o menu
 
 /* ============================ TELA CHEIA NA MESA (FULLSCREEN) ============================
    Relato do Loy (2026-12-14, 21:35): com o celular deitado pra
@@ -16875,8 +16873,11 @@ atualizarAvisoVirar();
    cima — fecha o painel/modal aberto, volta da tela atual pra
    anterior — reusando os botões/fluxos de sempre (nada de caminho
    novo de saída). Depois de tratar, a guarda é rearmada pro próximo
-   voltar. Só na tela inicial, sem nada aberto, o voltar sai do app
-   de verdade (um toque só, como app normal).
+   voltar. Na tela inicial (menu), sem nada aberto, o voltar PARA
+   NO MENU e não sai do jogo (v117, vídeo do Loy 2026-12-19
+   22:49: "Pelos cliques ele tinha que parar no menu" — na v116 o
+   voltar no menu saía do app por desenho; agora a guarda rearma
+   sempre e voltar no menu não faz nada).
    Na mesa, voltar abre a MESMA confirmação da pílula SAIR DA MESA
    (cancelar = fica jogando; voltar de novo com a confirmação aberta
    cancela). No aviso gigante do campeonato, voltar = "Agora não"
@@ -16957,18 +16958,16 @@ atualizarAvisoVirar();
     if (visivel('telaEspera')){ clicar('btnSairEspera'); return true; }
     if (visivel('telaCodigo')){ clicar('btnEntrarAgora'); return true; }
     if (visivel('telaFila')){ clicar('btnCancelarFila'); return true; }
-    return false; // tela inicial, nada aberto: o voltar sai do app
+    return false; // tela inicial (menu), nada aberto: voltar para no menu
   }
-  var saindo = false;
   function armarGuarda(){
     try { history.pushState({ copoSujoVoltar: 1 }, '', location.href); } catch (e) {}
   }
   window.addEventListener('popstate', function(){
-    if (saindo) return;
-    var tratou = true;
-    try { tratou = voltarUmPasso(); } catch (e) { tratou = true; }
-    if (tratou) armarGuarda();
-    else { saindo = true; history.back(); }
+    try { voltarUmPasso(); } catch (e) {}
+    // Rearma SEMPRE — inclusive no menu: o voltar nunca sai do
+    // jogo, no máximo para no menu (pedido do Loy, v117).
+    armarGuarda();
   });
   armarGuarda();
   window.__voltarUmPasso = voltarUmPasso; // gancho pros testes
