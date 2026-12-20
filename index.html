@@ -12932,7 +12932,9 @@ function renderListaCamps(box){
   let h = '';
   if (!ids.length) h += '<p class="modalTexto">Nenhum campeonato no momento. Crie o primeiro! 👇</p>';
   ids.forEach(id => { h += itemListaCamp(id, campsMap[id]); });
-  h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="novo">➕ Criar campeonato</button>';
+  /* v168 (Loy): só o Loy cria campeonato — botão some pros outros */
+  if (meuDeviceId === 'dev-mxkbshh4dtt14qit')
+    h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="novo">➕ Criar campeonato</button>';
   box.innerHTML = h;
   ligarBotoesCamp(box);
 }
