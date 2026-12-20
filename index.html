@@ -13097,6 +13097,12 @@ function mesasDeAgoraCampHtml(id, camp){
 }
 
 function renderDetalheCamp(box, id, camp){
+  /* v143 (Loy 2026-12-20): rolou a chave pra ver o final, ela
+     FICA onde ele deixou — a rolagem sobrevive ao redesenho. */
+  const chaveAntes = box.querySelector('.chaveWrap');
+  const rolChave = chaveAntes ? { x: chaveAntes.scrollLeft, y: chaveAntes.scrollTop } : null;
+  const cartao = box.closest('.modalCard');
+  const rolCartao = cartao ? cartao.scrollTop : null;
 
   const inscritos = campListaInscritos(camp);
   /* Avatares (foto/emoji) de todo mundo que aparece neste campeonato:
@@ -13180,6 +13186,11 @@ function renderDetalheCamp(box, id, camp){
     '<button type="button" class="btn-ghost" data-camp="voltar">← Voltar</button></div>';
   box.innerHTML = h;
   ligarBotoesCamp(box);
+  if (rolChave){
+    const chaveDepois = box.querySelector('.chaveWrap');
+    if (chaveDepois){ chaveDepois.scrollLeft = rolChave.x; chaveDepois.scrollTop = rolChave.y; }
+  }
+  if (cartao && rolCartao !== null) cartao.scrollTop = rolCartao;
 }
 
 function linhaConfrontoCamp(id, camp, c){
