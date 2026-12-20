@@ -8351,6 +8351,17 @@ function renderEspera(){
     const faltamEsp = st.mode - ocupados;
     $('espInfo').textContent += ' • ⏳ Esperando mais ' + faltamEsp + (faltamEsp === 1 ? ' jogador' : ' jogadores') + ' pra jogar (' + ocupados + '/' + st.mode + ')';
   }
+  /* v131 (Loy 2026-12-20, teste): na sala de espera de mesa de
+     campeonato, a contagem do W.O. de 5 min fica VISÍVEL — quem
+     iniciou vê quanto falta pro adversário entrar ou perder. */
+  if (st.campConfronto && typeof campsMap !== 'undefined'){
+    const campEsp = (st.campId && campsMap[st.campId]) || null;
+    const confEsp = campEsp && campEsp.confrontos ? campEsp.confrontos[st.campConfronto] : null;
+    if (confEsp && !confEsp.vencedorDev && typeof textoPrazoWoCamp === 'function'){
+      const prazoEsp = textoPrazoWoCamp(confEsp, Date.now());
+      if (prazoEsp) $('espInfo').textContent += ' • 🏆 ' + prazoEsp.replace('se não entrar', 'se o adversário não entrar');
+    }
+  }
   const souAnfitriao = meuAssento === st.hostSeat;
   const btn = $('btnIniciar');
   btn.style.display = souAnfitriao ? 'block' : 'none';
@@ -13698,6 +13709,11 @@ function verificarChamadoCamp(){
   }
 }
 setInterval(verificarChamadoCamp, 1000);
+/* v131: contagem do W.O. andando na sala de espera do campeonato */
+setInterval(() => {
+  if (st && st.phase === 'lobby' && st.campConfronto && meuAssento !== null && meuAssento !== undefined && !modoEsp)
+    renderEspera();
+}, 1000);
 
 $('btnChamadoCampEntrar').onclick = () => {
   const ch = chamadoCampAtual;
