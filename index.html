@@ -8850,7 +8850,23 @@ function renderFim(){
        Revanche pra ninguém. Perdeu, tá fora; ganhou, avança.
        O único botão é voltar pro campeonato (btnSairFim). */
     btn.style.display = 'none';
-    $('btnSairFim').textContent = 'Voltar pro campeonato';
+    /* v138 (Loy 2026-12-20): fim de confronto NÃO tem botão voltar —
+       mostra um tempinho o ganhou/perdeu e volta sozinho pra dentro
+       do campeonato (chave), pro próximo jogo. */
+    $('btnSairFim').style.display = 'none';
+    const chaveFimCamp = (meuCodigo || '') + '/' + (st.campConfronto || '');
+    if (fimCampAutoVoltar !== chaveFimCamp){
+      fimCampAutoVoltar = chaveFimCamp;
+      const campIdFim = st.campId;
+      setTimeout(() => {
+        if (!mesaDeCampeonato(st)) return;
+        sairDaMesa();
+        setTimeout(() => {
+          campSel = campIdFim; campCriando = false;
+          $('modalCampeonato').style.display = 'flex'; renderCampeonato();
+        }, 400);
+      }, 4500);
+    }
     const vencedor = st.encerradaManual ? timeNaFrente(st) : st.winner;
     const euVenci = !!vencedor && vencedor === meuTime;
     const camp = (typeof campPorId === 'function') ? campPorId(st.campId) : null;
@@ -8878,6 +8894,7 @@ function renderFim(){
     return;
   }
   // mesa normal: quem mostra/esconde a Revanche é o atualizarFimFila (fila)
+  $('btnSairFim').style.display = '';
   $('btnSairFim').textContent = 'Sair da mesa';
   if (st.encerradaManual){
     // Partida encerrada na mão por um jogador: sem vencedor — vale o placar do momento
@@ -13753,6 +13770,7 @@ $('btnChamadoCampEntrar').onclick = () => {
   if (woCampVoltarId){
     const campId = woCampVoltarId; woCampVoltarId = null;
     $('chamadoCamp').style.display = 'none';
+    $('btnChamadoCampEntrar').style.display = '';
     $('btnChamadoCampDepois').style.display = '';
     sairDaMesa();
     setTimeout(() => {
@@ -14168,6 +14186,7 @@ setInterval(verificarBotsCamp, 3000);
    "VITÓRIA POR W.O.! Você passou pra próxima fase" com botão voltar
    pra chave. E mesa de teste com bot já sentado começa sozinha. */
 let woCampMostrado = {};
+let fimCampAutoVoltar = '';
 let woCampVoltarId = null;
 function verificarVitoriaWoCamp(){
   if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
@@ -14191,9 +14210,10 @@ function verificarVitoriaWoCamp(){
     ? 'Você é o campeão do campeonato! 🎉'
     : 'Você passou pra próxima fase — volta pra chave e aguarda o próximo jogo.';
   $('chamadoCampPrazo').textContent = '';
-  $('btnChamadoCampEntrar').textContent = 'Voltar pra chave';
+  $('btnChamadoCampEntrar').style.display = 'none'; // v138: sem botão, volta sozinho
   $('btnChamadoCampDepois').style.display = 'none';
   woCampVoltarId = st.campId;
+  setTimeout(() => { if (woCampVoltarId) $('btnChamadoCampEntrar').onclick(); }, 4500);
   $('chamadoCamp').style.display = 'flex';
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
