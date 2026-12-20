@@ -14248,10 +14248,13 @@ function dirigirBotsCamp(id, confId){
         const m = ms.val();
         if (!m){ setTimeout(passo, 3000); return; }
         if (m.phase === 'gameEnd' || m.matchOver){
-          const devV = m.winner === 'B' ? conf.p2dev : conf.p1dev;
-          const nomeV = m.winner === 'B' ? conf.p2nome : conf.p1nome;
+          const ladoV = m.winner === 'B' ? 2 : 1;
           refCamp(id).child('confrontos/' + confId)
-            .update({ vencedorDev: devV, vencedorNome: nomeV, wo: false })
+            .update({ vencedorDev: ladoV === 1 ? conf.p1dev : conf.p2dev,
+                      vencedorNome: nomeLadoCamp(conf, ladoV),
+                      vencedorParDev: (ladoV === 1 ? conf.par1dev : conf.par2dev) || null,
+                      vencedorParNome: (ladoV === 1 ? conf.par1nome : conf.par2nome) || null,
+                      wo: false })
             .then(() => { delete campBotMotorista[chave]; })
             .catch(() => setTimeout(passo, 3000));
           return;
@@ -14261,7 +14264,7 @@ function dirigirBotsCamp(id, confId){
         const lado = Math.random() < 0.5 ? 'A' : 'B';
         const pontos = Math.random() < 0.35 ? 4 : 2;
         scores[lado] += pontos;
-        const nomeLado = lado === 'A' ? conf.p1nome : conf.p2nome;
+        const nomeLado = nomeLadoCamp(conf, lado === 'A' ? 1 : 2);
         const fim = scores.A >= 12 || scores.B >= 12;
         const cartas = ['4|paus','7|copas','A|espadas','7|ouros','3|espadas','2|copas','A|paus','K|copas','Q|espadas','J|espadas','6|ouros','5|paus'];
         const carta = () => cartas[Math.floor(Math.random() * cartas.length)];
