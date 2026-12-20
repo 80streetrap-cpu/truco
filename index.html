@@ -13629,7 +13629,13 @@ function verificarSorteioCamp(){
   const agora = Date.now();
   Object.keys(campsMap).forEach(id => {
     const camp = campsMap[id];
-    if (!campInscricoesTravadas(camp, agora)) return;
+    /* v171 (Loy): completou os participantes (16), o campeonato
+       começa na hora — sem esperar o horário marcado. */
+    const lotado = camp && camp.estado === 'inscricoes' &&
+      campListaInscritos(camp).length >= (camp.capacidade || 16);
+    if (!lotado && !campInscricoesTravadas(camp, agora)) return;
+    if (lotado && campInicioMs(camp) && agora < campInicioMs(camp))
+      refCamp(id).child('dataHora').set(agora).catch(() => {});
     if (campListaInscritos(camp).length < 2) return;
     if (campSorteioTentando[id]) return;
     campSorteioTentando[id] = true;
