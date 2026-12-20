@@ -13601,13 +13601,56 @@ function vezCampPendente(camps, meuDev, codigoAtual, agora){
   return melhor;
 }
 
+/* Popup de INÍCIO do campeonato (v130, Loy 2026-12-20): com o app
+   aberto em qualquer página, quando o campeonato começa o inscrito
+   recebe o aviso tela cheia. Quem já tá na vez recebe o de jogar
+   (vezCampPendente); quem aguarda na leva recebe este, com botão
+   pra ver as mesas. Uma vez por campeonato+horário neste aparelho
+   (localStorage); "Agora não" adia 30s e volta. */
+function inicioCampVisto(chave){
+  try { return !!(JSON.parse(localStorage.getItem('truco_camp_inicio_visto') || '{}')[chave]); }
+  catch(e){ return false; }
+}
+function marcarInicioCampVisto(chave){
+  try {
+    const m = JSON.parse(localStorage.getItem('truco_camp_inicio_visto') || '{}');
+    m[chave] = Date.now();
+    localStorage.setItem('truco_camp_inicio_visto', JSON.stringify(m));
+  } catch(e){}
+}
+function inicioCampPendente(camps, meuDev, agora){
+  let melhor = null;
+  Object.keys(camps || {}).forEach(id => {
+    const camp = camps[id];
+    if (!camp || camp.estado !== 'em_andamento') return;
+    const inicio = campInicioMs(camp);
+    if (!inicio || agora < inicio) return;
+    const inscrito = !!campInscritosObj(camp)[meuDev];
+    const meuConf = campPendentesRodada(camp).find(c => c.p1dev === meuDev || c.p2dev === meuDev);
+    if (!inscrito && !meuConf) return;
+    if (meuConf && campConfrontoLiberado(camp, meuConf, agora)) return; // vez: popup de jogar
+    const chave = id + '/' + inicio;
+    if (inicioCampVisto(chave)) return;
+    const info = meuConf ? campInfoLeva(camp, meuConf, agora) : null;
+    const item = {
+      campId: id, confId: meuConf ? meuConf.id : null, campNome: camp.nome || 'Campeonato',
+      deNome: '', mesa: null, chamadoEm: inicio, liberadoEm: null,
+      rodada: meuConf ? meuConf.rodada : 0, inicio: true, chaveInicio: chave,
+      leva: info ? info.leva : 0
+    };
+    if (!melhor || item.chamadoEm > melhor.chamadoEm) melhor = item;
+  });
+  return melhor;
+}
+
 /* Mostra/esconde o aviso tela cheia conforme o chamado pendente.
    Roda a cada snapshot do campeonato e num tick de 1s (contagem do
    W.O. + volta do adiado + eu entrei/saí da mesa). */
 function verificarChamadoCamp(){
   const caixa = $('chamadoCamp'); if (!caixa) return;
   const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo) ||
-    vezCampPendente(campsMap, meuDeviceId, meuCodigo, Date.now());
+    vezCampPendente(campsMap, meuDeviceId, meuCodigo, Date.now()) ||
+    inicioCampPendente(campsMap, meuDeviceId, Date.now());
   if (!pend){
     chamadoCampAtual = null;
     if (caixa.style.display !== 'none') caixa.style.display = 'none';
@@ -13622,8 +13665,15 @@ function verificarChamadoCamp(){
   chamadoCampAtual = pend;
   const txt = $('chamadoCampTexto');
   if (txt) txt.innerHTML = pend.vez
-    ? 'Chegou sua vez de jogar!<br>Contra <b>' + escHtml(pend.deNome) + '</b>'
-    : '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
+    ? 'O campeonato começou!<br>Chegou sua vez de jogar<br>contra <b>' + escHtml(pend.deNome) + '</b>'
+    : pend.inicio
+      ? 'O campeonato começou!' + (pend.leva > 1
+          ? '<br>Você está na ' + ordinalLevaCamp(pend.leva) + ' leva de mesas, aguardando os jogos.'
+          : '')
+      : '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
+  const btnEntrar = $('btnChamadoCampEntrar');
+  if (btnEntrar) btnEntrar.textContent = pend.vez ? '🎮 ENTRAR E JOGAR'
+    : pend.inicio ? '👀 VER AS MESAS' : '🎮 ENTRAR NA PARTIDA';
   const sub = $('chamadoCampSub');
   if (sub){
     const camp = campPorId(pend.campId);
@@ -13641,7 +13691,8 @@ function verificarChamadoCamp(){
     if (typeof tocarAvisoFila === 'function') tocarAvisoFila();
     if (typeof notificarSeSegundoPlano === 'function')
       notificarSeSegundoPlano('🏆 PARTIDA DO CAMPEONATO',
-        pend.vez ? 'Chegou sua vez no campeonato! Entra agora — W.O. em 5 minutos.'
+        pend.vez ? 'O campeonato começou e chegou sua vez! Entra agora — W.O. em 5 minutos.'
+                 : pend.inicio ? 'O campeonato começou! Você aguarda na leva assistindo as mesas.'
                  : pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 5 minutos.',
         location.origin + location.pathname + (pend.mesa ? '?mesa=' + pend.mesa : ''), 'copo-sujo-campeonato');
   }
@@ -13655,6 +13706,12 @@ $('btnChamadoCampEntrar').onclick = () => {
   if (!ch) return;
   /* Assistindo outra mesa de público: desmonta o espectador antes
      de sentar no confronto (origem lobby = não reabre painel). */
+  if (ch.inicio && !ch.vez){
+    marcarInicioCampVisto(ch.chaveInicio);
+    campSel = ch.campId; campCriando = false;
+    $('modalCampeonato').style.display = 'flex'; renderCampeonato();
+    return;
+  }
   if (modoEsp){ espOrigem = 'lobby'; sairDoEspectador(); }
   jogarConfrontoCamp(ch.campId, ch.confId); // caminho de JOGADOR, não espectador
 };
