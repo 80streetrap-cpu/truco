@@ -503,7 +503,7 @@
   #conviteRecebidoTexto { font-size:16px; font-weight:800; line-height:1.35; }
   #conviteRecebido .row { display:flex; gap:10px; justify-content:center; margin-top:12px; }
   /* Chamado do campeonato (v111, pedido do Loy 2026-12-19): quando o
-     adversário toca "Jogar esta partida", quem vai jogar contra ele
+     adversário toca "INICIAR PARTIDA", quem vai jogar contra ele
      recebe esta mensagem BEM GRANDE em tela cheia, obrigando a entrar
      — por cima de tudo (z-index 1300, acima do convite 1200), letras
      enormes e botão gigante. Fica até entrar ou o confronto resolver;
@@ -3509,6 +3509,22 @@
     text-shadow:0 1px 2px rgba(0,0,0,.6);
   }
   .btn-gold:active, .btn-green:active, .btn-red:active, .btn-ghost:active { transform: translateY(2px); filter:brightness(1.15); }
+  /* v112 (pedido do Loy): INICIAR PARTIDA do campeonato bem grande e
+     VERDE VIVO, pra ninguém falar que não viu o botão. Moldura
+     dourada do app, texto branco enorme e adversário/fase embaixo. */
+  #modalCampeonato .btn-green.btnIniciarPartidaCamp {
+    display:block; width:100%; min-height:76px; padding:16px 14px;
+    background: linear-gradient(180deg,#3ee06d,#159947);
+    color:#fff; border-radius:16px;
+    box-shadow: inset 0 0 0 3px #ffd94d, inset 0 1px 0 rgba(255,255,255,.45), 0 5px 0 #0b5c28, 0 8px 18px rgba(0,0,0,.45);
+    text-shadow:0 2px 3px rgba(0,0,0,.45); line-height:1.12;
+  }
+  #modalCampeonato .btnIniciarPartidaCamp .iniciarPartidaTitulo {
+    display:block; font-size:25px; font-weight:950; letter-spacing:.6px;
+  }
+  #modalCampeonato .btnIniciarPartidaCamp .iniciarPartidaSub {
+    display:block; margin-top:5px; font-size:15.5px; font-weight:850; letter-spacing:.2px;
+  }
   /* Convidar: o botão de cada nome na lista */
   .convBtn {
     background: linear-gradient(180deg,#2e2a1c,#14110a); color:#ffd94d;
@@ -11920,7 +11936,7 @@ function pintarFalando(assento, aceso){
    (com a faixa dourada do valor, quando há aposta: inscrever = concordar)
    → anfitrião encerra inscrições e sorteia a chave (mín. 2 inscritos;
    quem não fecha potência de 2 gera byes pros primeiros sorteados) →
-   cada confronto tem botão "🎮 Jogar esta partida": quem toca primeiro
+   cada confronto tem botão "🎮 INICIAR PARTIDA": quem toca primeiro
    cria uma mesa comum de 2 jogadores (variante do campeonato) com os
    vínculos campId + campConfronto gravados nela e o código anotado no
    confronto;
@@ -12326,6 +12342,19 @@ function graficoChaveHtml(camp){
   return h;
 }
 
+/* v112: botão principal do confronto pendente. O mesmo botão grande
+   aparece logo abaixo do cabeçalho do campeonato e no card do
+   confronto na lista; os dois usam data-camp="jogar", então o clique
+   segue pelo fluxo de sempre (jogarConfrontoCamp + aviso ao adversário). */
+function botaoIniciarPartidaCamp(id, camp, c){
+  const adversario = meuDeviceId === c.p1dev ? (c.p2nome || 'adversário') : (c.p1nome || 'adversário');
+  const fase = nomeRodadaCamp(camp, c.rodada);
+  return '<button type="button" class="btn-green btnIniciarPartidaCamp mt" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' +
+    '<span class="iniciarPartidaTitulo">🎮 INICIAR PARTIDA</span>' +
+    '<span class="iniciarPartidaSub">contra ' + escHtml(adversario) + (fase ? ' · ' + escHtml(fase) : '') + '</span>' +
+  '</button>';
+}
+
 function renderDetalheCamp(box, id, camp){
 
   const inscritos = campListaInscritos(camp);
@@ -12344,8 +12373,16 @@ function renderDetalheCamp(box, id, camp){
     (dhpDet ? '<div class="campDiaSemana">' + dhpDet.diaSemana + '</div>' +
       '<div class="campDataHoraLinha"><span class="campDataPil">' + dhpDet.data + '</span>' +
       '<span class="campDataPil">' + dhpDet.hora + '</span></div>' : '') +
-    '</div>' +
-    '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
+    '</div>';
+  /* v112: quem tem confronto pendente vê o INICIAR PARTIDA verde logo
+     ao entrar no campeonato, antes de compartilhar/chave/lista. */
+  if (camp.estado === 'em_andamento'){
+    campConfrontos(camp)
+      .filter(c => !c.vencedorDev && (meuDeviceId === c.p1dev || meuDeviceId === c.p2dev))
+      .sort((a, b) => (a.rodada - b.rodada) || (a.ordem - b.ordem))
+      .forEach(c => { h += botaoIniciarPartidaCamp(id, camp, c); });
+  }
+  h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
@@ -12400,8 +12437,7 @@ function linhaConfrontoCamp(id, camp, c){
     h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
       (c.wo ? (c.woMotivo === 'prazo' ? ' (W.O. — adversário não entrou em 10 min)' : ' (desistência do adversário)') : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
   } else if (camp.estado === 'em_andamento' && meu){
-    if (c.mesa) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Entrar na mesa ' + escHtml(c.mesa) + '</button>';
-    else h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🎮 Jogar esta partida</button>';
+    h += botaoIniciarPartidaCamp(id, camp, c);
     h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🏃 Desistir</button>';
   } else if (c.mesa){
     h += '<div class="pequeno" style="margin-top:4px">Mesa ' + escHtml(c.mesa) + ' — aguardando o resultado…</div>';
@@ -12680,7 +12716,7 @@ function jogarConfrontoCamp(id, confId){
    que vai jogar contra receba uma mensagem bem grande, obrigando
    ela entrar na partida, uma mensagem bem grande na tela do
    aplicativo de entrar nessa partida contra fulano."
-   COMO VIAJA: quem toca "Jogar esta partida" grava no próprio
+   COMO VIAJA: quem toca "INICIAR PARTIDA" grava no próprio
    confronto chamadoEm/chamadoPorDev/chamadoPorNome (junto do código
    da mesa). Todo aparelho já assina /mesas/_campeonatos
    (assinarCampeonato), então o adversário vê o chamado no snapshot
