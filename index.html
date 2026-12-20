@@ -1486,7 +1486,20 @@
      discreta enquanto tiver gente esperando nesta mesa. Some
      (display:none) com a fila vazia. Quem pinta é o
      renderIndicadorFila, a cada snapshot da mesa. */
-  .placarBoxFila { text-align:center; margin-top:3px; font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#d8dce2; line-height:1.15; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  /* v104 (Loy, 2026-12-19): a linhazinha da mão de fora vira
+     LETREIRO — mesmo lugar e mesmo tamanho na caixinha do placar
+     (lado direito), barrinha verde com os nomes deslizando de
+     lado, girando ("Mão de fora: Loy..." andando). Quem monta é
+     o renderIndicadorFila: duas cópias do texto lado a lado
+     deslizando -50% em loop (sem salto); a contagem dos 30s fica
+     fixa à direita da barrinha, fora do letreiro, pra não
+     reiniciar a animação a cada segundo. */
+  .placarBoxFila { display:flex; align-items:center; gap:4px; margin-top:3px; padding:1px 5px; border-radius:6px; background:rgba(20,110,55,.55); font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#d9ffe2; line-height:1.15; white-space:nowrap; max-width:100%; overflow:hidden; }
+  .placarBoxFila .filaLetreiroWrap { flex:1 1 auto; min-width:0; overflow:hidden; }
+  .placarBoxFila .filaLetreiro { display:inline-flex; white-space:nowrap; animation:filaLetreiroAnda 10s linear infinite; will-change:transform; }
+  .placarBoxFila .filaLetreiro > span { padding-right:26px; }
+  .placarBoxFila .filaSeg { flex:0 0 auto; font-weight:800; color:#ffe9a8; }
+  @keyframes filaLetreiroAnda { from { transform:translateX(0); } to { transform:translateX(-50%); } }
   /* LINHA DA SÉRIE (v38 — melhor de 3, costume da mesa do Loy: quem
      ganha uma partida bota uma CARTA na mesa): logo embaixo da linha
      dos pontos, uma cartinha de VERSO (o mesmo verso dourado da logo
@@ -2835,8 +2848,45 @@
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
   #vozUnico #btnVoz { width: 64px; }
-  #vozUnico #btnVolume { width: 64px; } /* v102: mesma largura do Som/ZOAR, nome cabendo dentro */
+  /* v104 (Loy, 2026-12-19): no lugar da palavra Som, só o
+     alto-falantezinho — ícone maior pra preencher o botão. */
+  #vozUnico #btnVoz .ze { font-size: 30px; }
   #vozUnico button:active { filter: brightness(1.2); }
+  /* v103 (Loy, 2026-12-19): o Volume vira + e − — "tirar a letra
+     volume, dividir no meio e colocar um mais e um menos": mesmo
+     lugar e mesmo tamanho de antes (64×56, ao lado do Som), partido
+     ao meio na horizontal: + em cima aumenta, − embaixo abaixa, um
+     passo de 10% por toque, sem abrir painel/slider (o do jogo
+     saiu; o da sala de espera continua). A porcentagem aparece
+     rapidinho no meio ao tocar e some sozinha. */
+  /* v104 (Loy, 2026-12-19): UM botão só de volume — ele vetou o
+     empilhado (apertado pro dedo) e dois botões separados ("faz
+     esses dois virar um botão só", "não ficasse tanto botão"):
+     − do lado esquerdo e + do lado direito DENTRO do mesmo
+     botão (64×56, mesmo lugar), metade esquerda abaixa, metade
+     direita aumenta. */
+  #volumeMaisMenos {
+    position: relative; flex: 0 0 auto; width: 64px; height: 56px;
+    display: flex; flex-direction: row; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
+    pointer-events: none;
+  }
+  #vozUnico #volumeMaisMenos button {
+    width: 32px; height: 56px; min-height: 56px; padding: 0; border-radius: 0;
+    background: transparent; box-shadow: none;
+    font-size: 22px; font-weight: 800; line-height: 1; color: #ffe9a8;
+  }
+  #vozUnico #btnVolumeMais { box-shadow: inset 1px 0 0 rgba(201,162,39,.55); }
+  #vozUnico #volumeMaisMenos button.noLimite { opacity: .35; }
+  #volumePctJogo {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    padding: 1px 6px; border-radius: 999px; pointer-events: none;
+    background: rgba(0,0,0,.82); color: #ffe9a8;
+    font-size: 10px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+    opacity: 0; transition: opacity .18s ease;
+  }
+  #volumePctJogo.mostra { opacity: 1; }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
      Volume LADO A LADO — a linha tem a mesma altura de quando era
@@ -2857,9 +2907,8 @@
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
-  /* v101: no jogo o painel abre LOGO ACIMA da linha Som/Volume
-     (left:6px, bottom:72px) — com o Volume ao lado do Som, o lugar
-     antigo (left:80px, bottom:8px) cobriria o próprio botão. */
+  /* v103: no JOGO o painel/slider saiu (volume é + e − ao lado do
+     Som); este painel ficou só pra sala de espera. */
   .volumePainel {
     position: fixed; left: 6px; bottom: 72px; z-index: 85;
     align-items: center; gap: 10px;
@@ -3481,14 +3530,25 @@
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
+  /* v103 (Loy, 2026-12-19): "O botão atualizar pode pintar ele de
+     verde. Só o atualizar. Os outros não." Fundo verde premium
+     (mesma moldura dourada dos vizinhos), palavra menor de sempre
+     em branco e a setinha em verde-claro pra continuar legível.
+     GIRAR TELA e todos os outros botões NÃO mudam de cor. */
+  #lateralJogo #btnAtualizar {
+    background: linear-gradient(180deg,#1e7a3c,#0d4d24);
+  }
+  #lateralJogo #btnAtualizar:active { background: linear-gradient(180deg,#16602f,#093d1c); }
+  #lateralJogo #btnAtualizar .tgIco { color:#b9f6c9; }
   #btnVozCancela { background: linear-gradient(180deg,#5c1610,#380c08); }
   #vozUnico button { background: linear-gradient(180deg,#2e2a1c,#12100a); }
   #zoaPainel button {
     background: linear-gradient(180deg,rgba(24,30,22,.9),rgba(0,0,0,.65)); color:#ffe9a8;
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.65), inset 0 1px 0 rgba(255,255,255,.15);
   }
+  /* v104 (Loy, 2026-12-19): SAIR DA MESA vermelho. */
   #btnSairMesaGiro {
-    background: linear-gradient(180deg,rgba(24,26,18,.9),rgba(0,0,0,.7)); color:#ffe9a8; opacity:1;
+    background: linear-gradient(180deg,#b3261e,#6d0f0a); color:#fff; opacity:1;
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,255,255,.15), 0 3px 8px rgba(0,0,0,.45);
   }
   /* Painel esquerdo da inicial (texto) + cartão + engrenagem: mesmo relevo */
@@ -3945,13 +4005,20 @@
          com o pontinho vermelho quando está ao vivo. SEM data-zoa
          de propósito: a fiação da zoação só liga os [data-zoa] da
          coluna, e o alto-falante não é provocação. -->
-    <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
-    <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): ao lado
-         do alto-falante; tocar abre o #volumePainel
-         (slider) encostado no botão. Só regula
-         quanto ELE ouve os outros — microfone e corte (🔊/🔇) não
-         mudam. SEM data-zoa de propósito, igual ao alto-falante. -->
-    <button type="button" id="btnVolume"><span class="ze">🎚️</span><span class="zt">Volume</span></button>
+    <button type="button" id="btnVoz" aria-label="Som da conversa"><span class="ze">🔊</span><span class="vozPonto"></span></button>
+    <!-- VOLUME DA CONVERSA num botão só (v104, Loy 2026-12-19):
+         ao lado do alto-falante, − do lado esquerdo e + do lado
+         direito dentro do mesmo botão — metade esquerda abaixa,
+         metade direita aumenta, 10% por toque, sem palavra Volume
+         e sem painel. Só regula quanto ELE ouve os outros —
+         microfone e corte (🔊/🔇) não mudam. A porcentagem pisca
+         no meio ao tocar. SEM data-zoa de propósito, igual ao
+         alto-falante. -->
+    <div id="volumeMaisMenos">
+      <button type="button" id="btnVolumeMenos" aria-label="Diminuir o volume da conversa">−</button>
+      <button type="button" id="btnVolumeMais" aria-label="Aumentar o volume da conversa">+</button>
+      <span id="volumePctJogo">100%</span>
+    </div>
     </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
@@ -3973,17 +4040,6 @@
     <button type="button" data-zoa="🐢|Tartaruga"><span class="ze2">🐢</span><span class="zt2">Tartaruga</span></button>
     <button type="button" data-zoa="🤡|Palhaço"><span class="ze2">🤡</span><span class="zt2">Palhaço</span></button>
     <button type="button" data-zoa="💩|Deu ruim"><span class="ze2">💩</span><span class="zt2">Deu ruim</span></button>
-  </div>
-
-  <!-- PAINELZINHO DO VOLUME: abre pelo botão 🎚️ da coluna; o
-       slider regula NA HORA o volume das vozes que ele ouve e a
-       preferência fica salva no aparelho. Mora dentro da #telaJogo
-       (some junto com ela), encostado na coluna — abrir um fecha o
-       outro (ele, o painel de sinais e o das zoeiras se fecham
-       mutuamente pelos handlers). -->
-  <div id="volumePainel" class="volumePainel" style="display:none">
-    <input type="range" id="vozVolumeSlider" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
-    <span class="volumePct" id="vozVolumePct">100%</span>
   </div>
 
 </div>
@@ -4201,7 +4257,7 @@
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
-      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
+      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e o botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abaixa e aumenta o volume da conversa. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e TRUCA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
@@ -9641,7 +9697,6 @@ function escHtml(s){
 $('btnZoar').onclick = () => {
   const p = $('zoaPainel');
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
-  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // os painéis se fecham um ao outro (abrir um fecha os outros)
 };
 document.querySelectorAll('#zoaPainel button[data-zoa]').forEach(b => {
   b.onclick = () => {
@@ -10128,10 +10183,15 @@ function definirVolumeVoz(pct){
 }
 function sincronizarVolumeVoz(){
   const pct = Math.round(vozVolume * 100);
-  [['vozVolumeSlider', 'vozVolumePct'], ['vozVolumeSliderEspera', 'vozVolumePctEspera'], ['vozVolumeSliderEspFila', 'vozVolumePctEspFila']].forEach(par => {
+  [['vozVolumeSliderEspera', 'vozVolumePctEspera'], ['vozVolumeSliderEspFila', 'vozVolumePctEspFila']].forEach(par => {
     const s = $(par[0]); if (s) s.value = pct;
     const t = $(par[1]); if (t) t.textContent = pct + '%';
   });
+  /* v103: no jogo o volume é + e −; o selo do meio guarda a % e os
+     botões apagam no limite (100% o +, 0% o −). */
+  const selo = $('volumePctJogo'); if (selo) selo.textContent = pct + '%';
+  const mais = $('btnVolumeMais'); if (mais) mais.classList.toggle('noLimite', pct >= 100);
+  const menos = $('btnVolumeMenos'); if (menos) menos.classList.toggle('noLimite', pct <= 0);
 }
 
 
@@ -10526,20 +10586,17 @@ function podarVoz(){
 $('btnVoz').onclick = () => { alternarCorteVoz(); };
 $('btnVozEspera').onclick = () => { alternarCorteVoz(); }; // gêmeo da sala de espera: mesmo corte/preferência
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
-/* Volume da conversa: os botões 🎚️ (jogo e espera) abrem/fecham o
-   painelzinho do slider da PRÓPRIA tela e fecham o da outra (e o
-   de sinais, que divide o canto com o do jogo); arrastar qualquer
-   slider muda o volume na hora e salva (definirVolumeVoz).
-   FECHA SOZINHO (pedido do Loy, 2026-12-13): 0,9s depois da ÚLTIMA
-   mexida no slider, os dois painéis se fecham — cada nova mexida
-   reinicia a contagem, pra nunca fechar no meio do ajuste. Abrir ou
-   fechar pelo botão cancela a contagem pendente. */
+/* Volume da conversa: no JOGO é + e − ao lado do Som (v103, Loy
+   2026-12-19 — 10% por toque, sem painel; a % pisca no meio e
+   some). Na SALA DE ESPERA o 🎚️ continua abrindo o painelzinho do
+   slider, que fecha sozinho 0,9s depois da última mexida. Tudo
+   passa pelo definirVolumeVoz: salva e aplica na hora igual. */
 let volumeFechaTimer = null;
 function agendarFecharPainelVolume(){
   if (volumeFechaTimer) clearTimeout(volumeFechaTimer);
   volumeFechaTimer = setTimeout(() => {
     volumeFechaTimer = null;
-    for (const id of ['volumePainel', 'volumePainelEspera']){
+    for (const id of ['volumePainelEspera']){
       const p = $(id); if (p) p.style.display = 'none';
     }
   }, 900);
@@ -10554,12 +10611,22 @@ function alternarPainelVolume(painelId, outroId){
     const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
   }
 }
-$('btnVolume').onclick = () => { alternarPainelVolume('volumePainel', 'volumePainelEspera'); };
-$('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', 'volumePainel'); };
-$('vozVolumeSlider').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
+$('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', null); };
 $('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
-$('vozVolumeSlider').onchange = () => { agendarFecharPainelVolume(); }; // soltou o slider: a contagem corre da soltura
-$('vozVolumeSliderEspera').onchange = () => { agendarFecharPainelVolume(); };
+$('vozVolumeSliderEspera').onchange = () => { agendarFecharPainelVolume(); }; // soltou o slider: a contagem corre da soltura
+/* v103: + e − do jogo — passo de 10%, % piscando no meio. */
+let volumePctTimer = null;
+function passoVolumeVoz(delta){
+  definirVolumeVoz(Math.round(vozVolume * 100) + delta);
+  const selo = $('volumePctJogo');
+  if (selo){
+    selo.classList.add('mostra');
+    if (volumePctTimer) clearTimeout(volumePctTimer);
+    volumePctTimer = setTimeout(() => { volumePctTimer = null; selo.classList.remove('mostra'); }, 900);
+  }
+}
+$('btnVolumeMais').onclick = () => { passoVolumeVoz(10); };
+$('btnVolumeMenos').onclick = () => { passoVolumeVoz(-10); };
 /* v69: corte/volume do OUVINTE da fila — mesmos estado/preferência
    do alto-falante de sempre, na barrinha do público. */
 if ($('btnVozEspFila')) $('btnVozEspFila').onclick = () => { alternarCorteVoz(); };
@@ -13528,10 +13595,28 @@ function renderIndicadorFila(){
     if (ouvintes) txt = (txt ? txt + ' · ' : '') + '🎧 ' + ouvintes + (ouvintes === 1 ? ' ouvindo' : ' ouvindo');
   }
   if (txt){
-    if (el.textContent !== txt) el.textContent = txt;
+    /* v104: letreiro — separa a contagem (⏳ Ns) do texto que
+       desliza; o letreiro só é remontado quando o texto muda
+       (senão a animação reiniciava a cada segundo da contagem).
+       Duas cópias lado a lado + translateX(-50%) = giro sem
+       salto. Velocidade proporcional ao tamanho do texto. */
+    const mSeg = txt.match(/^(.*) ⏳ (\S+)$/);
+    const base = mSeg ? mSeg[1] : txt;
+    const segTxt = mSeg ? '⏳ ' + mSeg[2] : '';
+    if (el.dataset.base !== base){
+      el.dataset.base = base;
+      const dur = Math.max(6, Math.round(base.length * 0.38));
+      el.innerHTML = '<span class="filaLetreiroWrap"><span class="filaLetreiro" style="animation-duration:' + dur + 's">' +
+        '<span>' + escHtml(base) + '</span><span aria-hidden="true">' + escHtml(base) + '</span></span></span>' +
+        '<span class="filaSeg"></span>';
+    }
+    const segEl = el.querySelector('.filaSeg');
+    if (segEl && segEl.textContent !== segTxt) segEl.textContent = segTxt;
     if (el.style.display === 'none') el.style.display = '';
   } else if (el.style.display !== 'none'){
     el.style.display = 'none';
+    el.dataset.base = '';
+    el.innerHTML = '';
   }
 }
 
