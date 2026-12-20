@@ -13033,7 +13033,7 @@ function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
     jogando.forEach((c, i) => {
       const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
         escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
-        '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>';
+        (c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : ''); // v134: assistir+bolinha só com mesa aberta
       h += c.mesa
         ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
         : '<div class="campAssistirLinha">' + rotulo + '</div>';
@@ -13057,7 +13057,7 @@ function mesasDeAgoraCampHtml(id, camp){
     }
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
-      '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>';
+      (c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : ''); // v134: assistir+bolinha só com mesa aberta
     h += c.mesa
       ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
       : '<div class="campAssistirLinha">' + rotulo + '</div>';
