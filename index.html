@@ -4825,6 +4825,7 @@
       <button type="button" class="btnMoldura btnPasso" id="btnPassoCriarA"><span class="molduraRotulo">Mineiro</span></button>
       <button type="button" class="btnMoldura btnPasso" id="btnPassoCriarB"><span class="molduraRotulo">Paulista</span></button>
     </div>
+    <div id="criarParceiroLista" style="display:none;max-height:46vh;overflow:auto;width:100%"></div>
     <div class="passoResumo" id="criarPassoResumo"></div>
     <button type="button" class="btn-ghost passoVoltar" id="btnVoltarPassoCriar" style="display:none">← Voltar</button>
   </div>
@@ -5704,6 +5705,7 @@ function exigirDb(){
 let criarVariante = null;
 let criarModo = null;
 let criarTrancada = null;
+let criarParceiro = null; // v169: parceiro de dupla escolhido
 let criarPasso = 1;
 const PASSOS_CRIAR = [
   { titulo:'Qual truco?', a:'Mineiro', b:'Paulista' },
@@ -5714,11 +5716,18 @@ function resumoCriar(){
   const partes = [];
   if (criarVariante) partes.push(criarVariante === 'paulista' ? 'Paulista' : 'Mineiro');
   if (criarModo) partes.push(criarModo + ' pessoas');
+  if (criarParceiro) partes.push('dupla com ' + criarParceiro);
   return partes.join(' · ');
 }
+function totalPassosCriar(){ return criarModo === 4 ? 4 : 3; }
 function pintarPassoCriar(){
-  const passo = PASSOS_CRIAR[criarPasso - 1];
-  $('criarPassoIndicador').textContent = criarPasso + '/3';
+  $('criarParceiroLista').style.display = 'none';
+  document.querySelector('#modalCriar .passoBotoes').style.display = '';
+  let passo;
+  if (criarModo === 4 && criarPasso === 3) passo = { titulo:'Sua dupla?', a:'🎲 Qualquer um', b:'👥 Escolher parceiro' };
+  else if (criarModo === 4 && criarPasso === 4) passo = PASSOS_CRIAR[2];
+  else passo = PASSOS_CRIAR[criarPasso - 1];
+  $('criarPassoIndicador').textContent = criarPasso + '/' + totalPassosCriar();
   $('criarPassoTitulo').textContent = passo.titulo;
   $('btnPassoCriarA').querySelector('.molduraRotulo').textContent = passo.a;
   $('btnPassoCriarB').querySelector('.molduraRotulo').textContent = passo.b;
@@ -5726,12 +5735,47 @@ function pintarPassoCriar(){
   $('btnVoltarPassoCriar').style.display = criarPasso > 1 ? 'block' : 'none';
 }
 function resetarEscolhasCriar(){
-  criarVariante = null; criarModo = null; criarTrancada = null; criarPasso = 1;
+  criarVariante = null; criarModo = null; criarTrancada = null; criarParceiro = null; criarPasso = 1;
   pintarPassoCriar();
+}
+/* v169 (Loy): escolher o parceiro de dupla na criação da mesa —
+   lista quem tá online + quem tem ranking; a cadeira da frente
+   fica reservada pra ele e ele recebe o chamado. */
+function mostrarListaParceiro(){
+  const box = $('criarParceiroLista');
+  document.querySelector('#modalCriar .passoBotoes').style.display = 'none';
+  box.style.display = 'block';
+  box.innerHTML = '<p class="pequeno">Carregando a turma…</p>';
+  $('criarPassoTitulo').textContent = 'Quem é seu parceiro?';
+  if (!db) return;
+  Promise.all([
+    db.ref('mesas/_online').once('value').then(s => s.val() || {}).catch(() => ({})),
+    db.ref('mesas/_ranking').once('value').then(s => s.val() || {}).catch(() => ({}))
+  ]).then(([online, ranking]) => {
+    const agora = Date.now();
+    const nomes = {};
+    Object.values(online).forEach(o => { if (o && o.nome && agora - (o.ts || 0) < 90000) nomes[o.nome] = true; });
+    const lista = Object.keys(nomes).filter(n => contaNormNome(n) !== contaNormNome(meuNome)).sort();
+    Object.keys(ranking).sort().forEach(n => {
+      if (contaNormNome(n) !== contaNormNome(meuNome) && !lista.includes(n)) lista.push(n);
+    });
+    box.innerHTML = lista.length ? '' : '<p class="pequeno">Ninguém encontrado agora.</p>';
+    lista.forEach(nome => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'campAssistirLinha'; b.style.width = '100%';
+      b.innerHTML = '<span class="mesaNome">👥 ' + escHtml(nome) + (nomes[nome] ? ' 🟢' : '') + '</span>';
+      b.onclick = () => { criarParceiro = nome; criarPasso = 4; pintarPassoCriar(); };
+      box.appendChild(b);
+    });
+  });
 }
 function escolherPassoCriar(ladoB){
   if (criarPasso === 1){ criarVariante = ladoB ? 'paulista' : 'mineira'; criarPasso = 2; pintarPassoCriar(); return; }
   if (criarPasso === 2){ criarModo = ladoB ? 4 : 2; criarPasso = 3; pintarPassoCriar(); return; }
+  if (criarModo === 4 && criarPasso === 3){
+    if (ladoB){ mostrarListaParceiro(); return; }
+    criarParceiro = null; criarPasso = 4; pintarPassoCriar(); return;
+  }
   criarTrancada = !!ladoB;
   criarMesaAgora();
 }
@@ -5774,6 +5818,21 @@ $('btnCopiarCodigo').onclick = () => {
   } else prompt('Copia o código da mesa:', meuCodigo);
 };
 
+function chamarParceiroDupla(nome, codigo){
+  if (!db) return;
+  db.ref('mesas/_contas').once('value').then(cs => {
+    const contas = cs.val() || {};
+    for (const k in contas){
+      const reg = contas[k] || {};
+      if (reg.topicoPush && contaNormNome(reg.nome || '') === contaNormNome(nome)){
+        publicarPushNtfy(reg.topicoPush, '👥 ' + meuNome + ' te chamou pra dupla!',
+          'Entra no Copo Sujo — sua cadeira tá reservada na mesa ' + codigo + '!',
+          location.origin + location.pathname + '?mesa=' + codigo);
+        break;
+      }
+    }
+  }).catch(() => {});
+}
 function criarMesaAgora(){
   if (!exigirNome()){ fecharPainelCriar(); abrirPainelPerfil(); return; } // o nome mora no painel do Perfil
   if (!exigirDb()) return;
@@ -5795,11 +5854,15 @@ function criarMesaAgora(){
     trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
     trickWinners: [],
     bet: { value: 1, pending: null, lastRaiser: null, locked: false },
-    lastEvent: meuNome + ' criou a mesa.',
+    duplaReservadaNome: (mode === 4 && criarParceiro) ? criarParceiro : null,
+    lastEvent: meuNome + ' criou a mesa' + ((mode === 4 && criarParceiro) ? ' de dupla com ' + criarParceiro : '') + '.',
     handResult: '', winner: null
   };
   refMesa = db.ref('mesas/' + meuCodigo);
-  refMesa.set(mesa).then(() => { fecharPainelCriar(); salvarSessao(); ativarTelaCodigo(); assinarMesa(); });
+  refMesa.set(mesa).then(() => {
+    fecharPainelCriar(); salvarSessao(); ativarTelaCodigo(); assinarMesa();
+    if (mesa.duplaReservadaNome) chamarParceiroDupla(mesa.duplaReservadaNome, meuCodigo);
+  });
 }
 
 $('btnEntrar').onclick = () => entrarNaMesa(($('inpCodigo').value || '').trim().toUpperCase());
@@ -5934,8 +5997,16 @@ function tentarOcuparAssento(ref, codigo, tentativas){
       if (!mesa.seats || !mesa.seats[meu]) livre = meu;
       else if (mesa.seats[meu].bot){ livre = meu; } // bot segurando meu lugar: retomo
     }
+    /* v169: cadeira 2 reservada pro parceiro escolhido; ele senta
+       nela, os outros ocupam 1 e 3 (os adversários). */
+    if (livre < 0 && mesa.duplaReservadaNome &&
+        contaNormNome(meuNome) === contaNormNome(mesa.duplaReservadaNome) &&
+        (!mesa.seats || !mesa.seats[2])) livre = 2;
     if (livre < 0 && !(mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined))
-      for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
+      for (let i = 0; i < mesa.mode; i++){
+        if (mesa.duplaReservadaNome && i === 2) continue;
+        if (!mesa.seats || !mesa.seats[i]){ livre = i; break; }
+      }
     if (livre < 0){ entrandoNaMesa = false; alert('Mesa cheia!'); return; }
     ref.child('seats/' + livre).transaction(atual => (atual && !atual.bot) ? undefined : meuObjetoAssento(), (erro, confirmado) => {
       if (!erro && confirmado){
