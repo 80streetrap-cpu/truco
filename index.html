@@ -147,6 +147,10 @@
   }
   #onlineLista { max-height:52vh; overflow-y:auto; text-align:left; }
   .rankLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 8px; border-radius:10px; font-size:15px; }
+  /* v127 (Loy, 2026-12-20): nome alinhado à esquerda, números no
+     centro-direita e "ver" na extrema direita da linha. */
+  .rankLinha.rankClicavel { display:grid; grid-template-columns:minmax(0,1fr) auto 30px; }
+  .rankVer { font-weight:800; color:#ffd94d; font-size:13px; text-align:right; }
   /* v125 (Loy, 2026-12-20): fundos alternados claro/escuro nas linhas
      do ranking, pra leitura ficar fácil; nome clicável abre as
      vitórias do jogador (sem sublinhado — ele vetou a linha amarela). */
@@ -4506,7 +4510,7 @@
 <div id="modalRanking" style="display:none">
   <div class="modalCard">
     <div class="modalTitulo" id="rankingTitulo">🏆 Ranking</div>
-    <p class="modalTexto" id="rankingTexto">Quem mais ganhou na turma — cada partida vencida vale <b>3 pontos</b>. Toque num nome pra ver as vitórias dele.</p>
+    <p class="modalTexto" id="rankingTexto">A temporada fecha com <b>100 pontos</b>. Cada vitória em dupla conta <b>3 pontos</b>. Cada vitória simples conta <b>1 ponto</b>. No fim, sobem os 4 primeiros da 2ª divisão e caem os 4 últimos da 1ª.</p>
     <div id="rankingLista" class="mt"></div>
     <button id="btnFecharRanking" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -10183,7 +10187,7 @@ function renderDivisaoRanking(titulo, jogadores, primeira){
   html += jogadores.map((j, i) => {
     const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
     return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira) + escHtml(j.nome) + '</span>' +
-      '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span></div>';
+      '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span><span class="rankVer">ver</span></div>';
   }).join('');
   return html;
 }
