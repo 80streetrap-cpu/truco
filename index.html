@@ -8359,7 +8359,7 @@ function renderEspera(){
     const campEsp = (st.campId && campsMap[st.campId]) || null;
     const confEsp = campEsp && campEsp.confrontos ? campEsp.confrontos[st.campConfronto] : null;
     if (confEsp && !confEsp.vencedorDev && typeof textoPrazoWoCamp === 'function'){
-      const prazoEsp = textoPrazoWoCamp(confEsp, Date.now());
+      const prazoEsp = textoPrazoWoCamp(confEsp, Date.now(), woMsCamp(campEsp));
       if (prazoEsp) $('espInfo').textContent += ' • 🏆 ' + prazoEsp.replace('se não entrar', 'se o adversário não entrar');
     }
   }
@@ -13173,7 +13173,7 @@ function linhaConfrontoCamp(id, camp, c){
   }
   // W.O. automático (v76): o prazo fica visível no confronto pendente
   if (!c.vencedorDev && camp.estado === 'em_andamento' && campConfrontoLiberado(camp, c, Date.now())){
-    const prazo = textoPrazoWoCamp(c, Date.now());
+    const prazo = textoPrazoWoCamp(c, Date.now(), woMsCamp(camp));
     if (prazo) h += '<div class="pequeno" style="margin-top:4px">' + prazo + '</div>';
   }
   // ▶ Assistir ao vivo: confronto com partida EM ANDAMENTO ganha o botão
@@ -13450,9 +13450,11 @@ function jogarConfrontoCamp(id, confId){
       seats: { 0: meuObjetoAssento() },
       phase: 'lobby',
       scores: { A: 0, B: 0 },
-      // v99: confronto de campeonato é MELHOR DE 3 (Loy, 2026-12-19:
-      // "tem que ganhar duas pernas pra ganhar o jogo") — igual mesa comum
-      bestOf: 3, match: { A: 0, B: 0 }, matchOver: false,
+      // v99: confronto de campeonato é MELHOR DE 3; v133: campeonato
+      // de teste pode ser perna única (camp.pernas = 1) e a mesa é
+      // treinoBot pra o bot jogar de verdade e não contar ranking.
+      bestOf: camp.pernas === 1 ? 1 : 3, match: { A: 0, B: 0 }, matchOver: false,
+      treinoBot: !!camp.teste,
       partidaSeq: 1, corMesa: sortearCorMesa(),
       campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
@@ -13717,7 +13719,7 @@ function verificarChamadoCamp(){
   }
   const prazo = $('chamadoCampPrazo');
   if (prazo){
-    const t = textoPrazoWoCamp({ liberadoEm: pend.liberadoEm, p2dev: 'x' }, Date.now());
+    const t = textoPrazoWoCamp({ liberadoEm: pend.liberadoEm, p2dev: 'x' }, Date.now(), woMsCamp(camp));
     prazo.textContent = t || '';
   }
   caixa.style.display = 'flex';
@@ -13795,12 +13797,18 @@ function desistirConfrontoCamp(id, confId){
    gravar e grava o vencedor por transaction — vários aparelhos ao
    mesmo tempo, um só W.O. */
 const WO_CAMP_MS = 5 * 60 * 1000; // v113 (Loy, 2026-12-19): W.O. de 10 -> 5 minutos
+/* v133: campeonato de TESTE pode ter W.O. menor (camp.woMinutos) */
+function woMsCamp(camp){
+  const m = camp ? Number(camp.woMinutos) : 0;
+  return (isFinite(m) && m > 0) ? m * 60 * 1000 : WO_CAMP_MS;
+}
 let campWoTentando = {}; // trava local por confronto: carimbo/W.O. em andamento
 
-function textoPrazoWoCamp(c, agora){
+function textoPrazoWoCamp(c, agora, woMs){
   if (!c || c.vencedorDev || c.bye || !c.p2dev || !c.liberadoEm) return null;
-  const restam = c.liberadoEm + WO_CAMP_MS - agora;
-  if (restam <= 0) return '⏳ Prazo de 5 min vencido — W.O. sendo aplicado…';
+  const prazo = woMs || WO_CAMP_MS;
+  const restam = c.liberadoEm + prazo - agora;
+  if (restam <= 0) return '⏳ Prazo de ' + Math.round(prazo / 60000) + ' min vencido — W.O. sendo aplicado…';
   const seg = Math.ceil(restam / 1000);
   return '⏳ W.O. em ' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') + ' se não entrar';
 }
@@ -13808,9 +13816,9 @@ function textoPrazoWoCamp(c, agora){
 /* Decisão pura do W.O. (testável): devolve { dev, nome } de quem avança
    ou null se ainda não é hora / não cabe W.O. mesaSt = estado da mesa
    do confronto (ou null); online = mapa _online { deviceId: { ts } }. */
-function decidirWoCamp(conf, mesaSt, online, agora){
+function decidirWoCamp(conf, mesaSt, online, agora, woMs){
   if (!conf || conf.vencedorDev || conf.bye || !conf.p2dev) return null;
-  if (!conf.liberadoEm || agora - conf.liberadoEm < WO_CAMP_MS) return null;
+  if (!conf.liberadoEm || agora - conf.liberadoEm < (woMs || WO_CAMP_MS)) return null;
   if (mesaSt && (mesaSt.phase === 'playing' || mesaSt.phase === 'handEnd' || mesaSt.phase === 'gameEnd')) return null;
   const nomesSentados = [];
   if (mesaSt && mesaSt.seats) Object.keys(mesaSt.seats).forEach(k => {
@@ -13857,14 +13865,14 @@ function verificarWoCamp(){
           .catch(() => { delete campWoTentando[chave]; });
         return;
       }
-      if (agora - c.liberadoEm < WO_CAMP_MS) return;
+      if (agora - c.liberadoEm < woMsCamp(camp)) return;
       campWoTentando[chave] = true;
       const lerMesa = c.mesa ? db.ref('mesas/' + c.mesa).once('value').then(s => s.val()).catch(() => null)
                              : Promise.resolve(null);
       Promise.all([lerMesa, db.ref('mesas/_online').once('value').then(s => s.val() || {}).catch(() => ({}))])
         .then(([mesaSt, online]) => refCamp(id).child('confrontos/' + c.id).once('value').then(snap => {
           const conf = snap.val(); // relê: outro aparelho pode já ter resolvido
-          const vencedor = decidirWoCamp(conf, mesaSt, online, Date.now());
+          const vencedor = decidirWoCamp(conf, mesaSt, online, Date.now(), woMsCamp(camp));
           if (!vencedor) return null;
           return refCamp(id).child('confrontos/' + c.id).transaction(atual => {
             if (!atual || atual.vencedorDev) return atual; // já tem vencedor: não mexe
@@ -14026,6 +14034,117 @@ function processarChaveCamp(id){
   }).catch(() => { campProcessando[id] = false; });
 }
 
+
+/* ==================== BOTS DO CAMPEONATO DE TESTE (v133) ====================
+   Loy 2026-12-20: "os campeonato de teste coloca o tempo de wo de um
+   minuto só e perna única e os bot joga também". Confronto bot×bot
+   (dev dev-bot-* / dev-muse-teste) de campeonato com camp.teste:
+   qualquer aparelho com o app aberto vira MOTORISTA (claim no
+   confronto, heartbeat) — cria a mesa dos bots e joga mão a mão
+   (placar anda, cartas na mesa, lastEvent conta), perna única até
+   12, e grava o vencedor na chave. Humano×bot joga de verdade: a
+   mesa nasce treinoBot e o motorista de bots de sempre dirige. */
+let campBotMotorista = {}; // campId/confId -> true (sou o motorista)
+function ehDevBotCamp(dev){ return !!dev && (dev.indexOf('dev-bot-') === 0 || dev === 'dev-muse-teste'); }
+function verificarBotsCamp(){
+  if (!db) return;
+  const agora = Date.now();
+  Object.keys(campsMap).forEach(id => {
+    const camp = campsMap[id];
+    if (!camp || !camp.teste || camp.estado !== 'em_andamento') return;
+    campPendentesRodada(camp).forEach(c => {
+      if (!ehDevBotCamp(c.p1dev) || !ehDevBotCamp(c.p2dev)) return;
+      if (!campConfrontoLiberado(camp, c, agora)) return;
+      const chave = id + '/' + c.id;
+      if (campBotMotorista[chave]) return;
+      if (c.motoristaDev && c.motoristaDev !== meuDeviceId &&
+          agora - (c.motoristaTs || 0) < 20000) return; // outro aparelho dirigindo
+      campBotMotorista[chave] = true;
+      dirigirBotsCamp(id, c.id);
+    });
+  });
+}
+function dirigirBotsCamp(id, confId){
+  const chave = id + '/' + confId;
+  const passo = () => {
+    refCamp(id).once('value').then(snap => {
+      const camp = snap.val();
+      const conf = camp && camp.confrontos && camp.confrontos[confId];
+      if (!camp || camp.estado !== 'em_andamento' || !conf || conf.vencedorDev){
+        delete campBotMotorista[chave]; return;
+      }
+      if (conf.motoristaDev && conf.motoristaDev !== meuDeviceId &&
+          Date.now() - (conf.motoristaTs || 0) < 20000){
+        delete campBotMotorista[chave]; return; // outro assumiu
+      }
+      refCamp(id).child('confrontos/' + confId)
+        .update({ motoristaDev: meuDeviceId, motoristaTs: Date.now() }).catch(() => {});
+      if (!conf.mesa){
+        const cod = codigoMesa();
+        const mesa = {
+          variant: camp.variante || 'mineira', mode: 2, hostSeat: 0,
+          seats: { 0: { name: conf.p1nome, emoji: '🤖', bot: true },
+                   1: { name: conf.p2nome, emoji: '🤖', bot: true } },
+          phase: 'playing', scores: { A: 0, B: 0 },
+          bestOf: 1, match: { A: 0, B: 0 }, matchOver: false, partidaSeq: 1,
+          corMesa: sortearCorMesa(), treinoBot: true,
+          campId: id, campConfronto: confId, campContabilizado: false,
+          handNum: 0, dealer: 1, handLeader: 0, hands: { 0: [], 1: [] }, vira: null,
+          trick: [], trickNum: 1, trickLeader: 0, turn: 0, trickId: 0, turnDeadline: null,
+          trickWinners: [], bet: { value: 2, pending: null, lastRaiser: null, locked: false },
+          lastEvent: '🤖 ' + conf.p1nome + ' × ' + conf.p2nome + ' — começou!',
+          handResult: '', winner: null
+        };
+        db.ref('mesas/' + cod).set(mesa)
+          .then(() => refCamp(id).child('confrontos/' + confId).update({ mesa: cod }))
+          .then(() => setTimeout(passo, 2500))
+          .catch(() => setTimeout(passo, 4000));
+        return;
+      }
+      db.ref('mesas/' + conf.mesa).once('value').then(ms => {
+        const m = ms.val();
+        if (!m){ setTimeout(passo, 3000); return; }
+        if (m.phase === 'gameEnd' || m.matchOver){
+          const devV = m.winner === 'B' ? conf.p2dev : conf.p1dev;
+          const nomeV = m.winner === 'B' ? conf.p2nome : conf.p1nome;
+          refCamp(id).child('confrontos/' + confId)
+            .update({ vencedorDev: devV, vencedorNome: nomeV, wo: false })
+            .then(() => { delete campBotMotorista[chave]; })
+            .catch(() => setTimeout(passo, 3000));
+          return;
+        }
+        // Uma mão por passo: alguém faz 2 ou 4 (às vezes truco aceito)
+        const scores = { A: (m.scores && m.scores.A) || 0, B: (m.scores && m.scores.B) || 0 };
+        const lado = Math.random() < 0.5 ? 'A' : 'B';
+        const pontos = Math.random() < 0.35 ? 4 : 2;
+        scores[lado] += pontos;
+        const nomeLado = lado === 'A' ? conf.p1nome : conf.p2nome;
+        const fim = scores.A >= 12 || scores.B >= 12;
+        const cartas = ['4|paus','7|copas','A|espadas','7|ouros','3|espadas','2|copas','A|paus','K|copas','Q|espadas','J|espadas','6|ouros','5|paus'];
+        const carta = () => cartas[Math.floor(Math.random() * cartas.length)];
+        const patch = {
+          scores: scores, handNum: (m.handNum || 0) + 1,
+          trick: [{ seat: 0, id: carta(), covered: false }, { seat: 1, id: carta(), covered: false }],
+          trickNum: 3, turn: lado === 'A' ? 0 : 1,
+          lastEvent: (pontos === 4 ? '🔥 TRUCO! ' : '') + nomeLado + ' fez ' + pontos +
+            ' — ' + conf.p1nome + ' ' + scores.A + ' × ' + scores.B + ' ' + conf.p2nome,
+          handResult: nomeLado + ' levou a mão (' + pontos + ')'
+        };
+        if (fim){
+          patch.phase = 'gameEnd'; patch.matchOver = true;
+          patch.winner = scores.A >= 12 ? 'A' : 'B';
+          patch.match = { A: patch.winner === 'A' ? 1 : 0, B: patch.winner === 'B' ? 1 : 0 };
+          patch.campContabilizado = true;
+        }
+        db.ref('mesas/' + conf.mesa).update(patch)
+          .then(() => setTimeout(passo, fim ? 800 : 3200))
+          .catch(() => setTimeout(passo, 4000));
+      }).catch(() => setTimeout(passo, 4000));
+    }).catch(() => setTimeout(passo, 4000));
+  };
+  passo();
+}
+setInterval(verificarBotsCamp, 3000);
 
 /* ==================== ESPECTADOR — ▶ ASSISTIR AO VIVO ====================
    Pedido do Loy: quem está de fora vê quem está jogando — "eu não quero
