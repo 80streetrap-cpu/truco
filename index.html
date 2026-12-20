@@ -185,7 +185,7 @@
   .rankDivTit { font-weight:800; color:#ffd94d; font-size:14px; letter-spacing:.4px; margin:12px 0 2px; }
   .rankBolinha { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
   .rankBolVerde { background:#2fd35f; }
-  .rankBolAmarela { background:#ffd94d; }
+  .rankBolLaranja { background:#ff8c1a; }
   .rankBolVermelha { background:#ff5252; }
   /* Ajuda (botão ❓ do lobby): as explicações curtas moram AQUI dentro,
      pra tela inicial ficar limpa — mesmo padrão visual do modal do Ranking. */
@@ -10253,18 +10253,18 @@ function garantirDivisoesCongeladas(){
 /* Bolinha da posição DENTRO da divisão (1-based): na 1ª, 1º–4º
    verde, 5º–8º amarela, 9º–12º vermelha; na 2ª, verde só pros 4
    primeiros (zona de acesso) e nada daí pra baixo. */
-function bolinhaDivisao(pos, primeira){
+function bolinhaDivisao(pos, primeira, total){
+  /* v153 (Loy): 1ª divisão toda laranja, só os 4 últimos vermelhos */
+  if (primeira) return '<span class="rankBolinha ' + (pos > (total || 12) - 4 ? 'rankBolVermelha' : 'rankBolLaranja') + '"></span>';
   if (pos <= 4) return '<span class="rankBolinha rankBolVerde"></span>';
-  if (!primeira) return '';
-  if (pos <= 8) return '<span class="rankBolinha rankBolAmarela"></span>';
-  return '<span class="rankBolinha rankBolVermelha"></span>';
+  return '';
 }
 
 function renderDivisaoRanking(titulo, jogadores, primeira){
   let html = '<div class="rankDivTit">' + titulo + '</div>';
   html += jogadores.map((j, i) => {
     const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
-    return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira) + escHtml(j.nome) + '</span>' +
+    return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira, jogadores.length) + escHtml(j.nome) + '</span>' +
       '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span><span class="rankVer">ver</span></div>';
   }).join('');
   return html;
