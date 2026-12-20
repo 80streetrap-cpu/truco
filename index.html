@@ -4589,7 +4589,7 @@
 <!-- ================= CAMPEONATO (abre pelo botão 🏆 Campeonato do lobby) ================= -->
 <div id="modalCampeonato" style="display:none">
   <div class="modalCard campCard">
-    <div class="modalTitulo">🏆 Campeonato</div>
+    <div class="modalTitulo" id="campModalTitulo">🏆 Campeonato</div>
     <div id="campConteudo" class="mt"></div>
     <button id="btnFecharCamp" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -12822,6 +12822,11 @@ function dataHoraPartesCamp(camp){
 function renderCampeonato(){
   const box = $('campConteudo');
   if (!box) return;
+  /* v139 (Loy 2026-12-20): dentro do campeonato a tela é limpa —
+     sem título "Campeonato" e sem Fechar; só o ← Voltar embaixo. */
+  const noDetalhe = !!(campSel && campSelObj() && !campCriando);
+  const tit = $('campModalTitulo'); if (tit) tit.style.display = noDetalhe ? 'none' : '';
+  const fechar = $('btnFecharCamp'); if (fechar) fechar.style.display = noDetalhe ? 'none' : '';
   sincronizarVivas(); // listeners de fase (só leitura) pros botões ▶ Assistir ao vivo
   if (campCriando){ renderFormCriarCamp(box); return; }
   const camp = campSelObj();
@@ -13095,12 +13100,8 @@ function renderDetalheCamp(box, id, camp){
   const souAnfitriao = camp.anfitriaoDev === meuDeviceId;
   const estouInscrito = !!campInscritosObj(camp)[meuDeviceId];
   const dhpDet = dataHoraPartesCamp(camp);
-  let h = '<button type="button" class="btn-ghost" style="width:100%" data-camp="voltar">← Todos os campeonatos</button>' +
-    '<div class="campCab mt"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div>' +
-    (dhpDet ? '<div class="campDiaSemana">' + dhpDet.diaSemana + '</div>' +
-      '<div class="campDataHoraLinha"><span class="campDataPil">' + dhpDet.data + '</span>' +
-      '<span class="campDataPil">' + dhpDet.hora + '</span></div>' : '') +
-    '</div>';
+  /* v139: só o nome — sem dia da semana/data (já tá dentro pra jogar) */
+  let h = '<div class="campCab"><div class="campNome">' + escHtml(camp.nome || 'Campeonato') + '</div></div>';
   /* v112: quem tem confronto pendente vê o INICIAR PARTIDA verde logo
      ao entrar no campeonato, antes de compartilhar/chave/lista. */
   if (camp.estado === 'em_andamento'){
@@ -13114,7 +13115,7 @@ function renderDetalheCamp(box, id, camp){
         else if (info.indice >= 0) h += blocoAguardandoLevaCamp(id, camp, c, info, agoraTopo);
       });
   }
-  h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
+  /* v139: compartilhar saiu da tela de dentro (fica na lista) */
   /* v115: regra da 1ª divisão visível na tela do campeonato restrito */
   if (campSoPrimeiraDivisao(camp)){
     h += '<p class="pequeno mt" style="text-align:center">🏆 Só jogadores da 1ª divisão · Você tá na ' + minhaDivisao() + 'ª divisão</p>';
@@ -13165,6 +13166,9 @@ function renderDetalheCamp(box, id, camp){
   if (souAnfitriao){
     h += '<button type="button" class="btn-red mt" style="width:100%" data-camp="apagar" data-id="' + escHtml(id) + '">🗑️ Apagar campeonato</button>';
   }
+  /* v139: ← Voltar no canto inferior direito, grudado embaixo */
+  h += '<div style="position:sticky; bottom:0; display:flex; justify-content:flex-end; padding:10px 0 2px; background:linear-gradient(transparent, rgba(2,20,10,.92) 35%)">' +
+    '<button type="button" class="btn-ghost" data-camp="voltar">← Voltar</button></div>';
   box.innerHTML = h;
   ligarBotoesCamp(box);
 }
