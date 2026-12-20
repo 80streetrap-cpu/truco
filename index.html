@@ -4351,7 +4351,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 5 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 5 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -12006,6 +12006,21 @@ function campLotado(camp){
   const lim = campLimiteInscritos(camp);
   return lim > 0 && campListaInscritos(camp).length >= lim;
 }
+/* v115 (Loy, 2026-12-19): campeonato NOVO nasce só pra 1ª divisão
+   ("no próximo campeonato só vão participar quem tiver na primeira
+   divisão" — vale do próximo em diante; o de 2026-12-20 e todos os
+   já existentes NÃO têm a marca e continuam abertos pra todo mundo).
+   A trava é só na INSCRIÇÃO: quem já está inscrito e cai pra 2ª no
+   meio não é expulso. A divisão é a congelada da temporada (v94):
+   filiação salva em _divisoes; sem filiação ainda, vale a mesma
+   régua da tela do ranking (top 12). Novato/sem partidas = 2ª. */
+function campSoPrimeiraDivisao(camp){ return !!(camp && camp.soPrimeiraDivisao); }
+function minhaDivisao(){
+  const membros = (divisoesInfo && Array.isArray(divisoesInfo.primeira) && divisoesInfo.primeira.length) ? divisoesInfo.primeira : null;
+  if (membros) return membros.indexOf(meuNome) >= 0 ? 1 : 2;
+  const divs = divisoesDoRanking(rankingGlobal, null);
+  return divs.primeira.some(j => j.nome === meuNome) ? 1 : 2;
+}
 function campContagemInscritos(camp){
   const lim = campLimiteInscritos(camp);
   const n = campListaInscritos(camp).length;
@@ -12190,6 +12205,7 @@ function itemListaCamp(id, camp){
       '<div class="campDataHoraLinha"><span class="campDataPil">' + dhp.data + '</span>' +
       '<span class="campDataPil">' + dhp.hora + '</span></div>' : '');
   h += '<div class="pequeno" style="margin-top:6px; text-align:center">' + campContagemInscritos(camp) + ' inscrito' + (inscritos.length === 1 && !campLimiteInscritos(camp) ? '' : 's') + (campLotado(camp) ? ' — inscrições fechadas' : '') + '</div>';
+  if (campSoPrimeiraDivisao(camp)) h += '<div class="pequeno" style="margin-top:4px; text-align:center">🏆 Só jogadores da 1ª divisão</div>';
   h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="abrir" data-id="' + escHtml(id) + '">Abrir</button>';
   h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
   return h + '</div>';
@@ -12379,6 +12395,10 @@ function renderDetalheCamp(box, id, camp){
       .forEach(c => { h += botaoIniciarPartidaCamp(id, camp, c); });
   }
   h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="compartilhar" data-id="' + escHtml(id) + '">🔗 Compartilhar campeonato</button>';
+  /* v115: regra da 1ª divisão visível na tela do campeonato restrito */
+  if (campSoPrimeiraDivisao(camp)){
+    h += '<p class="pequeno mt" style="text-align:center">🏆 Só jogadores da 1ª divisão · Você tá na ' + minhaDivisao() + 'ª divisão</p>';
+  }
 
   /* ---- Inscrições abertas ---- */
   if (camp.estado === 'inscricoes'){
@@ -12390,6 +12410,7 @@ function renderDetalheCamp(box, id, camp){
           '</div>').join('')
       : '<p class="pequeno">Ninguém se inscreveu ainda.</p>';
     if (!estouInscrito && campLotado(camp)) h += '<button type="button" class="btn-ghost mt" style="width:100%" disabled>🔒 Inscrições fechadas (' + campContagemInscritos(camp) + ')</button>';
+    else if (!estouInscrito && campSoPrimeiraDivisao(camp) && minhaDivisao() !== 1) h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">🔒 Só pra 1ª divisão</button>';
     else if (!estouInscrito) h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="inscrever" data-id="' + escHtml(id) + '">✍️ Quero participar</button>';
     else h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="cancelar" data-id="' + escHtml(id) + '">Cancelar minha inscrição</button>';
     if (souAnfitriao){
@@ -12529,8 +12550,13 @@ function criarCamp(){
     if (!isNaN(t.getTime())) dataHora = t.getTime();
   }
   const inscritos = {};
-  // Quem cria já entra inscrito: ele mesmo escolheu o valor, concordou ao criar.
-  inscritos[meuDeviceId] = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
+  /* v115: campeonato novo nasce só pra 1ª divisão. Quem cria e está
+     na 1ª já entra inscrito, como sempre. Quem cria estando na 2ª
+     organiza o campeonato (começar/remover/apagar continuam dele),
+     mas NÃO entra inscrito — a regra vale pra ele também; se subir
+     pra 1ª antes do início, ele se inscreve pelo botão normal. */
+  const criadorPrimeira = minhaDivisao() === 1;
+  if (criadorPrimeira) inscritos[meuDeviceId] = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
   // Push na LISTA: criar não apaga nem substitui os outros campeonatos.
   const novaRef = refCamps().push();
   novaRef.set({
@@ -12538,8 +12564,12 @@ function criarCamp(){
     anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
     estado: 'inscricoes', criadoEm: Date.now(), dataHora: dataHora,
     rodadaAtual: 0, numInscritosInicio: 0,
+    soPrimeiraDivisao: true, // v115: só campeonato NOVO tem a marca
     inscritos: inscritos
-  }).then(() => { campCriando = false; campSel = novaRef.key; renderCampeonato(); });
+  }).then(() => {
+    campCriando = false; campSel = novaRef.key; renderCampeonato();
+    if (!criadorPrimeira) alert('Campeonato criado! 🏆 Ele é só pra quem tá na 1ª divisão, então você organiza, mas não entra inscrito. Sobe pra 1ª pra participar do próximo!');
+  });
 }
 
 function inscreverCamp(id){
@@ -12548,6 +12578,12 @@ function inscreverCamp(id){
   if (!camp || camp.estado !== 'inscricoes') return;
   const lim = campLimiteInscritos(camp);
   const jaInscrito = !!campInscritosObj(camp)[meuDeviceId];
+  /* v115: campeonato restrito só aceita inscrição de quem tá na 1ª
+     divisão. Quem já está inscrito não é afetado (trava é na entrada). */
+  if (campSoPrimeiraDivisao(camp) && !jaInscrito && minhaDivisao() !== 1){
+    alert('Esse campeonato é só pra quem tá na 1ª divisão. Sobe pra 1ª pra participar do próximo! 🏆');
+    return;
+  }
   if (lim > 0 && !jaInscrito && campLotado(camp)){
     alert('Inscrições fechadas — já fechou os ' + lim + '.');
     return;
