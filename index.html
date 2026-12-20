@@ -632,9 +632,15 @@
      padding (12+12 = 24px, sem os 2+2 da borda morta): é esse 24
      que entra na conta da altura do botão dividido (ver a regra
      do .aoVivoSplit). */
+  /* v114 (print do Loy, 2026-12-19: "esse botão de quem tá
+     jogando ao vivo tá desproporcional aos outros"): o bloco perde
+     o respiro lateral e vertical — o botão dividido ocupa a
+     coluna INTEIRA, na mesma largura e no mesmo ritmo (gap do
+     #lobbyMain) dos botões vizinhos (Criar Mesa/Treino/WhatsApp/
+     ENTRAR COM CÓDIGO). */
   #blocoAoVivo {
     background: transparent; border: none;
-    padding: 10px 12px; text-align: center;
+    padding: 0; text-align: center;
   }
   /* v63 (pedido do Loy, 2026-12-16: "tira a escrita ao vivo e o
      olho"): a linha de cabeçalho "👀 AO VIVO" MORREU — o bloco
@@ -693,6 +699,15 @@
      mesa ao vivo. Mesa sem fila (campeonato, rápida, treino): a
      metade da fila fica cinza/desligada sozinha. */
   .aoVivoMesa { font-size:12px; font-weight:700; color:#e8e2d0; line-height:1.35; margin-bottom:4px; }
+  /* v114: o sinal de "mesa rolando" vira só um pontinho verde
+     discreto ao lado do "Mesa N" — o miolo verde gigante e o
+     brilho pulsante da v63 morreram (desproporcionais aos outros
+     botões, print do Loy). */
+  .aoVivoMesa::before {
+    content:''; display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#35c759; margin-right:6px; vertical-align:1px;
+    box-shadow:0 0 5px rgba(53,199,89,.8);
+  }
   /* v51 — CORREÇÃO DO BOTÃO DIVIDIDO (print do Loy, 2026-12-16):
      no aparelho, as metades nasceram como DUAS pílulas separadas
      (com um vão escuro no meio) e o "Assistir" cortou pra "Assi…".
@@ -808,7 +823,9 @@
      estados. */
   .aoVivoSplit {
     position:relative; display:block; margin:0 auto; width:100%; max-width:100%;
-    height:0; padding-top:calc(19.2308% + 4.6154px);
+    /* v114: sem respiro lateral no bloco, a altura é a conta pura
+       dos vizinhos — largura da coluna ÷ 5,2 (retrato ÷ 4,2). */
+    height:0; padding-top:19.2308%;
     border:none; border-radius:12px; overflow:hidden; box-shadow:none;
     background: url('fundo-competicoes.jpg') center / 100% 100% no-repeat;
   }
@@ -817,11 +834,13 @@
     display:flex; align-items:center; justify-content:center;
     box-sizing:border-box; border:none; border-radius:0; margin:0; padding:0;
     background:none; color:#fff; cursor:pointer; font-family:inherit;
-    font-size:13px; font-weight:800; letter-spacing:.3px; white-space:nowrap;
+    font-size:15px; font-weight:800; letter-spacing:.3px; white-space:nowrap;
     text-shadow:0 2px 5px rgba(0,0,0,.65);
   }
-  .aoVivoSplit .aoVivoAssistir { left:0; width:40%; border-right:2px solid #0d3319; border-radius:12px 0 0 12px; }
-  .aoVivoSplit .aoVivoFila { left:40%; width:60%; border-left:1px solid rgba(255,226,150,.65); border-radius:0 12px 12px 0; }
+  /* v114: divisória dourada fina sobre o fundo de espadas (o verde
+     escuro antigo só lia sobre o miolo verde que morreu). */
+  .aoVivoSplit .aoVivoAssistir { left:0; width:40%; border-right:1px solid rgba(201,162,39,.55); border-radius:12px 0 0 12px; }
+  .aoVivoSplit .aoVivoFila { left:40%; width:60%; border-left:1px solid rgba(255,226,150,.35); border-radius:0 12px 12px 0; }
   .aoVivoSplit .aoVivoMetade:active { color:#ffe9a8; }
   .aoVivoSplit .aoVivoMetade:disabled { cursor:default; color:rgba(255,255,255,.45); }
   /* v57: o desligado NÃO lava mais a moldura (o grayscale morreu):
@@ -843,10 +862,9 @@
      lado): lados 9% · cima 10% · baixo 21%. A moldura — as quatro
      faixas E os ornamentos — fica 100% descoberta, igual à do
      Jogo Rápido, em qualquer estado. */
-  .aoVivoSplit.aoVivoSplitOff::before {
-    content:''; position:absolute; left:9%; right:9%; top:10%; bottom:21%;
-    border-radius:9px; background:rgba(5,10,6,.55); pointer-events:none;
-  }
+  /* v114: o véu escuro do desligado também morreu (quadrado atrás
+     do botão, contra a regra do Loy) — desligado é só a letra
+     esmaecida sobre a mesma pele dos vizinhos. */
   /* v59: no desligado, a LETRA sai do cinza-sobre-cinza: a regra
      global `button:disabled { opacity:.45 }` somada à cor
      rgba(255,255,255,.45) apagava o rótulo DUAS vezes (~20% de
@@ -869,41 +887,19 @@
      40%). No ligado NADA muda: as bordas das metades seguem lá. */
   .aoVivoSplit.aoVivoSplitOff .aoVivoMetade { border-color:transparent; }
   .aoVivoSplit.aoVivoSplitOff::after {
-    content:''; position:absolute; left:calc(40% - 2px); top:9%; bottom:20%;
-    width:3px; pointer-events:none;
-    background:linear-gradient(90deg,#0d3319 0 2px, rgba(255,226,150,.65) 2px 3px);
+    content:''; position:absolute; left:calc(40% - 1px); top:9%; bottom:20%;
+    width:2px; pointer-events:none;
+    background:linear-gradient(90deg,rgba(201,162,39,.55) 0 1px, rgba(255,226,150,.35) 1px 2px);
   }
-  /* v63 — DIVIDIDO VERDE E PISCANDO COM MESA ROLANDO (pedido do
-     Loy, 2026-12-16: "quando tiver mesa rolando o botão tem de
-     tá verde e piscando"): com ≥1 mesa viva o renderAoVivo marca
-     o dividido com .aoVivoSplitViva e ele ganha (1) um MIOLO
-     VERDE pelo ::before, recortado nos MESMOS insets medidos da
-     moldura da v59 (lados 9% · cima 10% · baixo 21%) — a moldura
-     dourada fica 100% por cima e intacta, como manda a regra —
-     e (2) o PULSO suave de 1,2s: o brilho verde em volta do
-     botão respirando (box-shadow) + o miolo clareando e
-     escurecendo (o mesmo keyframes pulsoMioloVerde do botão de
-     mesa aberta). As metades (rótulos + divisória) pintam ACIMA
-     do ::before, como no véu do desligado. Sem mesa viva a
-     classe some e o botão volta à pele escura de sempre (e ao
-     estado desligado, quando for o caso). */
-  @keyframes pulsoBrilhoSplit {
-    from { box-shadow: 0 0 8px rgba(46,204,90,.35), 0 0 3px rgba(46,204,90,.45); }
-    to   { box-shadow: 0 0 18px rgba(46,204,90,.70), 0 0 6px rgba(46,204,90,.85); }
-  }
-  .aoVivoSplit.aoVivoSplitViva {
-    animation: pulsoBrilhoSplit 1.2s ease-in-out infinite alternate;
-  }
-  .aoVivoSplit.aoVivoSplitViva::before {
-    content:''; position:absolute; left:9%; right:9%; top:10%; bottom:21%;
-    border-radius:9px; pointer-events:none;
-    background: linear-gradient(180deg,#35c759,#149a3c);
-    animation: pulsoMioloVerde 1.2s ease-in-out infinite alternate;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .aoVivoSplit.aoVivoSplitViva,
-    .aoVivoSplit.aoVivoSplitViva::before { animation: none; }
-  }
+  /* v114 — FIM DO VERDE GIGANTE (print do Loy, 2026-12-19: "esse
+     botão de quem tá jogando ao vivo tá desproporcional aos
+     outros"): o miolo verde pulsante e o brilho em volta da v63
+     MORRERAM. Com mesa rolando, o dividido veste a MESMA pele dos
+     vizinhos (fundo preto de espadas + moldura dourada por cima,
+     letras brancas) — o único sinal de mesa viva é o pontinho
+     verde ao lado do "Mesa N" (ver .aoVivoMesa::before). A classe
+     .aoVivoSplitViva segue no HTML do renderAoVivo, sem estilo
+     próprio. */
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -1336,7 +1332,7 @@
     /* v55/v56: o dividido acompanha a altura dos largos no retrato
        (a conta do 4,2 no padding-top — ver a regra do .aoVivoSplit;
        na v56 a constante virou 24/4,2, sem a borda do bloco) */
-    .aoVivoSplit { padding-top: calc(23.8095% + 5.7143px); }
+    .aoVivoSplit { padding-top: 23.8095%; } /* v114: conta pura do 4,2, sem respiro lateral */
     #blocoAbertas .molduraRotulo { font-size:13px; }
     #btnEntrar { height:76px; }
     #telaLobby #inpCodigo { height:76px; }
