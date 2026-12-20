@@ -14616,6 +14616,9 @@ function filaEsperaElegivel(base){
    pelas quatro regras do cabeçalho (saiu, sentou, a mesa sumiu
    ou a chamada expirou sem ela entrar). */
 function filaEsperaEntradas(base){
+  /* v145 (Loy 2026-12-20): mesa trancada NÃO tem mão de fora —
+     nem entrada antiga aparece. */
+  if (!filaEsperaElegivel(base)) return [];
   const fe = (base && base.filaEspera && base.filaEspera.entradas) || {};
   const lista = [];
   for (const dev in fe){
