@@ -3422,9 +3422,10 @@
      mesa do campeonato, sem atropelar os outros botões. */
   #btnAbandonarCamp {
     position:absolute; top:188px; right:8px; z-index:70;
-    padding:8px 10px; border:2px solid #ff8a8a; border-radius:14px;
+    width:54px; height:54px; min-height:54px; padding:2px;
+    border:2px solid #ff8a8a; border-radius:14px;
     background:linear-gradient(180deg,#b32020,#7d1212); color:#fff;
-    font-family:inherit; font-weight:800; font-size:12px; line-height:1.25;
+    font-family:inherit; font-weight:800; font-size:9px; line-height:1.2;
     text-align:center; cursor:pointer;
   }
   #btnGirarTelaMesa:active { background: rgba(0,0,0,.78); }
@@ -4227,7 +4228,7 @@
        A fiação mora no iniciarGiroManual, junto da pílula
        SAIR DA MESA. -->
   <button type="button" id="btnGirarTelaMesa"><span class="tgTxt">GIRAR<br>TELA</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
-      <button type="button" id="btnAbandonarCamp" style="display:none">🏳️ ABANDONAR<br>PARTIDA</button>
+      <button type="button" id="btnAbandonarCamp" style="display:none">🏳️<br>ABANDONAR<br>PARTIDA</button>
   <div id="jogoGrid">
     <div id="mesa">
       <!-- Mesa = A FOTO do Loy RECORTADA (sem o chão cinza, cor
@@ -4631,7 +4632,7 @@
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🟢 Online</b> — o botão na lateral da tela inicial mostra quantas pessoas estão com o jogo aberto agora; tocando nele você vê quem são.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Jogam 4 mesas por vez: quem tá na próxima leva aguarda assistindo as mesas (bolinha verde piscando) e, quando uma mesa acaba, a próxima entra — na sua vez o app apita bem grande e aparece o botão de jogar. Com horário marcado, a entrada trava e o sorteio sai 30 minutos antes. Não entrou pra jogar em 5 minutos depois que sua mesa liberou, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Jogam 4 mesas por vez: quem tá na próxima leva aguarda assistindo as mesas (bolinha verde piscando) e, quando uma mesa acaba, a próxima entra — na sua vez o app apita bem grande e aparece o botão de jogar. Com horário marcado, a entrada trava e o sorteio sai 1 hora antes. Não entrou pra jogar em 5 minutos depois que sua mesa liberou, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -8867,6 +8868,7 @@ function renderFim(){
     const chaveFimCamp = (meuCodigo || '') + '/' + (st.campConfronto || '');
     if (fimCampAutoVoltar !== chaveFimCamp){
       fimCampAutoVoltar = chaveFimCamp;
+      fimCampEm = Date.now();
       const campIdFim = st.campId;
       setTimeout(() => {
         if (!mesaDeCampeonato(st)) return;
@@ -12678,7 +12680,7 @@ function campByes(camp){
    chegou — quem aguarda na leva nunca toma W.O. esperando. */
 /* LEVAS-INICIO */
 const CAMP_MESAS_POR_VEZ = 4;
-const CAMP_TRAVA_MS = 30 * 60 * 1000; // trava a entrada e sorteia 30 min antes
+const CAMP_TRAVA_MS = 60 * 60 * 1000; // v141 (Loy): trava a entrada e sorteia 1 HORA antes
 function campInicioMs(camp){ return (camp && camp.dataHora) ? camp.dataHora : 0; }
 function campInscricoesTravadas(camp, agora){
   return !!(camp && camp.estado === 'inscricoes' && campInicioMs(camp) &&
@@ -13318,7 +13320,7 @@ function inscreverCamp(id){
   const camp = campPorId(id);
   if (!camp || camp.estado !== 'inscricoes') return;
   if (campInscricoesTravadas(camp, Date.now())){
-    alert('Inscrições encerradas — a entrada trava 30 minutos antes e o sorteio já sai. 🔒');
+    alert('Inscrições encerradas — a entrada trava 1 hora antes e o sorteio já sai. 🔒');
     return;
   }
   const lim = campLimiteInscritos(camp);
@@ -13723,6 +13725,9 @@ function inicioCampPendente(camps, meuDev, agora){
    W.O. + volta do adiado + eu entrei/saí da mesa). */
 function verificarChamadoCamp(){
   const caixa = $('chamadoCamp'); if (!caixa) return;
+  /* v141 (Loy): acabou a partida, a tela de ganhou/perdeu fica
+     parada uns 4 segundos — o pop-up da mesa nova espera. */
+  if (typeof fimCampEm !== 'undefined' && fimCampEm && Date.now() - fimCampEm < 4000) return;
   if (typeof woCampVoltarId !== 'undefined' && woCampVoltarId) return; // v136: tela de vitória por W.O. manda na caixa
   const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo) ||
     vezCampPendente(campsMap, meuDeviceId, meuCodigo, Date.now()) ||
@@ -14201,6 +14206,7 @@ setInterval(verificarBotsCamp, 3000);
    pra chave. E mesa de teste com bot já sentado começa sozinha. */
 let woCampMostrado = {};
 let fimCampAutoVoltar = '';
+let fimCampEm = 0; // v141: instante em que a tela de ganhou/perdeu apareceu
 let woCampVoltarId = null;
 function verificarVitoriaWoCamp(){
   if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
