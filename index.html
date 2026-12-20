@@ -14341,6 +14341,53 @@ setInterval(() => {
   }
 }, 2000);
 
+/* v149 (Loy, voz): a cada minuto de espera, quem ainda não entrou
+   na mesa da dupla recebe notificação chamando pra entrar, até o
+   bot sentar no lugar. Só o primeiro sentado (ordem dos devs)
+   envia, pra não duplicar. */
+const pushParceiroEnviado = {};
+setInterval(() => {
+  if (!st || !refMesa || !st.campDupla || st.phase !== 'lobby') return;
+  if (meuAssento === null || meuAssento === undefined || !st.campAssentos) return;
+  const prazo = st.campWoMs || 5 * 60 * 1000;
+  const decorrido = Date.now() - (st.campLiberadoEm || Date.now());
+  if (decorrido >= prazo) return;
+  const sentados = Object.keys(st.campAssentos)
+    .filter(d => st.seats && st.seats[st.campAssentos[d]] && !st.seats[st.campAssentos[d]].bot)
+    .sort();
+  if (sentados[0] !== meuDeviceId) return;
+  const minuto = Math.floor(decorrido / 60000);
+  const faltamMin = Math.max(1, Math.ceil((prazo - decorrido) / 60000));
+  Object.keys(st.campAssentos).forEach(dev => {
+    const assento = st.campAssentos[dev];
+    if (st.seats && st.seats[assento]) return;
+    if (String(dev).indexOf('dev-bot') === 0) return;
+    const chave = (st.campId || '') + ':' + dev + ':' + minuto;
+    if (pushParceiroEnviado[chave]) return;
+    pushParceiroEnviado[chave] = true;
+    if (!db) return;
+    refCamp(st.campId).once('value').then(snap => {
+      const camp = snap.val() || {};
+      const insc = camp.inscritos && camp.inscritos[dev];
+      const nome = insc && insc.nome;
+      if (!nome) return;
+      db.ref('mesas/_contas').once('value').then(cs => {
+        const contas = cs.val() || {};
+        for (const k in contas){
+          const reg = contas[k] || {};
+          if (reg.topicoPush && contaNormNome(reg.nome || '') === contaNormNome(nome)){
+            publicarPushNtfy(reg.topicoPush,
+              '🏆 Sua dupla tá te esperando!',
+              'Entra no campeonato agora — faltam ' + faltamMin + ' min e o bot entra no seu lugar!',
+              location.origin + location.pathname, 'chair');
+            return;
+          }
+        }
+      }).catch(() => {});
+    }).catch(() => {});
+  });
+}, 5000);
+
 /* v140: abandonar o confronto — adversário vencedor (desistiu),
    mesa encerrada e volta pra chave mostrando a eliminação. */
 function abandonarConfrontoCamp(){
