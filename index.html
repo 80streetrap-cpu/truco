@@ -15207,6 +15207,17 @@ function renderFilaEsperaEsp(){
     linha.textContent = '';
     linha.style.display = 'none';
   }
+  /* v163 (Loy): em linhas, quem tá de fora esperando — nome por
+     nome, na ordem da fila; 🪑 marca quem é a mão de fora. */
+  const esperando = filaEsperaEntradas(stEsp);
+  if (esperando.length){
+    const devsMao = maoDeFora ? maoDeFora.devs : [];
+    const linhasFora = esperando.map((e, i) =>
+      '<div>' + (devsMao.indexOf(e.dev) >= 0 ? '🪑 ' : '') + (i + 1) + '. ' + escHtml(e.nome) + (e.dev === meuDeviceId ? ' (você)' : '') + '</div>').join('');
+    linha.innerHTML = (linha.style.display === 'none' ? '🪑 De fora:' : linha.innerHTML) +
+      '<div style="margin-top:3px;font-weight:600;color:#fff">' + linhasFora + '</div>';
+    linha.style.display = 'block';
+  }
   if (pos > 0){ btn.textContent = 'Sair da fila'; btn.onclick = () => sairDaFilaEspera(); }
   else { btn.textContent = '🪑 Entrar na fila'; btn.onclick = () => entrarNaFilaEspera(); }
   /* v69: linha de escuta só pra quem está NA fila (ou acabou de
