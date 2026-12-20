@@ -502,6 +502,40 @@
   }
   #conviteRecebidoTexto { font-size:16px; font-weight:800; line-height:1.35; }
   #conviteRecebido .row { display:flex; gap:10px; justify-content:center; margin-top:12px; }
+  /* Chamado do campeonato (v111, pedido do Loy 2026-12-19): quando o
+     adversário toca "Jogar esta partida", quem vai jogar contra ele
+     recebe esta mensagem BEM GRANDE em tela cheia, obrigando a entrar
+     — por cima de tudo (z-index 1300, acima do convite 1200), letras
+     enormes e botão gigante. Fica até entrar ou o confronto resolver;
+     "Agora não" só adia 30s e ela volta. */
+  #chamadoCamp {
+    position:fixed; inset:0; z-index:1300; display:flex;
+    align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+    background:radial-gradient(ellipse at center, rgba(20,60,35,.97), rgba(2,20,10,.98));
+    text-align:center; color:#fff;
+  }
+  .chamadoCampCard { width:min(520px, 100%); }
+  #chamadoCampTitulo {
+    font-size:clamp(30px, 8vw, 46px); font-weight:900; line-height:1.1; color:#ffd94d;
+    text-shadow:0 2px 0 #7a5200, 0 4px 16px rgba(0,0,0,.65); letter-spacing:.5px;
+  }
+  #chamadoCampTexto { font-size:clamp(22px, 6vw, 32px); font-weight:800; line-height:1.3; margin-top:16px; }
+  #chamadoCampTexto b { color:#ffe9a8; }
+  #chamadoCampSub { font-size:17px; font-weight:700; color:#c8f7d4; margin-top:10px; }
+  #chamadoCampPrazo { font-size:19px; font-weight:900; color:#ffb3b3; margin-top:8px; min-height:24px; }
+  #btnChamadoCampEntrar {
+    display:block; width:100%; margin-top:26px; padding:22px 16px;
+    font-size:clamp(24px, 6.5vw, 34px); font-weight:900; letter-spacing:.5px; cursor:pointer;
+    color:#ffd94d; background:linear-gradient(180deg,#2b2b2b,#0d0d0d);
+    border:3px solid #c9a227; border-radius:18px;
+    box-shadow:0 5px 0 #6e5410, 0 12px 34px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,233,168,.35);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  #btnChamadoCampEntrar:active { transform:translateY(2px); box-shadow:0 3px 0 #6e5410, 0 8px 24px rgba(0,0,0,.6); }
+  #btnChamadoCampDepois {
+    margin-top:18px; background:none; border:none; cursor:pointer;
+    color:rgba(255,255,255,.65); font-size:15px; font-weight:700; text-decoration:underline;
+  }
   /* MOLDURA DAS COMPETIÇÕES (pedido do Loy, 2026-12-14): a borda
      dourada ornamentada da faixa das Competições (arte recortada em
      moldura-competicoes.jpg, miolo verde limpo) vira o fundo dos
@@ -4259,6 +4293,18 @@
   </div>
 </div>
 
+<!-- Chamado do campeonato (v111): tela cheia pro adversário entrar -->
+<div id="chamadoCamp" style="display:none">
+  <div class="chamadoCampCard">
+    <div id="chamadoCampTitulo">🏆 PARTIDA DO<br>CAMPEONATO</div>
+    <div id="chamadoCampTexto"></div>
+    <div id="chamadoCampSub"></div>
+    <div id="chamadoCampPrazo"></div>
+    <button id="btnChamadoCampEntrar" type="button">🎮 ENTRAR NA PARTIDA</button>
+    <button id="btnChamadoCampDepois" type="button">Agora não</button>
+  </div>
+</div>
+
 <!-- ================= CAMPEONATO (abre pelo botão 🏆 Campeonato do lobby) ================= -->
 <div id="modalCampeonato" style="display:none">
   <div class="modalCard campCard">
@@ -4293,7 +4339,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 10 minutos tá correndo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -12021,6 +12067,8 @@ function assinarCampeonato(){
        👀 AO VIVO geral re-separa as mesas do campeonato. */
     if (typeof renderBotaoMesasCamp === 'function') renderBotaoMesasCamp();
     if (typeof renderAoVivo === 'function') renderAoVivo();
+    /* v111: adversário iniciou o confronto → aviso tela cheia pra mim */
+    if (typeof verificarChamadoCamp === 'function') verificarChamadoCamp();
     Object.keys(campsMap).forEach(id => processarChaveCamp(id));
     verificarWoCamp();
   });
@@ -12563,7 +12611,18 @@ function jogarConfrontoCamp(id, confId){
     if (conf.vencedorDev){ alert('Esse confronto já terminou.'); return; }
     if (meuDeviceId !== conf.p1dev && meuDeviceId !== conf.p2dev){ alert('Esse confronto não é seu 🙂'); return; }
     $('modalCampeonato').style.display = 'none';
-    if (conf.mesa){ entrarNaMesa(conf.mesa); return; }
+    /* v111: iniciei/entrei no confronto → o adversário recebe a
+       mensagem bem grande obrigando a entrar (ver registrarChamadoCamp).
+       Se quem chamou foi ELE (chamadoPorDev = adversário), eu estou
+       RESPONDENDO ao chamado: não registro nem empurro push de volta. */
+    const advConf = conf.p1dev === meuDeviceId
+      ? { dev: conf.p2dev, nome: conf.p2nome }
+      : { dev: conf.p1dev, nome: conf.p1nome };
+    const respondendoChamado = conf.chamadoPorDev && conf.chamadoPorDev === advConf.dev;
+    if (conf.mesa){
+      if (!respondendoChamado) registrarChamadoCamp(id, confId, advConf, conf.mesa);
+      entrarNaMesa(conf.mesa); return;
+    }
     meuCodigo = codigoMesa();
     meuAssento = 0;
     const meuCod = meuCodigo;
@@ -12588,18 +12647,190 @@ function jogarConfrontoCamp(id, confId){
     refMesa = db.ref('mesas/' + meuCod);
     refMesa.set(mesa).then(() => {
       salvarSessao(); assinarMesa();
-      return refCamp(id).child('confrontos/' + confId).update({ mesa: meuCod });
+      /* O chamado viaja junto com o código da mesa, no próprio
+         confronto: o aparelho do adversário já assina _campeonatos
+         e mostra o aviso tela cheia ao ver chamadoPorDev ≠ ele. */
+      const patchConf = { mesa: meuCod };
+      if (!respondendoChamado){
+        patchConf.chamadoEm = Date.now();
+        patchConf.chamadoPorDev = meuDeviceId;
+        patchConf.chamadoPorNome = meuNome || 'Seu adversário';
+      }
+      return refCamp(id).child('confrontos/' + confId).update(patchConf);
     }).then(() => refCamp(id).child('confrontos/' + confId).once('value')).then(cs => {
       const atual = cs && cs.val();
       if (atual && atual.mesa && atual.mesa !== meuCod){
         const minhaRef = refMesa;
         if (minhaRef){ minhaRef.off(); minhaRef.remove(); }
         refMesa = null; st = null; meuCodigo = ''; meuAssento = null; salvarSessao();
+        if (!respondendoChamado) registrarChamadoCamp(id, confId, advConf, atual.mesa);
         entrarNaMesa(atual.mesa);
+      } else if (!respondendoChamado){
+        /* Mesa confirmada minha: push pro adversário com app fechado
+           (o aviso na tela ele pega pelo snapshot do campeonato). */
+        pushChamadoCamp(id, confId, advConf, meuCod);
       }
     }).catch(() => {});
   });
 }
+
+/* ================= CHAMADO DO CAMPEONATO (v111) =================
+   Pedido do Loy (2026-12-19, print da semifinal): "Quando tiver
+   nessa tela e colocar iniciar partida, eu quero que a outra pessoa
+   que vai jogar contra receba uma mensagem bem grande, obrigando
+   ela entrar na partida, uma mensagem bem grande na tela do
+   aplicativo de entrar nessa partida contra fulano."
+   COMO VIAJA: quem toca "Jogar esta partida" grava no próprio
+   confronto chamadoEm/chamadoPorDev/chamadoPorNome (junto do código
+   da mesa). Todo aparelho já assina /mesas/_campeonatos
+   (assinarCampeonato), então o adversário vê o chamado no snapshot
+   e o aviso tela cheia aparece onde ele estiver no app — sem nó
+   novo no Firebase. App fechado: push pelo tópico registrado na
+   conta do adversário (mesmo caminho do convite "Chamar pra
+   jogar"); quem não tem conta/tópico só recebe com o app aberto.
+   O aviso fica até ele entrar, o confronto encerrar ou dar W.O.;
+   "Agora não" adia 30s e ele volta, com som/vibração de novo. */
+/* CHAMADO-CAMP-INICIO */
+const CHAMADO_CAMP_ADIA_MS = 30000;   // "Agora não" só adia: volta em 30s
+const CHAMADO_CAMP_PUSH_MS = 60000;   // anti-spam do push: 1/min por confronto
+let chamadoCampAtual = null;          // chamado exibido agora (ou null)
+let chamadoCampAlertado = '';         // chave do último chamado que tocou/vibrou
+let chamadoCampAdiadoAte = 0;         // até quando o "Agora não" segura o aviso
+let chamadoCampAdiadoChave = '';      // qual chamado foi adiado
+let chamadoCampPushEm = {};           // campId/confId -> ts do último push que EU mandei
+
+/* Decisão pura (testável): o chamado pendente PRA MIM, ou null.
+   Só confronto de campeonato em andamento, sem vencedor, com mesa
+   criada e chamado gravado PELO ADVERSÁRIO — e eu fora da mesa do
+   confronto (sentado nela, o aviso não aparece; assistindo ela de
+   público, aparece: é pra entrar como jogador). Mesa normal nunca
+   entra aqui: ela não vive em _campeonatos. */
+function chamadoCampPendente(camps, meuDev, codigoAtual){
+  let melhor = null;
+  Object.keys(camps || {}).forEach(id => {
+    const camp = camps[id];
+    if (!camp || camp.estado !== 'em_andamento' || !camp.confrontos) return;
+    Object.keys(camp.confrontos).forEach(confId => {
+      const c = camp.confrontos[confId];
+      if (!c || c.vencedorDev || !c.mesa || !c.chamadoEm || !c.chamadoPorDev) return;
+      const souP1 = c.p1dev === meuDev, souP2 = c.p2dev === meuDev;
+      if (!souP1 && !souP2) return;                       // confronto não é meu
+      const advDev = souP1 ? c.p2dev : c.p1dev;
+      if (c.chamadoPorDev !== advDev) return;             // quem chamou fui eu
+      if (codigoAtual && codigoAtual === c.mesa) return;  // já estou na mesa
+      const item = {
+        campId: id, confId: confId, campNome: camp.nome || 'Campeonato',
+        deNome: c.chamadoPorNome || (souP1 ? c.p2nome : c.p1nome) || 'Seu adversário',
+        mesa: c.mesa, chamadoEm: c.chamadoEm,
+        liberadoEm: c.liberadoEm || null, rodada: c.rodada
+      };
+      if (!melhor || item.chamadoEm > melhor.chamadoEm) melhor = item;
+    });
+  });
+  return melhor;
+}
+function chaveChamadoCamp(ch){ return ch ? (ch.campId + '/' + ch.confId + '/' + ch.chamadoEm) : ''; }
+/* CHAMADO-CAMP-FIM */
+
+/* Grava o chamado no confronto e empurra o push. Chamado de quem
+   inicia/entra no confronto (jogarConfrontoCamp) quando a mesa já
+   existia ou a corrida de criação caiu na mesa do outro. */
+function registrarChamadoCamp(id, confId, adv, mesaCodigo){
+  if (!db || !adv || !adv.dev) return;
+  refCamp(id).child('confrontos/' + confId).update({
+    chamadoEm: Date.now(), chamadoPorDev: meuDeviceId,
+    chamadoPorNome: meuNome || 'Seu adversário'
+  }).catch(() => {});
+  pushChamadoCamp(id, confId, adv, mesaCodigo);
+}
+
+/* Push com o app fechado: tópico registrado na CONTA do adversário
+   (busca pelo nome, mesmo caminho do convite/chamada da fila).
+   Sem conta/tópico, sem push — o aviso tela cheia pega ele ao
+   abrir o app. Cooldown de 1 min por confronto neste aparelho. */
+function pushChamadoCamp(id, confId, adv, mesaCodigo){
+  if (!db || !adv || !adv.nome || typeof publicarPushNtfy !== 'function') return;
+  const chave = id + '/' + confId;
+  const agora = Date.now();
+  if (chamadoCampPushEm[chave] && agora - chamadoCampPushEm[chave] < CHAMADO_CAMP_PUSH_MS) return;
+  chamadoCampPushEm[chave] = agora;
+  db.ref('mesas/_contas').once('value').then(snap => {
+    const contas = snap.val() || {};
+    for (const k in contas){
+      const reg = contas[k] || {};
+      if (reg.topicoPush && typeof contaNormNome === 'function' &&
+          contaNormNome(reg.nome || '') === contaNormNome(adv.nome)){
+        publicarPushNtfy(reg.topicoPush,
+          '🏆 PARTIDA DO CAMPEONATO',
+          (meuNome || 'Seu adversário') + ' te chamou pra jogar o confronto! Entra agora — W.O. em 10 minutos.',
+          location.origin + location.pathname + (mesaCodigo ? '?mesa=' + mesaCodigo : ''), 'trophy');
+        return;
+      }
+    }
+  }).catch(() => {});
+}
+
+/* Mostra/esconde o aviso tela cheia conforme o chamado pendente.
+   Roda a cada snapshot do campeonato e num tick de 1s (contagem do
+   W.O. + volta do adiado + eu entrei/saí da mesa). */
+function verificarChamadoCamp(){
+  const caixa = $('chamadoCamp'); if (!caixa) return;
+  const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo);
+  if (!pend){
+    chamadoCampAtual = null;
+    if (caixa.style.display !== 'none') caixa.style.display = 'none';
+    return;
+  }
+  const chave = chaveChamadoCamp(pend);
+  if (chave === chamadoCampAdiadoChave && Date.now() < chamadoCampAdiadoAte){
+    chamadoCampAtual = pend;
+    if (caixa.style.display !== 'none') caixa.style.display = 'none';
+    return; // adiado: o tick traz de volta quando vencer os 30s
+  }
+  chamadoCampAtual = pend;
+  const txt = $('chamadoCampTexto');
+  if (txt) txt.innerHTML = '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
+  const sub = $('chamadoCampSub');
+  if (sub){
+    const camp = campPorId(pend.campId);
+    sub.textContent = '🏆 ' + pend.campNome + (camp ? ' · ' + nomeRodadaCamp(camp, pend.rodada) : '');
+  }
+  const prazo = $('chamadoCampPrazo');
+  if (prazo){
+    const t = textoPrazoWoCamp({ liberadoEm: pend.liberadoEm, p2dev: 'x' }, Date.now());
+    prazo.textContent = t || '';
+  }
+  caixa.style.display = 'flex';
+  if (chamadoCampAlertado !== chave){
+    chamadoCampAlertado = chave;
+    try { if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 420]); } catch(e) {}
+    if (typeof tocarAvisoFila === 'function') tocarAvisoFila();
+    if (typeof notificarSeSegundoPlano === 'function')
+      notificarSeSegundoPlano('🏆 PARTIDA DO CAMPEONATO',
+        pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 10 minutos.',
+        location.origin + location.pathname + '?mesa=' + pend.mesa, 'copo-sujo-campeonato');
+  }
+}
+setInterval(verificarChamadoCamp, 1000);
+
+$('btnChamadoCampEntrar').onclick = () => {
+  const ch = chamadoCampAtual;
+  $('chamadoCamp').style.display = 'none';
+  chamadoCampAtual = null;
+  if (!ch) return;
+  /* Assistindo outra mesa de público: desmonta o espectador antes
+     de sentar no confronto (origem lobby = não reabre painel). */
+  if (modoEsp){ espOrigem = 'lobby'; sairDoEspectador(); }
+  jogarConfrontoCamp(ch.campId, ch.confId); // caminho de JOGADOR, não espectador
+};
+$('btnChamadoCampDepois').onclick = () => {
+  if (chamadoCampAtual){
+    chamadoCampAdiadoChave = chaveChamadoCamp(chamadoCampAtual);
+    chamadoCampAdiadoAte = Date.now() + CHAMADO_CAMP_ADIA_MS;
+    chamadoCampAlertado = ''; // quando voltar, toca/vibra de novo
+  }
+  $('chamadoCamp').style.display = 'none';
+};
 
 function desistirConfrontoCamp(id, confId){
   abrirConfirmacao('Desistir do confronto?', 'Você perde este confronto e está FORA do campeonato. Seu adversário avança pra próxima rodada.', 'Desistir', 'Continuar no campeonato', () => {
