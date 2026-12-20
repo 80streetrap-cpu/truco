@@ -12953,7 +12953,7 @@ function caixaConfrontoChave(camp, c){
     '<div class="chaveVs">×</div>' +
     chaveJogadorHtml(camp, c.p2dev, c.p2nome, e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
     '</div>';
-  if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em 5 min' : 'adversário desistiu') + '</div>';
+  if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em ' + Math.round(woMsCamp(camp) / 60000) + ' min' : 'adversário desistiu') + '</div>';
   else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
   return h + '</div>';
 }
