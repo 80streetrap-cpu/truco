@@ -14128,12 +14128,24 @@ function processarChaveCamp(id){
     if (!atual || atual.estado !== 'em_andamento' || (atual.rodadaAtual || 0) !== r) return;
     const confsA = campConfrontos(atual).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
     if (!confsA.length || !confsA.every(c => c.vencedorDev)) return;
-    const vencedores = confsA.map(c => ({
-      dev: c.vencedorDev,
-      nome: c.vencedorParNome && c.vencedorNome && c.vencedorNome.indexOf(' + ') > 0
-        ? c.vencedorNome.split(' + ')[0] : c.vencedorNome,
-      nomeCompleto: c.vencedorNome,
-      parDev: c.vencedorParDev || null, parNome: c.vencedorParNome || null }));
+    const vencedores = confsA.map(c => {
+      /* v154 (Loy): a DUPLA segue inteira até o fim ou até perder.
+         Se o vencedor foi gravado sem parceiro (aparelho antigo),
+         reconstrói a dupla pelo lado vencedor do confronto. */
+      let parDev = c.vencedorParDev || null, parNome = c.vencedorParNome || null;
+      let dev = c.vencedorDev, nome = c.vencedorNome;
+      if (!parDev && atual.modoDupla){
+        if (c.vencedorDev === c.p1dev || c.vencedorDev === c.par1dev){
+          dev = c.p1dev; nome = c.p1nome; parDev = c.par1dev || null; parNome = c.par1nome || null;
+        } else if (c.vencedorDev === c.p2dev || c.vencedorDev === c.par2dev){
+          dev = c.p2dev; nome = c.p2nome; parDev = c.par2dev || null; parNome = c.par2nome || null;
+        }
+      }
+      return { dev: dev,
+        nome: parNome && nome && nome.indexOf(' + ') > 0 ? nome.split(' + ')[0] : nome,
+        nomeCompleto: parNome ? (nome.indexOf(' + ') > 0 ? nome : nome + ' + ' + parNome) : nome,
+        parDev: parDev, parNome: parNome };
+    });
     if (vencedores.length === 1){
       refCamp(id).update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nomeCompleto || vencedores[0].nome });
       return;
