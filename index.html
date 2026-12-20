@@ -9760,6 +9760,10 @@ function renderBotaoVoltarMesa(mesa){
        rotação da fila gravou), ele também tem de ser o meu. */
     if (s && s.name === meuNome && (!s.dev || s.dev === meuDeviceId)) meu = true;
   }
+  /* v157 (Loy): meu nome tá no campeonato e a mesa é minha — mesmo
+     com o BOT sentado no meu lugar, o botão de voltar aparece. */
+  if (!meu && mesa && mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined &&
+      (mesa.phase === 'lobby' || mesa.phase === 'playing')) meu = true;
   btn.style.display = meu ? '' : 'none';
 }
 
