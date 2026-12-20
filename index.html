@@ -14406,6 +14406,38 @@ setInterval(() => {
   });
 }, 5000);
 
+/* v155 (Loy): caiu no meio da partida (internet, fechou, qualquer
+   coisa) — o BOT senta no lugar e joga; a pessoa pode voltar pra
+   MESMA mesa, com o mesmo parceiro, assumindo a cadeira do bot
+   (v150) e a chamada a cada minuto continua até ela voltar (v149).
+   Detecção: heartbeat de presença velho (+75s) de quem tinha
+   cadeira humana na mesa de dupla em jogo. */
+setInterval(() => {
+  if (!st || !refMesa || !db || !st.campDupla || st.phase !== 'playing') return;
+  if (meuAssento === null || meuAssento === undefined || !st.campAssentos) return;
+  const sentados = Object.keys(st.campAssentos)
+    .filter(d => st.seats && st.seats[st.campAssentos[d]] && !st.seats[st.campAssentos[d]].bot)
+    .sort();
+  if (sentados[0] !== meuDeviceId) return; // um só vigia, sem duplicar
+  db.ref('mesas/_online').once('value').then(snap => {
+    const online = snap.val() || {};
+    const agora = Date.now();
+    const patch = {};
+    Object.keys(st.campAssentos).forEach(dev => {
+      if (dev === meuDeviceId || String(dev).indexOf('dev-bot') === 0) return;
+      const assento = st.campAssentos[dev];
+      const ocupante = st.seats && st.seats[assento];
+      if (!ocupante || ocupante.bot) return;
+      const ts = online[dev] && online[dev].ts;
+      if (!ts || agora - ts > 75000){
+        patch['seats/' + assento] = { name: 'Bot', emoji: '🤖', bot: true };
+        patch.lastEvent = '🤖 ' + ocupante.name + ' caiu — o bot entrou no lugar. Ele pode voltar pra mesma mesa!';
+      }
+    });
+    if (Object.keys(patch).length){ patch.treinoBot = true; refMesa.update(patch).catch(() => {}); }
+  }).catch(() => {});
+}, 10000);
+
 /* v140: abandonar o confronto — adversário vencedor (desistiu),
    mesa encerrada e volta pra chave mostrando a eliminação. */
 function abandonarConfrontoCamp(){
