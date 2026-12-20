@@ -2419,7 +2419,13 @@
      Quem corre (resposta correr, correr da mão ou timeout): o
      bonequinho atravessa correndo por cima da pilha do monte,
      com o nome de quem correu + "CORREU!" logo acima do monte.
-     Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque.
+     Tudo em ~1,15s. pointer-events:none — nunca bloqueia toque.
+     v120 (Loy testando, 2026-12-19 22:58): "o boneco tá pequeno,
+     devagar e some na metade da mesa" — a causa era a caixinha de
+     220px no meio do monte: ele só andava 194px e apagava. Agora o
+     splash ocupa a LARGURA INTEIRA da mesa, o bonequinho tem mais
+     que o dobro do tamanho, o ciclo de pernas é mais rápido e ele
+     entra de fora da esquerda e SAI fora da direita (~1s).
      v118 (pedido do Loy, 2026-12-19 22:53): "quero que o
      bonequinho corra de verdade, porque como está só mostra o
      emoji passando na tela" — o 🏃 MORREU. Agora é um bonequinho
@@ -2431,37 +2437,40 @@
      externa, sem biblioteca. A animação roda por cima e o fluxo
      da mão segue — não atrasa nada. */
   #correSplash, #espCorreSplash {
-    position:absolute; left:calc(39.5% - 100px); top:calc(57% - 122px); width:220px; height:128px; z-index:6;
+    position:absolute; left:0; top:24%; width:100%; height:62%; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
+    container-type: inline-size; /* 100cqw = largura inteira da mesa */
   }
-  #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.35s ease forwards; }
+  #correSplash.mostrando, #espCorreSplash.mostrando { animation: correSome 1.15s ease forwards; }
   @keyframes correSome {
     0% { opacity:0; visibility:visible; }
-    10% { opacity:1; }
-    84% { opacity:1; }
+    8% { opacity:1; }
+    86% { opacity:1; }
     100% { opacity:0; visibility:hidden; }
   }
   #correTexto, #espCorreTexto { position:absolute; top:0; left:0; width:100%; text-align:center; line-height:1.15; }
   #correNome, #espCorreNome {
-    display:block; font-size:15px; font-weight:900; color:#fff; text-transform:uppercase;
+    display:block; font-size:17px; font-weight:900; color:#fff; text-transform:uppercase;
     letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.7);
   }
   #correAcao, #espCorreAcao {
-    display:block; font-size:20px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
+    display:block; font-size:27px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
     text-shadow: 0 2px 0 #7a5200, 0 4px 10px rgba(0,0,0,.7);
   }
   #correBonequinho, #espCorreBonequinho {
-    position:absolute; bottom:0; left:0; width:92px; height:80px; line-height:0;
-    filter: drop-shadow(0 5px 8px rgba(0,0,0,.45));
+    position:absolute; bottom:0; left:0; line-height:0;
+    width: clamp(188px, 36%, 232px); aspect-ratio: 120 / 104; /* >2x os 92px de antes */
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
   }
   #correBonequinho svg, #espCorreBonequinho svg { width:100%; height:100%; overflow:visible; }
-  #correSplash.mostrando #correBonequinho, #espCorreSplash.mostrando #espCorreBonequinho { animation: correAtravessa 1.35s linear forwards; }
+  #correSplash.mostrando #correBonequinho, #espCorreSplash.mostrando #espCorreBonequinho { animation: correAtravessa 1s linear forwards; }
   @keyframes correAtravessa {
-    0% { opacity:0; transform: translate(-52px, 0); }
-    8% { opacity:1; }
-    88% { opacity:1; }
-    100% { opacity:0; transform: translate(142px, 0); }
+    0% { opacity:0; transform: translateX(calc(-100% - 12px)); }
+    5% { opacity:1; }
+    95% { opacity:1; }
+    /* sai FORA da direita: 100cqw = largura toda da mesa (vw de reserva) */
+    100% { opacity:0; transform: translateX(105vw); transform: translateX(calc(100cqw + 12px)); }
   }
   /* Ciclo de corrida do bonequinho (só roda com o splash na tela;
      cada peça gira na sua junta — transform-box:view-box faz a
@@ -2484,19 +2493,19 @@
   .correPoeira { transform-origin: 44px 98px; }
   .correPoeira2 { transform-origin: 34px 100px; }
   .correPoeira3 { transform-origin: 54px 99px; }
-  #correSplash.mostrando .correCorpo, #espCorreSplash.mostrando .correCorpo { animation: correQuica .36s linear infinite; }
-  #correSplash.mostrando .correPernaF, #espCorreSplash.mostrando .correPernaF { animation: correPernaA .36s linear infinite; }
-  #correSplash.mostrando .correPernaT, #espCorreSplash.mostrando .correPernaT { animation: correPernaB .36s linear infinite; }
-  #correSplash.mostrando .correCanelaF, #espCorreSplash.mostrando .correCanelaF { animation: correCanelaA .36s linear infinite; }
-  #correSplash.mostrando .correCanelaT, #espCorreSplash.mostrando .correCanelaT { animation: correCanelaB .36s linear infinite; }
-  #correSplash.mostrando .correBracoF, #espCorreSplash.mostrando .correBracoF { animation: correPernaB .36s linear infinite; }
-  #correSplash.mostrando .correBracoT, #espCorreSplash.mostrando .correBracoT { animation: correPernaA .36s linear infinite; }
-  #correSplash.mostrando .correAnteF, #espCorreSplash.mostrando .correAnteF { animation: correAnte .36s linear infinite; }
-  #correSplash.mostrando .correAnteT, #espCorreSplash.mostrando .correAnteT { animation: correAnte .36s linear infinite reverse; }
-  #correSplash.mostrando .correSombra, #espCorreSplash.mostrando .correSombra { animation: correSombra .36s linear infinite; }
-  #correSplash.mostrando .correPoeira, #espCorreSplash.mostrando .correPoeira { animation: correPoeira .36s linear infinite; }
-  #correSplash.mostrando .correPoeira2, #espCorreSplash.mostrando .correPoeira2 { animation-delay: .12s; }
-  #correSplash.mostrando .correPoeira3, #espCorreSplash.mostrando .correPoeira3 { animation-delay: .24s; }
+  #correSplash.mostrando .correCorpo, #espCorreSplash.mostrando .correCorpo { animation: correQuica .24s linear infinite; }
+  #correSplash.mostrando .correPernaF, #espCorreSplash.mostrando .correPernaF { animation: correPernaA .24s linear infinite; }
+  #correSplash.mostrando .correPernaT, #espCorreSplash.mostrando .correPernaT { animation: correPernaB .24s linear infinite; }
+  #correSplash.mostrando .correCanelaF, #espCorreSplash.mostrando .correCanelaF { animation: correCanelaA .24s linear infinite; }
+  #correSplash.mostrando .correCanelaT, #espCorreSplash.mostrando .correCanelaT { animation: correCanelaB .24s linear infinite; }
+  #correSplash.mostrando .correBracoF, #espCorreSplash.mostrando .correBracoF { animation: correPernaB .24s linear infinite; }
+  #correSplash.mostrando .correBracoT, #espCorreSplash.mostrando .correBracoT { animation: correPernaA .24s linear infinite; }
+  #correSplash.mostrando .correAnteF, #espCorreSplash.mostrando .correAnteF { animation: correAnte .24s linear infinite; }
+  #correSplash.mostrando .correAnteT, #espCorreSplash.mostrando .correAnteT { animation: correAnte .24s linear infinite reverse; }
+  #correSplash.mostrando .correSombra, #espCorreSplash.mostrando .correSombra { animation: correSombra .24s linear infinite; }
+  #correSplash.mostrando .correPoeira, #espCorreSplash.mostrando .correPoeira { animation: correPoeira .24s linear infinite; }
+  #correSplash.mostrando .correPoeira2, #espCorreSplash.mostrando .correPoeira2 { animation-delay: .08s; }
+  #correSplash.mostrando .correPoeira3, #espCorreSplash.mostrando .correPoeira3 { animation-delay: .16s; }
   @keyframes correQuica {
     0%, 50%, 100% { transform: rotate(7deg) translateY(0); }
     25%, 75% { transform: rotate(7deg) translateY(-5px); }
@@ -7370,13 +7379,13 @@ function verificarMaoDez(){
      VERMELHO no meio da tela e o nome de quem pediu embaixo (~1,5s);
    - CORRER → o bonequinho desenhado (v118, SVG animado) correndo
      de verdade por cima do BARALHO, com o
-     nome de quem correu + "CORREU!" acima do monte (~1,35s).
+     nome de quem correu + "CORREU!" acima do monte (~1,15s).
    Vale também pro correr por timeout, porque ele passa pelo mesmo
    aplicarResposta. */
 /* ===== SOM DO CORRER: o "fiiiiiuuu" de desenho animado (v119) =====
    Pedido do Loy (2026-12-19): "faz um som de desenho animado
    correndo — Fiiiiiiuuuu". Junto do bonequinho atravessando a mesa
-   (~1,35s), toca um assobio de cartoon que sobe e passa: oscilador
+   (~1s desde a v120), toca um assobio de cartoon que sobe e passa: oscilador
    senoidal deslizando de ~650Hz pra ~2000Hz e descendo no fim, com
    vibratozinho, mais um ventinho de ruído filtrado varrendo junto e
    o som viajando da esquerda pra direita (pan), igual o bonequinho.
@@ -7397,7 +7406,7 @@ function tocarFiuuuCorrer(){
     if (ticTacCtx.state === 'suspended'){ const p = ticTacCtx.resume(); if (p && p.catch) p.catch(function(){}); }
     const ctx = ticTacCtx;
     const t0 = ctx.currentTime + 0.02;
-    const DUR = 1.15; // acompanha a travessia do bonequinho (1,35s)
+    const DUR = 0.9; // acompanha a travessia do bonequinho (1s, v120)
     const pico = 0.12 * vol; // teto do assobio — divertido, não alto
 
     // Saída com pan esquerda -> direita (o bonequinho atravessando)
@@ -7416,8 +7425,8 @@ function tocarFiuuuCorrer(){
     const gan = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(650, t0);
-    osc.frequency.exponentialRampToValueAtTime(2000, t0 + 0.45);
-    osc.frequency.exponentialRampToValueAtTime(2100, t0 + 0.75);
+    osc.frequency.exponentialRampToValueAtTime(2000, t0 + 0.34);
+    osc.frequency.exponentialRampToValueAtTime(2100, t0 + 0.58);
     osc.frequency.exponentialRampToValueAtTime(850, t0 + DUR);
     // Vibrato de cartoon (tremidinha no tom, crescendo no meio)
     const lfo = ctx.createOscillator();
@@ -7425,12 +7434,12 @@ function tocarFiuuuCorrer(){
     lfo.type = 'sine';
     lfo.frequency.value = 28;
     lfoGan.gain.setValueAtTime(0, t0);
-    lfoGan.gain.linearRampToValueAtTime(45, t0 + 0.5);
+    lfoGan.gain.linearRampToValueAtTime(45, t0 + 0.38);
     lfoGan.gain.linearRampToValueAtTime(0, t0 + DUR);
     lfo.connect(lfoGan); lfoGan.connect(osc.frequency);
     gan.gain.setValueAtTime(0.0001, t0);
-    gan.gain.exponentialRampToValueAtTime(pico, t0 + 0.18);
-    gan.gain.setValueAtTime(pico, t0 + 0.7);
+    gan.gain.exponentialRampToValueAtTime(pico, t0 + 0.13);
+    gan.gain.setValueAtTime(pico, t0 + 0.54);
     gan.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
     osc.connect(gan); gan.connect(saida);
     osc.start(t0); osc.stop(t0 + DUR + 0.05);
@@ -7447,11 +7456,11 @@ function tocarFiuuuCorrer(){
     filtro.type = 'bandpass';
     filtro.Q.value = 1.1;
     filtro.frequency.setValueAtTime(700, t0);
-    filtro.frequency.exponentialRampToValueAtTime(2600, t0 + 0.5);
+    filtro.frequency.exponentialRampToValueAtTime(2600, t0 + 0.38);
     filtro.frequency.exponentialRampToValueAtTime(900, t0 + DUR);
     const ganRuido = ctx.createGain();
     ganRuido.gain.setValueAtTime(0.0001, t0);
-    ganRuido.gain.exponentialRampToValueAtTime(0.045 * vol, t0 + 0.3);
+    ganRuido.gain.exponentialRampToValueAtTime(0.045 * vol, t0 + 0.22);
     ganRuido.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
     fonte.connect(filtro); filtro.connect(ganRuido); ganRuido.connect(saida);
     fonte.start(t0); fonte.stop(t0 + DUR + 0.05);
