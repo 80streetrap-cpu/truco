@@ -12715,8 +12715,17 @@ function campContagemInscritos(camp){
 /* v147 (Loy 2026-12-20): campeonato de DUPLA — duplas sorteadas
    pelo app; parceiro faltou 5 min, BOT entra no lugar. */
 function confEhParticipante(conf, dev){
-  return !!conf && (dev === conf.p1dev || dev === conf.p2dev ||
-    dev === conf.par1dev || dev === conf.par2dev);
+  if (!conf) return false;
+  if (dev === conf.p1dev || dev === conf.p2dev ||
+      dev === conf.par1dev || dev === conf.par2dev) return true;
+  /* v166 (Loy, campeonato real): trocou de aparelho/navegador, o dev
+     muda e o botão de voltar some — o NOME também reconhece. */
+  if (dev === meuDeviceId && meuNome){
+    const n = contaNormNome(meuNome);
+    return [conf.p1nome, conf.par1nome, conf.p2nome, conf.par2nome]
+      .some(x => x && contaNormNome(x) === n);
+  }
+  return false;
 }
 function nomeLadoCamp(conf, lado){
   if (lado === 1) return conf.par1nome ? conf.p1nome + ' + ' + conf.par1nome : conf.p1nome;
@@ -14025,6 +14034,9 @@ function decidirWoCamp(conf, mesaSt, online, agora, woMs){
   if (!conf || conf.vencedorDev || conf.bye || !conf.p2dev) return null;
   if (!conf.liberadoEm || agora - conf.liberadoEm < (woMs || WO_CAMP_MS)) return null;
   if (mesaSt && (mesaSt.phase === 'playing' || mesaSt.phase === 'handEnd' || mesaSt.phase === 'gameEnd')) return null;
+  /* v167 (Loy, campeonato real): dupla com mesa criada NUNCA toma
+     W.O. — quem não apareceu é substituído pelo bot. W.O. só sem mesa. */
+  if (mesaSt && (conf.par1dev || conf.par2dev)) return null;
   const nomesSentados = [];
   if (mesaSt && mesaSt.seats) Object.keys(mesaSt.seats).forEach(k => {
     const j = mesaSt.seats[k];
