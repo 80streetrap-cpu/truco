@@ -13118,7 +13118,7 @@ function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
   }
   h += '<div class="campLevaMsg">Você está na ' + ordinalLevaCamp(info.leva) +
     ' leva de mesas, aguardando os jogos.</div>';
-  const jogando = info.pendentes.slice(0, CAMP_MESAS_POR_VEZ);
+  const jogando = info.pendentes.slice(0, CAMP_MESAS_POR_VEZ).filter(c => c.mesa);
   if (jogando.length){
     h += '<p class="pequeno mt">Toque pra assistir:</p>';
     jogando.forEach((c, i) => {
@@ -13138,21 +13138,21 @@ function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
    verde piscando; vaga sem confronto fica "aguardando". */
 function mesasDeAgoraCampHtml(id, camp){
   if (camp.estado !== 'em_andamento') return '';
-  const pend = campPendentesRodada(camp).slice(0, CAMP_MESAS_POR_VEZ);
+  /* v159 (Loy): só mesa ROLANDO aparece; sem mesa, sem linha.
+     Na MINHA mesa: VOLTAR PRA MESA, não assistir. */
+  const pend = campPendentesRodada(camp).slice(0, CAMP_MESAS_POR_VEZ).filter(c => c.mesa);
+  if (!pend.length) return '';
   let h = '<h4 class="campSub">Mesas de agora</h4>';
-  for (let i = 0; i < CAMP_MESAS_POR_VEZ; i++){
-    const c = pend[i];
-    if (!c){
-      h += '<div class="campAssistirLinha"><span class="mesaNome">Mesa ' + (i + 1) + ' · aguardando</span></div>';
-      continue;
-    }
+  pend.forEach((c, i) => {
+    const minha = confEhParticipante(c, meuDeviceId);
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
-      (c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : ''); // v134: assistir+bolinha só com mesa aberta
-    h += c.mesa
-      ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
-      : '<div class="campAssistirLinha">' + rotulo + '</div>';
-  }
+      (minha ? '<span class="assistirTxt">↩️ VOLTAR PRA MESA</span><span class="bolinhaViva"></span>'
+             : '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>');
+    h += minha
+      ? '<button type="button" class="campAssistirLinha" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' + rotulo + '</button>'
+      : '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>';
+  });
   return h;
 }
 
