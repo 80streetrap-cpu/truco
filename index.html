@@ -13897,6 +13897,32 @@ function verificarChamadoCamp(){
   }
 }
 setInterval(verificarChamadoCamp, 1000);
+/* v164 (Loy 2026-12-20): contagem regressiva do campeonato em
+   QUALQUER tela — pílula fixa no topo até a hora de começar. */
+let contagemCampEl = null;
+function atualizarContagemCamp(){
+  const agora = Date.now();
+  let alvo = null;
+  Object.values(campsMap || {}).forEach(c => {
+    if (!c || c.teste || !c.dataHora) return;
+    if (c.estado !== 'inscricoes' && c.estado !== 'em_andamento') return;
+    if (c.dataHora > agora && (!alvo || c.dataHora < alvo)) alvo = c.dataHora;
+  });
+  if (!alvo){ if (contagemCampEl) contagemCampEl.style.display = 'none'; return; }
+  if (!contagemCampEl){
+    contagemCampEl = document.createElement('div');
+    contagemCampEl.id = 'contagemCamp';
+    contagemCampEl.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:9990;background:rgba(10,10,10,.88);color:#ffd24d;border:1.5px solid #c9a227;border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px;letter-spacing:.5px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.5)';
+    document.body.appendChild(contagemCampEl);
+  }
+  const seg = Math.ceil((alvo - agora) / 1000);
+  const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), ss = seg % 60;
+  const p = n => String(n).padStart(2, '0');
+  contagemCampEl.textContent = '🏆 Campeonato começa em ' + p(h) + ':' + p(m) + ':' + p(ss);
+  contagemCampEl.style.display = '';
+}
+setInterval(atualizarContagemCamp, 1000);
+
 /* v131: contagem do W.O. andando na sala de espera do campeonato */
 setInterval(() => {
   if (st && st.phase === 'lobby' && st.campConfronto && meuAssento !== null && meuAssento !== undefined && !modoEsp)
