@@ -139,6 +139,13 @@
     align-items:center; justify-content:center; padding:20px;
   }
   #rankingLista { max-height: 46vh; overflow-y:auto; text-align:left; }
+  /* ONLINE (v122, pedido do Loy): lista de quem está com o jogo
+     aberto agora — mesmo padrão visual dos modais Ranking/Ajuda. */
+  #modalOnline {
+    position:fixed; inset:0; z-index:1000; background: rgba(2,20,10,.78);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #onlineLista { max-height:52vh; overflow-y:auto; text-align:left; }
   .rankLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:15px; }
   .rankLinha:last-child { border-bottom:none; }
   .rankLinha .rankNome { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -426,7 +433,13 @@
      margin-top:auto — o espaço vazio da lateral fica acima dele.
      Em 2026-12-14 o Loy mandou o Ajuda DIMINUIR um pouco:
      largura de 86%, centrado. */
-  #btnAjuda { width:86%; align-self:center; } /* v83: sem margin-top:auto — o espaço livre do painel se distribui entre os botões (space-between no #lobbyLado), sem buraco em cima do Ajuda */
+  /* v122 (pedido do Loy): Ajuda e Como Instalar com a MESMA altura
+     dos botões da direita (Criar Mesa/Treino). A altura real deles
+     depende da largura da coluna, então quem mede é o JS
+     (ajustarAlturaBotoesLado) e guarda em --alturaBtnLargo; o
+     fallback cobre o primeiro instante. A imagem do Ajuda cobre o
+     botão (object-fit:cover) sem deformar. */
+  #btnAjuda { width:100%; align-self:center; aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px); }
   /* Instalar na LATERAL (pedido do Loy, 22:55): mora entre o cartão
      Meus Números e o Ajuda, com o MESMO tamanho dos outros botões da
      lateral (.btn-lado, proporção 240/174). Não tem fatia de arte —
@@ -443,7 +456,23 @@
     background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
     color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
   }
+  #btnInstalar { aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px); } /* v122: mesma altura dos botões da direita */
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
+  /* ONLINE (v122, pedido do Loy): botão novo da lateral, entre o
+     cartão MEUS NÚMEROS e o Ranking — pontinho verde, "ONLINE" e
+     quantas pessoas estão com o jogo aberto; tocar abre a lista
+     (#modalOnline). Mesma altura dos botões da direita e mesmo
+     clima preto-e-ouro dos cartões de texto da lateral. */
+  #btnOnline {
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px);
+    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
+    color:#fff; font-size:13px; font-weight:800; letter-spacing:.4px; white-space:nowrap;
+  }
+  #btnOnline:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
+  #btnOnline .onlinePonto { width:10px; height:10px; border-radius:50%; background:#2fd35f;
+    box-shadow:0 0 8px rgba(47,211,95,.85); flex:0 0 auto; }
+  #btnOnline .onlineQtd { color:#7dff9e; font-size:15px; }
   /* CONVIDAR (v82, pedido do Loy): botão de texto da lateral, mesmo
      tamanho/clima do COMO INSTALAR, entre ele e o Ajuda — ocupa o
      espaço que ficava vazio no painel. Abre #modalConvidar com a
@@ -1350,6 +1379,13 @@
        quebrando em "🏆 MEUS / NÚMEROS" que bagunçava o cartão
        (print das 23:15). Matemática contra a altura útil (~57px):
        título ~10 + gap 1 + posição ~18 + gap 1 + pontos ~15 ≈ 45px. */
+    /* v122: com 5 itens na lateral (Meus Números · Online ·
+       Ranking · Como Instalar · Ajuda), o cartão e o Ranking
+       descem um degrau de altura no retrato pra pilha caber no
+       retângulo sem empurrar Competições pra fora da tela. */
+    #cartaoMeusNumeros, #btnRanking { aspect-ratio: 240/148; }
+    #btnOnline { font-size:11.5px; gap:4px; }
+    #btnOnline .onlineQtd { font-size:13px; }
     #cartaoMeusNumeros { gap:1px; }
     #cartaoMeusNumeros .mnTitulo { font-size:8.5px; letter-spacing:0; white-space:nowrap; }
     #cartaoMeusNumeros .mnPos { font-size:17px; }
@@ -2435,7 +2471,11 @@
      cotovelo dobrando, corpo inclinado pra frente quicando,
      poeirinha nos pés e linhazinhas de velocidade. Sem imagem
      externa, sem biblioteca. A animação roda por cima e o fluxo
-     da mão segue — não atrasa nada. */
+     da mão segue — não atrasa nada.
+     v122 (Loy, 2026-12-19 23:14): "ficou bom, porém tá muito
+     grande agora; coloca um tamanho entre o primeiro e este" —
+     meio do caminho entre os 92px originais e os 188–232px da
+     v120: clamp(140px, 27%, 162px), texto acompanhando. */
   #correSplash, #espCorreSplash {
     position:absolute; left:0; top:24%; width:100%; height:62%; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
@@ -2450,17 +2490,17 @@
   }
   #correTexto, #espCorreTexto { position:absolute; top:0; left:0; width:100%; text-align:center; line-height:1.15; }
   #correNome, #espCorreNome {
-    display:block; font-size:17px; font-weight:900; color:#fff; text-transform:uppercase;
+    display:block; font-size:14px; font-weight:900; color:#fff; text-transform:uppercase;
     letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.7);
   }
   #correAcao, #espCorreAcao {
-    display:block; font-size:27px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
+    display:block; font-size:22px; font-weight:900; color:#ffd94d; text-transform:uppercase; letter-spacing:1px;
     text-shadow: 0 2px 0 #7a5200, 0 4px 10px rgba(0,0,0,.7);
   }
   #correBonequinho, #espCorreBonequinho {
     position:absolute; bottom:0; left:0; line-height:0;
-    width: clamp(188px, 36%, 232px); aspect-ratio: 120 / 104; /* >2x os 92px de antes */
+    width: clamp(140px, 27%, 162px); aspect-ratio: 120 / 104; /* meio do caminho: 92px -> 188-232px -> 140-162px */
     filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
   }
   #correBonequinho svg, #espCorreBonequinho svg { width:100%; height:100%; overflow:visible; }
@@ -3808,27 +3848,28 @@
   <div id="lobbyGrid">
     <!-- Coluna lateral esquerda: só o menu, começando do topo -->
     <div id="lobbyLado">
-      <button id="btnRanking" type="button" class="btn-lado btnImg"><img src="btn-img-ranking.jpg" alt="Ranking"></button>
-      <!-- Cartão MEUS NÚMEROS (escolha do Loy, 2026-12-12): fica no MEIO
-           da lateral, no TAMANHO PADRÃO dos outros botões (pedido dele,
-           23:04 — saiu o flex:1 que o esticava), com a posição/pontos/
-           vitórias DELE no ranking global, ao vivo. Conteúdo renderizado
-           por renderMeusNumeros(); tocar abre o modal do Ranking. -->
+      <!-- v122 (pedido do Loy, 2026-12-19 23:12): lateral reorganizada
+           — MEUS NÚMEROS no topo de todos, ONLINE novo (quem está com
+           o jogo aberto agora), Ranking logo abaixo dele, COMO
+           INSTALAR e Ajuda fechando, os dois últimos na mesma altura
+           dos botões da direita. -->
+      <!-- Cartão MEUS NÚMEROS: posição/pontos DELE no ranking global,
+           ao vivo. Conteúdo renderizado por renderMeusNumeros();
+           tocar abre o modal do Ranking. -->
       <button id="cartaoMeusNumeros" type="button"></button>
-      <!-- Instalar: na LATERAL, logo ACIMA do Ajuda (pedido do Loy,
-           22:55) — mesmo tamanho dos outros botões da lateral; o
-           texto agora é "COMO INSTALAR" (pedido dele, 2026-12-13);
-           abre o modal com o passo a passo de iPhone e Android
+      <!-- ONLINE (v122): quantas pessoas estão online agora (mesma
+           presença da barrinha do topo); tocar abre #modalOnline
+           com a lista de quem está com o jogo aberto. -->
+      <button id="btnOnline" type="button" class="btn-lado"><span class="onlinePonto"></span>ONLINE<span class="onlineQtd" id="onlineQtd"></span></button>
+      <button id="btnRanking" type="button" class="btn-lado btnImg"><img src="btn-img-ranking.jpg" alt="Ranking"></button>
+      <!-- Instalar: texto "COMO INSTALAR" (pedido do Loy,
+           2026-12-13); abre o passo a passo de iPhone e Android
            (#modalInstalar). -->
       <button id="btnInstalar" type="button" class="btn-lado">COMO INSTALAR</button>
       <!-- v116 (pedido do Loy, 2026-12-19): o botão 📩 Chamar pra
            jogar SAIU da tela inicial. Ele continua na sala de espera
-           da mesa (#btnConvidarEspera), com o mesmo modal/lista. O
-           painel se redistribui sozinho (space-between no #lobbyLado). -->
-      <!-- Ajuda (pedido do Loy, 18:52): encostado no fim do painel
-           pelo margin-top:auto — FECHA a pilha da lateral (o 🔄
-           Atualizar, que morava abaixo dele, foi pra tela do JOGO
-           em 2026-12-13, no canto superior direito). -->
+           da mesa (#btnConvidarEspera), com o mesmo modal/lista. -->
+      <!-- Ajuda: FECHA a pilha da lateral. -->
       <button id="btnAjuda" type="button" class="btn-lado btnImg"><img src="btn-img-ajuda.jpg" alt="Ajuda"></button>
     </div>
 
@@ -4367,6 +4408,16 @@
   </div>
 </div>
 
+<!-- ================= ONLINE (v122: botão ONLINE da lateral) ================= -->
+<div id="modalOnline" style="display:none">
+  <div class="modalCard">
+    <div class="modalTitulo">🟢 Online agora</div>
+    <p class="modalTexto">Quem está com o jogo aberto neste momento.</p>
+    <div id="onlineLista" class="mt"></div>
+    <button id="btnFecharOnline" class="btn-gold mt" style="width:100%">Fechar</button>
+  </div>
+</div>
+
 <!-- ================= CONVIDAR (v82: botão 📩 Convidar da lateral) ================= -->
 <div id="modalConvidar" style="display:none">
   <div class="modalCard">
@@ -4447,6 +4498,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
+      <p class="ajudaItem"><b>🟢 Online</b> — o botão na lateral da tela inicial mostra quantas pessoas estão com o jogo aberto agora; tocando nele você vê quem são.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 5 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
@@ -8779,6 +8831,10 @@ const PRESENCA_MS = 25000;       // de quanto em quanto tempo o coração bate
 const ONLINE_JANELA_MS = 60000;  // heartbeat dentro de 60s = online
 const PRESENCA_LIXO_MS = 600000; // faxina: registro com +10min é apagado
 let presencaNomesOnline = {};    // v82: nomes (normalizados) com heartbeat fresco — pro Convidar
+let presencaListaOnline = [];    // v122: [{nome, aparelhos}] de quem está online agora (pro botão ONLINE)
+let presencaSemNomeOnline = 0;   // v122: aparelhos online sem nome no heartbeat (versão antiga/sem perfil)
+let presencaTotalOnline = 0;     // v122: total de aparelhos online (o mesmo número da barrinha do topo)
+let onlineFotosCache = null;     // v122: nome normalizado -> {foto, emoji} das contas (lido ao abrir a lista)
 function iniciarPresenca(){
   if (!db || !meuDeviceId) return; // sem nuvem, a barrinha simplesmente não aparece
   const refEu = db.ref('mesas/_online/' + meuDeviceId);
@@ -8807,6 +8863,18 @@ function iniciarPresenca(){
       }
       else if (agora - ts > PRESENCA_LIXO_MS) db.ref('mesas/_online/' + k).remove().catch(() => {}); // faxina do registro preso
     });
+    /* v122: lista de quem está online pro botão ONLINE da lateral.
+       A presença guarda nome por aparelho; a lista junta aparelhos
+       do mesmo nome numa linha só (com a contagem) e conta à parte
+       quem bate sem nome. Só heartbeat fresco entra — quem saiu
+       some da lista sozinho quando a janela de 60s vence. */
+    presencaTotalOnline = online;
+    const montada = montarListaOnline(dados, agora);
+    presencaListaOnline = montada.lista;
+    presencaSemNomeOnline = montada.semNome;
+    const qtdBtn = $('onlineQtd');
+    if (qtdBtn) qtdBtn.textContent = online > 0 ? String(online) : '';
+    if ($('modalOnline') && $('modalOnline').style.display !== 'none') renderOnlineLista();
     const barra = $('barraOnline');
     barra.style.display = 'block';
     barra.textContent = online === 1 ? '🟢 1 pessoa online agora' : '🟢 ' + online + ' pessoas online agora';
@@ -8823,6 +8891,129 @@ function iniciarPresenca(){
     });
   });
 }
+
+/* ============================ ONLINE (v122, pedido do Loy) ============================
+   Botão ONLINE na lateral da inicial, entre o cartão MEUS NÚMEROS
+   e o Ranking: mostra quantas pessoas estão online e, tocando,
+   abre a lista de quem está com o jogo aberto agora. A fonte é a
+   MESMA presença da barrinha do topo (/mesas/_online, heartbeat de
+   25s, janela de 60s) — a batida já leva o nome desde a v82.
+   A lista junta aparelhos do mesmo nome numa linha só; foto/emoji
+   vêm da conta (/mesas/_contas, lido uma vez ao abrir, igual ao
+   Chamar pra jogar) e a divisão é a congelada da temporada (v94).
+   Quem bate sem nome (versão antiga/sem perfil) entra como
+   "Jogador sem nome", contado à parte — a lista não inventa nome. */
+/* ONLINE-INICIO */
+function montarListaOnline(dados, agora){
+  const porNome = {};
+  const lista = [];
+  let semNome = 0;
+  Object.keys(dados || {}).forEach(k => {
+    const reg = dados[k] || {};
+    const ts = reg.ts || 0;
+    if (agora - ts > ONLINE_JANELA_MS) return; // heartbeat velho = já saiu
+    const nome = String(reg.nome || '').trim();
+    if (!nome){ semNome++; return; }
+    const norm = contaNormNome(nome);
+    if (!porNome[norm]){
+      porNome[norm] = { nome: nome, aparelhos: 0 };
+      lista.push(porNome[norm]);
+    }
+    porNome[norm].aparelhos++;
+  });
+  lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  return { lista: lista, semNome: semNome };
+}
+/* Divisão de um nome qualquer, mesma régua da minhaDivisao (v115):
+   filiação congelada em _divisoes; sem filiação, top 12 do ranking.
+   Sem partida no ranking, devolve 0 (a lista mostra "sem ranking"). */
+function divisaoDoNome(nome){
+  try {
+    const membros = (typeof divisoesInfo !== 'undefined' && divisoesInfo && Array.isArray(divisoesInfo.primeira) && divisoesInfo.primeira.length) ? divisoesInfo.primeira : null;
+    if (membros) return membros.indexOf(nome) >= 0 ? 1 : 2;
+    if (typeof divisoesDoRanking === 'function' && typeof rankingGlobal !== 'undefined'){
+      const divs = divisoesDoRanking(rankingGlobal, null);
+      if (divs.primeira.some(j => j.nome === nome)) return 1;
+      if (divs.segunda.some(j => j.nome === nome)) return 2;
+    }
+  } catch(e) {}
+  return 0;
+}
+/* ONLINE-FIM */
+
+function renderOnlineLista(){
+  const box = $('onlineLista'); if (!box) return;
+  if (!presencaListaOnline.length && !presencaSemNomeOnline){
+    box.innerHTML = '<p class="modalTexto">Ninguém online agora. Quando a turma abrir o jogo, os nomes aparecem aqui.</p>';
+    return;
+  }
+  const meuNorm = contaNormNome(meuNome);
+  const linhas = presencaListaOnline.map(e => {
+    const norm = contaNormNome(e.nome);
+    const conta = (onlineFotosCache && onlineFotosCache[norm]) || {};
+    const avatar = conta.foto
+      ? '<img src="' + escHtml(conta.foto) + '" alt="">'
+      : escHtml(conta.emoji || e.nome.charAt(0).toUpperCase());
+    const div = divisaoDoNome(e.nome);
+    const estado = (div ? div + 'ª divisão' : 'sem ranking ainda') +
+      (e.aparelhos > 1 ? ' · ' + e.aparelhos + ' aparelhos' : '');
+    return '<div class="convLinha">' +
+      '<div class="convAvatar">' + avatar + '</div>' +
+      '<div class="convQuem"><div class="convNome">' + escHtml(e.nome) +
+      (norm === meuNorm ? ' (você)' : '') + '</div>' +
+      '<div class="convEstado"><span class="convPonto on"></span>' + escHtml(estado) + '</div></div></div>';
+  });
+  if (presencaSemNomeOnline > 0){
+    linhas.push('<div class="convLinha">' +
+      '<div class="convAvatar">?</div>' +
+      '<div class="convQuem"><div class="convNome">Jogador sem nome</div>' +
+      '<div class="convEstado"><span class="convPonto on"></span>' +
+      (presencaSemNomeOnline > 1 ? presencaSemNomeOnline + ' aparelhos' : 'online agora') +
+      '</div></div></div>');
+  }
+  box.innerHTML = linhas.join('');
+}
+
+async function abrirOnline(){
+  $('modalOnline').style.display = 'flex';
+  renderOnlineLista();
+  if (!db || onlineFotosCache) return;
+  try {
+    const snap = await db.ref('mesas/_contas').once('value');
+    const contas = snap.val() || {};
+    const mapa = {};
+    Object.keys(contas).forEach(chave => {
+      const reg = contas[chave] || {};
+      const nome = String(reg.nome || '').trim();
+      if (!nome) return;
+      const perfil = reg.perfil || {};
+      mapa[contaNormNome(nome)] = { foto: perfil.emoji ? '' : (perfil.photo || ''), emoji: perfil.emoji || '' };
+    });
+    onlineFotosCache = mapa;
+    if ($('modalOnline').style.display !== 'none') renderOnlineLista();
+  } catch(e) { /* sem foto a lista segue com a inicial do nome */ }
+}
+$('btnOnline').onclick = abrirOnline;
+$('btnFecharOnline').onclick = () => { $('modalOnline').style.display = 'none'; };
+$('modalOnline').addEventListener('click', e => { if (e.target === $('modalOnline')) $('modalOnline').style.display = 'none'; });
+
+/* ALTURA DOS BOTÕES DA LATERAL (v122, pedido do Loy): Ajuda, Como
+   Instalar e Online com a MESMA altura dos botões da direita
+   (Criar Mesa/Treino). A altura deles é largura÷4,2 no retrato e
+   largura÷5,2 no deitado, então quem mede é o JS: lê a altura real
+   do Criar Mesa e guarda em --alturaBtnLargo. Mede na abertura e a
+   cada resize/girada; com o lobby escondido (na mesa) a medida é 0
+   e a última boa fica valendo. */
+function ajustarAlturaBotoesLado(){
+  const ref = $('btnAbrirCriar');
+  if (!ref || !ref.offsetHeight) return;
+  document.documentElement.style.setProperty('--alturaBtnLargo', ref.offsetHeight + 'px');
+}
+window.addEventListener('resize', ajustarAlturaBotoesLado);
+window.addEventListener('orientationchange', () => setTimeout(ajustarAlturaBotoesLado, 60));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ajustarAlturaBotoesLado(); });
+ajustarAlturaBotoesLado();
+if (window.requestAnimationFrame) requestAnimationFrame(ajustarAlturaBotoesLado);
 
 /* ============================ AO VIVO (mesas rolando na inicial) ============================
    Pedido do Loy (2026-12-13): "coloca uma opção na tela inicial para
@@ -17132,6 +17323,7 @@ atualizarAvisoVirar();
       else $('modalRapida').style.display = 'none';
       return true;
     }
+    if (visivel('modalOnline')){ clicar('btnFecharOnline'); return true; }
     if (visivel('modalRanking')){ clicar('btnFecharRanking'); return true; }
     if (visivel('modalAjuda')){ clicar('btnFecharAjuda'); return true; }
     if (visivel('modalInstalar')){ clicar('btnFecharInstalar'); return true; }
