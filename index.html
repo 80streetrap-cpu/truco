@@ -13445,9 +13445,15 @@ function jogarConfrontoCamp(id, confId){
     meuCodigo = codigoMesa();
     meuAssento = 0;
     const meuCod = meuCodigo;
+    /* v135: no campeonato de TESTE contra bot, o bot JÁ SENTA na mesa
+       (ele não tem aparelho pra entrar) e joga de verdade pelo
+       motorista de bots — nada de esperar W.O. contra robô. */
+    const advBot = !!camp.teste && ehDevBotCamp(advConf.dev);
     const mesa = {
       variant: camp.variante, mode: 2, hostSeat: 0,
-      seats: { 0: meuObjetoAssento() },
+      seats: advBot
+        ? { 0: meuObjetoAssento(), 1: { name: advConf.nome, emoji: '🤖', bot: true } }
+        : { 0: meuObjetoAssento() },
       phase: 'lobby',
       scores: { A: 0, B: 0 },
       // v99: confronto de campeonato é MELHOR DE 3; v133: campeonato
@@ -13743,6 +13749,17 @@ setInterval(() => {
 }, 1000);
 
 $('btnChamadoCampEntrar').onclick = () => {
+  if (woCampVoltarId){
+    const campId = woCampVoltarId; woCampVoltarId = null;
+    $('chamadoCamp').style.display = 'none';
+    $('btnChamadoCampDepois').style.display = '';
+    sairDaMesa();
+    setTimeout(() => {
+      campSel = campId; campCriando = false;
+      $('modalCampeonato').style.display = 'flex'; renderCampeonato();
+    }, 400);
+    return;
+  }
   const ch = chamadoCampAtual;
   $('chamadoCamp').style.display = 'none';
   chamadoCampAtual = null;
@@ -14145,6 +14162,41 @@ function dirigirBotsCamp(id, confId){
   passo();
 }
 setInterval(verificarBotsCamp, 3000);
+
+/* v135 (Loy 2026-12-20): ganhou por W.O. esperando na mesa → tela
+   "VITÓRIA POR W.O.! Você passou pra próxima fase" com botão voltar
+   pra chave. E mesa de teste com bot já sentado começa sozinha. */
+let woCampMostrado = {};
+let woCampVoltarId = null;
+function verificarVitoriaWoCamp(){
+  if (!st || !refMesa || meuAssento === null || meuAssento === undefined) return;
+  if (st.phase === 'lobby' && st.treinoBot && mesaDeCampeonato(st) &&
+      meuAssento === st.hostSeat && st.seats && st.seats[0] && st.seats[1] &&
+      (st.seats[0].bot || st.seats[1].bot)){
+    iniciarPartida(st); return;
+  }
+  if (!mesaDeCampeonato(st) || st.phase === 'gameEnd') return;
+  const camp = campPorId(st.campId);
+  const conf = camp && camp.confrontos && st.campConfronto ? camp.confrontos[st.campConfronto] : null;
+  if (!conf || conf.vencedorDev !== meuDeviceId || !conf.wo) return;
+  const chave = st.campId + '/' + st.campConfronto;
+  if (woCampMostrado[chave]) return;
+  woCampMostrado[chave] = true;
+  const adv = conf.p1dev === meuDeviceId ? conf.p2nome : conf.p1nome;
+  const ehFinal = campConfrontos(camp).filter(c => c.rodada === conf.rodada).length === 1;
+  $('chamadoCampTitulo').innerHTML = ehFinal ? '🏆 CAMPEÃO POR W.O.!' : '🏆 VITÓRIA POR W.O.!';
+  $('chamadoCampTexto').innerHTML = '<b>' + escHtml(adv || 'O adversário') + '</b> não entrou no prazo.';
+  $('chamadoCampSub').textContent = ehFinal
+    ? 'Você é o campeão do campeonato! 🎉'
+    : 'Você passou pra próxima fase — volta pra chave e aguarda o próximo jogo.';
+  $('chamadoCampPrazo').textContent = '';
+  $('btnChamadoCampEntrar').textContent = 'Voltar pra chave';
+  $('btnChamadoCampDepois').style.display = 'none';
+  woCampVoltarId = st.campId;
+  $('chamadoCamp').style.display = 'flex';
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+setInterval(verificarVitoriaWoCamp, 1000);
 
 /* ==================== ESPECTADOR — ▶ ASSISTIR AO VIVO ====================
    Pedido do Loy: quem está de fora vê quem está jogando — "eu não quero
