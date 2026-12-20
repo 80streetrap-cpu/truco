@@ -4355,7 +4355,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 10 minutos tá correndo.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 5 minutos, perde por W.O. Com o campeonato rolando, aparece o botão <b>🏆 Mesas do campeonato</b> na tela inicial: tocando nele você vê as mesas dos confrontos jogando agora e toca numa pra assistir. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -11918,7 +11918,7 @@ function pintarFalando(assento, aceso){
         rodada, ordem, p1dev, p1nome, p2dev, p2nome,
         mesa (código ou null), vencedorDev, vencedorNome, wo, bye,
         liberadoEm (timestamp de quando o confronto ficou disponível;
-        W.O. automático 10 min depois — v76), woMotivo
+        W.O. automático 5 min depois — v76/v113), woMotivo
         ('desistiu' | 'prazo') } },
      campeaoDev, campeaoNome
    }
@@ -12224,7 +12224,7 @@ function renderFormCriarCamp(box){
         '<div class="chipsMin" id="chipsCampMin">' + minsHtml + '</div>' +
       '</div>' +
       '<div class="pequeno" id="campHoraTxt" style="margin-top:6px">Sem hora marcada</div></div>' +
-      '<p class="pequeno mt">Mata-mata, melhor de 3: tem que ganhar duas pernas pra ganhar o confronto. Perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 10 minutos, perde por W.O.</p>' +
+      '<p class="pequeno mt">Mata-mata, melhor de 3: tem que ganhar duas pernas pra ganhar o confronto. Perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 5 minutos, perde por W.O.</p>' +
       '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
     '</div>';
   ligarBotoesCamp(box);
@@ -12294,7 +12294,7 @@ function caixaConfrontoChave(camp, c){
     '<div class="chaveVs">×</div>' +
     chaveJogadorHtml(camp, c.p2dev, c.p2nome, e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
     '</div>';
-  if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em 10 min' : 'adversário desistiu') + '</div>';
+  if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em 5 min' : 'adversário desistiu') + '</div>';
   else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
   return h + '</div>';
 }
@@ -12435,7 +12435,7 @@ function linhaConfrontoCamp(id, camp, c){
   let h = '<div class="campConf"><div class="campConfNomes">' + escHtml(c.p1nome) + ' <b>×</b> ' + escHtml(c.p2nome || '—') + '</div>';
   if (c.vencedorDev){
     h += '<div class="pequeno" style="margin-top:4px">✅ ' + escHtml(c.vencedorNome) + ' venceu' +
-      (c.wo ? (c.woMotivo === 'prazo' ? ' (W.O. — adversário não entrou em 10 min)' : ' (desistência do adversário)') : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
+      (c.wo ? (c.woMotivo === 'prazo' ? ' (W.O. — adversário não entrou em 5 min)' : ' (desistência do adversário)') : '') + (c.bye ? ' — passou direto (bye)' : '') + '</div>';
   } else if (camp.estado === 'em_andamento' && meu){
     h += botaoIniciarPartidaCamp(id, camp, c);
     h += '<button type="button" class="btn-ghost mt" style="width:100%" data-camp="desistir" data-id="' + escHtml(id) + '" data-conf="' + c.id + '">🏃 Desistir</button>';
@@ -12798,7 +12798,7 @@ function pushChamadoCamp(id, confId, adv, mesaCodigo){
           contaNormNome(reg.nome || '') === contaNormNome(adv.nome)){
         publicarPushNtfy(reg.topicoPush,
           '🏆 PARTIDA DO CAMPEONATO',
-          (meuNome || 'Seu adversário') + ' te chamou pra jogar o confronto! Entra agora — W.O. em 10 minutos.',
+          (meuNome || 'Seu adversário') + ' te chamou pra jogar o confronto! Entra agora — W.O. em 5 minutos.',
           location.origin + location.pathname + (mesaCodigo ? '?mesa=' + mesaCodigo : ''), 'trophy');
         return;
       }
@@ -12843,7 +12843,7 @@ function verificarChamadoCamp(){
     if (typeof tocarAvisoFila === 'function') tocarAvisoFila();
     if (typeof notificarSeSegundoPlano === 'function')
       notificarSeSegundoPlano('🏆 PARTIDA DO CAMPEONATO',
-        pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 10 minutos.',
+        pend.deNome + ' te chamou pra jogar o confronto! Entra agora — W.O. em 5 minutos.',
         location.origin + location.pathname + '?mesa=' + pend.mesa, 'copo-sujo-campeonato');
   }
 }
@@ -12883,9 +12883,9 @@ function desistirConfrontoCamp(id, confId){
   });
 }
 
-/* ==================== W.O. AUTOMÁTICO — 10 MINUTOS (v76) ====================
+/* ==================== W.O. AUTOMÁTICO — 5 MINUTOS (v76; prazo 10 -> 5 na v113, Loy 2026-12-19) ====================
    Regra do Loy (2026-12-18): se inscreveu e não entrou pra jogar o
-   confronto em 10 minutos, perde por W.O. e o adversário avança
+   confronto em 5 minutos, perde por W.O. e o adversário avança
    sozinho. (Repescagem de eliminados foi recusada por ele — não tem.)
    O relógio é o liberadoEm do confronto (gravado no sorteio e na
    geração de cada rodada; confronto antigo sem liberadoEm ganha o
@@ -12897,13 +12897,13 @@ function desistirConfrontoCamp(id, confId){
    (tick de 5s + snapshot do campeonato), relê o confronto antes de
    gravar e grava o vencedor por transaction — vários aparelhos ao
    mesmo tempo, um só W.O. */
-const WO_CAMP_MS = 10 * 60 * 1000;
+const WO_CAMP_MS = 5 * 60 * 1000; // v113 (Loy, 2026-12-19): W.O. de 10 -> 5 minutos
 let campWoTentando = {}; // trava local por confronto: carimbo/W.O. em andamento
 
 function textoPrazoWoCamp(c, agora){
   if (!c || c.vencedorDev || c.bye || !c.p2dev || !c.liberadoEm) return null;
   const restam = c.liberadoEm + WO_CAMP_MS - agora;
-  if (restam <= 0) return '⏳ Prazo de 10 min vencido — W.O. sendo aplicado…';
+  if (restam <= 0) return '⏳ Prazo de 5 min vencido — W.O. sendo aplicado…';
   const seg = Math.ceil(restam / 1000);
   return '⏳ W.O. em ' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') + ' se não entrar';
 }
