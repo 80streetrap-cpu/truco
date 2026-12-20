@@ -4497,6 +4497,7 @@
        cobria a foto de quem senta no topo da mesa. Quem
        mostra/esconde e troca o texto (Entrar/Sair da fila) é o
        renderFilaEsperaEsp, como sempre. -->
+  <button id="btnEspVoltarMesa" type="button" class="btn-filaEsp" style="display:none;bottom:118px;background:#1d7a3a">↩️ VOLTAR PRA MESA</button>
   <button id="btnEspFila" type="button" class="btn-filaEsp" style="display:none">🪑 Entrar na fila</button>
 </div>
 
@@ -5960,8 +5961,16 @@ function entrarNaMesa(codigo){
     const mesa = snap.val();
     if (!mesa){ entrandoNaMesa = false; alert('Mesa ' + codigo + ' não encontrada.'); return; }
     // Já tenho assento salvo nessa mesa? (reconectar após recarregar)
-    if (meuCodigo === codigo && meuAssento !== null && mesa.seats && mesa.seats[meuAssento] && mesa.seats[meuAssento].name === meuNome){
-      entrandoNaMesa = false; refMesa = ref; assinarMesa(); return;
+    if (mesa.seats){
+      /* v158: meu nome sentado nesta mesa = meu lugar, reassumo */
+      const meuLugar = Object.keys(mesa.seats).map(Number).find(i => {
+        const oc = mesa.seats[i];
+        return oc && !oc.bot && oc.name === meuNome && (!oc.dev || oc.dev === meuDeviceId);
+      });
+      if (meuLugar !== undefined){
+        meuCodigo = codigo; meuAssento = meuLugar; salvarSessao();
+        entrandoNaMesa = false; refMesa = ref; assinarMesa(); return;
+      }
     }
     const retomandoDoBot = mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined &&
       mesa.seats && mesa.seats[mesa.campAssentos[meuDeviceId]] && mesa.seats[mesa.campAssentos[meuDeviceId]].bot;
@@ -9734,7 +9743,7 @@ function avaliarBotaoVoltarMesa(){
   /* Fora da inicial, sem sessão, assistindo, já assinado numa
      mesa (o fluxo dela manda na tela) ou com a guarda de saída
      ativa: botão escondido e vigia desligada. */
-  if (!naInicial || !sessao || modoEsp || refMesa || euJaSaiDestaMesa(meuCodigo)){
+  if (!naInicial || !sessao || modoEsp || refMesa){
     btn.style.display = 'none';
     desligarVigiaVoltarMesa();
     return;
@@ -9767,8 +9776,17 @@ function renderBotaoVoltarMesa(mesa){
   btn.style.display = meu ? '' : 'none';
 }
 
+const btnEspVoltar = $('btnEspVoltarMesa');
+if (btnEspVoltar) btnEspVoltar.onclick = () => {
+  if (!espCodigo) return;
+  registrarSaidaLocal(''); // voltar é de propósito: guarda de saída limpa
+  const cod = espCodigo;
+  if (typeof sairDoEspectador === 'function') sairDoEspectador();
+  entrarNaMesa(cod);
+};
 $('btnVoltarMesa').onclick = () => {
   if (!meuCodigo) return;
+  registrarSaidaLocal('');
   entrarNaMesa(meuCodigo); // o ramo de reconexão reivindica o assento e assina a mesa
 };
 
@@ -15111,6 +15129,17 @@ function renderFilaEsperaEsp(){
      função: mesa elegível = barrinha (linha/escolha/dupla) E
      botão à mostra; fora disso, tudo some. */
   const btnFila = $('btnEspFila');
+  /* v158 (Loy): meu nome tá sentado nesta mesa que tô assistindo —
+     botão pra voltar e reassumir meu lugar. */
+  const btnVoltar = $('btnEspVoltarMesa');
+  if (btnVoltar){
+    const meuLugar = modoEsp && stEsp && stEsp.seats && Object.keys(stEsp.seats).some(k => {
+      const oc = stEsp.seats[k];
+      return oc && !oc.bot && oc.name === meuNome && (!oc.dev || oc.dev === meuDeviceId);
+    });
+    btnVoltar.style.display = meuLugar ? 'block' : 'none';
+    if (meuLugar && btnFila) btnFila.style.display = 'none';
+  }
   const campAudio = !!(modoEsp && stEsp && typeof espectadorCampeonatoOuve === 'function' && espectadorCampeonatoOuve(stEsp));
   if (!modoEsp || !stEsp || (!filaEsperaElegivel(stEsp) && !campAudio)){
     bar.style.display = 'none'; if (btnFila) btnFila.style.display = 'none';
