@@ -9098,7 +9098,7 @@ function renderOnlineLista(){
 async function abrirOnline(){
   $('modalOnline').style.display = 'flex';
   renderOnlineLista();
-  if (!db || onlineFotosCache) return;
+  if (!db) return;
   try {
     const snap = await db.ref('mesas/_contas').once('value');
     const contas = snap.val() || {};
@@ -9109,6 +9109,22 @@ async function abrirOnline(){
       if (!nome) return;
       const perfil = reg.perfil || {};
       mapa[contaNormNome(nome)] = { foto: perfil.emoji ? '' : (perfil.photo || ''), emoji: perfil.emoji || '' };
+    });
+    /* v129 (Loy 2026-12-20, print do Online): quem NÃO tem conta não
+       tem foto em _contas e caía na inicial (André, Olivia). A foto/
+       emoji deles existe no instantâneo da inscrição do campeonato —
+       completa o mapa com ela, sem sobrescrever a da conta. */
+    Object.keys(campsMap || {}).forEach(id => {
+      const ins = campInscritosObj(campsMap[id]);
+      Object.keys(ins).forEach(dev => {
+        const reg = ins[dev] || {};
+        const nome = String(reg.nome || '').trim();
+        if (!nome) return;
+        const norm = contaNormNome(nome);
+        if (mapa[norm] && (mapa[norm].foto || mapa[norm].emoji)) return;
+        if (reg.emoji || reg.foto)
+          mapa[norm] = { foto: reg.emoji ? '' : (reg.foto || ''), emoji: reg.emoji || '' };
+      });
     });
     onlineFotosCache = mapa;
     if ($('modalOnline').style.display !== 'none') renderOnlineLista();
