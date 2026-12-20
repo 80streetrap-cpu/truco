@@ -7088,6 +7088,23 @@ function encerrarPartidaPorAusencia(base, assento){
 
 function verificarAusenciaFatal(){
   if (!st || meuAssento === null || meuAssento === undefined) return;
+  /* v156 (Loy): campeonato de dupla — 3 jogadas sem jogar a carta =
+     offline: o BOT senta no lugar e o jogo NÃO acaba; a pessoa
+     pode voltar pra mesma mesa e mesmo parceiro (v150). */
+  if (st.campDupla && st.phase === 'playing' && st.ausencias){
+    for (let s = 0; s < (st.mode || 0); s++){
+      const ocupante = st.seats && st.seats[s];
+      if ((st.ausencias[s] || 0) >= 3 && ocupante && !ocupante.bot){
+        const patch = { treinoBot: true,
+          lastEvent: '🤖 ' + ocupante.name + ' ficou 3 jogadas sem jogar — o bot entrou no lugar. Ele pode voltar pra mesma mesa!' };
+        patch['seats/' + s] = { name: 'Bot', emoji: '🤖', bot: true };
+        patch['ausencias/' + s] = 0;
+        escrever(patch);
+        return;
+      }
+    }
+    return;
+  }
   if (!partidaEmAndamentoParaSaida(st)) return; // só partida andando, fora campeonato e treino
   if (!st.ausencias) return;
   for (let s = 0; s < (st.mode || 0); s++){
