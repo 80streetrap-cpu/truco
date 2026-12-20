@@ -13692,6 +13692,7 @@ function inicioCampPendente(camps, meuDev, agora){
    W.O. + volta do adiado + eu entrei/saí da mesa). */
 function verificarChamadoCamp(){
   const caixa = $('chamadoCamp'); if (!caixa) return;
+  if (typeof woCampVoltarId !== 'undefined' && woCampVoltarId) return; // v136: tela de vitória por W.O. manda na caixa
   const pend = chamadoCampPendente(campsMap, meuDeviceId, meuCodigo) ||
     vezCampPendente(campsMap, meuDeviceId, meuCodigo, Date.now()) ||
     inicioCampPendente(campsMap, meuDeviceId, Date.now());
@@ -13725,7 +13726,7 @@ function verificarChamadoCamp(){
   }
   const prazo = $('chamadoCampPrazo');
   if (prazo){
-    const t = textoPrazoWoCamp({ liberadoEm: pend.liberadoEm, p2dev: 'x' }, Date.now(), woMsCamp(camp));
+    const t = textoPrazoWoCamp({ liberadoEm: pend.liberadoEm, p2dev: 'x' }, Date.now(), woMsCamp(campPorId(pend.campId))); // v136: camp fora de escopo quebrava o popup
     prazo.textContent = t || '';
   }
   caixa.style.display = 'flex';
