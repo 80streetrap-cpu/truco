@@ -13159,18 +13159,10 @@ function renderDetalheCamp(box, id, camp){
   /* ---- Chave (em andamento e encerrado) ---- */
   const confs = campConfrontos(camp);
   if (confs.length){
-    h += graficoChaveHtml(camp); // o gráfico estilo Copa do Mundo vem primeiro; as listas com os botões seguem abaixo
-    h += mesasDeAgoraCampHtml(id, camp); // v132: Mesa 1..4 logo abaixo da chave
-    const rodadas = Array.from(new Set(confs.map(c => c.rodada))).sort((a, b) => a - b);
-    rodadas.forEach(r => {
-      h += '<h4 class="campSub">' + nomeRodadaCamp(camp, r) + '</h4>';
-      if (r === 0){
-        campByes(camp).forEach(b => {
-          h += '<div class="campConf"><span>⭐ ' + escHtml(b.nome) + ' — passou direto (bye)</span></div>';
-        });
-      }
-      confs.filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem).forEach(c => { h += linhaConfrontoCamp(id, camp, c); });
-    });
+    h += graficoChaveHtml(camp);
+    h += mesasDeAgoraCampHtml(id, camp); // Mesa 1..4 logo abaixo da chave
+    /* v144 (Loy 2026-12-20): a lista de confrontos embaixo saiu —
+       a chave e as Mesas de agora já mostram tudo. */
   }
 
   /* ---- Tela do campeão ---- */
