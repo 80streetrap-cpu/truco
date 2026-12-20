@@ -936,23 +936,53 @@
   #espFilaAudio .vozVolumeFila { display:inline-flex; align-items:center; gap:5px; flex:none; }
   #vozVolumeSliderEspFila { width:92px; max-width:28vw; accent-color:#39d353; }
   #vozVolumePctEspFila { min-width:34px; text-align:left; font-size:12px; color:#c9f7d4; }
-  .espFilaPergunta { font-size:14px; font-weight:800; color:#fff; margin-top:8px; }
+  .espFilaPergunta { font-size:19px; font-weight:900; color:#fff; margin:0 0 10px; text-shadow:0 2px 4px rgba(0,0,0,.8); }
+  .espFilaPergunta .espEscolhaSeg { color:#ffd94d; }
   #espFilaEscolha .btn-filaEsp { display:inline-block; margin:6px 4px 0; }
-  /* v66 (mão de fora): os botões "Tirar {nome}" da escolha de quem
-     sai — grandes, dourados, com a foto de quem pode sair. Moram
-     na barrinha do público, logo abaixo da faixa da contagem, nas
-     DUAS telas (o palco girado gira junto, como o resto). */
-  #espFilaEscolha .btnTirarFila {
-    display:inline-flex; align-items:center; gap:8px; margin:8px 5px 0;
-    padding:10px 18px; font-size:16px; font-weight:900; letter-spacing:.2px;
-    border-radius:14px; color:#231a00; cursor:pointer; font-family:inherit; border:none;
-    background: linear-gradient(180deg,#ffd94d,#e0a81c); box-shadow: 0 3px 0 #9c7410;
-    max-width:calc(50% - 12px);
+  /* v106 (Loy, 2026-12-19): a escolha de quem sai vira DOIS
+     QUADRADOS BEM GRANDES no centro da tela de quem é a mão de
+     fora — foto do perfil grande, nome embaixo e "Remover
+     fulano". Um toque no quadrado remove e ele entra no lugar.
+     A contagem dos 30s mora no título do painel (e segue na
+     pílula/faixa), então o painel não cobre o relógio. Nas DUAS
+     telas: paisagem real e giro manual (clone) têm o tamanho
+     próprio no bloco @media abaixo; retrato de verdade usa
+     este tamanho. */
+  #espFilaEscolha {
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:950; width:min(640px, 94vw); box-sizing:border-box;
+    background:rgba(6,26,16,.88); border:2px solid rgba(255,217,77,.65);
+    border-radius:20px; padding:16px 14px 18px; text-align:center;
+    box-shadow:0 14px 44px rgba(0,0,0,.65);
   }
-  #espFilaEscolha .btnTirarFila:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c7410; }
-  #espFilaEscolha .btnTirarFila img { width:34px; height:34px; border-radius:50%; object-fit:cover; flex:none; }
-  #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:24px; line-height:1; flex:none; }
-  #espFilaEscolha .btnTirarFila .tirarNome { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #espFilaEscolha .tirarGrade { display:flex; gap:14px; justify-content:center; align-items:stretch; }
+  #espFilaEscolha .btnTirarFila {
+    flex:1 1 0; min-width:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px;
+    padding:18px 10px 16px; font-size:17px; font-weight:900; letter-spacing:.2px;
+    border-radius:18px; color:#ffd94d; cursor:pointer; font-family:inherit; border:none;
+    background: linear-gradient(180deg,#2e2a1c,#14110a);
+    box-shadow: inset 0 0 0 2.5px #c9a227, inset 0 1px 0 rgba(255,233,168,.35), 0 4px 0 #000, 0 8px 22px rgba(0,0,0,.5);
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  #espFilaEscolha .btnTirarFila:active { transform: translateY(2px); box-shadow: inset 0 0 0 2.5px #ffd94d, 0 1px 0 #000; }
+  #espFilaEscolha .btnTirarFila img { width:118px; height:118px; max-width:80%; border-radius:50%; object-fit:cover; flex:none; border:3px solid #c9a227; box-sizing:border-box; }
+  #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:88px; line-height:1.15; flex:none; }
+  #espFilaEscolha .btnTirarFila .tirarLetra {
+    width:118px; height:118px; max-width:80%; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:54px; font-weight:900; color:#fff; border:3px solid #c9a227; box-sizing:border-box;
+  }
+  #espFilaEscolha .btnTirarFila .tirarNome {
+    font-size:21px; font-weight:900; color:#fff; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  #espFilaEscolha .btnTirarFila .tirarAcao {
+    font-size:16px; font-weight:900; color:#231a00; max-width:100%;
+    background:linear-gradient(180deg,#ffd94d,#e0a81c); border-radius:999px;
+    padding:7px 16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    text-shadow:none;
+  }
   /* v71 (ordem do Loy, 2026-12-17): o cadastro de dupla SAIU da
      tela ("não preciso desse botão esperar de dupla, se já tiver
      2 pessoas esperando, elas já entram") — os dois primeiros da
@@ -1041,20 +1071,28 @@
     #btnVozEspFila { font-size:11.5px; padding:4px 8px; }
     #vozVolumeSliderEspFila { width:64px; }
     #vozVolumePctEspFila { min-width:30px; font-size:11px; }
+    /* v106: quadrados BEM GRANDES também na paisagem/giro —
+       painel centrado ocupando quase toda a altura útil, cada
+       quadrado com ~metade da largura dele. A contagem vai no
+       título do painel; a pílula da mão de fora (topo esquerdo)
+       e a faixa do alerta (baixo direito) seguem visíveis nas
+       bordas — o painel é centrado e não encosta nelas nos
+       tamanhos de sempre (915×412: painel ~580×290 no meio,
+       cada quadrado ~270×225 — bem grande pro dedo). */
     #espFilaEscolha {
-      position:fixed; left:6px; bottom:8px; z-index:901;
-      width:min(250px, 36vw); text-align:left;
+      left:50%; top:50%; bottom:auto;
+      width:min(580px, 68vw); max-height:94vh; overflow:hidden;
+      padding:10px 12px 12px;
     }
-    #espFilaBar.comAudio #espFilaEscolha { bottom:77px; }
-    #espFilaEscolha .espFilaPergunta {
-      margin-top:0; font-size:13px; text-shadow:0 1px 3px rgba(0,0,0,.8);
-    }
-    #espFilaEscolha .btnTirarFila {
-      margin:4px 4px 0 0; padding:5px 8px; font-size:13.5px; gap:6px;
-      max-width:calc(50% - 6px);
-    }
-    #espFilaEscolha .btnTirarFila img { width:24px; height:24px; }
-    #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:18px; }
+    #espFilaBar.comAudio #espFilaEscolha { bottom:auto; }
+    #espFilaEscolha .espFilaPergunta { font-size:18px; margin-bottom:8px; }
+    #espFilaEscolha .tirarGrade { gap:12px; }
+    #espFilaEscolha .btnTirarFila { padding:12px 8px 11px; gap:6px; }
+    #espFilaEscolha .btnTirarFila img { width:min(128px, 34vh); height:min(128px, 34vh); }
+    #espFilaEscolha .btnTirarFila .tirarEmoji { font-size:min(96px, 28vh); }
+    #espFilaEscolha .btnTirarFila .tirarLetra { width:min(128px, 34vh); height:min(128px, 34vh); font-size:min(58px, 16vh); }
+    #espFilaEscolha .btnTirarFila .tirarNome { font-size:20px; }
+    #espFilaEscolha .btnTirarFila .tirarAcao { font-size:15.5px; padding:6px 14px; }
     #espFilaAlerta {
       position:fixed; right:6px; bottom:78px; z-index:901; margin:0;
       width:min(330px, 44vw); max-width:none; box-sizing:border-box;
@@ -2487,31 +2525,7 @@
      a LARGURA das células pra 48px) → x [80, 192], y [6, 354];
      fileiras de ~64px (ZOAR) e ~45px (DAR SINAL). Fundo escuro
      com borda dourada — mesmo padrão dos demais painéis. */
-  #zoaPainel {
-    position: fixed; left: 80px; top: 6px; bottom: 6px; z-index: 85;
-    display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 5px;
-    background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
-    border-radius: 14px; padding: 7px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
-  }
-  #zoaPainel button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-width: 52px; padding: 6px 2px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
-  }
-  #zoaPainel .ze2 { font-size: 19px; line-height: 1; }
-  #zoaPainel .zt2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
-  /* v102 (Loy, 2026-12-19): o painel de sinais SAIU — os sinais
-     viraram botões diretos na lateral (ver #sinaisDiretos). */
-  /* APERTO DOS PAINÉIS EM TELA BAIXA (paisagem ≤ 404px de
-     altura, ex. 740×360): só a LARGURA das células encolhe um
-     degrau (52→48px) e as fontes um ponto — a altura é a da
-     tela cheia (top/bottom 6px) e as fileiras repartem com 1fr. */
-  @media (orientation: landscape) and (max-height: 404px) {
-    #zoaPainel { gap: 4px; padding: 5px; }
-    #zoaPainel button { min-width: 48px; padding: 4px 2px; }
-    #zoaPainel .ze2 { font-size: 17px; }
-  }
+  /* v105: o painel de zoação (#zoaPainel) saiu junto com o botão ZOAR. */
   /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
      Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
      IDs esp*), mas SÓ LEITURA. Diferenças: o assento 0 fica embaixo,
@@ -2673,15 +2687,36 @@
      cartas; o DAR SINAL termina em y=158, acima do bloco do
      jogador da esquerda (topo ≈165 no 915×412). Vale igual nas
      duas telas: a coluna é a mesma na paisagem e no giro manual. */
+  /* v105 (Loy, 2026-12-19 19:57-20:01): o ZOAR SAIU da mesa
+     ("Zoar, o botão zoar, quero que tira") e os 8 sinais se
+     dividem por igual ATÉ LÁ EM CIMA, ocupando todo o espaço
+     que ele liberou. A lateral vira grade de 2 colunas de 64px:
+     sinais na esquerda (do topo até embaixo), ATUALIZAR verde
+     no topo da direita, ao lado do primeiro sinal, e a linha
+     da voz (🔊 + −/+) embaixo, atravessando as duas colunas.
+     Conta no 915×412 (coluna de 396px): sinais = 396 − 28
+     (voz) − 6 (respiro) = 362; 8 botões com 7 respiros de 4
+     = ~41,8px de altura cada (eram ~28). No 800×360/740×360:
+     ~35,3px cada (eram ~22). Largura total segue 134px
+     (x 6..140): nada encosta na mesa (x≈160), nas cartas, nos
+     nomes nem no SAIR DA MESA. Vale igual nas duas telas: a
+     coluna é a mesma na paisagem e no giro manual. Em mesa de
+     2 os sinais somem (renderJogo) e ficam só o ATUALIZAR no
+     topo e a voz embaixo, sem buraco quebrado. */
   #lateralJogo {
     position: fixed; left: 6px; top: 8px; bottom: 8px; width: 134px; z-index: 70;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
-    justify-content: flex-start;
+    display: grid; grid-template-columns: 64px 64px;
+    grid-template-rows: 54px 1fr auto;
+    grid-template-areas: "sinais atualizar" "sinais vazio" "voz voz";
+    gap: 6px; pointer-events: none;
   }
-  /* Linha do topo: ZOAR (64×72) + ATUALIZAR (54×54) à direita dele,
-     alinhados pelo topo. O invólucro é transparente pro toque. */
-  #linhaZoarAtualizar {
-    display: flex; align-items: flex-start; gap: 6px; flex: 0 0 auto; pointer-events: none;
+  /* Topo da direita: só o ATUALIZAR (64×54, verde desde a
+     v103), ao lado do primeiro sinal. O invólucro é
+     transparente pro toque. (v105: o ZOAR que morava à
+     esquerda dele saiu da mesa.) */
+  #linhaAtualizar {
+    grid-area: atualizar;
+    display: flex; align-items: flex-start; pointer-events: none;
   }
   /* O 🏁 SAIR REDONDO do canto: círculo de 36px (encolheu 40% do
      60px da rodada do print anotado — pedido do Loy, 2026-12-13) e
@@ -2727,18 +2762,8 @@
      A COR agora é a mesma pros dois (regras por id, logo
      abaixo): PRETO — o DAR SINAL perdeu o vermelho escuro a
      pedido do Loy, pra combinarem na coluna. */
-  #lateralJogo button.botaoEsq {
-    pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    width:64px; height:72px; min-height:72px; padding:6px 2px; border:none; border-radius:18px;
-    color:#fff; font-family:inherit; cursor:pointer;
-  }
-  #lateralJogo button.botaoEsq .be2 { font-size:26px; line-height:1; }
-  #lateralJogo button.botaoEsq .bt2 { font-size:10.5px; font-weight:800; letter-spacing:.3px; line-height:1.1; text-align:center; }
-  #lateralJogo #btnZoar {
-    background: linear-gradient(180deg,#2e2e33,#101013);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.5);
-  }
-  #lateralJogo #btnZoar:active { background:#000; }
+  /* v105: o botão grande ZOAR (64×72) e o rosto .botaoEsq
+     saíram junto com o painel de zoação. */
   /* v102 (Loy, 2026-12-19, aprovado em foto): os sinais são botões
      DIRETOS enfileirados na lateral esquerda, um em cima do outro,
      bem divididos por igual entre o ZOAR e o Som — um toque envia,
@@ -2750,7 +2775,8 @@
      915×412 e ~22px no 800×360/740×360. Só em mesa de dupla (quem
      liga/desliga é o renderJogo). */
   #sinaisDiretos {
-    display:none; flex:1 1 auto; min-height:0; width:64px;
+    grid-area: sinais;
+    display:none; min-height:0; width:64px;
     flex-direction:column; gap:4px; pointer-events:none;
   }
   #lateralJogo #sinaisDiretos button {
@@ -2766,11 +2792,11 @@
      espaço que sobra na coluna é o space-between dela —
      distâncias IGUAIS entre os botões, do SAIR ao botão
      dividido da voz. */
-  #lateralJogo > button, #vozUnico, #linhaZoarAtualizar { flex: 0 0 auto; }
+  #lateralJogo > button, #vozUnico, #linhaAtualizar { flex: 0 0 auto; }
   /* O botão dividido da voz é o ÚLTIMO item da coluna: o
      space-between encosta ele no fim (bottom:8) sozinho,
      sem precisar de margem automática. */
-  #lateralJogo > #vozUnico { flex: 0 0 auto; max-height: none; margin-top: auto; }
+  #lateralJogo > #vozUnico { grid-area: voz; flex: 0 0 auto; max-height: none; }
   #lateralJogo button { pointer-events: auto;
     width: 64px; padding: 6px 2px; border-radius: 16px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
@@ -2839,18 +2865,24 @@
      ZOAR/DAR SINAL) e 🎚️ Volume à direita dele (54×56, alinhado
      com o ATUALIZAR). Cada um com o próprio rosto premium; o
      invólucro só agrupa a linha e segue transparente pro toque. */
+  /* v105 (Loy, 2026-12-19): o 🔊 e o −/+ do tamanho da
+     plaquinha com o nome do jogador ("do tamanho desse botão
+     que está escrito Loy 244") — a plaquinha .nome tem ~64px
+     de largura por ~28px de altura (fonte 14 + padding 3/10),
+     então os dois viram 64×28, metade da altura de antes
+     (64×56). O espaço que sobrou foi pros sinais. */
   #vozUnico {
     display: flex; flex-direction: row; gap: 6px; width: 134px; pointer-events: none;
   }
   #vozUnico button {
-    flex: 0 0 auto; height: 56px; min-height: 56px; padding: 4px 2px;
-    border-radius: 16px;
+    flex: 0 0 auto; height: 28px; min-height: 28px; padding: 1px 2px;
+    border-radius: 10px;
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
   #vozUnico #btnVoz { width: 64px; }
   /* v104 (Loy, 2026-12-19): no lugar da palavra Som, só o
      alto-falantezinho — ícone maior pra preencher o botão. */
-  #vozUnico #btnVoz .ze { font-size: 30px; }
+  #vozUnico #btnVoz .ze { font-size: 17px; }
   #vozUnico button:active { filter: brightness(1.2); }
   /* v103 (Loy, 2026-12-19): o Volume vira + e − — "tirar a letra
      volume, dividir no meio e colocar um mais e um menos": mesmo
@@ -2866,16 +2898,16 @@
      botão (64×56, mesmo lugar), metade esquerda abaixa, metade
      direita aumenta. */
   #volumeMaisMenos {
-    position: relative; flex: 0 0 auto; width: 64px; height: 56px;
-    display: flex; flex-direction: row; border-radius: 16px; overflow: hidden;
+    position: relative; flex: 0 0 auto; width: 64px; height: 28px;
+    display: flex; flex-direction: row; border-radius: 10px; overflow: hidden;
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
     pointer-events: none;
   }
   #vozUnico #volumeMaisMenos button {
-    width: 32px; height: 56px; min-height: 56px; padding: 0; border-radius: 0;
+    width: 32px; height: 28px; min-height: 28px; padding: 0; border-radius: 0;
     background: transparent; box-shadow: none;
-    font-size: 22px; font-weight: 800; line-height: 1; color: #ffe9a8;
+    font-size: 17px; font-weight: 800; line-height: 1; color: #ffe9a8;
   }
   #vozUnico #btnVolumeMais { box-shadow: inset 1px 0 0 rgba(201,162,39,.55); }
   #vozUnico #volumeMaisMenos button.noLimite { opacity: .35; }
@@ -3522,7 +3554,7 @@
   }
   .emojiBtn.sel { background: linear-gradient(180deg,#3a341e,#1c180c); box-shadow: inset 0 0 0 2px #ffd94d, 0 0 0 1px rgba(255,217,77,.5); }
   /* Lateral da mesa: ZOAR/DAR SINAL/voz/atualizar/girar/sair — preto-e-ouro */
-  #lateralJogo button, #lateralJogo #btnZoar {
+  #lateralJogo button {
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
@@ -3542,10 +3574,6 @@
   #lateralJogo #btnAtualizar .tgIco { color:#b9f6c9; }
   #btnVozCancela { background: linear-gradient(180deg,#5c1610,#380c08); }
   #vozUnico button { background: linear-gradient(180deg,#2e2a1c,#12100a); }
-  #zoaPainel button {
-    background: linear-gradient(180deg,rgba(24,30,22,.9),rgba(0,0,0,.65)); color:#ffe9a8;
-    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.65), inset 0 1px 0 rgba(255,255,255,.15);
-  }
   /* v104 (Loy, 2026-12-19): SAIR DA MESA vermelho. */
   #btnSairMesaGiro {
     background: linear-gradient(180deg,#b3261e,#6d0f0a); color:#fff; opacity:1;
@@ -3975,8 +4003,10 @@
          mesma linha; o DAR SINAL fica enfileirado logo abaixo do
          ZOAR. Mesmos ids, tamanhos e handlers de sempre — só o
          arranjo mudou (ver #linhaZoarAtualizar no CSS). -->
-    <div id="linhaZoarAtualizar">
-      <button type="button" id="btnZoar" class="botaoEsq"><span class="be2">😂</span><span class="bt2">ZOAR</span></button>
+    <!-- v105 (Loy, 2026-12-19): o ZOAR saiu da mesa; fica só o
+         ATUALIZAR verde no topo, ao lado do primeiro sinal, e os
+         sinais se dividem até lá em cima. -->
+    <div id="linhaAtualizar">
       <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
     </div>
     <!-- v102 (Loy, 2026-12-19, aprovado em foto): sinais DIRETOS
@@ -4021,25 +4051,6 @@
     </div>
     </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
-  </div>
-
-  <!-- PAINEL DAS ZOEIRAS: abre pelo botão ZOAR da lateral
-       esquerda, em grade VERTICAL de 2 colunas descendo a
-       lateral, como o dos sinais (ver #zoaPainel no CSS);
-       escolher uma zoeira manda e fecha. As 10 zoeiras (pedido do Loy, 2026-12-13) têm
-       emoji + palavra; o data-zoa carrega "emoji|texto" e a
-       fiação separa os dois. -->
-  <div id="zoaPainel" style="display:none">
-    <button type="button" data-zoa="🏃|Corre"><span class="ze2">🏃</span><span class="zt2">Corre</span></button>
-    <button type="button" data-zoa="🐸|Sapo"><span class="ze2">🐸</span><span class="zt2">Sapo</span></button>
-    <button type="button" data-zoa="💨|Vaza"><span class="ze2">💨</span><span class="zt2">Vaza</span></button>
-    <button type="button" data-zoa="🔥|Chama"><span class="ze2">🔥</span><span class="zt2">Chama</span></button>
-    <button type="button" data-zoa="👊|Toma"><span class="ze2">👊</span><span class="zt2">Toma</span></button>
-    <button type="button" data-zoa="🫡|Respeita"><span class="ze2">🫡</span><span class="zt2">Respeita</span></button>
-    <button type="button" data-zoa="😂|Chora"><span class="ze2">😂</span><span class="zt2">Chora</span></button>
-    <button type="button" data-zoa="🐢|Tartaruga"><span class="ze2">🐢</span><span class="zt2">Tartaruga</span></button>
-    <button type="button" data-zoa="🤡|Palhaço"><span class="ze2">🤡</span><span class="zt2">Palhaço</span></button>
-    <button type="button" data-zoa="💩|Deu ruim"><span class="ze2">💩</span><span class="zt2">Deu ruim</span></button>
   </div>
 
 </div>
@@ -4248,7 +4259,7 @@
       <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
-      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, as duas primeiras da fila formam a dupla <b>automaticamente</b> e entram juntas no lugar da dupla que perdeu — não precisa cadastrar dupla nem chamar parceiro; se tiver uma só, ela escolhe qual dos que perderam sai e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve (no campeonato, quem assiste ao confronto ouve os jogadores).</p>
+      <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, as duas primeiras da fila formam a dupla <b>automaticamente</b> e entram juntas no lugar da dupla que perdeu — não precisa cadastrar dupla nem chamar parceiro; se tiver uma só, aparecem <b>dois quadrados bem grandes</b> na tela dela, com a foto e o nome de cada um que perdeu — ela toca em <b>Remover fulano</b> e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. E se alguém tocar em <b>SAIR DA MESA</b>, quem está de fora <b>entra direto</b> no lugar de quem saiu, sem precisar escolher; se saírem dois e só tiver um esperando, ficam três na mesa esperando chegar mais um pra jogar. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve (no campeonato, quem assiste ao confronto ouve os jogadores).</p>
       <p class="ajudaItem"><b>🔑 Entrar numa mesa</b> — digite o código que o amigo mandou.</p>
       <p class="ajudaItem"><b>🎲 Como joga</b> — toque na carta pra jogar; arrastar pra mesa também vai.</p>
       <p class="ajudaItem"><b>🙈 Carta coberta</b> — da 2ª vaza em diante: dois toques na carta, arrastar ela pro monte ou puxar ela pra baixo; na vaza ela vale menos que qualquer carta aberta.</p>
@@ -4258,7 +4269,6 @@
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e o botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abaixa e aumenta o volume da conversa. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
-      <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e TRUCA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
@@ -4272,7 +4282,7 @@
       <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial e na sala de espera da mesa lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você — chamando da sala de espera, ela cai direto na sua mesa.</p>
       <p class="ajudaItem"><b>🔔 Notificações</b> — o sininho no canto de cima da tela inicial ativa ou desativa o aviso igual WhatsApp a hora que quiser (também nas Configurações ⚙️): chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
-      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, ao lado do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
+      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, o botão verde no topo da esquerda, ao lado dos sinais: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -7224,10 +7234,9 @@ function verificarZoacao(){
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
 }
-function zoar(emoji, texto){
-  if (!refMesa || meuAssento === null || meuAssento === undefined) return;
-  escrever({ zoacao: { emoji: emoji, texto: texto || '', assento: meuAssento, ts: Date.now() } });
-}
+/* v105: a função zoar() saiu junto com o botão ZOAR e o painel.
+   verificarZoacao continua: se alguém numa versão antiga zoar,
+   o splash ainda aparece aqui (compatibilidade, sem botão). */
 
 /* ===================== SINAIS SECRETOS DA DUPLA (🤫) =====================
    Pedido do Loy (2026-12-12): em mesa de 4 (duplas), o botão
@@ -7865,6 +7874,13 @@ function renderEspera(){
     const falandoEsp = j && (typeof falandoAtual !== 'undefined') && !!falandoAtual[s];
     div.innerHTML = '<span style="display:flex; align-items:center; gap:8px;"><span class="wrapPq' + (falandoEsp ? ' falando' : '') + '" data-falando-assento="' + s + '">' + avatarHtml(j, 'pq') + '<span class="falandoBadge"><i></i><i></i><i></i></span></span><span>Assento ' + (s+1) + (s === st.hostSeat ? ' 👑' : '') + '</span></span><span>' + (j ? escHtml(j.name) : 'aguardando…') + '</span>';
     box.appendChild(div);
+  }
+  /* v106: mesa com vaga (ex.: saíram dois, a mão de fora entrou
+     e ficaram três) — o estado de espera fica dito na tela, sem
+     travar: quando o próximo chegar, o início automático começa. */
+  if (ocupados < st.mode){
+    const faltamEsp = st.mode - ocupados;
+    $('espInfo').textContent += ' • ⏳ Esperando mais ' + faltamEsp + (faltamEsp === 1 ? ' jogador' : ' jogadores') + ' pra jogar (' + ocupados + '/' + st.mode + ')';
   }
   const souAnfitriao = meuAssento === st.hostSeat;
   const btn = $('btnIniciar');
@@ -9680,37 +9696,13 @@ function escHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 
-/* ===== ZOAÇÃO (botão ZOAR + painel #zoaPainel, lateral esquerda):
-   pedido do Loy (2026-12-13) — as provocações SOLTAS da coluna
-   viraram um botão escrito ZOAR que abre o painel com as 10
-   zoeiras, cada uma com emoji + palavra: 🏃 Corre · 🐸 Sapo ·
-   💨 Vaza · 🔥 Chama · 👊 Toma · 🫡 Respeita · 😂 Chora ·
-   🐢 Tartaruga · 🤡 Palhaço · 💩 Deu ruim. Tocar no ZOAR
-   abre/fecha o painel (e fecha o de sinais e o de volume);
-   tocar numa zoeira grava o evento `zoacao` no estado da mesa
-   (função zoar, no script principal) e TODAS as telas mostram o
-   splash na frente do monte/BARALHO — emoji + a palavra. O
-   data-zoa do botão carrega "emoji|texto" e a fiação separa os
-   dois. ATENÇÃO: a fiação é só pros botões [data-zoa] do PAINEL —
-   o 🔊 da voz, o 🎚️ e o ✖ de cancelar moram na mesma coluna e
-   nenhum deles é zoação; todos têm os handlers próprios. ===== */
-$('btnZoar').onclick = () => {
-  const p = $('zoaPainel');
-  p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
-};
-document.querySelectorAll('#zoaPainel button[data-zoa]').forEach(b => {
-  b.onclick = () => {
-    const partes = (b.getAttribute('data-zoa') || '').split('|');
-    zoar(partes[0] || '', partes[1] || '');
-    $('zoaPainel').style.display = 'none';
-  };
-});
+/* v105: a fiação do botão ZOAR e do painel de zoação saiu
+   junto com os dois (pedido do Loy, 2026-12-19). */
 
 /* ===== SINAIS SECRETOS DIRETOS (v102, Loy 2026-12-19): os 8
    botões da lateral enviam num toque só (enviarSinal, no script
    principal — ele mesmo barra mesa de 2). Sem painel e sem botão
-   DAR SINAL. Os botões NÃO têm data-zoa de propósito: sinal não é
-   provocação e não pode cair na fiação acima. ===== */
+   DAR SINAL. ===== */
 document.querySelectorAll('#sinaisDiretos button[data-sinal]').forEach(b => {
   b.onclick = () => {
     const partes = (b.getAttribute('data-sinal') || '').split('|');
@@ -10608,7 +10600,6 @@ function alternarPainelVolume(painelId, outroId){
   p.style.display = aberto ? 'none' : 'flex';
   if (!aberto){
     const o = $(outroId); if (o) o.style.display = 'none';
-    const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
   }
 }
 $('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', null); };
@@ -13295,6 +13286,15 @@ function renderFilaEsperaEsp(){
     const segCh = chamadaRestanteSeg(chBar);
     linha.innerHTML = '🪑 Mão de fora: ' + escHtml(nomesCh) + ' — ⏳ <span id="espChamadaSeg">' + (segCh === null ? '…' : segCh) + '</span>s';
     linha.style.display = 'block';
+  } else if (stEsp.phase === 'lobby' && assentosVaziosFila(stEsp).length){
+    /* v106: mesa esperando gente (ex.: ficaram três) — dito na
+       tela de quem assiste também. Quem está na fila entra
+       direto na vaga pelo motorista; quem não está pode entrar
+       na fila pelo botão. */
+    const ocupEsp = (stEsp.mode || 0) - assentosVaziosFila(stEsp).length;
+    const faltamEsp2 = (stEsp.mode || 0) - ocupEsp;
+    linha.textContent = '⏳ Mesa esperando mais ' + faltamEsp2 + (faltamEsp2 === 1 ? ' jogador' : ' jogadores') + ' pra jogar (' + ocupEsp + '/' + (stEsp.mode || 0) + ')';
+    linha.style.display = 'block';
   } else if (pos > 0 && minhaUnidade && minhaUnidade.tipo === 'dupla' && !minhaUnidade.completa){
     linha.textContent = '🪑 Você está na fila — os dois primeiros entram juntos no fim da partida' + apostaTxt;
     linha.style.display = 'block';
@@ -13324,23 +13324,32 @@ function renderFilaEsperaEsp(){
     if (naFilaAudio && typeof sincronizarVolumeVoz === 'function') sincronizarVolumeVoz();
   }
 
-  /* A ESCOLHA DE QUEM SAI (v66, solo): sou a mão de fora, a
-     contagem está correndo e ainda não escolhi — os botões
-     grandes "Tirar {nome}", com a foto de quem pode sair, um
-     pra cada perdedor (no 1x1, um só). O toque senta na hora. */
+  /* A ESCOLHA DE QUEM SAI (v66 solo; v106 quadrados do Loy):
+     sou a mão de fora, a contagem está correndo e ainda não
+     escolhi — DOIS QUADRADOS BEM GRANDES no centro da tela, um
+     pra cada perdedor (no 1x1, um só): foto do perfil grande,
+     nome embaixo e "Remover {nome}". O toque no quadrado
+     remove aquela pessoa e senta no lugar dela. A contagem
+     dos 30s vai no título do painel (espEscolhaSeg, andado
+     pelo atualizarContagemChamada) pra nunca ficar coberta. */
   const minha = (typeof minhaChamadaAtiva === 'function') ? minhaChamadaAtiva() : null;
   const jaAgi = !!(minha && minha.status && minha.status[meuDeviceId] === 'entrou');
   if (minha && minha.tipo !== 'dupla' && !jaAgi){
     const perdedores = assentosDoTimeFila(stEsp, stEsp.winner === 'A' ? 'B' : 'A');
+    const segEsc = chamadaRestanteSeg(minha);
     esc.style.display = 'block';
-    esc.innerHTML = '<div class="espFilaPergunta">Quem sai pra você entrar?</div>' +
+    esc.innerHTML = '<div class="espFilaPergunta">🪑 Quem sai pra você entrar? ⏳ <span class="espEscolhaSeg" id="espEscolhaSeg">' + (segEsc === null ? '…' : segEsc) + '</span>s</div>' +
+      '<div class="tirarGrade">' +
       perdedores.map(s2 => {
         const j = (stEsp.seats && stEsp.seats[s2]) || {};
+        const nomeSai = nomeJogador(stEsp, s2);
         const rosto = j.photo ? '<img src="' + j.photo + '" alt="">'
-          : '<span class="tirarEmoji">' + escHtml(j.emoji || '🪑') + '</span>';
+          : (j.emoji ? '<span class="tirarEmoji">' + escHtml(j.emoji) + '</span>'
+            : '<span class="tirarLetra" style="background:' + corDoNome(nomeSai) + '">' + escHtml(inicialDoNome(nomeSai)) + '</span>');
         return '<button type="button" class="btnTirarFila" data-tirar="' + s2 + '">' + rosto +
-          '<span class="tirarNome">Tirar ' + escHtml(nomeJogador(stEsp, s2)) + '</span></button>';
-      }).join('');
+          '<span class="tirarNome">' + escHtml(nomeSai) + '</span>' +
+          '<span class="tirarAcao">Remover ' + escHtml(nomeSai) + '</span></button>';
+      }).join('') + '</div>';
     esc.querySelectorAll('[data-tirar]').forEach(b => { b.onclick = () => escolherQuemSaiFila(parseInt(b.getAttribute('data-tirar'), 10)); });
   } else {
     esc.style.display = 'none';
@@ -13442,6 +13451,7 @@ function atualizarContagemChamada(){
   if (seg === null) return;
   const a = $('espFilaAlertaSeg'); if (a) a.textContent = seg;
   const b = $('espChamadaSeg'); if (b) b.textContent = seg;
+  const c = $('espEscolhaSeg'); if (c) c.textContent = seg; // v106: a contagem no título dos quadrados grandes
 }
 
 function verificarAlertaFilaFim(){
@@ -13487,7 +13497,7 @@ function verificarAlertaFilaFim(){
         /* SOLO: a ação é a escolha de quem sai, nos botões logo
            abaixo desta faixa (renderFilaEsperaEsp). */
         const seg = chamadaRestanteSeg(minha);
-        span.innerHTML = '🪑 Você é a mão de fora! Escolha quem sai ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s';
+        span.innerHTML = '🪑 Você é a mão de fora! Toque em Remover quem vai sair ⏳ <span id="espFilaAlertaSeg">' + (seg === null ? '…' : seg) + '</span>s';
         if (btnE) btnE.style.display = 'none';
       }
       /* Durante a janela, a faixa não fecha no ✕ — fechar perderia
@@ -13651,6 +13661,141 @@ function atualizarFimFila(){
   aviso.style.display = 'block';
 }
 
+/* ---------------- VAGA ABERTA: A FILA ENTRA DIRETO (v106) ----------------
+   Ordem do Loy (2026-12-19): "se alguém sair, clicar na sair da
+   mesa, quem está de fora já entra direto no lugar de quem saiu.
+   E se sair os dois, aí vai ficar os três e vai ficar esperando
+   mais um para chegar para jogar."
+   Como funciona: assento VAZIO (quem saiu apagou o dele no
+   sairDaMesa) + gente na fila, numa fase em que a mesa pode
+   receber gente — sala de espera ('lobby') ou fim de partida
+   fechado ('gameEnd' com matchOver ou encerrada na mão/por
+   saída) — o(s) primeiro(s) da fila senta(m) DIRETO na(s)
+   vaga(s), sem escolha e sem esperar a contagem. No fim de
+   partida a mesa vira mesa nova (lobby zerado, como na rotação);
+   se ainda faltar gente (saíram dois, entrou um: ficam três), a
+   mesa fica na sala de espera mostrando "esperando mais um" e,
+   quando o quarto chegar (fila, código ou mesas abertas), o
+   início automático começa.
+   FORA daqui, de propósito:
+   - partida ANDANDO ('playing'/'handEnd'): vale a regra antiga
+     do Loy — sair encerra/anula a partida (encerrarPartidaPor-
+     Saida). Se o ramo foi o da vitória (gameEnd), a vaga é
+     preenchida aqui depois da contabilidade; se foi anulação
+     ('encerradaSaida'), a mesa morreu e ninguém ressuscita ela.
+   - fim de PERNA do melhor de 3 (gameEnd sem matchOver e sem
+     encerramento): a série é dos mesmos jogadores; vaga aí não
+     é preenchida pela fila no meio da série.
+   - campeonato/rápida/treino/trancada: filaEsperaElegivel barra.
+   No fim de partida, espera a contabilidade do ranking pousar
+   (ela lê os nomes dos assentos) com o mesmo teto da rotação —
+   na prática ela já pousou quando alguém toca em sair. */
+const FILA_VAGA_CLAIM_MS = 8000; // validade da reivindicação do preenchimento de vaga
+let filaVagaPreenchendo = false; // trava local: um preenchimento por vez neste aparelho
+
+function assentosVaziosFila(base){
+  const vazios = [];
+  for (let s = 0; s < ((base && base.mode) || 0); s++){
+    if (!base.seats || !base.seats[s]) vazios.push(s);
+  }
+  /* A vaga do anfitrião é preenchida primeiro: quem entra nela
+     vira o anfitrião (botão Começar + início automático). */
+  vazios.sort((a, b) => (a === base.hostSeat ? -1 : 0) - (b === base.hostSeat ? -1 : 0) || a - b);
+  return vazios;
+}
+function vagaPreenchivelFila(base){
+  if (!base || !filaEsperaElegivel(base)) return false;
+  const faseOk = base.phase === 'lobby' ||
+    (base.phase === 'gameEnd' && (!!base.matchOver || !!base.encerradaManual));
+  if (!faseOk) return false;
+  if (!assentosVaziosFila(base).length) return false;
+  return filaEsperaEntradas(base).length > 0;
+}
+
+/* Reivindica o preenchimento (transaction própria, separada da
+   claim da rotação pra um segundo preenchimento logo em seguida
+   não ficar preso nela), relê a mesa fresca, valida tudo de
+   novo e grava a update única. Quem perde a reivindicação não
+   faz nada — o vencedor escreve uma vez só. */
+function preencherVagasFila(ref, base){
+  if (filaVagaPreenchendo) return;
+  /* No fim de partida, a contabilidade manda primeiro. */
+  if (base.phase === 'gameEnd'){
+    const seq0 = base.partidaSeq || 1;
+    const chaveFim = (ref.key || '') + '|' + seq0;
+    if (filaEspFimChave !== chaveFim){ filaEspFimChave = chaveFim; filaEspFimEm = Date.now(); }
+    const contabOk = ((base.rankingContabilizado || 0) === seq0);
+    if (!contabOk && (Date.now() - filaEspFimEm) < FILA_ESP_CONTAB_MS) return;
+  }
+  filaVagaPreenchendo = true;
+  const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+  ref.child('filaEspera/claimVaga').transaction(atual => {
+    if (atual && atual.token !== token && (Date.now() - (atual.ts || 0)) < FILA_VAGA_CLAIM_MS) return;
+    return { token: token, ts: Date.now() };
+  }, (erro, confirmado) => {
+    if (erro || !confirmado){ filaVagaPreenchendo = false; return; }
+    ref.once('value').then(snap => {
+      try { aplicarPreenchimentoVaga(ref, snap.val(), token); }
+      finally { filaVagaPreenchendo = false; }
+    }).catch(() => { filaVagaPreenchendo = false; });
+  });
+}
+
+function aplicarPreenchimentoVaga(ref, atual, token){
+  const soltarClaim = () => {
+    ref.child('filaEspera/claimVaga').transaction(c => (c && c.token === token) ? null : undefined, () => {});
+  };
+  if (!atual || !vagaPreenchivelFila(atual)){ soltarClaim(); return; }
+  const vazios = assentosVaziosFila(atual);
+  const sentadosDev = {};
+  for (let s = 0; s < (atual.mode || 0); s++){
+    const j = atual.seats && atual.seats[s];
+    if (j && j.dev) sentadosDev[j.dev] = true;
+  }
+  /* Os primeiros da fila, na ordem, um por vaga. Entrada de quem
+     já está sentado (fantasma) não senta de novo. */
+  const candidatos = filaEsperaEntradas(atual).filter(e => !sentadosDev[e.dev]);
+  if (!candidatos.length){ soltarClaim(); return; }
+  const dentro = {}, consumidas = [];
+  const patch = { 'filaEspera/claimVaga': null, 'filaEspera/chamada': null };
+  vazios.forEach((s, i) => {
+    const e = candidatos[i];
+    if (!e) return;
+    patch['seats/' + s] = objetoAssentoDaFila(e);
+    dentro[s] = e.dev;
+    consumidas.push(e);
+  });
+  if (!consumidas.length){ soltarClaim(); return; }
+  consumidas.forEach(e => { patch['filaEspera/entradas/' + e.dev] = null; });
+  /* Marcador da promoção: quem entrou reconhece o assento dele
+     (verificarPromocaoFila). fora vazio: ninguém é demovido —
+     quem saiu, saiu por vontade própria. */
+  patch.rotacaoFila = { em: Date.now(), dentro: dentro, fora: [] };
+  const ocupadosDepois = (atual.mode || 0) - vazios.length + consumidas.length;
+  const faltam = (atual.mode || 0) - ocupadosDepois;
+  if (atual.phase === 'gameEnd'){
+    /* Mesa nova, igual à rotação: placar zerado e sala de espera.
+       Cheia, o início automático começa; faltando gente, fica
+       esperando mais um (a tela de espera mostra isso). */
+    Object.assign(patch, {
+      phase: 'lobby',
+      scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0,
+      dealer: atual.mode - 1, winner: null,
+      encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null,
+      handEndAt: null, turnDeadline: null, trickDoneAt: null, 'bet/pending': null, trick: [],
+      partidaSeq: (atual.partidaSeq || 1) + 1, corMesa: sortearCorMesa(),
+      lastEvent: faltam > 0
+        ? '🪑 Quem estava de fora entrou — esperando mais ' + faltam + (faltam === 1 ? ' jogador.' : ' jogadores.')
+        : '🪑 Quem estava de fora entrou no lugar de quem saiu — mesa nova!'
+    });
+  } else {
+    patch.lastEvent = faltam > 0
+      ? '🪑 Quem estava de fora entrou — esperando mais ' + faltam + (faltam === 1 ? ' jogador.' : ' jogadores.')
+      : '🪑 Quem estava de fora entrou — mesa completa!';
+  }
+  ref.update(patch);
+}
+
 /* ------------------------- o motorista da rotação ------------------------- */
 
 /* Roda em todo cliente que enxerga a mesa (sentado, no tick de
@@ -13669,6 +13814,10 @@ function processarFilaEspera(base, ref){
        a chamada ficou pra trás: apaga pra não travar. */
     ref.child('filaEspera/chamada').remove().catch(() => {});
   }
+  /* v106: vaga aberta + fila = entrada direta no lugar de quem
+     saiu, antes de qualquer contagem/escolha. Vale na sala de
+     espera e no fim de partida fechado (ver vagaPreenchivelFila). */
+  if (vagaPreenchivelFila(base)){ preencherVagasFila(ref, base); return; }
   if (!fimDePartidaPraFila(base)){
     if (base.phase !== 'gameEnd'){ filaEspFimChave = ''; filaEspFimEm = 0; }
     return;
