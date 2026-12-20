@@ -154,7 +154,9 @@
   .rankLinha.rankPar { background:rgba(0,0,0,.22); }
   .rankLinha.rankClicavel { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .rankLinha.rankClicavel:active { background:rgba(255,217,77,.18); }
-  .vitLinha { padding:8px 10px; border-radius:10px; margin-bottom:4px; text-align:left; }
+  .vitLinha { padding:9px 10px; border-radius:10px; margin-bottom:4px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:16px; }
+  .vitContra { font-size:13px; font-weight:800; letter-spacing:.4px; color:#ffd94d; text-align:left; margin-bottom:6px; }
+  .vitPts { font-weight:800; color:#ffd94d; white-space:nowrap; }
   .vitLinha.rankImpar { background:rgba(255,255,255,.07); }
   .vitLinha.rankPar { background:rgba(0,0,0,.22); }
   .vitQuando { font-size:12px; opacity:.75; }
@@ -10249,14 +10251,15 @@ function renderVitoriasJogador(nome){
   let html = '<div class="vitCabNome">' + escHtml(nome) + '</div>' +
     '<div class="vitCabNums">' + (r.pontos || 0) + ' pts · ' + (r.vitorias || 0) + ((r.vitorias || 0) === 1 ? ' vitória' : ' vitórias') + '</div>';
   if (!vits.length){
-    html += '<p class="pequeno" style="padding:6px 2px">Nenhuma vitória guardada ainda — a lista começa a partir de agora, uma por uma.</p>';
+    html += '<p class="pequeno" style="padding:6px 2px">Nenhuma ainda — começa a contar agora.</p>';
   } else {
+    /* v126 (Loy, 2026-12-20): lista enxuta, sem muita coisa escrita —
+       "Contra" e, em cada linha com fundo alternado, só os adversários
+       e os pontos. */
+    html += '<div class="vitContra">CONTRA</div>';
     html += vits.map((h, i) => {
-      const parceiros = h.vencedores.filter(n => n !== nome);
       const perdedores = Array.isArray(h.perdedores) ? h.perdedores : [];
-      let texto = parceiros.length ? 'Com ' + parceiros.map(escHtml).join(' e ') + ', venceu ' : 'Venceu ';
-      texto += perdedores.map(escHtml).join(' e ') + ' · +' + (h.pontos || 0) + ((h.pontos || 0) === 1 ? ' pt' : ' pts');
-      return '<div class="vitLinha ' + (i % 2 ? 'rankPar' : 'rankImpar') + '"><div class="vitQuando">' + fmtQuandoVitoria(h.ts) + '</div><div class="vitTexto">' + texto + '</div></div>';
+      return '<div class="vitLinha ' + (i % 2 ? 'rankPar' : 'rankImpar') + '"><span>' + perdedores.map(escHtml).join(' e ') + '</span><span class="vitPts">' + (h.pontos || 0) + ((h.pontos || 0) === 1 ? ' pt' : ' pts') + '</span></div>';
     }).join('');
   }
   box.innerHTML = html;
