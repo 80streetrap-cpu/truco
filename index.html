@@ -4257,7 +4257,7 @@
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
-      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
+      <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Não entrou pra jogar em 10 minutos, perde por W.O.</p>
       <p class="ajudaItem"><b>👀 Assistir</b> — as mesas ao vivo aparecem na tela inicial em 👀 AO VIVO, embaixo do grupo do WhatsApp; você vê a mesa sem ver a mão de ninguém.</p>
       <p class="ajudaItem"><b>⚙️ Configurações</b> — a engrenagem no canto de cima da tela inicial: seu perfil, nome e foto (obrigatórios), seus dados e sua conta.</p>
       <p class="ajudaItem"><b>🔐 Minha conta</b> — nas Configurações (⚙️), cria um acesso com nome + PIN de 4 números (ou e-mail + senha) pra abrir o mesmo perfil em outro aparelho. Sem conta, joga normal neste aparelho. Lá você vê seus dados (ranking, e-mail, desde quando tem conta), troca o PIN/senha e gera o código de recuperação.</p>
@@ -5691,7 +5691,20 @@ $('btnCopiar').onclick = () => {
 };
 
 $('btnSairEspera').onclick = sairDaMesa;
-$('btnSairFim').onclick = sairDaMesa;
+/* v109: no fim de confronto de campeonato o botão vira "Voltar
+   pro campeonato" — sai da mesa e reabre o painel do campeonato
+   (mesmo fluxo de quem sai do público), pra ver a chave e
+   aguardar o próximo adversário. Mesa normal: sair de sempre. */
+$('btnSairFim').onclick = () => {
+  const campId = (st && mesaDeCampeonato(st)) ? st.campId : null;
+  sairDaMesa();
+  if (campId && typeof renderCampeonato === 'function'){
+    campSel = campId;
+    campCriando = false;
+    renderCampeonato();
+    $('modalCampeonato').style.display = 'flex';
+  }
+};
 function sairDaMesa(){
   /* REGRA DO LOY (2026-12-14, refinada às 19:36 e 19:39) — DOIS
      RAMOS: jogador sentado que sai NO MEIO de uma partida em
@@ -5832,8 +5845,19 @@ $('btnIniciar').onclick = () => {
   iniciarPartida(st);
 };
 
+/* v109 (bug pego pelo Loy testando o campeonato, 2026-12-19):
+   mesa de CAMPEONATO é mata-mata — quem perdeu tá fora, quem
+   ganhou avança. Revanche NÃO existe nela: nem botão na tela de
+   fim (renderFim/atualizarFimFila escondem), nem toque atrasado
+   aqui (este guarda), nem reinício da mesa. O avanço da chave é
+   só pelo resultado registrado do confronto (verificarCampeonato). */
+function mesaDeCampeonato(base){
+  return !!(base && (base.campConfronto || base.campId));
+}
+
 $('btnRevanche').onclick = () => {
   if (!st || transicaoLocalPendente) return;
+  if (mesaDeCampeonato(st)) return; // v109: mata-mata não tem revanche
   /* v66 (mão de fora): durante a contagem de 30s a revanche NÃO
      existe — o botão some na tela (atualizarFimFila) e este guarda
      é o cinto: toque atrasado ou cliente velho não fura a fila.
@@ -8346,6 +8370,40 @@ function renderFim(){
   const mEles = meuTime === 'A' ? (mt.B || 0) : (mt.A || 0);
   const btn = $('btnRevanche');
   btn.disabled = !!transicaoLocalPendente; // reforço local: revanche/próximo jogo já tocado neste aparelho fica desabilitado até a fase andar
+  if (mesaDeCampeonato(st)){
+    /* v109: fim de confronto de CAMPEONATO (mata-mata) — SEM
+       Revanche pra ninguém. Perdeu, tá fora; ganhou, avança.
+       O único botão é voltar pro campeonato (btnSairFim). */
+    btn.style.display = 'none';
+    $('btnSairFim').textContent = 'Voltar pro campeonato';
+    const vencedor = st.encerradaManual ? timeNaFrente(st) : st.winner;
+    const euVenci = !!vencedor && vencedor === meuTime;
+    const camp = (typeof campPorId === 'function') ? campPorId(st.campId) : null;
+    const conf = camp && camp.confrontos && st.campConfronto ? camp.confrontos[st.campConfronto] : null;
+    const ehFinal = !!(conf && typeof campConfrontos === 'function' &&
+      campConfrontos(camp).filter(c => c.rodada === conf.rodada).length === 1);
+    const placar = 'Placar final: NÓS ' + p.nos + ' × ' + p.eles + ' ELES.' +
+      ((st.bestOf || 1) === 3 ? ' Confronto fechado em NÓS ' + mNos + ' × ' + mEles + ' ELES.' : '');
+    if (!vencedor){
+      $('fimTitulo').textContent = '🏁 CONFRONTO ENCERRADO';
+      $('fimTexto').textContent = placar + ' Empate — ninguém foi eliminado. Vocês jogam outro confronto pela tela do campeonato.';
+    } else if (ehFinal && euVenci){
+      $('fimTitulo').textContent = '🏆 CAMPEÃO DO CAMPEONATO!';
+      $('fimTexto').textContent = 'Você venceu a final! ' + placar + ' Você é o campeão do campeonato! 🎉';
+    } else if (ehFinal){
+      $('fimTitulo').textContent = 'FIM DE JOGO';
+      $('fimTexto').textContent = 'Deu ELES na final. ' + placar + ' Você foi o vice-campeão do campeonato.';
+    } else if (euVenci){
+      $('fimTitulo').textContent = 'VOCÊ AVANÇOU! 🎉';
+      $('fimTexto').textContent = 'Você venceu o confronto! ' + placar + ' Você avançou pra próxima fase — volte pro campeonato e aguarde seu próximo adversário.';
+    } else {
+      $('fimTitulo').textContent = 'FIM DE JOGO';
+      $('fimTexto').textContent = 'Deu ELES dessa vez. ' + placar + ' Você foi eliminado do campeonato.';
+    }
+    return;
+  }
+  // mesa normal: quem mostra/esconde a Revanche é o atualizarFimFila (fila)
+  $('btnSairFim').textContent = 'Sair da mesa';
   if (st.encerradaManual){
     // Partida encerrada na mão por um jogador: sem vencedor — vale o placar do momento
     $('fimTitulo').textContent = '🏁 PARTIDA ENCERRADA';
@@ -12532,7 +12590,15 @@ function verificarCampeonato(){
   campTentando = true;
   refMesa.once('value').then(snap => {
     const atual = snap.val();
-    if (!atual || atual.phase !== 'gameEnd' || atual.campContabilizado){ campTentando = false; return; }
+    /* v109: se um aparelho com versão antiga tocou Revanche nesta
+       mesa de campeonato antes da gravação (a mesa já reiniciou:
+       partidaSeq andou e a fase saiu do gameEnd), o resultado que
+       vale continua sendo o deste confronto — registra mesmo assim,
+       senão a chave trava sem vencedor. O vencedor já foi capturado
+       do estado de fim (base) antes da releitura. */
+    const revancheAntiga = !!(atual && atual.campConfronto === confId &&
+      (atual.partidaSeq || 1) > (base.partidaSeq || 1));
+    if (!atual || (atual.phase !== 'gameEnd' && !revancheAntiga) || atual.campContabilizado){ campTentando = false; return; }
     // Com vários campeonatos, a mesa aponta o DELA (campId); mesas
     // antigas, sem campId, são localizadas pelo confronto.
     return localizarCampDaMesa(confId, atual.campId).then(campId => {
@@ -13601,7 +13667,8 @@ function atualizarFimFila(){
   const aviso = $('fimFilaAviso'), btn = $('btnRevanche');
   if (!aviso || !btn) return;
   const bloqueada = revancheBloqueadaFila(st);
-  btn.style.display = bloqueada ? 'none' : '';
+  // v109: mesa de campeonato (mata-mata) nunca mostra Revanche
+  btn.style.display = (bloqueada || mesaDeCampeonato(st)) ? 'none' : '';
   if (!fimDePartidaPraFila(st) || !unidadeMaoDeFora(st)){
     aviso.style.display = 'none';
     return;
