@@ -381,6 +381,15 @@
     border-image-slice: 48 62 48 62;
     border-image-width: 16px 18px 16px 18px;
     border-image-repeat: stretch;
+    /* v123 (print do Loy, 2026-12-19 23:20: "as borda douradas
+       estão falhada"): a moldura ornamentada (border-image) ignora
+       o border-radius e trechos dela somem sobre o fundo da foto.
+       Correção na raiz: fundo recortado pra dentro da moldura
+       (background-clip) + uma linha dourada SÓLIDA e contínua por
+       dentro (box-shadow inset opaco, segue o raio dos cantos),
+       por cima do fundo — moldura fechada nos 4 lados, sem falha. */
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 2px #c9a227;
   }
   /* Bloco central do perfil, logo embaixo do título COPO SUJO (pedido
      do Loy, 2026-12-12): a foto saiu da barra lateral e mora AQUI, um
@@ -418,28 +427,73 @@
   #cartaoMeusNumeros {
     flex:0 0 auto; width:100%; aspect-ratio: 240/174; height:auto;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    border:none; border-radius:12px; padding:4px; color:#fff; text-align:center; cursor:pointer;
+    background: rgba(0,0,0,.35);
+    /* v123: moldura é BORDA sólida opaca (não anel translúcido de
+       box-shadow, que falhava sobre a foto de fundo) — contínua
+       nos 4 lados e nos cantos, por cima do fundo. */
+    border:2px solid #c9a227; border-radius:12px; padding:4px 2px; color:#fff; text-align:center; cursor:pointer;
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
     font-family:inherit; overflow:hidden;
   }
   #cartaoMeusNumeros:active { background: rgba(0,0,0,.5); }
-  #cartaoMeusNumeros .mnTitulo { font-size:9.5px; font-weight:800; letter-spacing:1px; color:#ffe9a8; }
-  #cartaoMeusNumeros .mnPos { font-size:20px; font-weight:900; color:#ffd94d; line-height:1.05; text-shadow:0 2px 6px rgba(0,0,0,.5); }
-  #cartaoMeusNumeros .mnNums { font-size:11.5px; opacity:.95; line-height:1.3; }
-  #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:12.5px; }
+  #cartaoMeusNumeros .mnTitulo { font-size:9px; font-weight:800; letter-spacing:.4px; white-space:nowrap; color:#ffe9a8; } /* v123: cabe com respiro, sem estourar */
+  #cartaoMeusNumeros .mnPos { font-size:19px; font-weight:900; color:#ffd94d; line-height:1.05; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+  #cartaoMeusNumeros .mnNums { font-size:11px; opacity:.95; line-height:1.3; white-space:nowrap; }
+  #cartaoMeusNumeros .mnNums b { color:#ffd94d; font-size:12px; }
   #cartaoMeusNumeros .mnEstreia { font-size:11px; line-height:1.35; opacity:.92; padding:0 2px; }
   /* Ajuda ancorado no FIM do painel (pedido do Loy, 18:52): com o
      cartão em tamanho padrão, quem segura o Ajuda embaixo é este
      margin-top:auto — o espaço vazio da lateral fica acima dele.
      Em 2026-12-14 o Loy mandou o Ajuda DIMINUIR um pouco:
      largura de 86%, centrado. */
-  /* v122 (pedido do Loy): Ajuda e Como Instalar com a MESMA altura
+  /* v122 (pedido do Loy): Como Instalar (e Online) com a MESMA altura
      dos botões da direita (Criar Mesa/Treino). A altura real deles
      depende da largura da coluna, então quem mede é o JS
      (ajustarAlturaBotoesLado) e guarda em --alturaBtnLargo; o
-     fallback cobre o primeiro instante. A imagem do Ajuda cobre o
-     botão (object-fit:cover) sem deformar. */
-  #btnAjuda { width:100%; align-self:center; aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px); }
+     fallback cobre o primeiro instante.
+     v123 (prints do Loy, 2026-12-19 23:17 e 23:19): Ranking e
+     Ajuda NÃO são mais botões-imagem de arte inteira — na
+     proporção natural (240/174) eles ficaram grandes demais no
+     painel, e forçar a arte na altura dos da direita cortava a
+     moldura. Novo desenho: os dois com a MESMA altura dos botões
+     da direita (--alturaBtnLargo) e a largura dos vizinhos, fundo
+     preto de espadas com moldura dourada (.btnMoldura, igual ao
+     Criar Mesa/Treino), a cartinha da arte pequena à esquerda
+     (.ladoCartinha recorta só a carta da fatia — troféu/"?" e o
+     A♠ inteiros, sem o nome embutido) e o nome escrito ao lado
+     (.ladoRotulo), legível nos dois layouts. */
+  #btnRanking, #btnAjuda {
+    width:100%; align-self:center; aspect-ratio:auto;
+    height:52px; height:var(--alturaBtnLargo, 52px);
+    display:flex; align-items:center; justify-content:center;
+    gap:5px; padding:4px 6px; overflow:hidden;
+    /* v123: a moldura dourada da arte (fundo-competicoes esticada
+       num botão estreito) era cortada pelo border-radius e falhava
+       nos cantos/laterais. Agora a moldura é BORDA sólida opaca
+       por cima, e a arte fica só dentro dela (background-clip:
+       padding-box) — borda fechada e contínua nos 4 lados. */
+    border:2px solid #c9a227; border-radius:12px; background-clip:padding-box;
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
+  }
+  /* Cartinha: janela sobre a fatia 240×174 mostrando só a carta
+     (x≈54–182, até y≈124, antes do nome embutido). A imagem é
+     ampliada a 188% da janela e deslocada −22,5% pra carta caber
+     inteira na janela, sem esticar nem achatar. */
+  .ladoCartinha {
+    flex:0 0 auto; position:relative; overflow:hidden;
+    height:calc(100% - 10px); max-height:32px; aspect-ratio:34/36;
+    border-radius:6px; background:#e8dcc0;
+    border:1.5px solid #c9a227; box-shadow: 0 2px 6px rgba(0,0,0,.5);
+  }
+  .ladoCartinha img {
+    position:absolute; left:0; top:0; display:block;
+    width:188%; height:auto; max-width:none;
+    transform:translateX(-22.5%);
+  }
+  .ladoRotulo {
+    color:#fff; font-weight:800; font-size:12px; letter-spacing:0;
+    white-space:nowrap; min-width:0; text-shadow:0 2px 5px rgba(0,0,0,.65);
+  }
   /* Instalar na LATERAL (pedido do Loy, 22:55): mora entre o cartão
      Meus Números e o Ajuda, com o MESMO tamanho dos outros botões da
      lateral (.btn-lado, proporção 240/174). Não tem fatia de arte —
@@ -453,8 +507,10 @@
      #btnInstalar nas MQs de retrato). Abre o #modalInstalar. */
   #btnInstalar {
     display:flex; align-items:center; justify-content:center;
-    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    color:#ffd94d; font-size:12px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
+    background: rgba(0,0,0,.35);
+    border:2px solid #c9a227; border-radius:12px;
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
+    color:#ffd94d; font-size:10.5px; font-weight:800; letter-spacing:0; white-space:nowrap; padding:0 6px;
   }
   #btnInstalar { aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px); } /* v122: mesma altura dos botões da direita */
   #btnInstalar:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
@@ -464,15 +520,17 @@
      (#modalOnline). Mesma altura dos botões da direita e mesmo
      clima preto-e-ouro dos cartões de texto da lateral. */
   #btnOnline {
-    display:flex; align-items:center; justify-content:center; gap:6px;
+    display:flex; align-items:center; justify-content:center; gap:5px;
     aspect-ratio:auto; height:52px; height:var(--alturaBtnLargo, 52px);
-    background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 2px rgba(201,162,39,.75);
-    color:#fff; font-size:13px; font-weight:800; letter-spacing:.4px; white-space:nowrap;
+    background: rgba(0,0,0,.35);
+    border:2px solid #c9a227; border-radius:12px;
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
+    color:#fff; font-size:12.5px; font-weight:800; letter-spacing:.2px; white-space:nowrap; padding:0 6px;
   }
   #btnOnline:active { background: rgba(0,0,0,.5); transform: translateY(1px); }
-  #btnOnline .onlinePonto { width:10px; height:10px; border-radius:50%; background:#2fd35f;
+  #btnOnline .onlinePonto { width:9px; height:9px; border-radius:50%; background:#2fd35f;
     box-shadow:0 0 8px rgba(47,211,95,.85); flex:0 0 auto; }
-  #btnOnline .onlineQtd { color:#7dff9e; font-size:15px; }
+  #btnOnline .onlineQtd { color:#7dff9e; font-size:14px; }
   /* CONVIDAR (v82, pedido do Loy): botão de texto da lateral, mesmo
      tamanho/clima do COMO INSTALAR, entre ele e o Ajuda — ocupa o
      espaço que ficava vazio no painel. Abre #modalConvidar com a
@@ -1345,7 +1403,14 @@
     #lobbyLado { order:1; flex-basis:146px; } #lobbyMain { order:2; } /* v57: 112+34 da moldura do painel (ver #lobbyLado) */
     /* Lateral de 112px: a frase "COMO INSTALAR" desce um degrau
        pra seguir cabendo numa linha só (ver #btnInstalar). */
-    #btnInstalar { font-size:10.5px; }
+    #btnInstalar { font-size:9px; padding:0 4px; }
+    /* v123: lateral estreita — nenhuma escrita encosta na moldura */
+    .ladoRotulo { font-size:10.5px; }
+    .ladoCartinha { max-height:28px; }
+    #btnRanking, #btnAjuda { gap:4px; padding:4px 4px; }
+    #btnOnline { font-size:11.5px; gap:4px; padding:0 4px; }
+    #btnOnline .onlineQtd { font-size:13px; }
+    #cartaoMeusNumeros .mnTitulo { font-size:8.5px; letter-spacing:0; }
   }
   /* RETRATO do lobby (pedido do Loy, 19:18): a inicial agora é LIVRE em
      pé (sem véu de virar) — então ela tem de funcionar inteira em pé,
@@ -1362,7 +1427,7 @@
     #lobbyLado { flex-basis:138px; padding:10px 6px; } /* v57: 104+34 da moldura do painel (ver #lobbyLado) */
     /* Lateral de 104px em pé: "COMO INSTALAR" no menor degrau,
        ainda numa linha só (ver #btnInstalar). */
-    #btnInstalar { font-size:10px; }
+    #btnInstalar { font-size:8.5px; padding:0 4px; } /* v123: cabe com respiro dos dois lados */
     .btnImgLargo { aspect-ratio: 4.2; }
     /* v55/v56: o dividido acompanha a altura dos largos no retrato
        (a conta do 4,2 no padding-top — ver a regra do .aoVivoSplit;
@@ -1380,16 +1445,27 @@
        (print das 23:15). Matemática contra a altura útil (~57px):
        título ~10 + gap 1 + posição ~18 + gap 1 + pontos ~15 ≈ 45px. */
     /* v122: com 5 itens na lateral (Meus Números · Online ·
-       Ranking · Como Instalar · Ajuda), o cartão e o Ranking
-       descem um degrau de altura no retrato pra pilha caber no
-       retângulo sem empurrar Competições pra fora da tela. */
-    #cartaoMeusNumeros, #btnRanking { aspect-ratio: 240/148; }
-    #btnOnline { font-size:11.5px; gap:4px; }
-    #btnOnline .onlineQtd { font-size:13px; }
-    #cartaoMeusNumeros { gap:1px; }
-    #cartaoMeusNumeros .mnTitulo { font-size:8.5px; letter-spacing:0; white-space:nowrap; }
-    #cartaoMeusNumeros .mnPos { font-size:17px; }
-    #cartaoMeusNumeros .mnEstreia { font-size:10px; line-height:1.25; }
+       Ranking · Como Instalar · Ajuda), o cartão descia um degrau
+       de altura no retrato pra pilha caber no retângulo.
+       v123: Ranking e Ajuda desceram pra altura dos botões da
+       direita (cartinha + nome), então sobrou espaço e o cartão
+       volta à proporção padrão 240/174, respirando de novo; o
+       space-between distribui a sobra entre os 5 itens. */
+    #lobbyLado { gap:5px; }
+    /* Ranking/Ajuda em pé: lateral estreita (~90px úteis) —
+       cartinha e nome descem um degrau pra caber numa linha só. */
+    #btnRanking, #btnAjuda { gap:4px; padding:4px 4px; }
+    .ladoCartinha { max-height:26px; }
+    .ladoRotulo { font-size:10px; }
+    #btnOnline { font-size:11px; gap:4px; padding:0 4px; }
+    #btnOnline .onlinePonto { width:8px; height:8px; }
+    #btnOnline .onlineQtd { font-size:12.5px; }
+    #cartaoMeusNumeros { gap:1px; padding:4px 1px; }
+    #cartaoMeusNumeros .mnTitulo { font-size:8px; letter-spacing:0; white-space:nowrap; }
+    #cartaoMeusNumeros .mnPos { font-size:16px; }
+    #cartaoMeusNumeros .mnNums { font-size:10.5px; }
+    #cartaoMeusNumeros .mnNums b { font-size:11.5px; }
+    #cartaoMeusNumeros .mnEstreia { font-size:9.5px; line-height:1.25; }
   }
   /* Painéis do lobby (Perfil e Criar Mesa): mesmo padrão visual dos
      modais do Ranking/Ajuda — a inicial fica limpa e os formulários
@@ -3767,7 +3843,9 @@
   /* Painel esquerdo da inicial (texto) + cartão + engrenagem: mesmo relevo */
   #btnInstalar, #cartaoMeusNumeros {
     background: linear-gradient(180deg,rgba(24,28,18,.78),rgba(0,0,0,.6));
-    box-shadow: inset 0 0 0 2px rgba(201,162,39,.85), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
+    /* v123: moldura é a borda sólida #c9a227 (ver regras dos botões);
+       aqui só o brilho interno e a sombra — sem anel translúcido. */
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.4);
     text-shadow:0 1px 2px rgba(0,0,0,.7);
   }
   #btnConfig {
@@ -3851,8 +3929,8 @@
       <!-- v122 (pedido do Loy, 2026-12-19 23:12): lateral reorganizada
            — MEUS NÚMEROS no topo de todos, ONLINE novo (quem está com
            o jogo aberto agora), Ranking logo abaixo dele, COMO
-           INSTALAR e Ajuda fechando, os dois últimos na mesma altura
-           dos botões da direita. -->
+           INSTALAR e Ajuda fechando. v123: Ranking e Ajuda na
+           altura dos botões da direita, cartinha + nome. -->
       <!-- Cartão MEUS NÚMEROS: posição/pontos DELE no ranking global,
            ao vivo. Conteúdo renderizado por renderMeusNumeros();
            tocar abre o modal do Ranking. -->
@@ -3861,7 +3939,7 @@
            presença da barrinha do topo); tocar abre #modalOnline
            com a lista de quem está com o jogo aberto. -->
       <button id="btnOnline" type="button" class="btn-lado"><span class="onlinePonto"></span>ONLINE<span class="onlineQtd" id="onlineQtd"></span></button>
-      <button id="btnRanking" type="button" class="btn-lado btnImg"><img src="btn-img-ranking.jpg" alt="Ranking"></button>
+      <button id="btnRanking" type="button" class="btn-lado btnMoldura"><span class="ladoCartinha"><img src="btn-img-ranking.jpg" alt="" aria-hidden="true"></span><span class="ladoRotulo">Ranking</span></button>
       <!-- Instalar: texto "COMO INSTALAR" (pedido do Loy,
            2026-12-13); abre o passo a passo de iPhone e Android
            (#modalInstalar). -->
@@ -3870,7 +3948,7 @@
            jogar SAIU da tela inicial. Ele continua na sala de espera
            da mesa (#btnConvidarEspera), com o mesmo modal/lista. -->
       <!-- Ajuda: FECHA a pilha da lateral. -->
-      <button id="btnAjuda" type="button" class="btn-lado btnImg"><img src="btn-img-ajuda.jpg" alt="Ajuda"></button>
+      <button id="btnAjuda" type="button" class="btn-lado btnMoldura"><span class="ladoCartinha"><img src="btn-img-ajuda.jpg" alt="" aria-hidden="true"></span><span class="ladoRotulo">Ajuda</span></button>
     </div>
 
     <!-- Centro: Criar Mesa / Jogo Rápido (botões largos) + entrar com código -->
