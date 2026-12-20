@@ -5925,9 +5925,16 @@ function tentarOcuparAssento(ref, codigo, tentativas){
     if (!mesa){ entrandoNaMesa = false; alert('Mesa ' + codigo + ' não encontrada.'); return; }
     if (mesa.phase !== 'lobby'){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
     let livre = -1;
-    for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
+    // v147: mesa de campeonato de dupla tem assento certo por jogador
+    if (mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined){
+      const meu = mesa.campAssentos[meuDeviceId];
+      if (!mesa.seats || !mesa.seats[meu]) livre = meu;
+      else if (mesa.seats[meu].bot){ livre = meu; } // bot segurando meu lugar: retomo
+    }
+    if (livre < 0 && !(mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined))
+      for (let i = 0; i < mesa.mode; i++){ if (!mesa.seats || !mesa.seats[i]){ livre = i; break; } }
     if (livre < 0){ entrandoNaMesa = false; alert('Mesa cheia!'); return; }
-    ref.child('seats/' + livre).transaction(atual => atual ? undefined : meuObjetoAssento(), (erro, confirmado) => {
+    ref.child('seats/' + livre).transaction(atual => (atual && !atual.bot) ? undefined : meuObjetoAssento(), (erro, confirmado) => {
       if (!erro && confirmado){
         meuCodigo = codigo; meuAssento = livre;
         ref.update({ lastEvent: meuNome + ' entrou na mesa.' });
@@ -12656,6 +12663,16 @@ function campContagemInscritos(camp){
   const n = campListaInscritos(camp).length;
   return lim > 0 ? (n + '/' + lim) : String(n);
 }
+/* v147 (Loy 2026-12-20): campeonato de DUPLA — duplas sorteadas
+   pelo app; parceiro faltou 5 min, BOT entra no lugar. */
+function confEhParticipante(conf, dev){
+  return !!conf && (dev === conf.p1dev || dev === conf.p2dev ||
+    dev === conf.par1dev || dev === conf.par2dev);
+}
+function nomeLadoCamp(conf, lado){
+  if (lado === 1) return conf.par1nome ? conf.p1nome + ' + ' + conf.par1nome : conf.p1nome;
+  return conf.par2nome ? conf.p2nome + ' + ' + conf.par2nome : conf.p2nome;
+}
 function campConfrontos(camp){
   const cs = (camp && camp.confrontos) || {};
   return Object.keys(cs).map(id => Object.assign({ id: id }, cs[id]));
@@ -12973,16 +12990,16 @@ function chaveJogadorHtml(camp, dev, nome, estado, marca){
 function caixaConfrontoChave(camp, c){
   if (c.bye){ // confronto de passagem direta (ímpar na geração da rodada)
     return '<div class="chaveBox bye">' +
-      '<div class="chaveDuelo">' + chaveJogadorHtml(camp, c.p1dev, c.p1nome, 'win', '✓') + '</div>' +
+      '<div class="chaveDuelo">' + chaveJogadorHtml(camp, c.p1dev, nomeLadoCamp(c, 1), 'win', '✓') + '</div>' +
       '<div class="chaveNota">⭐ passou direto (bye)</div></div>';
   }
   const temV = !!c.vencedorDev;
   const e1 = temV ? (c.vencedorDev === c.p1dev ? 'win' : 'out') : '';
   const e2 = temV && c.p2dev ? (c.vencedorDev === c.p2dev ? 'win' : 'out') : '';
   let h = '<div class="chaveBox"><div class="chaveDuelo">' +
-    chaveJogadorHtml(camp, c.p1dev, c.p1nome, e1, temV ? (e1 === 'win' ? '✓' : '✗') : '') +
+    chaveJogadorHtml(camp, c.p1dev, nomeLadoCamp(c, 1), e1, temV ? (e1 === 'win' ? '✓' : '✗') : '') +
     '<div class="chaveVs">×</div>' +
-    chaveJogadorHtml(camp, c.p2dev, c.p2nome, e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
+    chaveJogadorHtml(camp, c.p2dev, nomeLadoCamp(c, 2), e2, temV ? (e2 === 'win' ? '✓' : '✗') : '') +
     '</div>';
   if (temV && c.wo) h += '<div class="chaveNota">' + (c.woMotivo === 'prazo' ? 'W.O. — não entrou em ' + Math.round(woMsCamp(camp) / 60000) + ' min' : 'adversário desistiu') + '</div>';
   else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
@@ -13037,7 +13054,7 @@ function graficoChaveHtml(camp){
    confronto na lista; os dois usam data-camp="jogar", então o clique
    segue pelo fluxo de sempre (jogarConfrontoCamp + aviso ao adversário). */
 function botaoIniciarPartidaCamp(id, camp, c){
-  const adversario = meuDeviceId === c.p1dev ? (c.p2nome || 'adversário') : (c.p1nome || 'adversário');
+  const adversario = (meuDeviceId === c.p1dev || meuDeviceId === c.par1dev) ? nomeLadoCamp(c, 2) : nomeLadoCamp(c, 1);
   const fase = nomeRodadaCamp(camp, c.rodada);
   return '<button type="button" class="btn-green btnIniciarPartidaCamp mt" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' +
     '<span class="iniciarPartidaTitulo">🎮 INICIAR PARTIDA</span>' +
@@ -13063,7 +13080,7 @@ function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
     h += '<p class="pequeno mt">Toque pra assistir:</p>';
     jogando.forEach((c, i) => {
       const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
-        escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
+        escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
         (c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : ''); // v134: assistir+bolinha só com mesa aberta
       h += c.mesa
         ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
@@ -13087,7 +13104,7 @@ function mesasDeAgoraCampHtml(id, camp){
       continue;
     }
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
-      escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
+      escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
       (c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : ''); // v134: assistir+bolinha só com mesa aberta
     h += c.mesa
       ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
@@ -13122,7 +13139,7 @@ function renderDetalheCamp(box, id, camp){
   if (camp.estado === 'em_andamento'){
     const agoraTopo = Date.now();
     campConfrontos(camp)
-      .filter(c => !c.vencedorDev && (meuDeviceId === c.p1dev || meuDeviceId === c.p2dev))
+      .filter(c => !c.vencedorDev && confEhParticipante(c, meuDeviceId))
       .sort((a, b) => (a.rodada - b.rodada) || (a.ordem - b.ordem))
       .forEach(c => {
         const info = campInfoLeva(camp, c, agoraTopo);
@@ -13390,6 +13407,31 @@ function sortearChaveCamp(id, automatico){
     const lista = campListaInscritos(camp);
     if (lista.length < 2){ alert('Precisa de pelo menos 2 inscritos pra começar.'); return; }
     embaralhar(lista);
+    if (camp.modoDupla){
+      const duplas = [];
+      for (let i = 0; i < lista.length; i += 2){
+        const a = lista[i], b = lista[i + 1] || { dev: 'dev-bot-dupla-' + i, nome: 'Bot' };
+        duplas.push({ dev: a.dev, nome: a.nome, parDev: b.dev, parNome: b.nome });
+      }
+      let potD = 1; while (potD < duplas.length) potD *= 2;
+      const byesD = duplas.slice(0, potD - duplas.length);
+      const jogD = duplas.slice(potD - duplas.length);
+      const confD = {};
+      for (let i = 0; i < jogD.length; i += 2){
+        confD['c0_' + (i / 2)] = {
+          rodada: 0, ordem: i / 2,
+          p1dev: jogD[i].dev, p1nome: jogD[i].nome, par1dev: jogD[i].parDev, par1nome: jogD[i].parNome,
+          p2dev: jogD[i + 1].dev, p2nome: jogD[i + 1].nome, par2dev: jogD[i + 1].parDev, par2nome: jogD[i + 1].parNome,
+          mesa: null, vencedorDev: null, vencedorNome: null, wo: false, liberadoEm: null
+        };
+      }
+      refCamp(id).update({
+        estado: 'em_andamento', rodadaAtual: 0, confrontos: confD,
+        byes: byesD.map(d => ({ dev: d.dev, nome: d.nome, parDev: d.parDev, parNome: d.parNome })),
+        numInscritosInicio: lista.length, campeaoDev: null, campeaoNome: null
+      });
+      return;
+    }
     let pot = 1;
     while (pot < lista.length) pot *= 2;
     const byes = lista.slice(0, pot - lista.length);
@@ -13454,7 +13496,7 @@ function jogarConfrontoCamp(id, confId){
     const conf = camp && camp.confrontos && camp.confrontos[confId];
     if (!camp || camp.estado !== 'em_andamento' || !conf){ alert('Esse confronto não está mais valendo.'); return; }
     if (conf.vencedorDev){ alert('Esse confronto já terminou.'); return; }
-    if (meuDeviceId !== conf.p1dev && meuDeviceId !== conf.p2dev){ alert('Esse confronto não é seu 🙂'); return; }
+    if (!confEhParticipante(conf, meuDeviceId)){ alert('Esse confronto não é seu 🙂'); return; }
     if (!campConfrontoLiberado(camp, Object.assign({ id: confId }, conf), Date.now())){
       const inicioJ = campInicioMs(camp);
       alert(inicioJ && Date.now() < inicioJ
@@ -13476,24 +13518,38 @@ function jogarConfrontoCamp(id, confId){
       entrarNaMesa(conf.mesa); return;
     }
     meuCodigo = codigoMesa();
-    meuAssento = 0;
+    const dupla = !!camp.modoDupla;
+    const assentosCamp = dupla ? {} : null;
+    if (dupla){
+      assentosCamp[conf.p1dev] = 0; assentosCamp[conf.par1dev] = 2;
+      assentosCamp[conf.p2dev] = 1; assentosCamp[conf.par2dev] = 3;
+    }
+    meuAssento = dupla ? assentosCamp[meuDeviceId] : 0;
     const meuCod = meuCodigo;
     /* v135: no campeonato de TESTE contra bot, o bot JÁ SENTA na mesa
        (ele não tem aparelho pra entrar) e joga de verdade pelo
        motorista de bots — nada de esperar W.O. contra robô. */
     const advBot = !!camp.teste && ehDevBotCamp(advConf.dev);
+    const assentosIniciais = {};
+    assentosIniciais[meuAssento] = meuObjetoAssento();
+    if (advBot) assentosIniciais[1] = { name: advConf.nome, emoji: '🤖', bot: true };
+    if (dupla){
+      // parceiro bot (dupla ímpar) já senta
+      [[conf.par1dev, 2], [conf.par2dev, 3], [conf.p1dev, 0], [conf.p2dev, 1]].forEach(([dv, as]) => {
+        if (dv && dv.indexOf('dev-bot-dupla') === 0) assentosIniciais[as] = { name: 'Bot', emoji: '🤖', bot: true };
+      });
+    }
     const mesa = {
-      variant: camp.variante, mode: 2, hostSeat: 0,
-      seats: advBot
-        ? { 0: meuObjetoAssento(), 1: { name: advConf.nome, emoji: '🤖', bot: true } }
-        : { 0: meuObjetoAssento() },
+      variant: camp.variante, mode: dupla ? 4 : 2, hostSeat: meuAssento,
+      campDupla: dupla, campAssentos: assentosCamp, campLiberadoEm: conf.liberadoEm || Date.now(), campWoMs: woMsCamp(camp),
+      seats: assentosIniciais,
       phase: 'lobby',
       scores: { A: 0, B: 0 },
       // v99: confronto de campeonato é MELHOR DE 3; v133: campeonato
       // de teste pode ser perna única (camp.pernas = 1) e a mesa é
       // treinoBot pra o bot jogar de verdade e não contar ranking.
       bestOf: camp.pernas === 1 ? 1 : 3, match: { A: 0, B: 0 }, matchOver: false,
-      treinoBot: !!camp.teste,
+      treinoBot: !!camp.teste || dupla, // dupla: bot substituto joga pelo motorista; ranking fora
       partidaSeq: 1, corMesa: sortearCorMesa(),
       campId: id, campConfronto: confId, campContabilizado: false,
       handNum: 0, dealer: 0, handLeader: 0,
@@ -13573,10 +13629,9 @@ function chamadoCampPendente(camps, meuDev, codigoAtual){
     Object.keys(camp.confrontos).forEach(confId => {
       const c = camp.confrontos[confId];
       if (!c || c.vencedorDev || !c.mesa || !c.chamadoEm || !c.chamadoPorDev) return;
-      const souP1 = c.p1dev === meuDev, souP2 = c.p2dev === meuDev;
-      if (!souP1 && !souP2) return;                       // confronto não é meu
-      const advDev = souP1 ? c.p2dev : c.p1dev;
-      if (c.chamadoPorDev !== advDev) return;             // quem chamou fui eu
+      if (!confEhParticipante(c, meuDev)) return;         // confronto não é meu
+      const souP1 = c.p1dev === meuDev || c.par1dev === meuDev;
+      if (c.chamadoPorDev === meuDev) return;             // quem chamou fui eu
       if (codigoAtual && codigoAtual === c.mesa) return;  // já estou na mesa
       const item = {
         campId: id, confId: confId, campNome: camp.nome || 'Campeonato',
@@ -13635,7 +13690,7 @@ function pushChamadoCamp(id, confId, adv, mesaCodigo){
    Sem conta/tópico, o aviso tela cheia pega ao abrir o app. */
 function pushVezCamp(id, conf){
   if (!db || typeof publicarPushNtfy !== 'function') return;
-  const nomes = [conf.p1nome, conf.p2nome].filter(Boolean);
+  const nomes = [conf.p1nome, conf.p2nome, conf.par1nome, conf.par2nome].filter(Boolean);
   db.ref('mesas/_contas').once('value').then(snap => {
     const contas = snap.val() || {};
     nomes.forEach(nome => {
@@ -13664,11 +13719,11 @@ function vezCampPendente(camps, meuDev, codigoAtual, agora){
     if (!camp || camp.estado !== 'em_andamento' || !camp.confrontos) return;
     campPendentesRodada(camp).forEach(c => {
       if (c.mesa || c.vencedorDev) return;
-      if (c.p1dev !== meuDev && c.p2dev !== meuDev) return;
+      if (!confEhParticipante(c, meuDev)) return;
       if (!campConfrontoLiberado(camp, c, agora)) return;
       const item = {
         campId: id, confId: c.id, campNome: camp.nome || 'Campeonato',
-        deNome: c.p1dev === meuDev ? (c.p2nome || 'adversário') : (c.p1nome || 'adversário'),
+        deNome: (c.p1dev === meuDev || c.par1dev === meuDev) ? nomeLadoCamp(c, 2) : nomeLadoCamp(c, 1),
         mesa: null, chamadoEm: c.liberadoEm || campInicioMs(camp) || 1,
         liberadoEm: c.liberadoEm || null, rodada: c.rodada, vez: true
       };
@@ -13880,11 +13935,13 @@ function decidirWoCamp(conf, mesaSt, online, agora, woMs){
     const j = mesaSt.seats[k];
     if (j && j.name) nomesSentados.push(j.name);
   });
-  const p1sentou = nomesSentados.indexOf(conf.p1nome) !== -1;
-  const p2sentou = nomesSentados.indexOf(conf.p2nome) !== -1;
-  if (p1sentou && p2sentou) return null; // os dois entraram: joga
-  if (p1sentou) return { dev: conf.p1dev, nome: conf.p1nome };
-  if (p2sentou) return { dev: conf.p2dev, nome: conf.p2nome };
+  const p1sentou = nomesSentados.indexOf(conf.p1nome) !== -1 ||
+    (conf.par1nome && nomesSentados.indexOf(conf.par1nome) !== -1);
+  const p2sentou = nomesSentados.indexOf(conf.p2nome) !== -1 ||
+    (conf.par2nome && nomesSentados.indexOf(conf.par2nome) !== -1);
+  if (p1sentou && p2sentou) return null; // os dois lados entraram: bot completa quem faltar
+  if (p1sentou) return { dev: conf.p1dev, nome: nomeLadoCamp(conf, 1), parDev: conf.par1dev, parNome: conf.par1nome };
+  if (p2sentou) return { dev: conf.p2dev, nome: nomeLadoCamp(conf, 2), parDev: conf.par2dev, parNome: conf.par2nome };
   const p1online = !!(online && online[conf.p1dev] && agora - (online[conf.p1dev].ts || 0) <= ONLINE_JANELA_MS);
   const p2online = !!(online && online[conf.p2dev] && agora - (online[conf.p2dev].ts || 0) <= ONLINE_JANELA_MS);
   if (p1online && !p2online) return { dev: conf.p1dev, nome: conf.p1nome };
@@ -13933,6 +13990,8 @@ function verificarWoCamp(){
             if (!atual || atual.vencedorDev) return atual; // já tem vencedor: não mexe
             atual.vencedorDev = vencedor.dev;
             atual.vencedorNome = vencedor.nome;
+            atual.vencedorParDev = vencedor.parDev || null;
+            atual.vencedorParNome = vencedor.parNome || null;
             atual.wo = true;
             atual.woMotivo = 'prazo';
             atual.mesa = null;
@@ -14018,8 +14077,13 @@ function verificarCampeonato(){
           });
         }
         const devV = devDoVencedorCamp(conf, base, vencedorTime);
-        const nomeV = devV === conf.p1dev ? conf.p1nome : conf.p2nome;
-        return refCamp(campId).child('confrontos/' + confId).update({ vencedorDev: devV, vencedorNome: nomeV, wo: false }).then(() => {
+        const ladoV = vencedorTime === 'A' ? 1 : 2;
+        const nomeV = nomeLadoCamp(conf, ladoV);
+        return refCamp(campId).child('confrontos/' + confId).update({
+          vencedorDev: ladoV === 1 ? conf.p1dev : conf.p2dev, vencedorNome: nomeV,
+          vencedorParDev: (ladoV === 1 ? conf.par1dev : conf.par2dev) || null,
+          vencedorParNome: (ladoV === 1 ? conf.par1nome : conf.par2nome) || null,
+          wo: false }).then(() => {
           escrever({ campContabilizado: true }); // o marcador vai por último: contou, marca
           campTentando = false;
         });
@@ -14046,9 +14110,14 @@ function processarChaveCamp(id){
     if (!atual || atual.estado !== 'em_andamento' || (atual.rodadaAtual || 0) !== r) return;
     const confsA = campConfrontos(atual).filter(c => c.rodada === r).sort((a, b) => a.ordem - b.ordem);
     if (!confsA.length || !confsA.every(c => c.vencedorDev)) return;
-    const vencedores = confsA.map(c => ({ dev: c.vencedorDev, nome: c.vencedorNome }));
+    const vencedores = confsA.map(c => ({
+      dev: c.vencedorDev,
+      nome: c.vencedorParNome && c.vencedorNome && c.vencedorNome.indexOf(' + ') > 0
+        ? c.vencedorNome.split(' + ')[0] : c.vencedorNome,
+      nomeCompleto: c.vencedorNome,
+      parDev: c.vencedorParDev || null, parNome: c.vencedorParNome || null }));
     if (vencedores.length === 1){
-      refCamp(id).update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nome });
+      refCamp(id).update({ estado: 'encerrado', campeaoDev: vencedores[0].dev, campeaoNome: vencedores[0].nomeCompleto || vencedores[0].nome });
       return;
     }
     if (campConfrontos(atual).some(c => c.rodada === r + 1)){
@@ -14062,7 +14131,7 @@ function processarChaveCamp(id){
         const inter = [];
         const max = Math.max(participantes.length, byes.length);
         for (let i = 0; i < max; i++){
-          if (byes[i]) inter.push({ dev: byes[i].dev, nome: byes[i].nome });
+          if (byes[i]) inter.push({ dev: byes[i].dev, nome: byes[i].nome, parDev: byes[i].parDev || null, parNome: byes[i].parNome || null });
           if (participantes[i]) inter.push(participantes[i]);
         }
         participantes = inter;
@@ -14079,7 +14148,8 @@ function processarChaveCamp(id){
         };
       } else {
         patch['confrontos/c' + (r + 1) + '_' + (i / 2)] = {
-          rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, p2dev: p2.dev, p2nome: p2.nome,
+          rodada: r + 1, ordem: i / 2, p1dev: p1.dev, p1nome: p1.nome, par1dev: p1.parDev || null, par1nome: p1.parNome || null,
+          p2dev: p2.dev, p2nome: p2.nome, par2dev: p2.parDev || null, par2nome: p2.parNome || null,
           mesa: null, vencedorDev: null, vencedorNome: null, wo: false,
           liberadoEm: null // v128: carimba ao entrar nas 4 mesas da vez
         };
@@ -14238,6 +14308,24 @@ function verificarVitoriaWoCamp(){
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 setInterval(verificarVitoriaWoCamp, 1000);
+/* v147: dupla — parceiro não apareceu no prazo (5 min), BOT senta
+   no lugar e a mesa começa. Quem chegou joga com o bot. */
+setInterval(() => {
+  if (!st || !refMesa || !st.campDupla || st.phase !== 'lobby') return;
+  if (meuAssento === null || meuAssento === undefined) return;
+  const prazo = st.campWoMs || 5 * 60 * 1000;
+  if (!st.campLiberadoEm || Date.now() - st.campLiberadoEm < prazo) return;
+  const patch = {};
+  let faltou = false;
+  for (let i = 0; i < st.mode; i++){
+    if (!st.seats || !st.seats[i]){ patch['seats/' + i] = { name: 'Bot', emoji: '🤖', bot: true }; faltou = true; }
+  }
+  if (faltou){
+    patch.treinoBot = true;
+    patch.lastEvent = '🤖 Parceiro não apareceu — o bot entrou no lugar dele!';
+    refMesa.update(patch).catch(() => {});
+  }
+}, 2000);
 
 /* v140: abandonar o confronto — adversário vencedor (desistiu),
    mesa encerrada e volta pra chave mostrando a eliminação. */
@@ -14248,10 +14336,12 @@ function abandonarConfrontoCamp(){
     const camp = snap.val();
     const conf = camp && camp.confrontos && confId ? camp.confrontos[confId] : null;
     if (conf && !conf.vencedorDev){
-      const souP1 = conf.p1dev === meuDeviceId;
+      const souP1 = conf.p1dev === meuDeviceId || conf.par1dev === meuDeviceId;
       refCamp(campId).child('confrontos/' + confId).update({
         vencedorDev: souP1 ? conf.p2dev : conf.p1dev,
-        vencedorNome: souP1 ? conf.p2nome : conf.p1nome,
+        vencedorNome: nomeLadoCamp(conf, souP1 ? 2 : 1),
+        vencedorParDev: (souP1 ? conf.par2dev : conf.par1dev) || null,
+        vencedorParNome: (souP1 ? conf.par2nome : conf.par1nome) || null,
         wo: true, woMotivo: 'desistiu'
       }).catch(() => {});
     }
