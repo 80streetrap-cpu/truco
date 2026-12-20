@@ -6937,17 +6937,16 @@ function partidaEmAndamentoParaSaida(base){
    tem líder: devolve null e a saída cai no ramo da anulação. */
 function liderComMetade(base){
   if (!base || !base.scores) return null;
-  const a = base.scores.A || 0, b = base.scores.B || 0;
-  /* v160 (Loy): melhor de três já passou da metade (2ª perna
-     rolando) — quem tá na frente leva o ponto, mesmo com o
-     placar da perna abaixo de 6. */
+  /* v161 (Loy): progresso do JOGO INTEIRO — pernas ganhas (12
+     cada) + pontos da perna atual. Passou de 50% do total, o
+     ponto vai pra equipe que tava ganhando. */
   const m = base.match || { A: 0, B: 0 };
-  if ((base.bestOf || 1) === 3 && ((m.A || 0) + (m.B || 0)) >= 1 && (a + b) > 0){
-    return timeNaFrente(base);
-  }
-  if (a === b) return null;
-  const lider = a > b ? 'A' : 'B';
-  return (lider === 'A' ? a : b) >= 6 ? lider : null;
+  const totalA = (m.A || 0) * 12 + (base.scores.A || 0);
+  const totalB = (m.B || 0) * 12 + (base.scores.B || 0);
+  if (totalA === totalB) return null;
+  const metade = ((base.bestOf || 1) * 12) / 2;
+  const lider = totalA > totalB ? 'A' : 'B';
+  return Math.max(totalA, totalB) > metade ? lider : null;
 }
 
 let euEncerreiPorSaida = false; // ESTE aparelho gravou o fim por saída: o eco do próprio snapshot não mostra o aviso nele
