@@ -304,26 +304,27 @@
      esmaecido, nome riscado + selo ✗ vermelho. De relance dá pra ler
      quem eliminou quem, fase a fase, até a caixinha do campeão. */
   .chaveWrap { overflow-x:auto; padding:4px 2px 10px; }
-  .chave { display:flex; gap:12px; align-items:stretch; min-width:min-content; }
-  .chaveCol { display:flex; flex-direction:column; min-width:164px; }
+  .chave { display:flex; gap:8px; align-items:stretch; min-width:min-content; }
+  .chaveCol { display:flex; flex-direction:column; min-width:118px; } /* v132: metade, nome um em cima do outro */
   .chaveColTit { text-align:center; font-weight:800; color:#ffd94d; font-size:13.5px; margin-bottom:8px; }
   .chaveJogos { display:flex; flex-direction:column; justify-content:space-around; flex:1; gap:10px; }
-  .chaveBox { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:9px 6px 7px; }
+  .chaveBox { background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:6px; }
   .chaveBox.bye { border-style:dashed; }
   .chaveBox.campeao { border:2px solid #ffd94d; background: rgba(255,217,77,.13); }
-  .chaveDuelo { display:flex; align-items:flex-start; justify-content:space-around; gap:2px; }
-  .chaveVs { font-weight:800; opacity:.55; padding-top:15px; font-size:15px; }
-  .chaveJog { display:flex; flex-direction:column; align-items:center; width:72px; }
+  .chaveDuelo { display:flex; flex-direction:column; gap:5px; } /* v132: um nome em cima do outro */
+  .chaveVs { display:none; } /* v132: empilhado não precisa do × */
+  .chaveJog { display:flex; flex-direction:row; align-items:center; gap:6px; min-width:0; }
+  .chaveJog .avatar { width:26px; height:26px; font-size:12px; flex:none; }
   .chaveAvatar { position:relative; }
   .chaveJog.win .avatar { box-shadow: 0 0 0 3px #ffd94d, 0 2px 6px rgba(0,0,0,.45); }
   .chaveJog.win .chaveNome { color:#ffd94d; font-weight:800; }
   .chaveJog.out { opacity:.48; }
   .chaveJog.out .chaveNome { text-decoration: line-through; }
-  .chaveMarca { position:absolute; right:-5px; bottom:-5px; width:20px; height:20px; border-radius:50%; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#fff; background:#2e7d32; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .chaveMarca { position:absolute; right:-4px; bottom:-4px; width:14px; height:14px; border-radius:50%; font-size:9px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#fff; background:#2e7d32; box-shadow:0 1px 4px rgba(0,0,0,.5); }
   .chaveMarca.out { background:#b3261e; }
   .chaveMarca.camp { background:#b57f0e; }
-  .chaveNome { font-size:13px; margin-top:5px; text-align:center; line-height:1.15; word-break:break-word; }
-  .chaveNota { font-size:11.5px; text-align:center; margin-top:6px; opacity:.8; }
+  .chaveNome { font-size:12.5px; text-align:left; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chaveNota { font-size:10.5px; text-align:left; margin-top:4px; opacity:.8; }
   .chaveNota.vivo { color:#ff8a80; opacity:1; font-weight:700; }
   .avatar-vazio { background:#333; opacity:.55; }
   /* ===== PARTIDA RÁPIDA (fila de matchmaking + bot de reserva) =====
@@ -13041,6 +13042,29 @@ function blocoAguardandoLevaCamp(id, camp, meuConf, info, agora){
   return h;
 }
 
+/* Mesas de agora (v132, Loy 2026-12-20): logo abaixo da chave, as
+   4 mesas da vez da rodada atual — Mesa 1..4 com assistir + bolinha
+   verde piscando; vaga sem confronto fica "aguardando". */
+function mesasDeAgoraCampHtml(id, camp){
+  if (camp.estado !== 'em_andamento') return '';
+  const pend = campPendentesRodada(camp).slice(0, CAMP_MESAS_POR_VEZ);
+  let h = '<h4 class="campSub">Mesas de agora</h4>';
+  for (let i = 0; i < CAMP_MESAS_POR_VEZ; i++){
+    const c = pend[i];
+    if (!c){
+      h += '<div class="campAssistirLinha"><span class="mesaNome">Mesa ' + (i + 1) + ' · aguardando</span></div>';
+      continue;
+    }
+    const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
+      escHtml(c.p1nome) + ' × ' + escHtml(c.p2nome || '—') + '</span>' +
+      '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>';
+    h += c.mesa
+      ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
+      : '<div class="campAssistirLinha">' + rotulo + '</div>';
+  }
+  return h;
+}
+
 function renderDetalheCamp(box, id, camp){
 
   const inscritos = campListaInscritos(camp);
@@ -13103,6 +13127,7 @@ function renderDetalheCamp(box, id, camp){
   const confs = campConfrontos(camp);
   if (confs.length){
     h += graficoChaveHtml(camp); // o gráfico estilo Copa do Mundo vem primeiro; as listas com os botões seguem abaixo
+    h += mesasDeAgoraCampHtml(id, camp); // v132: Mesa 1..4 logo abaixo da chave
     const rodadas = Array.from(new Set(confs.map(c => c.rodada))).sort((a, b) => a - b);
     rodadas.forEach(r => {
       h += '<h4 class="campSub">' + nomeRodadaCamp(camp, r) + '</h4>';
