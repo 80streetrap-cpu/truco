@@ -7382,21 +7382,24 @@ function verificarMaoDez(){
      nome de quem correu + "CORREU!" acima do monte (~1,15s).
    Vale também pro correr por timeout, porque ele passa pelo mesmo
    aplicarResposta. */
-/* ===== SOM DO CORRER: o "fiiiiiuuu" de desenho animado (v119) =====
-   Pedido do Loy (2026-12-19): "faz um som de desenho animado
-   correndo — Fiiiiiiuuuu". Junto do bonequinho atravessando a mesa
-   (~1s desde a v120), toca um assobio de cartoon que sobe e passa: oscilador
-   senoidal deslizando de ~650Hz pra ~2000Hz e descendo no fim, com
-   vibratozinho, mais um ventinho de ruído filtrado varrendo junto e
-   o som viajando da esquerda pra direita (pan), igual o bonequinho.
+/* ===== SOM DO CORRER: passinhos rápidos "tap tap tap" (v121) =====
+   O assobio "fiiiiiuuu" da v119 ficou enjoativo (Loy, 2026-12-19):
+   ele escolheu passinhos rápidos de desenho animado, volume baixo.
+   Junto do bonequinho atravessando a mesa (~1s, v120), tocam
+   batidinhas curtas e macias — ruído curtinho filtrado + um
+   "tum" grave bem baixinho — no ritmo do ciclo das pernas
+   (0,24s = um passo a cada ~0,12s), alternando o pé (tom um
+   pouquinho diferente), com o som viajando da esquerda pra
+   direita igual o bonequinho, e parando quando ele sai da tela.
    Tudo gerado no WebAudio, sem arquivo e sem biblioteca, no MESMO
    AudioContext do tic-tac (ticTacCtx, destravado no primeiro toque).
-   Volume: segue o volume da conversa salvo (vozVolume, a barrinha
-   🔊/−+) — volume zero ou conversa cortada (🔇) = silêncio. Teto
-   baixo de propósito: é graça, não pode competir com a voz. Se o
-   navegador bloquear (sem gesto ainda), falha em silêncio. Os nós
-   se desconectam sozinhos no fim — nada vaza a cada corrida. */
-function tocarFiuuuCorrer(){
+   VOLUME BAIXO de verdade: teto de 0,035 × volume da conversa por
+   passinho (o fiuuu chegava a 0,12) — discreto, sem enjoar, e
+   ainda seguindo a barrinha 🔊/−+ (vozVolume): volume zero ou
+   conversa cortada (🔇) = silêncio. Se o navegador bloquear (sem
+   gesto ainda), falha em silêncio. Os nós se desconectam sozinhos
+   no fim — nada vaza a cada corrida. */
+function tocarPassinhosCorrer(){
   try {
     const vol = (typeof vozVolume === 'number') ? vozVolume : 1;
     if (vol <= 0.01) return; // barrinha no zero: não toca
@@ -7406,74 +7409,72 @@ function tocarFiuuuCorrer(){
     if (ticTacCtx.state === 'suspended'){ const p = ticTacCtx.resume(); if (p && p.catch) p.catch(function(){}); }
     const ctx = ticTacCtx;
     const t0 = ctx.currentTime + 0.02;
-    const DUR = 0.9; // acompanha a travessia do bonequinho (1s, v120)
-    const pico = 0.12 * vol; // teto do assobio — divertido, não alto
+    const PASSOS = 8;              // tap tap tap tap tap tap tap tap
+    const INTERVALO = 0.12;        // ritmo das pernas (ciclo de 0,24s)
+    const TETO = 0.035 * vol;      // volume BAIXO: teto por passinho
 
     // Saída com pan esquerda -> direita (o bonequinho atravessando)
     let saida = ctx.destination;
     let pan = null;
     if (ctx.createStereoPanner){
       pan = ctx.createStereoPanner();
-      pan.pan.setValueAtTime(-0.7, t0);
-      pan.pan.linearRampToValueAtTime(0.7, t0 + DUR);
+      pan.pan.setValueAtTime(-0.6, t0);
+      pan.pan.linearRampToValueAtTime(0.6, t0 + PASSOS * INTERVALO);
       pan.connect(ctx.destination);
       saida = pan;
     }
 
-    // Assobio: sobe rápido, segura tremulando e desce passando
-    const osc = ctx.createOscillator();
-    const gan = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(650, t0);
-    osc.frequency.exponentialRampToValueAtTime(2000, t0 + 0.34);
-    osc.frequency.exponentialRampToValueAtTime(2100, t0 + 0.58);
-    osc.frequency.exponentialRampToValueAtTime(850, t0 + DUR);
-    // Vibrato de cartoon (tremidinha no tom, crescendo no meio)
-    const lfo = ctx.createOscillator();
-    const lfoGan = ctx.createGain();
-    lfo.type = 'sine';
-    lfo.frequency.value = 28;
-    lfoGan.gain.setValueAtTime(0, t0);
-    lfoGan.gain.linearRampToValueAtTime(45, t0 + 0.38);
-    lfoGan.gain.linearRampToValueAtTime(0, t0 + DUR);
-    lfo.connect(lfoGan); lfoGan.connect(osc.frequency);
-    gan.gain.setValueAtTime(0.0001, t0);
-    gan.gain.exponentialRampToValueAtTime(pico, t0 + 0.13);
-    gan.gain.setValueAtTime(pico, t0 + 0.54);
-    gan.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
-    osc.connect(gan); gan.connect(saida);
-    osc.start(t0); osc.stop(t0 + DUR + 0.05);
-    lfo.start(t0); lfo.stop(t0 + DUR + 0.05);
-
-    // Ventinho: ruído branco num filtro que varre junto do assobio
-    const tam = Math.floor(ctx.sampleRate * DUR);
+    // Ruído curtinho reaproveitado em todos os passinhos
+    const tam = Math.max(1, Math.floor(ctx.sampleRate * 0.06));
     const buf = ctx.createBuffer(1, tam, ctx.sampleRate);
     const dados = buf.getChannelData(0);
     for (let i = 0; i < tam; i++) dados[i] = Math.random() * 2 - 1;
-    const fonte = ctx.createBufferSource();
-    fonte.buffer = buf;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = 'bandpass';
-    filtro.Q.value = 1.1;
-    filtro.frequency.setValueAtTime(700, t0);
-    filtro.frequency.exponentialRampToValueAtTime(2600, t0 + 0.38);
-    filtro.frequency.exponentialRampToValueAtTime(900, t0 + DUR);
-    const ganRuido = ctx.createGain();
-    ganRuido.gain.setValueAtTime(0.0001, t0);
-    ganRuido.gain.exponentialRampToValueAtTime(0.045 * vol, t0 + 0.22);
-    ganRuido.gain.exponentialRampToValueAtTime(0.0001, t0 + DUR);
-    fonte.connect(filtro); filtro.connect(ganRuido); ganRuido.connect(saida);
-    fonte.start(t0); fonte.stop(t0 + DUR + 0.05);
 
-    // Limpeza: quando o assobio acaba, desconecta tudo (sem vazamento)
-    osc.onended = function(){
-      try { osc.disconnect(); gan.disconnect(); lfo.disconnect(); lfoGan.disconnect(); } catch(e) {}
-      try { fonte.disconnect(); filtro.disconnect(); ganRuido.disconnect(); } catch(e) {}
+    const nos = [];
+    let ultimaFonte = null;
+    for (let p = 0; p < PASSOS; p++){
+      const tp = t0 + p * INTERVALO;
+      // Primeiro e último passo mais suaves (entra e sai sem susto)
+      const forca = (p === 0 || p === PASSOS - 1) ? 0.6 : 1;
+      const pico = TETO * forca;
+
+      // O "tap": ruído curto num filtro, pé esquerdo/direito alternando o tom
+      const fonte = ctx.createBufferSource();
+      fonte.buffer = buf;
+      const filtro = ctx.createBiquadFilter();
+      filtro.type = 'bandpass';
+      filtro.Q.value = 0.9;
+      filtro.frequency.value = (p % 2 === 0) ? 1050 : 820;
+      const gan = ctx.createGain();
+      gan.gain.setValueAtTime(0.0001, tp);
+      gan.gain.exponentialRampToValueAtTime(pico, tp + 0.006);
+      gan.gain.exponentialRampToValueAtTime(0.0001, tp + 0.055);
+      fonte.connect(filtro); filtro.connect(gan); gan.connect(saida);
+      fonte.start(tp); fonte.stop(tp + 0.07);
+      nos.push(fonte, filtro, gan);
+      ultimaFonte = fonte;
+
+      // O "tum" macio embaixo do tap (sola no chão), ainda mais baixo
+      const osc = ctx.createOscillator();
+      const ganOsc = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, tp);
+      osc.frequency.exponentialRampToValueAtTime(75, tp + 0.05);
+      ganOsc.gain.setValueAtTime(0.0001, tp);
+      ganOsc.gain.exponentialRampToValueAtTime(pico * 0.7, tp + 0.008);
+      ganOsc.gain.exponentialRampToValueAtTime(0.0001, tp + 0.06);
+      osc.connect(ganOsc); ganOsc.connect(saida);
+      osc.start(tp); osc.stop(tp + 0.08);
+      nos.push(osc, ganOsc);
+    }
+
+    // Limpeza: quando o último passinho acaba, desconecta tudo
+    if (ultimaFonte) ultimaFonte.onended = function(){
+      nos.forEach(function(n){ try { n.disconnect(); } catch(e) {} });
       try { if (pan) pan.disconnect(); } catch(e) {}
     };
   } catch(e) {} // áudio bloqueado/sem suporte: silêncio, o jogo segue
 }
-
 let ultimoAnuncioTs = 0;
 function verificarAnuncio(){
   const a = st && st.anuncio;
@@ -7483,7 +7484,7 @@ function verificarAnuncio(){
   const nome = nomeJogador(st, a.assento);
   if (a.tipo === 'correr'){
     $('correNome').textContent = nome;
-    tocarFiuuuCorrer(); // v119: o "fiiiiiuuu" de cartoon junto do bonequinho
+    tocarPassinhosCorrer(); // v121: passinhos "tap tap tap" baixinhos junto do bonequinho
     const box = $('correSplash');
     box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
     box.classList.add('mostrando');
@@ -15844,7 +15845,7 @@ function verificarAnuncioEsp(){
   const nome = nomeJogador(stEsp, a.assento);
   if (a.tipo === 'correr'){
     $('espCorreNome').textContent = nome;
-    tocarFiuuuCorrer(); // v119: espectador também ouve o "fiiiiiuuu"
+    tocarPassinhosCorrer(); // v121: espectador também ouve os passinhos
     const box = $('espCorreSplash');
     box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
     box.classList.add('mostrando');
