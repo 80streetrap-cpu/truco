@@ -4133,6 +4133,7 @@
            já está sentado nela). Premium preto-e-ouro como os outros
            botões da sala (btn-ghost da v86). -->
       <button id="btnConvidarEspera" type="button" class="btn-ghost mt" style="width:100%">📩 Chamar pra jogar</button>
+      <button id="btnParceiroEspera" type="button" class="btn-ghost mt" style="width:100%;display:none">👥 Escolher meu parceiro</button>
       <!-- Aviso BEM visível da aposta: ninguém entra na mesa sem saber quanto vale -->
       <button id="btnIniciar" class="btn-gold mt" style="width:100%">Começar o jogo</button>
       <button id="btnSairEspera" class="btn-ghost mt" style="width:100%">Sair da mesa</button>
@@ -6002,9 +6003,13 @@ function tentarOcuparAssento(ref, codigo, tentativas){
     if (livre < 0 && mesa.duplaReservadaNome &&
         contaNormNome(meuNome) === contaNormNome(mesa.duplaReservadaNome) &&
         (!mesa.seats || !mesa.seats[2])) livre = 2;
+    if (livre < 0 && mesa.duplaReservadaNome2 &&
+        contaNormNome(meuNome) === contaNormNome(mesa.duplaReservadaNome2) &&
+        (!mesa.seats || !mesa.seats[3])) livre = 3;
     if (livre < 0 && !(mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined))
       for (let i = 0; i < mesa.mode; i++){
         if (mesa.duplaReservadaNome && i === 2) continue;
+        if (mesa.duplaReservadaNome2 && i === 3) continue;
         if (!mesa.seats || !mesa.seats[i]){ livre = i; break; }
       }
     if (livre < 0){ entrandoNaMesa = false; alert('Mesa cheia!'); return; }
@@ -8490,6 +8495,12 @@ function renderEspera(){
   btn.style.display = souAnfitriao ? 'block' : 'none';
   btn.disabled = ocupados < st.mode;
   btn.textContent = ocupados < st.mode ? ('Aguardando jogadores (' + ocupados + '/' + st.mode + ')') : 'Começar o jogo';
+  /* v170 (Loy): quem joga contra também escolhe o parceiro — o
+     primeiro adversário (cadeira 1) reserva a cadeira 3. */
+  const btnPar = $('btnParceiroEspera');
+  if (btnPar) btnPar.style.display =
+    (st.mode === 4 && meuAssento === 1 && !(st.seats && st.seats[3]) && !st.duplaReservadaNome2)
+      ? 'block' : 'none';
 }
 
 function placarRelativo(){
@@ -16491,7 +16502,8 @@ function repetirPushChamada(ref, chamadaId, entradas, tipo){
 /* CONVIDAR-INICIO */
 const CONVITE_COOLDOWN_MS = 60000;
 const CONVITE_VALIDADE_MS = 600000; // convite com +10min não pipoca ao abrir o app
-let convidarEntradas = [];          // lista montada na última abertura do modal
+let convidarEntradas = [];
+let convidarModoParceiro = false; // v170: lista vira escolha de parceiro          // lista montada na última abertura do modal
 let conviteCooldown = {};           // índice -> ts do último convite que EU mandei
 let conviteEscutaIndice = '';       // índice que este aparelho está escutando
 let conviteRecebidoAtual = null;    // convite exibido na faixa (pra botão Entrar)
@@ -16608,6 +16620,21 @@ async function abrirConvidar(){
 
 function enviarConviteJogador(entrada, btn){
   if (!entrada || !db) return;
+  if (convidarModoParceiro && meuCodigo){
+    /* v170: reserva a cadeira 3 pro parceiro escolhido + chama */
+    db.ref('mesas/' + meuCodigo).update({
+      duplaReservadaNome2: entrada.nome,
+      lastEvent: meuNome + ' escolheu ' + entrada.nome + ' como parceiro de dupla.'
+    }).catch(() => {});
+    if (entrada.topicoPush)
+      publicarPushNtfy(entrada.topicoPush, '👥 ' + meuNome + ' te chamou pra dupla!',
+        'Entra no Copo Sujo — sua cadeira tá reservada na mesa ' + meuCodigo + '!',
+        location.origin + location.pathname + '?mesa=' + meuCodigo);
+    const msgP = $('convidarMsg');
+    if (msgP) msgP.textContent = '✅ ' + entrada.nome + ' é seu parceiro — cadeira reservada!';
+    setTimeout(() => { $('modalConvidar').style.display = 'none'; }, 900);
+    return;
+  }
   const agora = Date.now();
   if (!convidarPodeEnviar(conviteCooldown, entrada.indice, agora)) return;
   conviteCooldown[entrada.indice] = agora;
@@ -16865,7 +16892,8 @@ armarEscutaConvite();
 /* v116: o botão da tela inicial saiu (pedido do Loy); o da sala de
    espera (v98) abre o MESMO modal — sentado na mesa, o convite já
    leva o código dela (convidarMesaAtual). */
-$('btnConvidarEspera').onclick = abrirConvidar;
+$('btnConvidarEspera').onclick = () => { convidarModoParceiro = false; abrirConvidar(); };
+$('btnParceiroEspera').onclick = () => { convidarModoParceiro = true; abrirConvidar(); };
 $('btnFecharConvidar').onclick = () => { $('modalConvidar').style.display = 'none'; };
 $('modalConvidar').addEventListener('click', e => { if (e.target === $('modalConvidar')) $('modalConvidar').style.display = 'none'; });
 $('btnConviteDepois').onclick = () => { $('conviteRecebido').style.display = 'none'; conviteRecebidoAtual = null; };
