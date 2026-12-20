@@ -146,7 +146,21 @@
     align-items:center; justify-content:center; padding:20px;
   }
   #onlineLista { max-height:52vh; overflow-y:auto; text-align:left; }
-  .rankLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-size:15px; }
+  .rankLinha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 8px; border-radius:10px; font-size:15px; }
+  /* v125 (Loy, 2026-12-20): fundos alternados claro/escuro nas linhas
+     do ranking, pra leitura ficar fácil; nome clicável abre as
+     vitórias do jogador (sem sublinhado — ele vetou a linha amarela). */
+  .rankLinha.rankImpar { background:rgba(255,255,255,.07); }
+  .rankLinha.rankPar { background:rgba(0,0,0,.22); }
+  .rankLinha.rankClicavel { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .rankLinha.rankClicavel:active { background:rgba(255,217,77,.18); }
+  .vitLinha { padding:8px 10px; border-radius:10px; margin-bottom:4px; text-align:left; }
+  .vitLinha.rankImpar { background:rgba(255,255,255,.07); }
+  .vitLinha.rankPar { background:rgba(0,0,0,.22); }
+  .vitQuando { font-size:12px; opacity:.75; }
+  .vitTexto { font-size:15px; margin-top:1px; }
+  .vitCabNome { font-size:24px; font-weight:800; text-align:left; }
+  .vitCabNums { font-size:16px; font-weight:800; color:#ffd94d; text-align:left; margin:2px 0 10px; }
   .rankLinha:last-child { border-bottom:none; }
   .rankLinha .rankNome { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rankLinha .rankNums { white-space:nowrap; opacity:.92; font-size:14px; }
@@ -4489,8 +4503,8 @@
 <!-- ================= RANKING (abre pelo botão 🏆 Ranking do lobby) ================= -->
 <div id="modalRanking" style="display:none">
   <div class="modalCard">
-    <div class="modalTitulo">🏆 Ranking</div>
-    <p class="modalTexto">Quem mais ganhou na turma — cada partida vencida vale <b>3 pontos</b>.</p>
+    <div class="modalTitulo" id="rankingTitulo">🏆 Ranking</div>
+    <p class="modalTexto" id="rankingTexto">Quem mais ganhou na turma — cada partida vencida vale <b>3 pontos</b>. Toque num nome pra ver as vitórias dele.</p>
     <div id="rankingLista" class="mt"></div>
     <button id="btnFecharRanking" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -9996,11 +10010,14 @@ let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
 let divisoesInfo = null; // espelho do nó /mesas/_divisoes: { primeira: [nomes da 1ª divisão], ciclo: N } — a composição fica CONGELADA durante a rodada (v94); null só até a primeira abertura congelar o estado atual
 let divisoesCongelarTentativaEm = 0; // trava da tentativa de congelar a composição inicial (v94)
-let rankingTentando = false; // trava local: minha contagem desta partida já está em andamento
+let rankingTentando = false;
+let historicoGlobal = {}; // v125: espelho de /mesas/_historico — cada vitória guardada uma a uma (vencedores, perdedores, modo, pontos, ts, temporada); as antigas só têm o total no _ranking
+let rankingDetalhe = null; // v125: nome do jogador cujas vitórias estão abertas no modal (null = lista do ranking) // trava local: minha contagem desta partida já está em andamento
 
 function assinarRanking(){
   if (!db) return;
   db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; garantirDivisoesCongeladas(); renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+  db.ref('mesas/_historico').limitToLast(500).on('value', snap => { historicoGlobal = snap.val() || {}; if (rankingDetalhe) renderVitoriasJogador(rankingDetalhe); });
 }
 
 function assinarTemporada(){
@@ -10163,7 +10180,7 @@ function renderDivisaoRanking(titulo, jogadores, primeira){
   let html = '<div class="rankDivTit">' + titulo + '</div>';
   html += jogadores.map((j, i) => {
     const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
-    return '<div class="rankLinha"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira) + escHtml(j.nome) + '</span>' +
+    return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira) + escHtml(j.nome) + '</span>' +
       '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span></div>';
   }).join('');
   return html;
@@ -10172,6 +10189,10 @@ function renderDivisaoRanking(titulo, jogadores, primeira){
 function renderRanking(){
   const box = $('rankingLista');
   if (!box) return;
+  if (rankingDetalhe){ renderVitoriasJogador(rankingDetalhe); return; }
+  const tit = $('rankingTitulo'); if (tit) tit.textContent = '🏆 Ranking';
+  const txt = $('rankingTexto'); if (txt) txt.style.display = '';
+  const btnF = $('btnFecharRanking'); if (btnF) btnF.textContent = 'Fechar';
   let html = '<p class="rankTemp">Temporada ' + ((temporadaInfo && temporadaInfo.atual) || 1) + '</p>';
   /* ÚLTIMA TEMPORADA (v40): o pódio salvo no fechamento, em destaque
      ACIMA da classificação atual — medalhas na ordem do Loy (1º 🥇,
@@ -10198,6 +10219,48 @@ function renderRanking(){
     if (divs.segunda.length) html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false);
   }
   box.innerHTML = html;
+}
+
+/* VITÓRIAS DO JOGADOR (v125, pedido do Loy 2026-12-20): tocar num
+   nome do ranking abre a lista de vitórias dele — quando, com quem
+   (dupla) e de quem ganhou, e quantos pontos valeu. Só entram as
+   vitórias guardadas uma a uma a partir da v125 e da temporada
+   atual; as antigas existem só como total no _ranking. */
+function fmtQuandoVitoria(ts){
+  const d = new Date(ts || 0), agora = new Date();
+  const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const dia = x => x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate();
+  if (dia(d) === dia(agora)) return 'Hoje ' + hh;
+  const ontem = new Date(agora.getTime() - 86400000);
+  if (dia(d) === dia(ontem)) return 'Ontem ' + hh;
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + hh;
+}
+function renderVitoriasJogador(nome){
+  const box = $('rankingLista');
+  if (!box) return;
+  const r = (rankingGlobal || {})[nome] || {};
+  const tempAtual = (temporadaInfo && temporadaInfo.atual) || 1;
+  const vits = Object.values(historicoGlobal || {})
+    .filter(h => h && Array.isArray(h.vencedores) && h.vencedores.includes(nome) && (h.temporada || 1) === tempAtual)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const tit = $('rankingTitulo'); if (tit) tit.textContent = '🏆 Vitórias';
+  const txt = $('rankingTexto'); if (txt) txt.style.display = 'none';
+  const btnF = $('btnFecharRanking'); if (btnF) btnF.textContent = '← Voltar pro ranking';
+  let html = '<div class="vitCabNome">' + escHtml(nome) + '</div>' +
+    '<div class="vitCabNums">' + (r.pontos || 0) + ' pts · ' + (r.vitorias || 0) + ((r.vitorias || 0) === 1 ? ' vitória' : ' vitórias') + '</div>';
+  if (!vits.length){
+    html += '<p class="pequeno" style="padding:6px 2px">Nenhuma vitória guardada ainda — a lista começa a partir de agora, uma por uma.</p>';
+  } else {
+    html += vits.map((h, i) => {
+      const parceiros = h.vencedores.filter(n => n !== nome);
+      const perdedores = Array.isArray(h.perdedores) ? h.perdedores : [];
+      let texto = parceiros.length ? 'Com ' + parceiros.map(escHtml).join(' e ') + ', venceu ' : 'Venceu ';
+      texto += perdedores.map(escHtml).join(' e ') + ' · +' + (h.pontos || 0) + ((h.pontos || 0) === 1 ? ' pt' : ' pts');
+      return '<div class="vitLinha ' + (i % 2 ? 'rankPar' : 'rankImpar') + '"><div class="vitQuando">' + fmtQuandoVitoria(h.ts) + '</div><div class="vitTexto">' + texto + '</div></div>';
+    }).join('');
+  }
+  box.innerHTML = html;
+  box.scrollTop = 0;
 }
 
 /* Cartão MEUS NÚMEROS na lateral do lobby (escolha do Loy, 2026-12-12):
@@ -10229,10 +10292,19 @@ function renderMeusNumeros(){
     '<span class="mnNums"><b>' + eu.pontos + ' pts</b></span>';
 }
 
-$('btnRanking').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
-$('cartaoMeusNumeros').onclick = () => { renderRanking(); $('modalRanking').style.display = 'flex'; };
+$('btnRanking').onclick = () => { rankingDetalhe = null; renderRanking(); $('modalRanking').style.display = 'flex'; };
+$('cartaoMeusNumeros').onclick = () => { rankingDetalhe = null; renderRanking(); $('modalRanking').style.display = 'flex'; };
 renderMeusNumeros();
-$('btnFecharRanking').onclick = () => { $('modalRanking').style.display = 'none'; };
+$('rankingLista').addEventListener('click', e => {
+  const linha = e.target.closest ? e.target.closest('.rankLinha[data-nome]') : null;
+  if (!linha) return;
+  rankingDetalhe = linha.getAttribute('data-nome');
+  renderVitoriasJogador(rankingDetalhe);
+});
+$('btnFecharRanking').onclick = () => {
+  if (rankingDetalhe){ rankingDetalhe = null; renderRanking(); return; }
+  $('modalRanking').style.display = 'none';
+};
 $('modalRanking').addEventListener('click', e => { if (e.target === $('modalRanking')) $('modalRanking').style.display = 'none'; });
 
 /* Ajuda ❓: as explicações curtas ficam guardadas neste modal (lobby limpo). */
@@ -10320,6 +10392,17 @@ function verificarRanking(){
           };
         });
         return db.ref('mesas/_ranking').update(patch).then(() => {
+          /* v125: guarda a vitória uma a uma pro detalhe do ranking
+             (quem ganhou, de quem, quando). Falha aqui não desfaz a
+             contagem — o total no _ranking é a fonte dos pontos. */
+          if (vencedor){
+            db.ref('mesas/_historico').push({
+              ts: Date.now(), modo: base.mode, pontos: pontosPorVitoria(base.mode),
+              vencedores: jogadores.filter(j => j.venceu).map(j => j.nome),
+              perdedores: jogadores.filter(j => !j.venceu).map(j => j.nome),
+              temporada: (temporadaInfo && temporadaInfo.atual) || 1
+            }).catch(() => {});
+          }
           /* TEMPORADA (v40): pontos somados — se alguém cruzou os 100,
              a temporada fecha ANTES de marcar a partida, pra foto do
              pódio sair do ranking já com esta vitória dentro. */
