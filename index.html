@@ -889,12 +889,23 @@
   /* v114 — FIM DO VERDE GIGANTE (print do Loy, 2026-12-19: "esse
      botão de quem tá jogando ao vivo tá desproporcional aos
      outros"): o miolo verde pulsante e o brilho em volta da v63
-     MORRERAM. Com mesa rolando, o dividido veste a MESMA pele dos
-     vizinhos (fundo preto de espadas + moldura dourada por cima,
-     letras brancas) — o único sinal de mesa viva é o pontinho
-     verde ao lado do "Mesa N" (ver .aoVivoMesa::before). A classe
-     .aoVivoSplitViva segue no HTML do renderAoVivo, sem estilo
-     próprio. */
+     MORRERAM.
+     v118 (pedido do Loy, 2026-12-19 22:51): "o botão de jogo ao
+     vivo também tem de ficar verde quando tiver mesa rolando" —
+     o verde VOLTA, mas proporcional: MESMO tamanho dos vizinhos
+     (a altura segue o padding-top de sempre, nada de miolo
+     gigante nem brilho pulsante), degradê verde no estilo do
+     INICIAR PARTIDA, moldura dourada por cima (box-shadow inset,
+     pinta sobre o fundo e sob as letras), letras brancas e a
+     divisão 40/60 intactas. Sem mesa, segue o preto de espadas
+     esmaecido de sempre (.aoVivoSplitOff). */
+  .aoVivoSplit.aoVivoSplitViva {
+    background: linear-gradient(180deg,#35c759,#128a3e);
+    box-shadow: inset 0 0 0 3px #ffd94d, inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 rgba(0,0,0,.45);
+  }
+  .aoVivoSplit.aoVivoSplitViva .aoVivoAssistir { border-right-color:rgba(255,217,77,.75); }
+  .aoVivoSplit.aoVivoSplitViva .aoVivoFila { border-left-color:rgba(11,92,40,.55); }
+  .aoVivoSplit.aoVivoSplitViva .aoVivoMetade:disabled { color:rgba(255,255,255,.6); }
   /* FILA DE ESPERA DA MESA (v45): botão dourado 🪑 Entrar na fila —
      no lobby (embaixo de cada mesa elegível do AO VIVO) e na
      barrinha do espectador (entrar/sair da fila + os dois botões da
@@ -2406,9 +2417,19 @@
 
   /* ===== CORREU! (bonequinho correndo por cima do BARALHO) =====
      Quem corre (resposta correr, correr da mão ou timeout): o
-     bonequinho 🏃 atravessa correndo por cima da pilha do monte,
+     bonequinho atravessa correndo por cima da pilha do monte,
      com o nome de quem correu + "CORREU!" logo acima do monte.
-     Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque. */
+     Tudo em ~1,35s. pointer-events:none — nunca bloqueia toque.
+     v118 (pedido do Loy, 2026-12-19 22:53): "quero que o
+     bonequinho corra de verdade, porque como está só mostra o
+     emoji passando na tela" — o 🏃 MORREU. Agora é um bonequinho
+     desenhado em SVG dentro do app (boné vermelho, camiseta
+     amarela, bermuda azul, tênis), com ciclo de corrida de
+     verdade: pernas e braços balançando em oposição, joelho e
+     cotovelo dobrando, corpo inclinado pra frente quicando,
+     poeirinha nos pés e linhazinhas de velocidade. Sem imagem
+     externa, sem biblioteca. A animação roda por cima e o fluxo
+     da mão segue — não atrasa nada. */
   #correSplash, #espCorreSplash {
     position:absolute; left:calc(39.5% - 100px); top:calc(57% - 122px); width:220px; height:128px; z-index:6;
     pointer-events:none; opacity:0; visibility:hidden;
@@ -2431,18 +2452,88 @@
     text-shadow: 0 2px 0 #7a5200, 0 4px 10px rgba(0,0,0,.7);
   }
   #correBonequinho, #espCorreBonequinho {
-    position:absolute; bottom:0; left:0; font-size:78px; line-height:1;
+    position:absolute; bottom:0; left:0; width:92px; height:80px; line-height:0;
     filter: drop-shadow(0 5px 8px rgba(0,0,0,.45));
   }
-  #correSplash.mostrando #correBonequinho, #espCorreSplash.mostrando #espCorreBonequinho { animation: correAtravessa 1.35s ease-in-out forwards; }
+  #correBonequinho svg, #espCorreBonequinho svg { width:100%; height:100%; overflow:visible; }
+  #correSplash.mostrando #correBonequinho, #espCorreSplash.mostrando #espCorreBonequinho { animation: correAtravessa 1.35s linear forwards; }
   @keyframes correAtravessa {
-    0% { opacity:0; transform: translate(-36px, 0) scaleX(-1); }
-    10% { opacity:1; }
-    25% { transform: translate(14px, -8px) scaleX(-1); }
-    50% { transform: translate(64px, 0) scaleX(-1); }
-    75% { transform: translate(114px, -8px) scaleX(-1); }
-    90% { opacity:1; }
-    100% { opacity:0; transform: translate(162px, 0) scaleX(-1); }
+    0% { opacity:0; transform: translate(-52px, 0); }
+    8% { opacity:1; }
+    88% { opacity:1; }
+    100% { opacity:0; transform: translate(142px, 0); }
+  }
+  /* Ciclo de corrida do bonequinho (só roda com o splash na tela;
+     cada peça gira na sua junta — transform-box:view-box faz a
+     origem ser nas coordenadas do desenho). Pernas e braços em
+     oposição, como corrida de verdade. */
+  .correCorpo, .correPernaF, .correPernaT, .correCanelaF, .correCanelaT,
+  .correBracoF, .correBracoT, .correAnteF, .correAnteT, .correPoeira, .correSombra {
+    transform-box: view-box;
+  }
+  .correCorpo { transform-origin: 56px 60px; }
+  .correPernaF { transform-origin: 58px 64px; }
+  .correPernaT { transform-origin: 52px 64px; }
+  .correCanelaF { transform-origin: 70px 80px; }
+  .correCanelaT { transform-origin: 40px 78px; }
+  .correBracoF { transform-origin: 68px 38px; }
+  .correBracoT { transform-origin: 62px 40px; }
+  .correAnteF { transform-origin: 80px 50px; }
+  .correAnteT { transform-origin: 50px 52px; }
+  .correSombra { transform-origin: 56px 100px; }
+  .correPoeira { transform-origin: 44px 98px; }
+  .correPoeira2 { transform-origin: 34px 100px; }
+  .correPoeira3 { transform-origin: 54px 99px; }
+  #correSplash.mostrando .correCorpo, #espCorreSplash.mostrando .correCorpo { animation: correQuica .36s linear infinite; }
+  #correSplash.mostrando .correPernaF, #espCorreSplash.mostrando .correPernaF { animation: correPernaA .36s linear infinite; }
+  #correSplash.mostrando .correPernaT, #espCorreSplash.mostrando .correPernaT { animation: correPernaB .36s linear infinite; }
+  #correSplash.mostrando .correCanelaF, #espCorreSplash.mostrando .correCanelaF { animation: correCanelaA .36s linear infinite; }
+  #correSplash.mostrando .correCanelaT, #espCorreSplash.mostrando .correCanelaT { animation: correCanelaB .36s linear infinite; }
+  #correSplash.mostrando .correBracoF, #espCorreSplash.mostrando .correBracoF { animation: correPernaB .36s linear infinite; }
+  #correSplash.mostrando .correBracoT, #espCorreSplash.mostrando .correBracoT { animation: correPernaA .36s linear infinite; }
+  #correSplash.mostrando .correAnteF, #espCorreSplash.mostrando .correAnteF { animation: correAnte .36s linear infinite; }
+  #correSplash.mostrando .correAnteT, #espCorreSplash.mostrando .correAnteT { animation: correAnte .36s linear infinite reverse; }
+  #correSplash.mostrando .correSombra, #espCorreSplash.mostrando .correSombra { animation: correSombra .36s linear infinite; }
+  #correSplash.mostrando .correPoeira, #espCorreSplash.mostrando .correPoeira { animation: correPoeira .36s linear infinite; }
+  #correSplash.mostrando .correPoeira2, #espCorreSplash.mostrando .correPoeira2 { animation-delay: .12s; }
+  #correSplash.mostrando .correPoeira3, #espCorreSplash.mostrando .correPoeira3 { animation-delay: .24s; }
+  @keyframes correQuica {
+    0%, 50%, 100% { transform: rotate(7deg) translateY(0); }
+    25%, 75% { transform: rotate(7deg) translateY(-5px); }
+  }
+  @keyframes correPernaA {
+    0% { transform: rotate(-40deg); }
+    50% { transform: rotate(36deg); }
+    100% { transform: rotate(-40deg); }
+  }
+  @keyframes correPernaB {
+    0% { transform: rotate(36deg); }
+    50% { transform: rotate(-40deg); }
+    100% { transform: rotate(36deg); }
+  }
+  @keyframes correCanelaA {
+    0% { transform: rotate(18deg); }
+    30% { transform: rotate(72deg); }
+    60% { transform: rotate(10deg); }
+    100% { transform: rotate(18deg); }
+  }
+  @keyframes correCanelaB {
+    0% { transform: rotate(10deg); }
+    40% { transform: rotate(18deg); }
+    70% { transform: rotate(72deg); }
+    100% { transform: rotate(10deg); }
+  }
+  @keyframes correAnte {
+    0%, 100% { transform: rotate(-52deg); }
+    50% { transform: rotate(-86deg); }
+  }
+  @keyframes correSombra {
+    0%, 50%, 100% { transform: scaleX(1); opacity:.35; }
+    25%, 75% { transform: scaleX(.72); opacity:.2; }
+  }
+  @keyframes correPoeira {
+    0% { transform: translate(0, 0) scale(.5); opacity:.55; }
+    100% { transform: translate(-22px, -7px) scale(1.5); opacity:0; }
   }
 
   /* ===== SPLASH DE ZOAÇÃO (na frente do monte/BARALHO) =====
@@ -3978,7 +4069,7 @@
            adversários e espectador nunca veem. -->
       <div id="sinalSplash"><div id="sinalEmoji"></div><div id="sinalTexto"></div><div><span id="sinalSelo">🤫 só pra dupla</span></div></div>
       <!-- Correu!: bonequinho correndo por cima do monte + nome de quem correu -->
-      <div id="correSplash"><div id="correTexto"><span id="correNome"></span><span id="correAcao">CORREU!</span></div><div id="correBonequinho">🏃</div></div>
+      <div id="correSplash"><div id="correTexto"><span id="correNome"></span><span id="correAcao">CORREU!</span></div><div id="correBonequinho"><svg viewBox="0 0 120 104" aria-hidden="true"><ellipse class="correSombra" cx="56" cy="100" rx="27" ry="5" fill="#000" opacity=".35"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M4 38h18"/><path d="M0 52h22"/><path d="M6 66h16"/></g><circle class="correPoeira" cx="44" cy="98" r="5" fill="#fff"/><circle class="correPoeira correPoeira2" cx="34" cy="100" r="4" fill="#fff"/><circle class="correPoeira correPoeira3" cx="54" cy="99" r="4.5" fill="#fff"/><g class="correCorpo"><g class="correBracoT"><path d="M62 40L50 52" stroke="#d9a400" stroke-width="9" stroke-linecap="round" fill="none"/><g class="correAnteT"><path d="M50 52L58 64" stroke="#d98e5f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="58" cy="64" r="4" fill="#d98e5f"/></g></g><g class="correPernaT"><path d="M52 64L40 78" stroke="#1b3f8f" stroke-width="10" stroke-linecap="round" fill="none"/><g class="correCanelaT"><path d="M40 78L48 94" stroke="#d98e5f" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 90q14-2 18 4q1 4-6 4H42q-4-4 0-8z" fill="#fff"/><path d="M42 96h18" stroke="#e23b3b" stroke-width="3" stroke-linecap="round"/></g></g><path d="M48 64q-4-22 10-34q10-4 18 4q-4 18-10 32q-10 4-18-2z" fill="#ffd94d" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><path d="M44 58h24l-2 14H54l-2-8-4 8h-6z" fill="#2456c8"/><g class="correPernaF"><path d="M58 64L70 80" stroke="#2456c8" stroke-width="10" stroke-linecap="round" fill="none"/><g class="correCanelaF"><path d="M70 80L62 96" stroke="#f2b183" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M56 92q14-2 18 4q1 4-6 4H56q-4-4 0-8z" fill="#fff"/><path d="M56 98h18" stroke="#e23b3b" stroke-width="3" stroke-linecap="round"/></g></g><path d="M70 30h8v8h-8z" fill="#f2b183"/><circle cx="78" cy="21" r="11" fill="#f2b183"/><path d="M67 20q-1-9 8-11q-4 5-3 11z" fill="#3a2415"/><circle cx="72" cy="23" r="2.6" fill="#e8a06f"/><path d="M66 18a12 12 0 0 1 24-2l0 3-24 2z" fill="#e23b3b"/><path d="M86 15q14-2 16 3q-8 3-16 2z" fill="#b81f1f"/><circle cx="78" cy="7" r="2.4" fill="#b81f1f"/><path d="M81 17l6 1" stroke="#3a2415" stroke-width="1.8" stroke-linecap="round"/><circle cx="84" cy="21" r="1.7" fill="#222"/><path d="M82 27q4 2 7-1" stroke="#8a4b21" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="correBracoF"><path d="M68 38L80 50" stroke="#ffd94d" stroke-width="9" stroke-linecap="round" fill="none"/><g class="correAnteF"><path d="M80 50L72 62" stroke="#f2b183" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="72" cy="62" r="4" fill="#f2b183"/></g></g></g></svg></div></div>
       <div class="jogador pos-topo" id="jogTopo"></div>
       <div class="jogador pos-esq" id="jogEsq"></div>
       <div class="jogador pos-dir" id="jogDir"></div>
@@ -4206,7 +4297,7 @@
       </div>
     </div>
     <div id="espZoaSplash"><div id="espZoaEmoji"></div><div id="espZoaTexto"></div></div>
-    <div id="espCorreSplash"><div id="espCorreTexto"><span id="espCorreNome"></span><span id="espCorreAcao">CORREU!</span></div><div id="espCorreBonequinho">🏃</div></div>
+    <div id="espCorreSplash"><div id="espCorreTexto"><span id="espCorreNome"></span><span id="espCorreAcao">CORREU!</span></div><div id="espCorreBonequinho"><svg viewBox="0 0 120 104" aria-hidden="true"><ellipse class="correSombra" cx="56" cy="100" rx="27" ry="5" fill="#000" opacity=".35"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M4 38h18"/><path d="M0 52h22"/><path d="M6 66h16"/></g><circle class="correPoeira" cx="44" cy="98" r="5" fill="#fff"/><circle class="correPoeira correPoeira2" cx="34" cy="100" r="4" fill="#fff"/><circle class="correPoeira correPoeira3" cx="54" cy="99" r="4.5" fill="#fff"/><g class="correCorpo"><g class="correBracoT"><path d="M62 40L50 52" stroke="#d9a400" stroke-width="9" stroke-linecap="round" fill="none"/><g class="correAnteT"><path d="M50 52L58 64" stroke="#d98e5f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="58" cy="64" r="4" fill="#d98e5f"/></g></g><g class="correPernaT"><path d="M52 64L40 78" stroke="#1b3f8f" stroke-width="10" stroke-linecap="round" fill="none"/><g class="correCanelaT"><path d="M40 78L48 94" stroke="#d98e5f" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M42 90q14-2 18 4q1 4-6 4H42q-4-4 0-8z" fill="#fff"/><path d="M42 96h18" stroke="#e23b3b" stroke-width="3" stroke-linecap="round"/></g></g><path d="M48 64q-4-22 10-34q10-4 18 4q-4 18-10 32q-10 4-18-2z" fill="#ffd94d" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><path d="M44 58h24l-2 14H54l-2-8-4 8h-6z" fill="#2456c8"/><g class="correPernaF"><path d="M58 64L70 80" stroke="#2456c8" stroke-width="10" stroke-linecap="round" fill="none"/><g class="correCanelaF"><path d="M70 80L62 96" stroke="#f2b183" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M56 92q14-2 18 4q1 4-6 4H56q-4-4 0-8z" fill="#fff"/><path d="M56 98h18" stroke="#e23b3b" stroke-width="3" stroke-linecap="round"/></g></g><path d="M70 30h8v8h-8z" fill="#f2b183"/><circle cx="78" cy="21" r="11" fill="#f2b183"/><path d="M67 20q-1-9 8-11q-4 5-3 11z" fill="#3a2415"/><circle cx="72" cy="23" r="2.6" fill="#e8a06f"/><path d="M66 18a12 12 0 0 1 24-2l0 3-24 2z" fill="#e23b3b"/><path d="M86 15q14-2 16 3q-8 3-16 2z" fill="#b81f1f"/><circle cx="78" cy="7" r="2.4" fill="#b81f1f"/><path d="M81 17l6 1" stroke="#3a2415" stroke-width="1.8" stroke-linecap="round"/><circle cx="84" cy="21" r="1.7" fill="#222"/><path d="M82 27q4 2 7-1" stroke="#8a4b21" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="correBracoF"><path d="M68 38L80 50" stroke="#ffd94d" stroke-width="9" stroke-linecap="round" fill="none"/><g class="correAnteF"><path d="M80 50L72 62" stroke="#f2b183" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="72" cy="62" r="4" fill="#f2b183"/></g></g></g></svg></div></div>
     <div class="jogador pos-topo" id="espJogTopo"></div>
     <div class="jogador pos-esq" id="espJogEsq"></div>
     <div class="jogador pos-dir" id="espJogDir"></div>
@@ -7277,7 +7368,8 @@ function verificarMaoDez(){
    não reexibe anúncio velho), o efeito aparece e some rapidinho:
    - TRUCO/AUMENTO → o balão de propaganda AMARELO com a aposta em
      VERMELHO no meio da tela e o nome de quem pediu embaixo (~1,5s);
-   - CORRER → o bonequinho 🏃 atravessando por cima do BARALHO, com o
+   - CORRER → o bonequinho desenhado (v118, SVG animado) correndo
+     de verdade por cima do BARALHO, com o
      nome de quem correu + "CORREU!" acima do monte (~1,35s).
    Vale também pro correr por timeout, porque ele passa pelo mesmo
    aplicarResposta. */
