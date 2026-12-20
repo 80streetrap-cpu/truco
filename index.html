@@ -4048,6 +4048,7 @@
            "Nenhuma mesa rolando agora" quando não tem mesa; verde,
            com um botão ▶ Assistir ao vivo por mesa, quando tem
            (renderAoVivo pinta a lista em #aoVivoLista e troca a cor). -->
+      <div id="mesasProntasLista"></div>
       <div id="blocoAoVivo">
         <div id="aoVivoLista"><div class="aoVivoItem"><div class="aoVivoSplit aoVivoSplitOff"><button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button><button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button></div><div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div></div></div>
       </div>
@@ -6003,6 +6004,13 @@ function tentarOcuparAssento(ref, codigo, tentativas){
     if (livre < 0 && mesa.duplaReservadaNome &&
         contaNormNome(meuNome) === contaNormNome(mesa.duplaReservadaNome) &&
         (!mesa.seats || !mesa.seats[2])) livre = 2;
+    /* v172: mesa pronta com cadeiras nomeadas (reservas) */
+    if (livre < 0 && mesa.reservas){
+      for (const k in mesa.reservas){
+        if (contaNormNome(meuNome) === contaNormNome(mesa.reservas[k]) &&
+            (!mesa.seats || !mesa.seats[k])){ livre = Number(k); break; }
+      }
+    }
     if (livre < 0 && mesa.duplaReservadaNome2 &&
         contaNormNome(meuNome) === contaNormNome(mesa.duplaReservadaNome2) &&
         (!mesa.seats || !mesa.seats[3])) livre = 3;
@@ -6010,6 +6018,7 @@ function tentarOcuparAssento(ref, codigo, tentativas){
       for (let i = 0; i < mesa.mode; i++){
         if (mesa.duplaReservadaNome && i === 2) continue;
         if (mesa.duplaReservadaNome2 && i === 3) continue;
+        if (mesa.reservas && mesa.reservas[i]) continue;
         if (!mesa.seats || !mesa.seats[i]){ livre = i; break; }
       }
     if (livre < 0){ entrandoNaMesa = false; alert('Mesa cheia!'); return; }
@@ -9557,7 +9566,34 @@ function renderAoVivo(){
 /* Assina /mesas/_aovivo uma vez, ao abrir a página (mesmo padrão da
    presença): pinta o bloco do lobby a cada mudança e faxina os
    registros presos (+90s sem bater). */
+function iniciarMesasProntas(){
+  if (!db) return;
+  db.ref('mesas/_mesasProntas').on('value', snap => {
+    const dados = snap.val() || {};
+    const box = $('mesasProntasLista');
+    if (!box) return;
+    box.innerHTML = '';
+    Object.keys(dados).forEach(cod => {
+      const m = dados[cod] || {};
+      /* v173 (Loy): mesa pronta vale só pra esse jogo — acabou a
+         partida, o botão some da tela inicial. */
+      db.ref('mesas/' + cod + '/matchOver').once('value').then(ms => {
+        if (ms.val()) db.ref('mesas/_mesasProntas/' + cod).remove().catch(() => {});
+      }).catch(() => {});
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-largo btnImgLargo btnMoldura';
+      b.innerHTML = '<span class="molduraRotulo">🃏 ' + escHtml(m.titulo || cod) + '</span>';
+      b.onclick = () => {
+        const nomes = (m.nomes || []).map(n => contaNormNome(n));
+        if (nomes.includes(contaNormNome(meuNome))) entrarNaMesa(cod);
+        else if (typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(cod, 'lobby');
+      };
+      box.appendChild(b);
+    });
+  });
+}
 function iniciarAoVivo(){
+  iniciarMesasProntas();
   if (!db) return; // sem nuvem, o bloco fica no estado vazio (cinza, "Nenhuma mesa rolando agora")
   db.ref('mesas/_aovivo').on('value', snap => {
     const dados = snap.val() || {};
