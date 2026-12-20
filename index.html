@@ -4610,7 +4610,7 @@
     <div class="modalTitulo">❓ Como funciona</div>
     <div class="ajudaLista">
       <p class="ajudaItem"><b>🪑 Criar Mesa</b> — você cria e já aparece o código bem grande pra copiar e mandar pros amigos; toca em Mineiro ou Paulista, depois 2 ou 4 pessoas, depois mesa livre ou trancada — e a mesa nasce.</p>
-      <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas nem tem fila de espera: só entra com o código.</p>
+      <p class="ajudaItem"><b>🔒 Mesa livre ou trancada</b> — mesa trancada não aparece na lista de mesas abertas, não tem fila de espera e ninguém pode assistir: só entra pra jogar com o código.</p>
       <p class="ajudaItem"><b>🏆 Melhor de 3</b> — mesa criada é sempre melhor de 3: vence quem ganhar 2 partidas.</p>
       <p class="ajudaItem"><b>⚡ Treino</b> — entra na fila e o app acha adversário; se em 1 minuto não aparecer ninguém, entra um robô pra treinar (contra robô não conta no ranking).</p>
       <p class="ajudaItem"><b>🪑 Fila de espera (mão de fora)</b> — no 👀 AO VIVO, toque em Fila de espera pra assistir esperando a sua vez: o primeiro da fila é a <b>mão de fora</b>. Quando a partida acaba, começa uma contagem de 30 segundos pra todo mundo ver e o telefone da mão de fora avisa, mesmo com o app fechado (ative as notificações): se tiver <b>duas pessoas esperando</b>, as duas primeiras da fila formam a dupla <b>automaticamente</b> e entram juntas no lugar da dupla que perdeu — não precisa cadastrar dupla nem chamar parceiro; se tiver uma só, aparecem <b>dois quadrados bem grandes</b> na tela dela, com a foto e o nome de cada um que perdeu — ela toca em <b>Remover fulano</b> e senta no lugar dele. Se ela não escolher nos 30 segundos, a revanche volta e ela continua sendo a mão de fora pra próxima. E se alguém tocar em <b>SAIR DA MESA</b>, quem está de fora <b>entra direto</b> no lugar de quem saiu, sem precisar escolher; se saírem dois e só tiver um esperando, ficam três na mesa esperando chegar mais um pra jogar. Quem está na fila <b>ouve a conversa da mesa</b>, mas o microfone fica desligado — só escuta, não fala; quem só assiste, fora da fila, não ouve (no campeonato, quem assiste ao confronto ouve os jogadores).</p>
@@ -14356,6 +14356,14 @@ function sincronizarVivas(){
 function assistirConfrontoCamp(codigo, origem){
   if (!exigirDb()) return;
   if (!codigo) return;
+  /* v146 (Loy 2026-12-20): mesa TRANCADA ninguém assiste — só
+     quem tá jogando nela. Confere antes de entrar de público. */
+  db.ref('mesas/' + codigo + '/trancada').once('value').then(snap => {
+    if (snap.val()){ alert('🔒 Mesa trancada — ninguém pode assistir. Só quem tá jogando.'); return; }
+    assistirConfrontoCampLiberado(codigo, origem);
+  }).catch(() => assistirConfrontoCampLiberado(codigo, origem));
+}
+function assistirConfrontoCampLiberado(codigo, origem){
   espOrigem = origem === 'lobby' ? 'lobby' : 'campeonato';
   $('modalCampeonato').style.display = 'none';
   if (typeof armarPrimeiroToqueVoz === 'function') armarPrimeiroToqueVoz(); // v69: 1º toque no público destrava a escuta de quem já está na fila
