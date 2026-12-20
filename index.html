@@ -2911,14 +2911,35 @@
   }
   #vozUnico #btnVolumeMais { box-shadow: inset 1px 0 0 rgba(201,162,39,.55); }
   #vozUnico #volumeMaisMenos button.noLimite { opacity: .35; }
-  #volumePctJogo {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    padding: 1px 6px; border-radius: 999px; pointer-events: none;
-    background: rgba(0,0,0,.82); color: #ffe9a8;
-    font-size: 10px; font-weight: 800; line-height: 1.3; white-space: nowrap;
-    opacity: 0; transition: opacity .18s ease;
+  /* v107 (Loy, 2026-12-19): o botão −/+ NÃO muda ("o botão não
+     precisa trocar nada") — o que muda é o toque: abre esta
+     BARRINHA MAIOR pra deslizar pra direita/esquerda e, ao
+     soltar o dedo, ela some sozinha. Mora encostada acima da
+     linha da voz (bottom:40px = 28 da linha + respiro), à
+     esquerda, estendendo pra direita sobre o feltro do canto —
+     bem maior que o botãozinho (slider de 190px, bolinha de
+     34px pro dedo), premium preto-e-ouro igual aos botões, sem
+     faixa/background atrás da coluna. Só aparece no toque:
+     soltou o slider (ou não mexeu por ~3s) ela some. Vale nas
+     duas telas: a #lateralJogo é a mesma na paisagem e no giro
+     manual, e o painel é filho absoluto dela. */
+  #volumePainelJogo {
+    position: absolute; left: 0; bottom: 40px; z-index: 90;
+    display: none; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 16px; pointer-events: auto;
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 8px 24px rgba(0,0,0,.6);
   }
-  #volumePctJogo.mostra { opacity: 1; }
+  #volumePainelJogo.aberto { display: flex; }
+  #volumePainelJogo .volSinal { font-size: 20px; font-weight: 800; color: #ffe9a8; line-height: 1; }
+  #volumePainelJogo input[type="range"] {
+    width: 190px; height: 34px; margin: 0; cursor: pointer;
+    accent-color: #ffd21a; background: transparent; touch-action: none;
+  }
+  #volumePainelJogo input[type="range"]::-webkit-slider-thumb {
+    width: 34px; height: 34px;
+  }
+  #volumePainelJogo .volumePct { font-size: 15px; font-weight: 800; color: #ffe9a8; min-width: 46px; text-align: right; }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
      Volume LADO A LADO — a linha tem a mesma altura de quando era
@@ -3175,9 +3196,9 @@
      da mesa (x=725). 800×360 — TRUCO! y[278,324] × pílula
      y[335,357]: 11px de folga; barra a partir de x=636, fora da
      mão (termina ~580) e da caixa da mesa (termina em 634).
-     O "Próxima mão ▶" do fim da mão nasce na MESMA barra
-     (#acoes, via renderAcoes) — sobe junto e ganha a mesma
-     folga da pílula nos dois modos. */
+     (v107: o "Próxima mão ▶" que nascia nesta barra saiu a
+     pedido do Loy; no fim da mão a barra fica vazia e a
+     próxima mão começa sozinha pelo avanço automático.) */
 
   /* ===== LAYOUT DA PARTIDA ===== */
   #jogoGrid { display:block; }
@@ -3334,7 +3355,7 @@
        SAIR DA MESA (topo a ~25px da base). A base dos botões fica
        ~11px ACIMA do topo da pílula, a folga que o giro já tinha
        conferido (ver a conta no bloco do giro). Vale pra barra
-       inteira: Correr, TRUCO! e o "Próxima mão ▶" do fim da mão. */
+       inteira: Correr e TRUCO! (v107: sem "Próxima mão" no fim da mão). */
     #acoesBar { bottom: 36px; }
     .contagemVez { font-size: 23px; }
     .jogador { width: 104px; }
@@ -4038,17 +4059,26 @@
     <button type="button" id="btnVoz" aria-label="Som da conversa"><span class="ze">🔊</span><span class="vozPonto"></span></button>
     <!-- VOLUME DA CONVERSA num botão só (v104, Loy 2026-12-19):
          ao lado do alto-falante, − do lado esquerdo e + do lado
-         direito dentro do mesmo botão — metade esquerda abaixa,
-         metade direita aumenta, 10% por toque, sem palavra Volume
-         e sem painel. Só regula quanto ELE ouve os outros —
-         microfone e corte (🔊/🔇) não mudam. A porcentagem pisca
-         no meio ao tocar. SEM data-zoa de propósito, igual ao
-         alto-falante. -->
+         direito dentro do mesmo botão, sem palavra Volume. Só
+         regula quanto ELE ouve os outros — microfone e corte
+         (🔊/🔇) não mudam. SEM data-zoa de propósito, igual ao
+         alto-falante.
+         v107 (Loy, 2026-12-19): o botão fica do mesmo jeito; ao
+         tocar nele (qualquer metade) abre a BARRINHA maior
+         (#volumePainelJogo, logo abaixo) pra deslizar pra
+         direita/esquerda — soltou o dedo, ela some sozinha. -->
     <div id="volumeMaisMenos">
-      <button type="button" id="btnVolumeMenos" aria-label="Diminuir o volume da conversa">−</button>
-      <button type="button" id="btnVolumeMais" aria-label="Aumentar o volume da conversa">+</button>
-      <span id="volumePctJogo">100%</span>
+      <button type="button" id="btnVolumeMenos" aria-label="Volume da conversa — abre a barrinha pra deslizar">−</button>
+      <button type="button" id="btnVolumeMais" aria-label="Volume da conversa — abre a barrinha pra deslizar">+</button>
     </div>
+    </div>
+    <!-- BARRINHA DE VOLUME DO JOGO (v107): abre no toque do −/+,
+         desliza e some ao soltar (fiação no JS do volume). -->
+    <div id="volumePainelJogo" role="group" aria-label="Volume da conversa">
+      <span class="volSinal">−</span>
+      <input type="range" id="vozVolumeSliderJogo" min="0" max="100" step="1" value="100" aria-label="Volume da conversa">
+      <span class="volSinal">+</span>
+      <span class="volumePct" id="vozVolumePctJogo">100%</span>
     </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
   </div>
@@ -4268,7 +4298,7 @@
       <p class="ajudaItem"><b>🔟 Mão de dez (Mineiro)</b> — quem fez 10 escolhe jogar ou não; a mão vale 4. Se não jogar, o adversário faz 2. Se os dois tiverem 10, joga direto valendo 4.</p>
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
-      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e o botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abaixa e aumenta o volume da conversa. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
+      <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e tocando no botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abre uma barrinha pra deslizar pra direita ou pra esquerda e ajustar o volume da conversa — soltou o dedo, a barrinha some sozinha. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e TRUCA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
@@ -5814,8 +5844,8 @@ function reivindicarTransicao(identidade, acao, aoFalhar){
    limpa a trava de qualquer jeito) ou quando ela falhou. */
 function liberarTravaTransicaoLocal(){ transicaoLocalPendente = false; render(); }
 
-/* Próxima mão REIVINDICADA: o caminho do botão "Próxima mão" e
-   do vigia do avanço automático — só o vencedor distribui. */
+/* Próxima mão REIVINDICADA: o caminho do vigia do avanço
+   automático (v107: sem botão) — só o vencedor distribui. */
 function avancarParaNovaMao(base){
   reivindicarTransicao(identidadeTransicao(base), () => novaMao(base), liberarTravaTransicaoLocal);
 }
@@ -6346,7 +6376,7 @@ function resolverVazaLocal(trickId){
       trickDoneAt: null,
       phase: fimDeJogo ? 'gameEnd' : 'handEnd',
       handEndAt: (fim && fim.matchOver) ? null : Date.now(), // carimbo do fim: próxima mão/jogo começa sozinha — o fim da PARTIDA (matchOver) nunca é automático
-      turnDeadline: null, // fim da mão: sem cronômetro de jogada (quem avança é o vigia automático ou o botão "Próxima mão")
+      turnDeadline: null, // fim da mão: sem cronômetro de jogada (quem avança é o vigia automático — v107, sem botão)
       winner: fim ? fim.winner : null,
       match: fim ? fim.match : (st.match || { A: 0, B: 0 }),
       matchOver: fim ? fim.matchOver : !!st.matchOver,
@@ -6386,13 +6416,11 @@ function nomeTime(st, t){
   return nomes.join(' e ');
 }
 
-/* Botão "Próxima mão" (aparece no fim da mão — qualquer um pode chamar, evita mesa travada) */
-function proximaMao(){
-  if (!st || st.phase !== 'handEnd' || transicaoLocalPendente) return;
-  transicaoLocalPendente = true; // reforço local anti-toque-duplo (a trava de verdade é a reivindicação)
-  const box = $('acoes'); if (box) box.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  avancarParaNovaMao(st);
-}
+/* (v107: o botão "Próxima mão" do fim da mão foi REMOVIDO a
+   pedido do Loy, 2026-12-19 — "Esse botão pular mão não precisa
+   dele". Quem avança é só o vigia do avanço automático:
+   resultado na tela por AVANCO_MAO_MS (~4s) e a próxima mão
+   começa sozinha, reivindicada via avancarParaNovaMao.) */
 
 /* Mesa COMPLETA pra (re)começar (v31): TODOS os assentos do modo
    ocupados. Desde a v31 o assento de quem sai é apagado do estado
@@ -7464,8 +7492,9 @@ function verificarResolucaoTravada(){
 
 /* Vigia do AVANÇO AUTOMÁTICO (pedido do Loy: "acabou a rodada, vai pra
    próxima sozinha"): quando a mão termina, o resultado fica na tela por
-   AVANCO_MAO_MS (~4s) e a próxima mão começa sem ninguém tocar em
-   "Próxima mão" (o botão continua existindo pra quem quiser ir na hora).
+   AVANCO_MAO_MS (~4s) e a próxima mão começa sozinha (v107: o
+   botão "Próxima mão" foi removido a pedido do Loy — este vigia
+   é o único caminho de avanço no fim da mão).
    Num melhor de 3, o fim de um JOGO (a partida continua) avança sozinho
    pro próximo jogo após AVANCO_JOGO_MS (~6s). O fim da PARTIDA
    (matchOver) NUNCA é automático: aquela tela é o acerto da aposta
@@ -7499,7 +7528,7 @@ function verificarAvancoAutomatico(){
     if (atual.phase !== faseRef || atual.handEndAt !== carimboRef || atual.handNum !== handNumRef) return; // alguém já avançou — fase/carimbo/mão mudaram
     if (faseRef === 'gameEnd' && ((atual.bestOf || 1) !== 3 || atual.matchOver)) return; // fim da partida: nunca automático
     st = atual;
-    if (faseRef === 'handEnd') avancarParaNovaMao(atual); // REIVINDICADA: se o botão (ou outro cliente) já avançou, aborta em silêncio
+    if (faseRef === 'handEnd') avancarParaNovaMao(atual); // REIVINDICADA: se outro cliente já avançou, aborta em silêncio
     else iniciarProximoJogo(atual);
   }).catch(() => {});
 }
@@ -8106,7 +8135,10 @@ function renderAcoes(){
   // redondo no canto superior esquerdo — APOSENTADO nas duas telas em
   // 2026-12-14; a saída da mesa é a pílula SAIR DA MESA do canto da mão.)
   if (st.phase === 'handEnd'){
-    addBtn('Próxima mão ▶', 'btn-gold', proximaMao, transicaoLocalPendente); // já tocado neste aparelho: desabilitado até a fase andar (reforço local da reivindicação)
+    /* v107 (Loy, 2026-12-19: "Esse botão pular mão não precisa
+       dele"): sem botão no fim da mão — o resultado fica na tela
+       e a próxima mão começa SOZINHA pelo vigia do avanço
+       automático (verificarAvancoAutomatico, AVANCO_MAO_MS ~4s). */
     return;
   }
   if (st.phase !== 'playing') return;
@@ -10175,13 +10207,12 @@ function definirVolumeVoz(pct){
 }
 function sincronizarVolumeVoz(){
   const pct = Math.round(vozVolume * 100);
-  [['vozVolumeSliderEspera', 'vozVolumePctEspera'], ['vozVolumeSliderEspFila', 'vozVolumePctEspFila']].forEach(par => {
+  [['vozVolumeSliderJogo', 'vozVolumePctJogo'], ['vozVolumeSliderEspera', 'vozVolumePctEspera'], ['vozVolumeSliderEspFila', 'vozVolumePctEspFila']].forEach(par => {
     const s = $(par[0]); if (s) s.value = pct;
     const t = $(par[1]); if (t) t.textContent = pct + '%';
   });
-  /* v103: no jogo o volume é + e −; o selo do meio guarda a % e os
-     botões apagam no limite (100% o +, 0% o −). */
-  const selo = $('volumePctJogo'); if (selo) selo.textContent = pct + '%';
+  /* v103: no jogo o volume é o botão −/+; as metades apagam no
+     limite (100% o +, 0% o −). v107: a % mora na barrinha. */
   const mais = $('btnVolumeMais'); if (mais) mais.classList.toggle('noLimite', pct >= 100);
   const menos = $('btnVolumeMenos'); if (menos) menos.classList.toggle('noLimite', pct <= 0);
 }
@@ -10578,11 +10609,13 @@ function podarVoz(){
 $('btnVoz').onclick = () => { alternarCorteVoz(); };
 $('btnVozEspera').onclick = () => { alternarCorteVoz(); }; // gêmeo da sala de espera: mesmo corte/preferência
 $('btnVozCancela').onclick = () => { cancelarGravacaoVoz(); };
-/* Volume da conversa: no JOGO é + e − ao lado do Som (v103, Loy
-   2026-12-19 — 10% por toque, sem painel; a % pisca no meio e
-   some). Na SALA DE ESPERA o 🎚️ continua abrindo o painelzinho do
-   slider, que fecha sozinho 0,9s depois da última mexida. Tudo
-   passa pelo definirVolumeVoz: salva e aplica na hora igual. */
+/* Volume da conversa: no JOGO é o botão único −/+ ao lado do
+   🔊 (v104) e, desde a v107 (Loy, 2026-12-19), tocar nele abre
+   a BARRINHA maior pra deslizar — soltou, ela some. Na SALA DE
+   ESPERA o 🎚️ continua abrindo o painelzinho do slider, que
+   fecha sozinho 0,9s depois da última mexida. Tudo passa pelo
+   definirVolumeVoz: mesmo volume salvo, sincronizado entre
+   jogo e espera, aplicado na hora. */
 let volumeFechaTimer = null;
 function agendarFecharPainelVolume(){
   if (volumeFechaTimer) clearTimeout(volumeFechaTimer);
@@ -10605,19 +10638,46 @@ function alternarPainelVolume(painelId, outroId){
 $('btnVolumeEspera').onclick = () => { alternarPainelVolume('volumePainelEspera', null); };
 $('vozVolumeSliderEspera').oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharPainelVolume(); };
 $('vozVolumeSliderEspera').onchange = () => { agendarFecharPainelVolume(); }; // soltou o slider: a contagem corre da soltura
-/* v103: + e − do jogo — passo de 10%, % piscando no meio. */
-let volumePctTimer = null;
-function passoVolumeVoz(delta){
-  definirVolumeVoz(Math.round(vozVolume * 100) + delta);
-  const selo = $('volumePctJogo');
-  if (selo){
-    selo.classList.add('mostra');
-    if (volumePctTimer) clearTimeout(volumePctTimer);
-    volumePctTimer = setTimeout(() => { volumePctTimer = null; selo.classList.remove('mostra'); }, 900);
-  }
+/* v107 (Loy, 2026-12-19): tocar no botão −/+ (qualquer metade)
+   abre a BARRINHA maior; deslizar ajusta o volume salvo de
+   sempre (definirVolumeVoz — sincroniza com a sala de espera);
+   SOLTOU o dedo, ela some sozinha. Tocou e não deslizou: some
+   sozinha em ~3s, nunca fica presa na tela. Tocar no −/+ com
+   ela aberta fecha. Toque fora dela também fecha (sem bloquear
+   o toque no jogo — só recolhe a barrinha). */
+let volumeJogoFechaTimer = null;
+function fecharBarrinhaVolumeJogo(){
+  if (volumeJogoFechaTimer){ clearTimeout(volumeJogoFechaTimer); volumeJogoFechaTimer = null; }
+  const p = $('volumePainelJogo'); if (p) p.classList.remove('aberto');
 }
-$('btnVolumeMais').onclick = () => { passoVolumeVoz(10); };
-$('btnVolumeMenos').onclick = () => { passoVolumeVoz(-10); };
+function agendarFecharBarrinhaVolumeJogo(ms){
+  if (volumeJogoFechaTimer) clearTimeout(volumeJogoFechaTimer);
+  volumeJogoFechaTimer = setTimeout(() => { volumeJogoFechaTimer = null; fecharBarrinhaVolumeJogo(); }, ms);
+}
+function alternarBarrinhaVolumeJogo(){
+  const p = $('volumePainelJogo'); if (!p) return;
+  if (p.classList.contains('aberto')){ fecharBarrinhaVolumeJogo(); return; }
+  sincronizarVolumeVoz(); // a barrinha já nasce no volume salvo
+  p.classList.add('aberto');
+  agendarFecharBarrinhaVolumeJogo(3000); // tocou e não deslizou: some sozinha
+}
+$('btnVolumeMais').onclick = alternarBarrinhaVolumeJogo;
+$('btnVolumeMenos').onclick = alternarBarrinhaVolumeJogo;
+(function(){
+  const slider = $('vozVolumeSliderJogo'); if (!slider) return;
+  slider.oninput = ev => { definirVolumeVoz(Number(ev.target.value)); agendarFecharBarrinhaVolumeJogo(3000); };
+  slider.onchange = () => { agendarFecharBarrinhaVolumeJogo(300); }; // soltou: some já
+  slider.addEventListener('pointerdown', () => { if (volumeJogoFechaTimer){ clearTimeout(volumeJogoFechaTimer); volumeJogoFechaTimer = null; } });
+  slider.addEventListener('pointerup', () => { agendarFecharBarrinhaVolumeJogo(300); });
+  slider.addEventListener('pointercancel', () => { agendarFecharBarrinhaVolumeJogo(300); });
+  document.addEventListener('pointerdown', ev => {
+    const p = $('volumePainelJogo');
+    if (!p || !p.classList.contains('aberto')) return;
+    if (p.contains(ev.target)) return;
+    if (ev.target === $('btnVolumeMais') || ev.target === $('btnVolumeMenos')) return; // o clique do botão alterna
+    fecharBarrinhaVolumeJogo();
+  }, true);
+})();
 /* v69: corte/volume do OUVINTE da fila — mesmos estado/preferência
    do alto-falante de sempre, na barrinha do público. */
 if ($('btnVozEspFila')) $('btnVozEspFila').onclick = () => { alternarCorteVoz(); };
