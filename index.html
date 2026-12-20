@@ -2263,10 +2263,14 @@
      ele ganha o flex:0 0 auto da regra #lateralJogo > button
      e entra na divisão igual de distâncias (space-between)
      como o item do topo. */
-  #lateralJogo > #btnAtualizar {
-    width:54px; height:54px; min-height:54px; padding:2px; border-radius:14px;
+  #lateralJogo #btnAtualizar {
+    width:64px; height:54px; min-height:54px; padding:2px; border-radius:14px;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); gap:2px;
   }
+  /* v102 (Loy, 2026-12-19): ATUALIZAR um pouquinho mais largo
+     (54→64px, mesma largura do ZOAR) e a palavra menor dentro
+     dele, sem estourar o quadrado. */
+  #lateralJogo #btnAtualizar .tgTxt { font-size:8px; }
   /* O BOTÃO DO ATUALIZAR: 54×54 (menor que os 68 da rodada do
      dobro — pedido do Loy), o cinza translúcido de sempre, com a
      palavra ATUALIZAR escrita dentro e a setinha ↻ VERDE
@@ -2422,8 +2426,12 @@
      quem decide desenhar é verificarSinal() — nos clientes dos
      adversários e no espectador este elemento NUNCA ganha a classe
      .mostrando (nem existe na tela do espectador). */
+  /* v102 (Loy, 2026-12-19): o sinal aparece bem no CENTRO da mesa
+     (mesmo centro da placa da mão de dez: 50% × 44,7%) e POR CIMA
+     do aviso da mão de dez (z-index 8 > 7 dela) — antes ele morava
+     deslocado pra lateral (39,5% × 57%) e debaixo da placa. */
   #sinalSplash {
-    position:absolute; left:calc(39.5% - 60px); top:calc(57% - 62px); width:120px; z-index:6;
+    position:absolute; left:calc(50% - 60px); top:calc(44.7% - 62px); width:120px; z-index:8;
     text-align:center; pointer-events:none; opacity:0; visibility:hidden;
   }
   #sinalSplash.mostrando { animation: zoaPop 1.4s ease forwards; }
@@ -2480,20 +2488,8 @@
   }
   #zoaPainel .ze2 { font-size: 19px; line-height: 1; }
   #zoaPainel .zt2 { font-size: 9.5px; font-weight: 700; line-height: 1.05; text-align: center; white-space: nowrap; }
-  #sinalPainel {
-    position: fixed; left: 80px; top: 6px; bottom: 6px; z-index: 85;
-    display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 5px;
-    background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
-    border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
-  }
-  #sinalPainel button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-width: 52px; padding: 5px 1px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,.08); color: #fff; font-family: inherit;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
-  }
-  #sinalPainel .se { font-size: 16px; line-height: 1; }
-  #sinalPainel .st2 { font-size: 8.5px; font-weight: 700; line-height: 1; text-align: center; }
+  /* v102 (Loy, 2026-12-19): o painel de sinais SAIU — os sinais
+     viraram botões diretos na lateral (ver #sinaisDiretos). */
   /* APERTO DOS PAINÉIS EM TELA BAIXA (paisagem ≤ 404px de
      altura, ex. 740×360): só a LARGURA das células encolhe um
      degrau (52→48px) e as fontes um ponto — a altura é a da
@@ -2502,9 +2498,6 @@
     #zoaPainel { gap: 4px; padding: 5px; }
     #zoaPainel button { min-width: 48px; padding: 4px 2px; }
     #zoaPainel .ze2 { font-size: 17px; }
-    #sinalPainel { gap: 4px; padding: 5px; }
-    #sinalPainel button { min-width: 48px; padding: 3px 1px; }
-    #sinalPainel .se { font-size: 15px; }
   }
   /* ===== ESPECTADOR (▶ Assistir ao vivo do campeonato) =====
      Tela de público: a MESMA mesa do jogo (regras acima estendidas pros
@@ -2656,10 +2649,26 @@
      (coluna de 344px) sobram 106 (2P: 2 vãos de 53) ou 34
      (4P: 3 vãos de ~11) — vão sempre positivo, nada encosta
      em nada, e o ritmo é o mesmo space-between de sempre. */
+  /* v101 (pedido do Loy, 2026-12-19): a lateral vira uma grade de
+     duas colunas alinhadas — esquerda 64px (ZOAR, DAR SINAL, Som),
+     direita 54px (ATUALIZAR, Volume), respiro de 6px. ZOAR ocupa o
+     topo onde morava o ATUALIZAR, o ATUALIZAR vai pra DIREITA dele,
+     o DAR SINAL fica enfileirado logo abaixo do ZOAR e o Som
+     encosta embaixo com o Volume do lado (margin-top:auto no
+     #vozUnico). Largura total 124px (x 6..130): a mesa começa em
+     x≈160 nos modelos da casa, então nada encosta nela nem nas
+     cartas; o DAR SINAL termina em y=158, acima do bloco do
+     jogador da esquerda (topo ≈165 no 915×412). Vale igual nas
+     duas telas: a coluna é a mesma na paisagem e no giro manual. */
   #lateralJogo {
-    position: fixed; left: 6px; top: 8px; bottom: 8px; width: 68px; z-index: 70;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 0; pointer-events: none;
-    justify-content: space-between;
+    position: fixed; left: 6px; top: 8px; bottom: 8px; width: 134px; z-index: 70;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
+    justify-content: flex-start;
+  }
+  /* Linha do topo: ZOAR (64×72) + ATUALIZAR (54×54) à direita dele,
+     alinhados pelo topo. O invólucro é transparente pro toque. */
+  #linhaZoarAtualizar {
+    display: flex; align-items: flex-start; gap: 6px; flex: 0 0 auto; pointer-events: none;
   }
   /* O 🏁 SAIR REDONDO do canto: círculo de 36px (encolheu 40% do
      60px da rodada do print anotado — pedido do Loy, 2026-12-13) e
@@ -2696,9 +2705,9 @@
      igual de distâncias (space-between) junto do SAIR e do
      botão dividido da voz. (Nenhum JS referencia este
      invólucro — é só agrupamento de código.) */
-  #esqAcoes {
-    display: contents; pointer-events: none;
-  }
+  /* (o antigo invólucro #esqAcoes saiu na v101: ZOAR mora na linha
+     do topo com o ATUALIZAR e o DAR SINAL é filho direto da coluna,
+     enfileirado embaixo do ZOAR.) */
   /* O BOTÃO GRANDE DA ESQUERDA (ZOAR/DAR SINAL): quadrado
      arredondado de 64×72, ícone grande em cima e a palavra
      embaixo — o rosto dos botões que o Loy aprovou no print.
@@ -2717,21 +2726,38 @@
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.5);
   }
   #lateralJogo #btnZoar:active { background:#000; }
-  #lateralJogo #btnDarSinal {
-    background: linear-gradient(180deg,#2e2e33,#101013);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.30), 0 3px 8px rgba(0,0,0,.5);
+  /* v102 (Loy, 2026-12-19, aprovado em foto): os sinais são botões
+     DIRETOS enfileirados na lateral esquerda, um em cima do outro,
+     bem divididos por igual entre o ZOAR e o Som — um toque envia,
+     sem abrir painel (o DAR SINAL e o painel saíram). Todos com a
+     MESMA largura do ZOAR (64px), sem faixa/background atrás da
+     coluna e sem pegar no nome do jogador da esquerda. O invólucro
+     ocupa o espaço livre da coluna (flex:1) e os 8 botões repartem
+     a altura por igual (flex:1 cada um): ~28px de altura no
+     915×412 e ~22px no 800×360/740×360. Só em mesa de dupla (quem
+     liga/desliga é o renderJogo). */
+  #sinaisDiretos {
+    display:none; flex:1 1 auto; min-height:0; width:64px;
+    flex-direction:column; gap:4px; pointer-events:none;
   }
-  #lateralJogo #btnDarSinal:active { background:#000; }
+  #lateralJogo #sinaisDiretos button {
+    flex:1 1 0; min-height:0; width:64px; padding:1px 2px; border-radius:12px;
+    background: linear-gradient(180deg,#2e2a1c,#12100a);
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
+  }
+  #lateralJogo #sinaisDiretos button:active { background:#000; }
+  #sinaisDiretos .stDir { font-size:10px; font-weight:800; letter-spacing:.2px; line-height:1.05; text-align:center; }
+  #sinaisDiretos .stDir.grande { font-size:14px; }
   /* Ninguém cresce nem encolhe: cada botão fica na altura do
      próprio conteúdo (flex:0 0 auto) e quem distribui o
      espaço que sobra na coluna é o space-between dela —
      distâncias IGUAIS entre os botões, do SAIR ao botão
      dividido da voz. */
-  #lateralJogo > button, #vozUnico { flex: 0 0 auto; }
+  #lateralJogo > button, #vozUnico, #linhaZoarAtualizar { flex: 0 0 auto; }
   /* O botão dividido da voz é o ÚLTIMO item da coluna: o
      space-between encosta ele no fim (bottom:8) sozinho,
      sem precisar de margem automática. */
-  #lateralJogo > #vozUnico { flex: 0 0 auto; max-height: none; }
+  #lateralJogo > #vozUnico { flex: 0 0 auto; max-height: none; margin-top: auto; }
   #lateralJogo button { pointer-events: auto;
     width: 64px; padding: 6px 2px; border-radius: 16px; cursor: pointer;
     background: rgba(0,0,0,.55); color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
@@ -2795,17 +2821,22 @@
      dele e a fileira da mão começa bem à direita. A SALA DE
      ESPERA NÃO muda: lá os gêmeos seguem dois botões lado a
      lado (#espVozLinha). */
+  /* v101: Som e Volume LADO A LADO embaixo, igual era antes do
+     botão dividido — 🔊 Som à esquerda (64×56, alinhado com
+     ZOAR/DAR SINAL) e 🎚️ Volume à direita dele (54×56, alinhado
+     com o ATUALIZAR). Cada um com o próprio rosto premium; o
+     invólucro só agrupa a linha e segue transparente pro toque. */
   #vozUnico {
-    display: flex; flex-direction: column; width: 68px; pointer-events: none;
-    border-radius: 16px; overflow: hidden; background: rgba(0,0,0,.55);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.45);
+    display: flex; flex-direction: row; gap: 6px; width: 134px; pointer-events: none;
   }
   #vozUnico button {
-    flex: 0 0 auto; width: 68px; height: 56px; min-height: 56px; padding: 4px 2px;
-    background: transparent; box-shadow: none; border-radius: 0;
+    flex: 0 0 auto; height: 56px; min-height: 56px; padding: 4px 2px;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
-  #vozUnico #btnVolume { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
-  #vozUnico button:active { background: rgba(255,255,255,.12); }
+  #vozUnico #btnVoz { width: 64px; }
+  #vozUnico #btnVolume { width: 64px; } /* v102: mesma largura do Som/ZOAR, nome cabendo dentro */
+  #vozUnico button:active { filter: brightness(1.2); }
   /* ===== VOLUME DA CONVERSA (pedido do Loy, 2026-12-13) =====
      Linha dos controles de voz da SALA DE ESPERA: 🔊 Som e 🎚️
      Volume LADO A LADO — a linha tem a mesma altura de quando era
@@ -2826,8 +2857,11 @@
      (a linha é position:relative e o painel é filho absoluto dela:
      fora do fluxo, não empurra nada), cobrindo só a pontinha da
      lista de assentos — nunca o botão Começar, nunca fora da tela. */
+  /* v101: no jogo o painel abre LOGO ACIMA da linha Som/Volume
+     (left:6px, bottom:72px) — com o Volume ao lado do Som, o lugar
+     antigo (left:80px, bottom:8px) cobriria o próprio botão. */
   .volumePainel {
-    position: fixed; left: 80px; bottom: 8px; z-index: 85;
+    position: fixed; left: 6px; bottom: 72px; z-index: 85;
     align-items: center; gap: 10px;
     background: rgba(4,32,18,.96); border: 1px solid rgba(201,162,39,.7);
     border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
@@ -3439,17 +3473,17 @@
   }
   .emojiBtn.sel { background: linear-gradient(180deg,#3a341e,#1c180c); box-shadow: inset 0 0 0 2px #ffd94d, 0 0 0 1px rgba(255,217,77,.5); }
   /* Lateral da mesa: ZOAR/DAR SINAL/voz/atualizar/girar/sair — preto-e-ouro */
-  #lateralJogo button, #lateralJogo #btnZoar, #lateralJogo #btnDarSinal {
+  #lateralJogo button, #lateralJogo #btnZoar {
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
-  #lateralJogo > #btnAtualizar, #btnAtualizar, #btnGirarTelaMesa {
+  #lateralJogo #btnAtualizar, #btnAtualizar, #btnGirarTelaMesa {
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
   #btnVozCancela { background: linear-gradient(180deg,#5c1610,#380c08); }
   #vozUnico button { background: linear-gradient(180deg,#2e2a1c,#12100a); }
-  #zoaPainel button, #sinalPainel button {
+  #zoaPainel button {
     background: linear-gradient(180deg,rgba(24,30,22,.9),rgba(0,0,0,.65)); color:#ffe9a8;
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.65), inset 0 1px 0 rgba(255,255,255,.15);
   }
@@ -3876,62 +3910,50 @@
          baixo, partidos por uma linha — ver o invólucro. -->
   <div id="lateralJogo">
     <button type="button" id="btnEncerrarTopo" aria-label="Encerrar partida"><span class="sairIco">🏁</span><span class="sairTxt">SAIR</span></button>
-    <!-- ATUALIZAR (v37): o gêmeo do GIRAR TELA mora AQUI desde
-         esta rodada (pedido do Loy: em cima do ZOAR), como
-         primeiro item visível da coluna — o formato 54×54 é
-         garantido pela regra #lateralJogo > #btnAtualizar e o
-         handler é o de sempre, por id. -->
-    <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
-    <div id="esqAcoes">
+    <!-- v101 (pedido do Loy, 2026-12-19): ZOAR ocupa o topo onde
+         morava o ATUALIZAR e o ATUALIZAR vai pra DIREITA dele, na
+         mesma linha; o DAR SINAL fica enfileirado logo abaixo do
+         ZOAR. Mesmos ids, tamanhos e handlers de sempre — só o
+         arranjo mudou (ver #linhaZoarAtualizar no CSS). -->
+    <div id="linhaZoarAtualizar">
       <button type="button" id="btnZoar" class="botaoEsq"><span class="be2">😂</span><span class="bt2">ZOAR</span></button>
-      <button type="button" id="btnDarSinal" class="botaoEsq" style="display:none"><span class="be2">🃏</span><span class="bt2">DAR SINAL</span></button>
+      <button type="button" id="btnAtualizar" aria-label="Atualizar"><span class="tgTxt">ATUALIZAR</span><span class="tgIco">&#x21BB;&#xFE0E;</span></button>
     </div>
-    <!-- SOM + VOLUME NUM BOTÃO SÓ, DIVIDIDO (pedido do Loy,
-         2026-12-13): as duas metades são os botões de SEMPRE
-         (mesmos ids e handlers), dentro de um invólucro com
-         rosto único — a metade de baixo tem a linha divisória
-         no topo (ver o CSS do #vozUnico). -->
+    <!-- v102 (Loy, 2026-12-19, aprovado em foto): sinais DIRETOS
+         enfileirados na lateral, na ordem dele — um toque envia,
+         sem painel e sem botão DAR SINAL. Só em mesa de dupla
+         (renderJogo liga/desliga). O data-sinal carrega
+         "emoji|texto" do splash no centro da mesa. -->
+    <div id="sinaisDiretos">
+      <button type="button" data-sinal="⭐|Manilha"><span class="stDir">MANILHA</span></button>
+      <button type="button" data-sinal="💪|Forte"><span class="stDir">FORTE</span></button>
+      <button type="button" data-sinal="✌️|Duas boa"><span class="stDir">DUAS BOA</span></button>
+      <button type="button" data-sinal="👍|Uma boa"><span class="stDir">UMA BOA</span></button>
+      <button type="button" data-sinal="😐|Mais ou menos"><span class="stDir grande">+ ou −</span></button>
+      <button type="button" data-sinal="👎|Fraco"><span class="stDir">FRACO</span></button>
+      <button type="button" data-sinal="🚫|Nada"><span class="stDir">NADA</span></button>
+      <button type="button" data-sinal="⬆️|Truca"><span class="stDir">TRUCA</span></button>
+    </div>
+    <!-- SOM + VOLUME LADO A LADO EMBAIXO (v101, pedido do Loy,
+         2026-12-19: "botão do alto-falante embaixo e o volume do
+         lado igual era antes"): 🔊 Som à esquerda, 🎚️ Volume à
+         direita dele — mesmos ids e handlers de sempre. -->
     <div id="vozUnico">
     <!-- VOZ AUTOMÁTICA: a conversa liga SOZINHA em mesa com 2+
          humanos (ao vivo WebRTC, com reserva em pedacinhos); esta
-         metade é o ALTO-FALANTE que corta som + microfone (🔊/🔇),
+         botão é o ALTO-FALANTE que corta som + microfone (🔊/🔇),
          com o pontinho vermelho quando está ao vivo. SEM data-zoa
          de propósito: a fiação da zoação só liga os [data-zoa] da
          coluna, e o alto-falante não é provocação. -->
     <button type="button" id="btnVoz"><span class="ze">🔊</span><span class="zt" id="btnVozTxt">Som</span><span class="vozPonto"></span></button>
-    <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): metade de
-         BAIXO do botão dividido; tocar abre o #volumePainel
+    <!-- VOLUME DA CONVERSA (pedido do Loy, 2026-12-13): ao lado
+         do alto-falante; tocar abre o #volumePainel
          (slider) encostado no botão. Só regula
          quanto ELE ouve os outros — microfone e corte (🔊/🔇) não
          mudam. SEM data-zoa de propósito, igual ao alto-falante. -->
     <button type="button" id="btnVolume"><span class="ze">🎚️</span><span class="zt">Volume</span></button>
     </div>
     <button type="button" id="btnVozCancela" style="display:none"><span class="ze">✖</span><span class="zt">Cancelar</span></button>
-  </div>
-
-  <!-- PAINEL DOS SINAIS SECRETOS: abre pelo botão DAR SINAL da
-       lateral ESQUERDA, em grade VERTICAL de 2 colunas descendo
-       a lateral (ver #sinalPainel no CSS); escolher um sinal
-       manda e fecha.
-       Mora dentro da #telaJogo, então some junto com ela ao trocar
-       de tela. Os 14 sinais (pedido do Loy, 2026-12-13 — a lista
-       nova SUBSTITUI os 6 antigos): o data-sinal carrega
-       "emoji|texto" e a fiação separa os dois. -->
-  <div id="sinalPainel" style="display:none">
-    <button type="button" data-sinal="😐|Mais ou menos"><span class="se">😐</span><span class="st2">Mais ou menos</span></button>
-    <button type="button" data-sinal="👍|Uma boa"><span class="se">👍</span><span class="st2">Uma boa</span></button>
-    <button type="button" data-sinal="✌️|Duas boa"><span class="se">✌️</span><span class="st2">Duas boa</span></button>
-    <button type="button" data-sinal="🎴|Cheio"><span class="se">🎴</span><span class="st2">Cheio</span></button>
-    <button type="button" data-sinal="⭐|Manilha"><span class="se">⭐</span><span class="st2">Manilha</span></button>
-    <button type="button" data-sinal="💪|Forte"><span class="se">💪</span><span class="st2">Forte</span></button>
-    <button type="button" data-sinal="🪶|Fraco"><span class="se">🪶</span><span class="st2">Fraco</span></button>
-    <button type="button" data-sinal="🚫|Nada"><span class="se">🚫</span><span class="st2">Nada</span></button>
-    <button type="button" data-sinal="👎|Ruim"><span class="se">👎</span><span class="st2">Ruim</span></button>
-    <button type="button" data-sinal="👑|Rei"><span class="se">👑</span><span class="st2">Rei</span></button>
-    <button type="button" data-sinal="✋|Espera"><span class="se">✋</span><span class="st2">Espera</span></button>
-    <button type="button" data-sinal="⬆️|Truca"><span class="se">⬆️</span><span class="st2">Truca</span></button>
-    <button type="button" data-sinal="👋|Deixa"><span class="se">👋</span><span class="st2">Deixa</span></button>
-    <button type="button" data-sinal="▶️|Joga"><span class="se">▶️</span><span class="st2">Joga</span></button>
   </div>
 
   <!-- PAINEL DAS ZOEIRAS: abre pelo botão ZOAR da lateral
@@ -4181,7 +4203,7 @@
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>😂 Zoar</b> — o botão ZOAR, na esquerda do jogo, abre 10 zoeiras com emoji e escrita (corre, sapo, chora, deu ruim...); todo mundo na mesa vê.</p>
-      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: o botão DAR SINAL, na esquerda, abre 14 sinais que só você e seu parceiro veem; os adversários não veem nada.</p>
+      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e TRUCA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
@@ -4194,7 +4216,7 @@
       <p class="ajudaItem"><b>📩 Chamar pra jogar</b> — o botão na tela inicial e na sala de espera da mesa lista todo mundo da turma que já tem o jogo (quem tem conta e quem já está no ranking); toca num nome e a pessoa recebe o aviso pra entrar e jogar com você — chamando da sala de espera, ela cai direto na sua mesa.</p>
       <p class="ajudaItem"><b>🔔 Notificações</b> — o sininho no canto de cima da tela inicial ativa ou desativa o aviso igual WhatsApp a hora que quiser (também nas Configurações ⚙️): chamada pra jogar e chamada da fila chegam com som e vibração na gaveta de notificações, mesmo com o app fechado. No iPhone, precisa do app instalado na tela inicial.</p>
       <p class="ajudaItem"><b>📱 Instalar</b> — o botão "COMO INSTALAR" na tela inicial mostra como colocar o Copo Sujo na tela inicial do iPhone e do Android.</p>
-      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, em cima do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
+      <p class="ajudaItem"><b>🔄 Atualizar</b> — no jogo, na esquerda, ao lado do ZOAR: recarrega o aplicativo na versão mais nova (usa se a tela travar ou parecer antiga).</p>
     </div>
     <button id="btnFecharAjuda" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -7153,13 +7175,13 @@ function zoar(emoji, texto){
 
 /* ===================== SINAIS SECRETOS DA DUPLA (🤫) =====================
    Pedido do Loy (2026-12-12): em mesa de 4 (duplas), o botão
-   DAR SINAL (desde 2026-12-13 na lateral ESQUERDA, junto do ZOAR —
-   antes era a barrinha 🤫 "Sinais" no lado direito) abre um
-   painelzinho com sinais rápidos pro PARCEIRO. A lista atual
-   (2026-12-13, SUBSTITUI os 6 antigos): 😐 Mais ou menos · 👍 Uma
-   boa · ✌️ Duas boa · 🎴 Cheio · ⭐ Manilha · 💪 Forte · 🪶 Fraco ·
-   🚫 Nada · 👎 Ruim · 👑 Rei · ✋ Espera · ⬆️ Truca · 👋 Deixa ·
-   ▶️ Joga. Escolher um grava `sinal` no estado da mesa, pelo mesmo
+   DAR SINAL (desde 2026-12-13 na lateral ESQUERDA, junto do ZOAR)
+   abria um painelzinho; na v102 (Loy, 2026-12-19) o painel e o
+   botão DAR SINAL saíram e os sinais viraram botões DIRETOS na
+   lateral, na ordem dele: ⭐ Manilha · 💪 Forte · ✌️ Duas boa ·
+   👍 Uma boa · 😐 Mais ou menos ("+ ou −" no botão) · 👎 Fraco ·
+   🚫 Nada · ⬆️ Truca (Cheio/Ruim/Rei/Espera/Deixa/Joga saíram).
+   Tocar num grava `sinal` no estado da mesa, pelo mesmo
    escrever() dos demais eventos, marcado com o assento de quem
    mandou.
 
@@ -7175,8 +7197,9 @@ function zoar(emoji, texto){
    manda sinal e não "vê" nada. Em mesa de 2 não há parceiro:
    enviarSinal nem grava e o botão nem aparece (renderJogo).
 
-   Exibição: mesmo splash da zoação (tamanho médio na frente do
-   monte, rótulo embaixo, ~1,4s) + o selo discreto "🤫 só pra dupla". */
+   Exibição (v102): splash bem no CENTRO da mesa, desenho grande
+   com o nome embaixo, ~1,4s, POR CIMA do aviso da mão de dez +
+   o selo discreto "🤫 só pra dupla". */
 let ultimoSinalTs = 0;
 function verificarSinal(){
   const s = st && st.sinal;
@@ -7858,11 +7881,10 @@ function renderJogo(){
   mostrarTela('telaJogo');
   renderMaoDezCentro(); // anúncio/decisão da mão de dez no centro da mesa (v36, item #0b)
   renderPernaCentro(); // placa PERNA do fim de jogo intermediário da série (v41) — escondida fora dele
-  // Botão DAR SINAL: só existe em mesa de 4 (duplas) — em mesa de 2
-  // não há parceiro, então o botão some e o painel fecha junto.
+  // Botões diretos de sinal: só existem em mesa de 4 (duplas) — em
+  // mesa de 2 não há parceiro, então a fileira some inteira.
   const ehDupla = st && st.mode === 4;
-  $('btnDarSinal').style.display = ehDupla ? '' : 'none';
-  if (!ehDupla) $('sinalPainel').style.display = 'none';
+  $('sinaisDiretos').style.display = ehDupla ? 'flex' : 'none';
   aplicarCorMesa($('mesa'), st && st.corMesa); // foto da mesa na cor da partida (estado)
   atualizarEscalaMesa();
   requestAnimationFrame(atualizarEscalaMesa);
@@ -9619,7 +9641,6 @@ function escHtml(s){
 $('btnZoar').onclick = () => {
   const p = $('zoaPainel');
   p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
-  const sp = $('sinalPainel'); if (sp) sp.style.display = 'none';
   const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // os painéis se fecham um ao outro (abrir um fecha os outros)
 };
 document.querySelectorAll('#zoaPainel button[data-zoa]').forEach(b => {
@@ -9630,23 +9651,15 @@ document.querySelectorAll('#zoaPainel button[data-zoa]').forEach(b => {
   };
 });
 
-/* ===== SINAIS SECRETOS (botão DAR SINAL + painel #sinalPainel):
-   tocar no DAR SINAL abre/fecha o painel (e fecha o das zoeiras
-   e o de volume); tocar num sinal envia (enviarSinal, no script
-   principal — ele mesmo barra mesa de 2) e fecha o painel. O
-   botão NÃO tem data-zoa de propósito: sinal não é provocação e
-   não pode cair na fiação acima. ===== */
-$('btnDarSinal').onclick = () => {
-  const p = $('sinalPainel');
-  p.style.display = (p.style.display === 'none' || !p.style.display) ? 'grid' : 'none';
-  const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
-  const vp = $('volumePainel'); if (vp) vp.style.display = 'none'; // os painéis se fecham um ao outro (abrir um fecha os outros)
-};
-document.querySelectorAll('#sinalPainel button[data-sinal]').forEach(b => {
+/* ===== SINAIS SECRETOS DIRETOS (v102, Loy 2026-12-19): os 8
+   botões da lateral enviam num toque só (enviarSinal, no script
+   principal — ele mesmo barra mesa de 2). Sem painel e sem botão
+   DAR SINAL. Os botões NÃO têm data-zoa de propósito: sinal não é
+   provocação e não pode cair na fiação acima. ===== */
+document.querySelectorAll('#sinaisDiretos button[data-sinal]').forEach(b => {
   b.onclick = () => {
     const partes = (b.getAttribute('data-sinal') || '').split('|');
     enviarSinal(partes[0] || '', partes[1] || '');
-    $('sinalPainel').style.display = 'none';
   };
 });
 </script>
@@ -10538,7 +10551,6 @@ function alternarPainelVolume(painelId, outroId){
   p.style.display = aberto ? 'none' : 'flex';
   if (!aberto){
     const o = $(outroId); if (o) o.style.display = 'none';
-    const sp = $('sinalPainel'); if (sp) sp.style.display = 'none';
     const zp = $('zoaPainel'); if (zp) zp.style.display = 'none';
   }
 }
