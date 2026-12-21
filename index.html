@@ -233,7 +233,7 @@
     margin-top:8px; padding:13px 14px; border:none; border-radius:14px; cursor:pointer;
     background:rgba(38,110,66,.55); color:#fff; font-family:inherit; font-size:16px; text-align:left; }
   .campAssistirLinha:nth-of-type(even) { background:rgba(0,0,0,.28); }
-  .campAssistirLinha .mesaNome { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .campAssistirLinha .mesaNome { flex:1; min-width:0; white-space:normal; word-break:break-word; } /* v187 os 4 nomes inteiros */
   .campAssistirLinha .assistirTxt { color:#7dff9e; font-weight:800; }
   .bolinhaViva { flex:none; width:14px; height:14px; border-radius:50%; background:#3cff6e;
     box-shadow:0 0 0 2px rgba(220,255,230,.85), 0 0 10px rgba(60,255,110,.9);
@@ -13281,12 +13281,13 @@ function mesasDeAgoraCampHtml(id, camp){
     const minha = confEhParticipante(c, meuDeviceId);
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
-      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : c.liberadoPeloAnfitriao ? '🎮 INICIAR PARTIDA' : '🔒 aguardando') + '</span><span class="bolinhaViva"></span>'
-             : c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>'
-                      : '<span class="assistirTxt">aguardando</span>');
+      (minha && (c.mesa || c.liberadoPeloAnfitriao) ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : '🎮 INICIAR PARTIDA') + '</span><span class="bolinhaViva"></span>'
+             : !minha && c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>' : '');
     /* v184 (Loy): só o anfitrião libera o botão de cada partida */
     if (camp.anfitriaoDev === meuDeviceId && !c.liberadoPeloAnfitriao && !c.mesa)
       h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="liberar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">🔓 LIBERAR BOTÃO — Mesa ' + (i + 1) + '</button>';
+    if (!c.liberadoPeloAnfitriao && !c.mesa)
+      h += '<div style="text-align:center;color:#ffd75e;font-weight:800;margin-top:6px">🔒 aguardando liberação</div>'; // v187 entre o liberar e os nomes
     h += minha
       ? '<button type="button" class="campAssistirLinha" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' + rotulo + '</button>'
       : c.mesa
