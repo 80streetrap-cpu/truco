@@ -11939,7 +11939,7 @@ async function entrarVozLive(silencioso){
    (jogador ouve pelo caminho normal, sem duplicar). */
 function espectadorCampeonatoOuve(base){
   if (!base || !(base.campId || base.campConfronto)) return false;
-  if (base.trancada || base.treinoBot) return false;
+  if (base.trancada) return false; // v182: mesa do campeonato ouve mesmo com bot sentado
   if (typeof meuCodigo !== 'undefined' && meuCodigo && meuCodigo === espCodigo &&
       meuAssento !== null && meuAssento !== undefined) return false; // sou jogador desta mesa
   const seats = base.seats || {};
