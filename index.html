@@ -12968,9 +12968,9 @@ function renderBotoesChaveCamp(){
       b.type = 'button'; b.className = 'btn-largo btnImgLargo btnMoldura';
       b.innerHTML = '<span class="molduraRotulo">🏆 ' + escHtml(titulo) + '</span>';
       b.onclick = () => {
+        /* v175 (Loy): botão só abre pra quem tem o nome nele */
         if (confEhParticipante(c, meuDeviceId)) jogarConfrontoCamp(id, c.id);
-        else if (c.mesa && typeof assistirConfrontoCamp === 'function') assistirConfrontoCamp(c.mesa, 'lobby');
-        else alert('Essa mesa ainda não começou — segura aí! 🏆');
+        else alert('🔒 Essa mesa é só de ' + titulo + '. Seu nome não tá nesse botão!');
       };
       box.appendChild(b);
     });
