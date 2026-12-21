@@ -13293,11 +13293,14 @@ function mesasDeAgoraCampHtml(id, camp){
       h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="liberar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">🔓 LIBERAR BOTÃO — Mesa ' + (i + 1) + '</button>';
     if (!c.liberadoPeloAnfitriao && !c.mesa)
       h += '<div style="text-align:center;color:#ffd75e;font-weight:800;margin-top:6px">🔒 aguardando liberação</div>'; // v187 entre o liberar e os nomes
-    h += minha
+    h += '<div style="position:relative;margin-top:8px"><span style="position:absolute;top:-8px;left:8px;background:#ffd75e;color:#222;font-size:11px;font-weight:900;border-radius:8px;padding:1px 7px;z-index:2">' + (i + 1) + '</span>' +
+      (minha
       ? '<button type="button" class="campAssistirLinha" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' + rotulo + '</button>'
       : c.mesa
         ? '<button type="button" class="campAssistirLinha" data-camp="assistir" data-mesa="' + escHtml(c.mesa) + '">' + rotulo + '</button>'
-        : '<div class="campAssistirLinha">' + rotulo + '</div>';
+        : '<div class="campAssistirLinha">' + rotulo + '</div>') + '</div>';
+    if (camp.anfitriaoDev === meuDeviceId)
+      h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="repetir" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">🔁 Repetir Mesa ' + (i + 1) + '</button>'; // v192 so Loy reinicia uma mesa
   });
   return h;
 }
@@ -13440,6 +13443,7 @@ function ligarBotoesCamp(box){
       else if (acao === 'comecar') sortearChaveCamp(id);
       else if (acao === 'jogar') jogarConfrontoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'liberar') liberarBotaoCamp(id, b.getAttribute('data-conf'));
+      else if (acao === 'repetir') repetirMesaCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'assistir') assistirConfrontoCamp(b.getAttribute('data-mesa'));
       else if (acao === 'desistir') desistirConfrontoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'apagar') apagarCamp(id);
@@ -13710,6 +13714,16 @@ function liberarBotaoCamp(id, confId){
   const camp = campPorId(id);
   if (!camp || camp.anfitriaoDev !== meuDeviceId) return;
   refCamp(id).child('confrontos/' + confId).update({ liberadoPeloAnfitriao: true, liberadoEm: Date.now() });
+}
+function repetirMesaCamp(id, confId){
+  const camp = campPorId(id);
+  if (!camp || camp.anfitriaoDev !== meuDeviceId) return;
+  if (!confirm('Repetir esta mesa? Ela volta do zero, aguardando você liberar.')) return;
+  refCamp(id).child('confrontos/' + confId).update({
+    mesa: null, vencedorDev: null, vencedorNome: null, vencedorParDev: null, vencedorParNome: null,
+    wo: false, liberadoPeloAnfitriao: null, liberadoEm: null, chamadoEm: null, chamadoPorDev: null, chamadoPorNome: null,
+    motoristaDev: null, motoristaTs: null
+  });
 }
 function jogarConfrontoCamp(id, confId){
   if (!exigirNome() || !exigirDb()) return;
