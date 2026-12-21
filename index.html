@@ -13178,10 +13178,11 @@ function caixaConfrontoChave(camp, c){
   else if (!temV && c.mesa && espVivas[c.mesa]) h += '<div class="chaveNota vivo">🔴 jogando agora</div>';
   return h + '</div>';
 }
-function caixaAguardandoChave(){
+function caixaAguardandoChave(camp, venc1, venc2){
+  /* v189 (Loy): quem ja venceu aparece na caixinha da proxima fase */
+  const linha = v => v ? chaveJogadorHtml(camp, v.dev, v.nome, 'win', '✓') : chaveJogadorHtml(null, null, null, '', '');
   return '<div class="chaveBox"><div class="chaveDuelo">' +
-    chaveJogadorHtml(null, null, null, '', '') + '<div class="chaveVs">×</div>' +
-    chaveJogadorHtml(null, null, null, '', '') + '</div></div>';
+    linha(venc1) + '<div class="chaveVs">×</div>' + linha(venc2) + '</div></div>';
 }
 function graficoChaveHtml(camp){
   const confs = campConfrontos(camp);
@@ -13207,7 +13208,11 @@ function graficoChaveHtml(camp){
   for (let r = rodadas[rodadas.length - 1] + 1; r < total; r++){
     const qtd = Math.pow(2, total - 1 - r);
     h += '<div class="chaveCol"><div class="chaveColTit">' + nomeRodadaCamp(camp, r) + '</div><div class="chaveJogos">';
-    for (let i = 0; i < qtd; i++) h += caixaAguardandoChave();
+    const ant = confs.filter(c => c.rodada === r - 1).sort((a, b) => a.ordem - b.ordem);
+    for (let i = 0; i < qtd; i++){
+      const v = c => (c && c.vencedorDev) ? { dev: c.vencedorDev, nome: c.vencedorNome } : null;
+      h += caixaAguardandoChave(camp, v(ant[i * 2]), v(ant[i * 2 + 1]));
+    }
     h += '</div></div>';
   }
   /* Coluna final: a caixinha do campeão (ou o lugar dela, esperando a final) */
