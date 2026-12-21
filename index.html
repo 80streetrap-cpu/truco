@@ -13845,6 +13845,7 @@ function chamadoCampPendente(camps, meuDev, codigoAtual){
     Object.keys(camp.confrontos).forEach(confId => {
       const c = camp.confrontos[confId];
       if (!c || c.vencedorDev || !c.mesa || !c.chamadoEm || !c.chamadoPorDev) return;
+      if (!c.liberadoPeloAnfitriao) return; // v185 popup só depois do Loy liberar
       if (!confEhParticipante(c, meuDev)) return;         // confronto não é meu
       const souP1 = c.p1dev === meuDev || c.par1dev === meuDev;
       if (c.chamadoPorDev === meuDev) return;             // quem chamou fui eu
@@ -13935,6 +13936,7 @@ function vezCampPendente(camps, meuDev, codigoAtual, agora){
     if (!camp || camp.estado !== 'em_andamento' || !camp.confrontos) return;
     campPendentesRodada(camp).forEach(c => {
       if (c.mesa || c.vencedorDev) return;
+      if (!c.liberadoPeloAnfitriao) return; // v185 popup só depois do Loy liberar
       if (!confEhParticipante(c, meuDev)) return;
       if (!campConfrontoLiberado(camp, c, agora)) return;
       const item = {
@@ -14210,6 +14212,7 @@ function verificarWoCamp(){
       // v128: só confronto LIBERADO (4 mesas da vez + horário) tem
       // relógio de W.O. — quem aguarda na leva nunca toma W.O.
       if (!campConfrontoLiberado(camp, c, agora)) return;
+      if (!c.liberadoPeloAnfitriao) return; // v185 W.O. só conta depois da liberação
       const chave = id + '/' + c.id;
       if (campWoTentando[chave]) return;
       const inicioCamp = campInicioMs(camp);
