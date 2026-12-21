@@ -4049,7 +4049,6 @@
            com um botão ▶ Assistir ao vivo por mesa, quando tem
            (renderAoVivo pinta a lista em #aoVivoLista e troca a cor). -->
       <div id="mesasProntasLista"></div>
-      <div id="campBotoesLista"></div>
       <div id="blocoAoVivo">
         <div id="aoVivoLista"><div class="aoVivoItem"><div class="aoVivoSplit aoVivoSplitOff"><button type="button" class="aoVivoMetade aoVivoAssistir" disabled>Assistir</button><button type="button" class="aoVivoMetade aoVivoFila" disabled>Fila de espera</button></div><div class="aoVivoVazio" style="margin-top:6px">Nenhuma mesa rolando agora</div></div></div>
       </div>
@@ -12954,28 +12953,6 @@ function nomeRodadaCamp(camp, r){
    na tela inicial com o nome das duplas — quem é da mesa toca e
    entra direto; quem não é, assiste. Venceu, o botão da próxima
    fase nasce sozinho com quem passou. */
-function renderBotoesChaveCamp(){
-  const box = $('campBotoesLista');
-  if (!box) return;
-  box.innerHTML = '';
-  Object.keys(campsMap).forEach(id => {
-    const camp = campsMap[id];
-    if (!camp || camp.estado !== 'em_andamento') return;
-    campPendentesRodada(camp).forEach(c => {
-      if (!campConfrontoLiberado(camp, c, Date.now())) return;
-      const titulo = nomeLadoCamp(c, 1) + ' × ' + nomeLadoCamp(c, 2);
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn-largo btnImgLargo btnMoldura';
-      b.innerHTML = '<span class="molduraRotulo">🏆 ' + escHtml(titulo) + '</span>';
-      b.onclick = () => {
-        /* v175 (Loy): botão só abre pra quem tem o nome nele */
-        if (confEhParticipante(c, meuDeviceId)) jogarConfrontoCamp(id, c.id);
-        else alert('🔒 Essa mesa é só de ' + titulo + '. Seu nome não tá nesse botão!');
-      };
-      box.appendChild(b);
-    });
-  });
-}
 function assinarCampeonato(){
   if (!db) return;
   refCamps().on('value', snap => {
@@ -12985,7 +12962,6 @@ function assinarCampeonato(){
        o botão 🏆 Mesas do campeonato nasce/some na inicial e o
        👀 AO VIVO geral re-separa as mesas do campeonato. */
     if (typeof renderBotaoMesasCamp === 'function') renderBotaoMesasCamp();
-    renderBotoesChaveCamp();
     if (typeof renderAoVivo === 'function') renderAoVivo();
     /* v111: adversário iniciou o confronto → aviso tela cheia pra mim */
     if (typeof verificarChamadoCamp === 'function') verificarChamadoCamp();
