@@ -14589,11 +14589,11 @@ setInterval(verificarVitoriaWoCamp, 1000);
 /* v147: dupla — parceiro não apareceu no prazo (5 min), BOT senta
    no lugar e a mesa começa. Quem chegou joga com o bot. */
 setInterval(() => {
-  return; // v179: sem bot no campeonato
   if (!st || !refMesa || !st.campDupla || st.phase !== 'lobby') return;
+  const campTeste = campPorId(st.campId);
+  if (!campTeste || !campTeste.teste) return; // v191 bot so no teste; campeonato valendo sem bot
   if (meuAssento === null || meuAssento === undefined) return;
-  const prazo = st.campWoMs || 5 * 60 * 1000;
-  if (!st.campLiberadoEm || Date.now() - st.campLiberadoEm < prazo) return;
+  const prazo = 3000; // v191 teste: virtual senta logo
   const patch = {};
   let faltou = false;
   for (let i = 0; i < st.mode; i++){
