@@ -13227,6 +13227,7 @@ function graficoChaveHtml(camp){
    confronto na lista; os dois usam data-camp="jogar", então o clique
    segue pelo fluxo de sempre (jogarConfrontoCamp + aviso ao adversário). */
 function botaoIniciarPartidaCamp(id, camp, c){
+  if (!c.mesa && !c.liberadoPeloAnfitriao) return ''; // v186 só depois de liberar
   const adversario = (meuDeviceId === c.p1dev || meuDeviceId === c.par1dev) ? nomeLadoCamp(c, 2) : nomeLadoCamp(c, 1);
   const fase = nomeRodadaCamp(camp, c.rodada);
   return '<button type="button" class="btn-green btnIniciarPartidaCamp mt" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' +
@@ -13280,7 +13281,7 @@ function mesasDeAgoraCampHtml(id, camp){
     const minha = confEhParticipante(c, meuDeviceId);
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
-      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : c.liberadoPeloAnfitriao ? '🎮 INICIAR PARTIDA' : '🔒 AGUARDANDO LIBERAÇÃO') + '</span><span class="bolinhaViva"></span>'
+      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : c.liberadoPeloAnfitriao ? '🎮 INICIAR PARTIDA' : '🔒 aguardando') + '</span><span class="bolinhaViva"></span>'
              : c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>'
                       : '<span class="assistirTxt">aguardando</span>');
     /* v184 (Loy): só o anfitrião libera o botão de cada partida */
