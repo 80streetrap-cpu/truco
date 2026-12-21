@@ -13280,9 +13280,12 @@ function mesasDeAgoraCampHtml(id, camp){
     const minha = confEhParticipante(c, meuDeviceId);
     const rotulo = '<span class="mesaNome">Mesa ' + (i + 1) + ' · ' +
       escHtml(nomeLadoCamp(c, 1)) + ' × ' + escHtml(nomeLadoCamp(c, 2)) + '</span>' +
-      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : '🎮 INICIAR PARTIDA') + '</span><span class="bolinhaViva"></span>'
+      (minha ? '<span class="assistirTxt">' + (c.mesa ? '↩️ VOLTAR PRA MESA' : c.liberadoPeloAnfitriao ? '🎮 INICIAR PARTIDA' : '🔒 AGUARDANDO LIBERAÇÃO') + '</span><span class="bolinhaViva"></span>'
              : c.mesa ? '<span class="assistirTxt">assistir</span><span class="bolinhaViva"></span>'
                       : '<span class="assistirTxt">aguardando</span>');
+    /* v184 (Loy): só o anfitrião libera o botão de cada partida */
+    if (camp.anfitriaoDev === meuDeviceId && !c.liberadoPeloAnfitriao && !c.mesa)
+      h += '<button type="button" class="btn-gold mt" style="width:100%" data-camp="liberar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">🔓 LIBERAR BOTÃO — Mesa ' + (i + 1) + '</button>';
     h += minha
       ? '<button type="button" class="campAssistirLinha" data-camp="jogar" data-id="' + escHtml(id) + '" data-conf="' + escHtml(c.id) + '">' + rotulo + '</button>'
       : c.mesa
@@ -13429,6 +13432,7 @@ function ligarBotoesCamp(box){
       else if (acao === 'remover') removerInscritoCamp(id, b.getAttribute('data-dev'));
       else if (acao === 'comecar') sortearChaveCamp(id);
       else if (acao === 'jogar') jogarConfrontoCamp(id, b.getAttribute('data-conf'));
+      else if (acao === 'liberar') liberarBotaoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'assistir') assistirConfrontoCamp(b.getAttribute('data-mesa'));
       else if (acao === 'desistir') desistirConfrontoCamp(id, b.getAttribute('data-conf'));
       else if (acao === 'apagar') apagarCamp(id);
@@ -13695,6 +13699,11 @@ function verificarSorteioCamp(){
    com os vínculos campId + campConfronto e anota o código no confronto.
    Se os dois tocarem ao mesmo tempo, quem gravou o código por último
    fica valendo: o outro desfaz a própria mesa e entra na que ficou. */
+function liberarBotaoCamp(id, confId){
+  const camp = campPorId(id);
+  if (!camp || camp.anfitriaoDev !== meuDeviceId) return;
+  refCamp(id).child('confrontos/' + confId).update({ liberadoPeloAnfitriao: true, liberadoEm: Date.now() });
+}
 function jogarConfrontoCamp(id, confId){
   if (!exigirNome() || !exigirDb()) return;
   refCamp(id).once('value').then(snap => {
@@ -13703,6 +13712,7 @@ function jogarConfrontoCamp(id, confId){
     if (!camp || camp.estado !== 'em_andamento' || !conf){ alert('Esse confronto não está mais valendo.'); return; }
     if (conf.vencedorDev){ alert('Esse confronto já terminou.'); return; }
     if (!confEhParticipante(conf, meuDeviceId)){ alert('Esse confronto não é seu 🙂'); return; }
+    if (!conf.mesa && !conf.liberadoPeloAnfitriao){ alert('🔒 Aguardando o Loy liberar o botão da sua partida.'); return; }
     if (!campConfrontoLiberado(camp, Object.assign({ id: confId }, conf), Date.now())){
       const inicioJ = campInicioMs(camp);
       alert(inicioJ && Date.now() < inicioJ
