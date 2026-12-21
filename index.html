@@ -13587,7 +13587,8 @@ function apagarCamp(id){
 function sortearChaveCamp(id, automatico){
   const camp0 = campPorId(id);
   if (!db || !camp0) return;
-  if (!automatico && camp0.anfitriaoDev !== meuDeviceId) return; // manual: só o dono; automático (trava): qualquer aparelho
+  if (automatico) return; // v183 (Loy): NUNCA inicia automático
+  if (camp0.anfitriaoDev !== meuDeviceId) return; // só o Loy aperta o botão
   refCamp(id).once('value').then(snap => {
     const camp = snap.val();
     if (!camp || camp.estado !== 'inscricoes') return;
