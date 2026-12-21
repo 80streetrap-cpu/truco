@@ -13503,8 +13503,11 @@ function criarCamp(){
      organiza o campeonato (começar/remover/apagar continuam dele),
      mas NÃO entra inscrito — a regra vale pra ele também; se subir
      pra 1ª antes do início, ele se inscreve pelo botão normal. */
+  /* v177 (Loy): campeonato com TESTE no nome é de teste — liberado
+     pra 1ª e 2ª divisão, fecha com 8 pessoas e começa na hora. */
+  const ehTeste = /teste/i.test(nome);
   const criadorPrimeira = minhaDivisao() === 1;
-  if (criadorPrimeira) inscritos[meuDeviceId] = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
+  if (ehTeste || criadorPrimeira) inscritos[meuDeviceId] = { nome: meuNome, foto: meuEmoji ? null : (minhaFoto || null), emoji: meuEmoji || null };
   // Push na LISTA: criar não apaga nem substitui os outros campeonatos.
   const novaRef = refCamps().push();
   novaRef.set({
@@ -13512,11 +13515,16 @@ function criarCamp(){
     anfitriaoDev: meuDeviceId, anfitriaoNome: meuNome,
     estado: 'inscricoes', criadoEm: Date.now(), dataHora: dataHora,
     rodadaAtual: 0, numInscritosInicio: 0,
-    soPrimeiraDivisao: true, // v115: só campeonato NOVO tem a marca
+    soPrimeiraDivisao: ehTeste ? null : true,
+    teste: ehTeste ? true : null,
+    modoDupla: ehTeste ? true : null,
+    capacidade: ehTeste ? 8 : 16,
+    limiteInscritos: ehTeste ? 8 : 16,
+    woMinutos: ehTeste ? 1 : null,
     inscritos: inscritos
   }).then(() => {
     campCriando = false; campSel = novaRef.key; renderCampeonato();
-    if (!criadorPrimeira) alert('Campeonato criado! 🏆 Ele é só pra quem tá na 1ª divisão, então você organiza, mas não entra inscrito. Sobe pra 1ª pra participar do próximo!');
+    if (!ehTeste && !criadorPrimeira) alert('Campeonato criado! 🏆 Ele é só pra quem tá na 1ª divisão, então você organiza, mas não entra inscrito. Sobe pra 1ª pra participar do próximo!');
   });
 }
 
