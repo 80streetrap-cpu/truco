@@ -13104,20 +13104,11 @@ function renderFormCriarCamp(box){
         '<option value="mineira" selected>Mineira (manilhas fixas)</option>' +
         '<option value="paulista">Paulista (com vira)</option>' +
       '</select></div>' +
-      '<div class="mt"><label class="pequeno">Data (se quiser marcar)</label>' +
-      '<input id="inpCampData" type="date"></div>' +
-      '<div class="mt"><label class="pequeno">Hora (se quiser marcar)</label>' +
-      '<div class="chipsHora" id="chipsCampHora">' + horasHtml + '</div>' +
-      '<div class="row" style="margin-top:6px">' +
-        '<button type="button" class="chipCriar sel" id="btnCampAmPm" style="flex:0 0 76px">PM</button>' +
-        '<div class="chipsMin" id="chipsCampMin">' + minsHtml + '</div>' +
-      '</div>' +
-      '<div class="pequeno" id="campHoraTxt" style="margin-top:6px">Sem hora marcada</div></div>' +
       '<p class="pequeno mt">Mata-mata, melhor de 3: tem que ganhar duas pernas pra ganhar o confronto. Perdeu, saiu. Quem ganhar a final é o campeão. Não entrou pra jogar em 5 minutos, perde por W.O.</p>' +
       '<button type="button" class="btn-gold mt" style="width:100%" data-camp="criar">Criar campeonato</button>' +
     '</div>';
   ligarBotoesCamp(box);
-  ligarSeletorHoraCamp(box);
+  // v181: sem horário — Loy começa quando quiser
 }
 
 /* Liga os botões do seletor de hora do criar campeonato e mantém o texto
@@ -13486,7 +13477,7 @@ function criarCamp(){
   // Data/hora marcada (opcional): só agenda — o início continua manual.
   // A hora vem do seletor de botões (1–12 + AM/PM + minutos); sem número
   // escolhido, horaV fica vazia e vale a data à meia-noite, como antes.
-  const dataV = (box.querySelector('#inpCampData').value || '').trim();
+  const dataV = ''; // v181 sem data/hora
   let horaV = '';
   if (campHoraSel.h !== null){
     const h24 = (campHoraSel.h % 12) + (campHoraSel.ap === 'PM' ? 12 : 0);
@@ -13673,6 +13664,7 @@ function sortearChaveCamp(id, automatico){
    aberto, sorteia na primeira abertura depois da trava. */
 let campSorteioTentando = {};
 function verificarSorteioCamp(){
+  return; // v181: sem sorteio automático por horário
   if (!db) return;
   const agora = Date.now();
   Object.keys(campsMap).forEach(id => {
@@ -14051,6 +14043,7 @@ setInterval(verificarChamadoCamp, 1000);
    QUALQUER tela — pílula fixa no topo até a hora de começar. */
 let contagemCampEl = null;
 function atualizarContagemCamp(){
+  if (contagemCampEl) contagemCampEl.style.display = 'none'; return; // v181 sem horário
   const agora = Date.now();
   let alvo = null;
   Object.values(campsMap || {}).forEach(c => {
