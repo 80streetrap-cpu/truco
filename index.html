@@ -14600,6 +14600,18 @@ function verificarVitoriaWoCamp(){
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 setInterval(verificarVitoriaWoCamp, 1000);
+/* v193 (Loy): repetiu a mesa rolando -> todos voltam pra sala do campeonato */
+setInterval(() => {
+  if (!st || !st.campId || !st.campConfronto || !meuCodigo) return;
+  const camp = campPorId(st.campId);
+  const conf = camp && camp.confrontos ? camp.confrontos[st.campConfronto] : null;
+  if (!conf || conf.mesa === meuCodigo) return;
+  const idCamp = st.campId;
+  sairDaMesa();
+  campSel = idCamp;
+  $('modalCampeonato').style.display = 'flex'; renderCampeonato();
+  alert('🔁 O Loy reiniciou esta mesa. Aguardando ele liberar de novo.');
+}, 1500);
 /* v147: dupla — parceiro não apareceu no prazo (5 min), BOT senta
    no lugar e a mesa começa. Quem chegou joga com o bot. */
 setInterval(() => {
