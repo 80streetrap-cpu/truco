@@ -4588,7 +4588,7 @@
 <!-- Chamado do campeonato (v111): tela cheia pro adversário entrar -->
 <div id="chamadoCamp" style="display:none">
   <div class="chamadoCampCard">
-    <div id="chamadoCampTitulo">🏆 PARTIDA DO<br>CAMPEONATO</div>
+    <div id="chamadoCampTitulo">🏆 ENTRAR NO<br>CAMPEONATO AGORA</div>
     <div id="chamadoCampTexto"></div>
     <div id="chamadoCampSub"></div>
     <div id="chamadoCampPrazo"></div>
@@ -14024,8 +14024,8 @@ function verificarChamadoCamp(){
           : '')
       : '<b>' + escHtml(pend.deNome) + '</b> te chamou<br>pra jogar o confronto!';
   const btnEntrar = $('btnChamadoCampEntrar');
-  if (btnEntrar) btnEntrar.textContent = pend.vez ? '🎮 ENTRAR E JOGAR'
-    : pend.inicio ? '👀 VER AS MESAS' : '🎮 ENTRAR NA PARTIDA';
+  if (btnEntrar) btnEntrar.textContent = pend.inicio && pend.leva > 1
+    ? '👀 VER AS MESAS' : '🎮 INICIAR JOGO AGORA';
   const sub = $('chamadoCampSub');
   if (sub){
     const camp = campPorId(pend.campId);
