@@ -13719,11 +13719,18 @@ function repetirMesaCamp(id, confId){
   const camp = campPorId(id);
   if (!camp || camp.anfitriaoDev !== meuDeviceId) return;
   if (!confirm('Repetir esta mesa? Ela volta do zero, aguardando você liberar.')) return;
+  const conf = camp.confrontos && camp.confrontos[confId];
   refCamp(id).child('confrontos/' + confId).update({
-    mesa: null, vencedorDev: null, vencedorNome: null, vencedorParDev: null, vencedorParNome: null,
-    wo: false, liberadoPeloAnfitriao: null, liberadoEm: null, chamadoEm: null, chamadoPorDev: null, chamadoPorNome: null,
+    vencedorDev: null, vencedorNome: null, vencedorParDev: null, vencedorParNome: null,
+    wo: false, liberadoPeloAnfitriao: true, liberadoEm: Date.now(), chamadoEm: Date.now(), chamadoPorDev: meuDeviceId, chamadoPorNome: meuNome,
     motoristaDev: null, motoristaTs: null
   });
+  if (conf && conf.mesa && db) db.ref('mesas/' + conf.mesa).update({
+    phase: 'lobby', scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false,
+    hands: null, vira: null, trick: null, trickWinners: null, winner: null, handResult: '',
+    bet: { value: 1, pending: null, lastRaiser: null, locked: false },
+    lastEvent: '🔁 O Loy reiniciou a mesa. Aguardando começar de novo.'
+  }).catch(() => {}); // v194 volta pra sala de espera dentro do jogo
 }
 function jogarConfrontoCamp(id, confId){
   if (!exigirNome() || !exigirDb()) return;
@@ -14605,12 +14612,7 @@ setInterval(() => {
   if (!st || !st.campId || !st.campConfronto || !meuCodigo) return;
   const camp = campPorId(st.campId);
   const conf = camp && camp.confrontos ? camp.confrontos[st.campConfronto] : null;
-  if (!conf || conf.mesa === meuCodigo) return;
-  const idCamp = st.campId;
-  sairDaMesa();
-  campSel = idCamp;
-  $('modalCampeonato').style.display = 'flex'; renderCampeonato();
-  alert('🔁 O Loy reiniciou esta mesa. Aguardando ele liberar de novo.');
+  if (!conf || conf.mesa === meuCodigo) return; // v194 fica na mesa
 }, 1500);
 /* v147: dupla — parceiro não apareceu no prazo (5 min), BOT senta
    no lugar e a mesa começa. Quem chegou joga com o bot. */
