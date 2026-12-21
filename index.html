@@ -7191,7 +7191,7 @@ function verificarAusenciaFatal(){
   /* v156 (Loy): campeonato de dupla — 3 jogadas sem jogar a carta =
      offline: o BOT senta no lugar e o jogo NÃO acaba; a pessoa
      pode voltar pra mesma mesa e mesmo parceiro (v150). */
-  if (st.campDupla && st.phase === 'playing' && st.ausencias){
+  if (false && st.campDupla && st.phase === 'playing' && st.ausencias){ // v179 sem bot
     for (let s = 0; s < (st.mode || 0); s++){
       const ocupante = st.seats && st.seats[s];
       if ((st.ausencias[s] || 0) >= 3 && ocupante && !ocupante.bot){
@@ -13677,13 +13677,10 @@ function verificarSorteioCamp(){
   const agora = Date.now();
   Object.keys(campsMap).forEach(id => {
     const camp = campsMap[id];
-    /* v171 (Loy): completou os participantes (16), o campeonato
-       começa na hora — sem esperar o horário marcado. */
-    const lotado = camp && camp.estado === 'inscricoes' &&
-      campListaInscritos(camp).length >= (camp.capacidade || 16);
-    if (!lotado && !campInscricoesTravadas(camp, agora)) return;
-    if (lotado && campInicioMs(camp) && agora < campInicioMs(camp))
-      refCamp(id).child('dataHora').set(agora).catch(() => {});
+    /* v180 (Loy, voz 2026-12-20): lotou NÃO começa sozinho.
+       Quem escolhe a hora é o Loy: horário marcado ou botão
+       COMEÇAR dele. Inscrição fecha no teto e espera. */
+    if (!campInscricoesTravadas(camp, agora)) return;
     if (campListaInscritos(camp).length < 2) return;
     if (campSorteioTentando[id]) return;
     campSorteioTentando[id] = true;
@@ -14172,19 +14169,24 @@ function decidirWoCamp(conf, mesaSt, online, agora, woMs){
   if (!conf || conf.vencedorDev || conf.bye || !conf.p2dev) return null;
   if (!conf.liberadoEm || agora - conf.liberadoEm < (woMs || WO_CAMP_MS)) return null;
   if (mesaSt && (mesaSt.phase === 'playing' || mesaSt.phase === 'handEnd' || mesaSt.phase === 'gameEnd')) return null;
-  /* v167 (Loy, campeonato real): dupla com mesa criada NUNCA toma
-     W.O. — quem não apareceu é substituído pelo bot. W.O. só sem mesa. */
-  if (mesaSt && (conf.par1dev || conf.par2dev)) return null;
+  /* v179 (Loy, voz 2026-12-20): SEM BOT no campeonato. Passou o
+     prazo (5 min) e faltou jogador: a dupla completa esperando
+     GANHA por W.O.; a que faltou um PERDE. */
   const nomesSentados = [];
   if (mesaSt && mesaSt.seats) Object.keys(mesaSt.seats).forEach(k => {
     const j = mesaSt.seats[k];
     if (j && j.name) nomesSentados.push(j.name);
   });
-  const p1sentou = nomesSentados.indexOf(conf.p1nome) !== -1 ||
-    (conf.par1nome && nomesSentados.indexOf(conf.par1nome) !== -1);
-  const p2sentou = nomesSentados.indexOf(conf.p2nome) !== -1 ||
-    (conf.par2nome && nomesSentados.indexOf(conf.par2nome) !== -1);
-  if (p1sentou && p2sentou) return null; // os dois lados entraram: bot completa quem faltar
+  const contaLado = nomes => nomes.filter(n => n && nomesSentados.indexOf(n) !== -1).length;
+  const n1 = contaLado([conf.p1nome, conf.par1nome]);
+  const n2 = contaLado([conf.p2nome, conf.par2nome]);
+  const total1 = conf.par1nome ? 2 : 1, total2 = conf.par2nome ? 2 : 1;
+  if (n1 >= total1 && n2 >= total2) return null; // todo mundo entrou: joga
+  if (n1 >= total1 && n2 < total2) return { dev: conf.p1dev, nome: nomeLadoCamp(conf, 1), parDev: conf.par1dev, parNome: conf.par1nome };
+  if (n2 >= total2 && n1 < total1) return { dev: conf.p2dev, nome: nomeLadoCamp(conf, 2), parDev: conf.par2dev, parNome: conf.par2nome };
+  if (n1 > n2) return { dev: conf.p1dev, nome: nomeLadoCamp(conf, 1), parDev: conf.par1dev, parNome: conf.par1nome };
+  if (n2 > n1) return { dev: conf.p2dev, nome: nomeLadoCamp(conf, 2), parDev: conf.par2dev, parNome: conf.par2nome };
+  const p1sentou = n1 > 0, p2sentou = n2 > 0;
   if (p1sentou) return { dev: conf.p1dev, nome: nomeLadoCamp(conf, 1), parDev: conf.par1dev, parNome: conf.par1nome };
   if (p2sentou) return { dev: conf.p2dev, nome: nomeLadoCamp(conf, 2), parDev: conf.par2dev, parNome: conf.par2nome };
   const p1online = !!(online && online[conf.p1dev] && agora - (online[conf.p1dev].ts || 0) <= ONLINE_JANELA_MS);
@@ -14571,6 +14573,7 @@ setInterval(verificarVitoriaWoCamp, 1000);
 /* v147: dupla — parceiro não apareceu no prazo (5 min), BOT senta
    no lugar e a mesa começa. Quem chegou joga com o bot. */
 setInterval(() => {
+  return; // v179: sem bot no campeonato
   if (!st || !refMesa || !st.campDupla || st.phase !== 'lobby') return;
   if (meuAssento === null || meuAssento === undefined) return;
   const prazo = st.campWoMs || 5 * 60 * 1000;
@@ -14623,7 +14626,7 @@ setInterval(() => {
           if (reg.topicoPush && contaNormNome(reg.nome || '') === contaNormNome(nome)){
             publicarPushNtfy(reg.topicoPush,
               '🏆 Sua dupla tá te esperando!',
-              decorrido < prazo ? 'Entra no campeonato agora — faltam ' + faltamMin + ' min e o bot entra no seu lugar!' : 'O bot tá jogando no seu lugar — entra agora e assume sua cadeira!',
+              decorrido < prazo ? 'Entra no campeonato agora — faltam ' + faltamMin + ' min ou sua dupla perde por W.O.!' : 'Prazo vencido — sua dupla perdeu por W.O.',
               location.origin + location.pathname, 'chair');
             return;
           }
@@ -14640,6 +14643,7 @@ setInterval(() => {
    Detecção: heartbeat de presença velho (+75s) de quem tinha
    cadeira humana na mesa de dupla em jogo. */
 setInterval(() => {
+  return; // v179: sem bot no campeonato
   if (!st || !refMesa || !db || !st.campDupla || st.phase !== 'playing') return;
   if (meuAssento === null || meuAssento === undefined || !st.campAssentos) return;
   const sentados = Object.keys(st.campAssentos)
