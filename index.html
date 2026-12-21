@@ -14448,6 +14448,7 @@ function verificarBotsCamp(){
     campPendentesRodada(camp).forEach(c => {
       if (![c.p1dev, c.p2dev, c.par1dev, c.par2dev].every(d => !d || ehDevBotCamp(d))) return; // v152: com gente de verdade, bot não joga sozinho
       if (!campConfrontoLiberado(camp, c, agora)) return;
+      if (!c.liberadoPeloAnfitriao) return; // v188 mesa nao libera sozinha
       const chave = id + '/' + c.id;
       if (campBotMotorista[chave]) return;
       if (c.motoristaDev && c.motoristaDev !== meuDeviceId &&
