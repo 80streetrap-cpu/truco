@@ -10269,12 +10269,12 @@ let rankingDetalhe = null; // v125: nome do jogador cujas vitórias estão abert
 function assinarRanking(){
   if (!db) return;
   db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; garantirDivisoesCongeladas(); completarPrimeiraDivisao(); renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
-  db.ref('mesas/_historico').limitToLast(500).on('value', snap => { historicoGlobal = snap.val() || {}; if (rankingDetalhe) renderVitoriasJogador(rankingDetalhe); });
+  db.ref('mesas/_historico').limitToLast(500).on('value', snap => { historicoGlobal = snap.val() || {}; completarPrimeiraDivisao(); renderRanking(); if (rankingDetalhe) renderVitoriasJogador(rankingDetalhe); });
 }
 
 function assinarTemporada(){
   if (!db) return;
-  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; fecharCicloSePreciso(); renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; fecharCicloSePreciso(); completarPrimeiraDivisao(); renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
 }
 
 function assinarDivisoes(){
@@ -10333,6 +10333,51 @@ function statsRanking(rk, nome){
   return { nome: nome, pontos: r.pontos || 0, vitorias: r.vitorias || 0, partidas: r.partidas || 0 };
 }
 
+/* RODADA PASSADA (v199, Loy 2026-12-22): quem jogou a temporada
+   anterior e quantos pontos fez — reconstruído do _historico (cada
+   vitória guarda vencedores, perdedores, pontos e a temporada).
+   Fonte pra completar as divisões do jeito que ele pediu: a 1ª
+   fecha os 16 com os melhores pontuados da rodada passada, e a 2ª
+   lista todo mundo que jogou a rodada passada. */
+function dadosRodadaPassada(){
+  const atual = (temporadaInfo && temporadaInfo.atual) || 1;
+  const stats = {};
+  const nomes = {};
+  if (atual > 1){
+    const encerradaEm = (temporadaInfo && temporadaInfo.ultima && temporadaInfo.ultima.encerradaEm) || 0;
+    Object.keys(historicoGlobal || {}).forEach(k => {
+      const e = historicoGlobal[k] || {};
+      const temp = e.temporada || (encerradaEm && e.ts && e.ts < encerradaEm ? 1 : atual);
+      if (temp >= atual) return;
+      const pts = e.pontos || 0;
+      (e.vencedores || []).forEach(n => {
+        if (!n || n === 'Muse') return;
+        nomes[n] = true;
+        const s = stats[n] || (stats[n] = { pontos: 0, vitorias: 0, partidas: 0 });
+        s.pontos += pts; s.vitorias += 1; s.partidas += 1;
+      });
+      (e.perdedores || []).forEach(n => {
+        if (!n || n === 'Muse') return;
+        nomes[n] = true;
+        const s = stats[n] || (stats[n] = { pontos: 0, vitorias: 0, partidas: 0 });
+        s.partidas += 1;
+      });
+    });
+  }
+  return { stats: stats, nomes: Object.keys(nomes) };
+}
+
+/* Ordem da divisão com desempate pela rodada passada: primeiro os
+   pontos DESTE ciclo; empatou, manda quem pontuou mais na rodada
+   passada; empatou de novo, nome. No começo do ciclo (todo mundo
+   zerado) a lista sai na ordem da rodada passada. */
+function cmpComPassada(a, b, passada){
+  return cmpDivisao(a, b) ||
+    (((passada[b.nome] || {}).pontos || 0) - ((passada[a.nome] || {}).pontos || 0)) ||
+    (((passada[b.nome] || {}).vitorias || 0) - ((passada[a.nome] || {}).vitorias || 0)) ||
+    (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0);
+}
+
 /* As duas divisões a partir do ranking atual + filiação salva +
    ELENCO COMPLETO (v198, Loy 2026-12-22): a 2ª divisão lista TODO
    MUNDO que não tá na 1ª — quem tem conta no app (roster), quem já
@@ -10340,17 +10385,19 @@ function statsRanking(rk, nome){
    partida no ciclo. COM filiação: a 1ª lista os membros ordenados
    pelos pontos de agora; SEM filiação: top 16 do momento na 1ª. */
 function divisoesDoRanking(rk, membros, roster){
+  const passada = dadosRodadaPassada();
   const universo = {};
   Object.keys(rk || {}).forEach(n => { universo[n] = statsRanking(rk, n); });
   (roster || []).forEach(n => { if (n && !universo[n]) universo[n] = statsRanking(rk, n); });
+  passada.nomes.forEach(n => { if (!universo[n]) universo[n] = statsRanking(rk, n); });
   if (!membros || !membros.length){
-    const todos = Object.keys(universo).map(n => universo[n]).sort(cmpDivisao);
+    const todos = Object.keys(universo).map(n => universo[n]).sort((a, b) => cmpComPassada(a, b, passada.stats));
     return { primeira: todos.slice(0, TAMANHO_PRIMEIRA_DIVISAO), segunda: todos.slice(TAMANHO_PRIMEIRA_DIVISAO) };
   }
   const setM = {};
   membros.forEach(n => { setM[n] = true; if (!universo[n]) universo[n] = statsRanking(rk, n); });
   const primeira = membros.map(n => universo[n]).sort(cmpDivisao);
-  const segunda = Object.keys(universo).filter(n => !setM[n]).map(n => universo[n]).sort(cmpDivisao);
+  const segunda = Object.keys(universo).filter(n => !setM[n]).map(n => universo[n]).sort((a, b) => cmpComPassada(a, b, passada.stats));
   return { primeira: primeira, segunda: segunda };
 }
 
@@ -10440,35 +10487,47 @@ function assinarContasRoster(){
   });
 }
 
-/* COMPLETA A 1ª ATÉ 16 (v198, Loy 2026-12-22): a filiação congelada
+/* COMPLETA A 1ª ATÉ 16 (v199, Loy 2026-12-22): a filiação congelada
    no fechamento antigo tinha 12 (regra velha). No sistema novo a 1ª
-   tem 16: o primeiro aparelho que abrir completa as vagas com os
-   próximos do elenco (ordem da divisão: pontos, vitórias, partidas,
-   nome) via transaction — só ACRESCENTA, nunca tira ninguém. */
+   tem 16, e quem completa são os MELHORES PONTUADOS DA RODADA
+   PASSADA (dadosRodadaPassada). Os 12 do fechamento antigo são a
+   base intocável (são os 12 primeiros da lista salva; a completação
+   da v198 entrou no rabo da lista) — se o rabo atual não for os 4
+   melhores da rodada passada, a transaction troca o rabo. */
+const TAMANHO_FECHAMENTO_ANTIGO = 12;
 let divisoesCompletarTentativaEm = 0;
 function completarPrimeiraDivisao(){
   if (!db) return;
   const membros = (divisoesInfo && Array.isArray(divisoesInfo.primeira)) ? divisoesInfo.primeira : null;
-  if (!membros || !membros.length || membros.length >= TAMANHO_PRIMEIRA_DIVISAO) return;
+  if (!membros || !membros.length) return;
   const agora = Date.now();
   if (agora - divisoesCompletarTentativaEm < 30000) return;
+  const passada = dadosRodadaPassada();
   const universo = {};
   Object.keys(rankingGlobal || {}).forEach(n => { universo[n] = statsRanking(rankingGlobal, n); });
   (rosterContas || []).forEach(n => { if (n && !universo[n]) universo[n] = statsRanking(rankingGlobal, n); });
-  const setM = {};
-  membros.forEach(n => { setM[n] = true; });
-  const cand = Object.keys(universo).filter(n => !setM[n]).map(n => universo[n]).sort(cmpDivisao);
-  if (!cand.length) return;
+  passada.nomes.forEach(n => { if (!universo[n]) universo[n] = statsRanking(rankingGlobal, n); });
+  const base = membros.slice(0, TAMANHO_FECHAMENTO_ANTIGO);
+  const setBase = {};
+  base.forEach(n => { setBase[n] = true; });
+  const ideais = Object.keys(universo).filter(n => !setBase[n]).map(n => universo[n])
+    .sort((a, b) => cmpComPassada(a, b, passada.stats))
+    .slice(0, Math.max(0, TAMANHO_PRIMEIRA_DIVISAO - base.length)).map(j => j.nome);
+  const alvo = base.concat(ideais);
+  const igual = alvo.length === membros.length && alvo.every((n, i) => membros[i] === n);
+  if (igual) return;
   divisoesCompletarTentativaEm = agora;
-  const novos = cand.slice(0, TAMANHO_PRIMEIRA_DIVISAO - membros.length).map(j => j.nome);
   db.ref('mesas/_divisoes').transaction(atual => {
-    if (!atual || !Array.isArray(atual.primeira)) return;
-    if (atual.primeira.length >= TAMANHO_PRIMEIRA_DIVISAO) return;
-    const dentro = {};
-    atual.primeira.forEach(n => { dentro[n] = true; });
-    const add = novos.filter(n => !dentro[n]).slice(0, TAMANHO_PRIMEIRA_DIVISAO - atual.primeira.length);
-    if (!add.length) return;
-    return Object.assign({}, atual, { primeira: atual.primeira.concat(add) });
+    if (!atual || !Array.isArray(atual.primeira) || !atual.primeira.length) return;
+    const cur = atual.primeira;
+    const baseT = cur.slice(0, TAMANHO_FECHAMENTO_ANTIGO);
+    const setBT = {};
+    baseT.forEach(n => { setBT[n] = true; });
+    const extras = ideais.filter(n => !setBT[n]).slice(0, Math.max(0, TAMANHO_PRIMEIRA_DIVISAO - baseT.length));
+    const novo = baseT.concat(extras);
+    const igualT = novo.length === cur.length && novo.every((n, i) => cur[i] === n);
+    if (igualT) return;
+    return Object.assign({}, atual, { primeira: novo });
   });
 }
 
