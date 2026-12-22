@@ -10430,6 +10430,7 @@ function bolinhaDivisao(pos, primeira, total){
 
 function renderDivisaoRanking(titulo, jogadores, primeira){
   let html = '<div class="rankDivTit">' + titulo + '</div>';
+  if (!jogadores.length) html += '<p class="pequeno center" style="padding:4px 0">Ninguém ainda</p>';
   html += jogadores.map((j, i) => {
     const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
     return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira, jogadores.length) + escHtml(j.nome) + '</span>' +
@@ -10484,8 +10485,11 @@ function renderRanking(){
   if (!divs.primeira.length && !divs.segunda.length){
     html += '<p class="pequeno center" style="padding:6px 0">Ninguém venceu ainda — joguem a primeira! 🏆</p>';
   } else {
+    /* AS DUAS LISTAS SEMPRE (v197, Loy 2026-12-22): a 2ª divisão
+       aparece mesmo vazia — ele cobrou que as duas listas têm de
+       estar na tela. */
     html += renderDivisaoRanking('1ª DIVISÃO', divs.primeira, true);
-    if (divs.segunda.length) html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false);
+    html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false);
   }
   box.innerHTML = html;
 }
