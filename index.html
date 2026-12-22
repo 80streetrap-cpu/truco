@@ -4535,7 +4535,7 @@
 <div id="modalRanking" style="display:none">
   <div class="modalCard">
     <div class="modalTitulo" id="rankingTitulo">🏆 Ranking</div>
-    <p class="modalTexto" id="rankingTexto">A temporada fecha com <b>100 pontos</b>. Cada vitória em dupla conta <b>3 pontos</b>. Cada vitória simples conta <b>1 ponto</b>. No fim, sobem os 4 primeiros da 2ª divisão e caem os 4 últimos da 1ª.</p>
+    <p class="modalTexto" id="rankingTexto">A temporada atual fecha com <b>100 pontos</b>. Quando ela zerar, começa o novo sistema: <b>ciclos de 15 dias</b>, com a 1ª divisão de <b>16 jogadores</b> — no fim de cada ciclo, <b>sobem os 4 primeiros da 2ª divisão e caem os 4 últimos da 1ª</b>, e os pontos zeram pra todo mundo. Cada vitória em dupla conta <b>3 pontos</b>. Cada vitória simples conta <b>1 ponto</b>.</p>
     <div id="rankingLista" class="mt"></div>
     <button id="btnFecharRanking" class="btn-gold mt" style="width:100%">Fechar</button>
   </div>
@@ -4628,8 +4628,8 @@
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e tocando no botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abre uma barrinha pra deslizar pra direita ou pra esquerda e ajustar o volume da conversa — soltou o dedo, a barrinha some sozinha. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e ESPERA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
-      <p class="ajudaItem"><b>🏆 Temporada</b> — quem fizer 100 pontos primeiro fecha a temporada; os 3 primeiros ficam em destaque e o ranking zera pra todos.</p>
-      <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (12 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante a temporada: marcar ponto não sobe ninguém no meio do caminho. Só no fim da temporada (quando alguém fecha os 100 pontos) é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde em cima, amarela no meio, vermelha embaixo.</p>
+      <p class="ajudaItem"><b>🏆 Temporada</b> — a temporada atual fecha quando alguém fizer 100 pontos; os 3 primeiros ficam em destaque e o ranking zera pra todos. A partir daí, o campeonato passa a fechar em <b>ciclos de 15 dias</b>, com os pontos zerados a cada ciclo — o ranking mostra quantos dias faltam pra terminar.</p>
+      <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (16 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante o ciclo: marcar ponto não sobe ninguém no meio do caminho. Só no fim do ciclo é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde pros 4 primeiros da 2ª (zona de acesso) e vermelha pros 4 últimos da 1ª (zona de rebaixamento).</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🟢 Online</b> — o botão na lateral da tela inicial mostra quantas pessoas estão com o jogo aberto agora; tocando nele você vê quem são.</p>
       <p class="ajudaItem"><b>🏆 Competições</b> — campeonato mata-mata, melhor de 3 (ganha o confronto quem ganhar duas pernas); inscreve e joga; perdeu o confronto, tá fora — sem revanche; ganhou, avança pra próxima fase. Dá pra assistir aos jogos ao vivo ouvindo a conversa dos jogadores (microfone desligado). Jogam 4 mesas por vez: quem tá na próxima leva aguarda assistindo as mesas (bolinha verde piscando) e, quando uma mesa acaba, a próxima entra — na sua vez o app apita bem grande e aparece o botão de jogar. Com horário marcado, a entrada trava e o sorteio sai 1 hora antes. Não entrou pra jogar em 5 minutos depois que sua mesa liberou, perde por W.O. Quando seu adversário iniciar o confronto, aparece uma <b>mensagem bem grande</b> na sua tela chamando pra entrar na partida — entra logo, porque o W.O. de 5 minutos tá correndo. Campeonato novo é <b>só pra quem tá na 1ª divisão</b> — quem tá na 2ª precisa subir pra participar do próximo.</p>
@@ -10252,6 +10252,8 @@ const PONTOS_POR_VITORIA = 3; // dupla (2x2)
 const PONTOS_POR_VITORIA_1X1 = 1; // v67 (Loy, 2026-12-17): 1 contra 1 vale só 1 ponto por vitória
 function pontosPorVitoria(modo){ return modo === 2 ? PONTOS_POR_VITORIA_1X1 : PONTOS_POR_VITORIA; }
 const PONTOS_FECHA_TEMPORADA = 100; // TEMPORADA (v40, pedido do Loy 2026-12-15): quem chegar a 100 pontos fecha a temporada
+const DIAS_CICLO_DIVISAO = 15; // v195 (Loy, 2026-12-21): depois que a temporada dos 100 zerar, os ciclos passam a fechar a cada 15 dias
+const MS_POR_DIA = 86400000;
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
@@ -10269,7 +10271,7 @@ function assinarRanking(){
 
 function assinarTemporada(){
   if (!db) return;
-  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+  db.ref('mesas/_temporada').on('value', snap => { temporadaInfo = snap.val() || {}; fecharCicloSePreciso(); renderRanking(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
 }
 
 function assinarDivisoes(){
@@ -10316,7 +10318,7 @@ function listaRankingOrdenada(rk){
    vê ser exatamente a que decide quem cai e quem sobe no fim do
    ciclo. (A régua da FOTO do pódio continua a da v40,
    listaRankingOrdenada — não muda.) */
-const TAMANHO_PRIMEIRA_DIVISAO = 12;
+const TAMANHO_PRIMEIRA_DIVISAO = 16; // v195 (Loy, 2026-12-21): era 12 até a temporada dos 100 pontos; no sistema de ciclos de 15 dias a 1ª tem 16
 const VAGAS_TROCA_DIVISAO = 4; // sobem 4, descem 4 a cada fim de ciclo
 
 function cmpDivisao(a, b){
@@ -10441,6 +10443,16 @@ function renderRanking(){
   const txt = $('rankingTexto'); if (txt) txt.style.display = '';
   const btnF = $('btnFecharRanking'); if (btnF) btnF.textContent = 'Fechar';
   let html = '<p class="rankTemp">Temporada ' + ((temporadaInfo && temporadaInfo.atual) || 1) + '</p>';
+  /* CONTAGEM DO CICLO (v195, Loy 2026-12-21): no sistema de 15 dias,
+     quem abre o ranking vê quantos dias faltam pra fechar o
+     campeonato; na temporada atual (dos 100 pontos), avisa que ela
+     fecha nos 100 e que depois os ciclos passam a ser de 15 dias. */
+  if (temporadaInfo && temporadaInfo.modo === 'dias' && temporadaInfo.cicloFimEm){
+    const diasRest = Math.max(0, Math.ceil((temporadaInfo.cicloFimEm - Date.now()) / MS_POR_DIA));
+    html += '<p class="rankTemp">' + (diasRest <= 0 ? '🏆 Este campeonato termina hoje' : (diasRest === 1 ? '🏆 Este campeonato termina em 1 dia' : '🏆 Este campeonato termina em ' + diasRest + ' dias')) + '</p>';
+  } else {
+    html += '<p class="rankTemp">🏆 Esta temporada termina quando alguém fizer 100 pontos — depois, os ciclos passam a ser de 15 dias</p>';
+  }
   /* ÚLTIMA TEMPORADA (v40): o pódio salvo no fechamento, em destaque
      ACIMA da classificação atual — medalhas na ordem do Loy (1º 🥇,
      2º 🥉, 3º 🥈). Sem temporada encerrada, o bloco nem aparece. */
@@ -10730,6 +10742,11 @@ function fecharTemporadaSePreciso(){
               upd['_temporada/atual'] = numFecha + 1;
               upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
               upd['_temporada/fechamento'] = null;
+              /* v195 (Loy, 2026-12-21): zerou a temporada dos 100 →
+                 começa o sistema novo: ciclos de 15 dias a partir
+                 DESTE fechamento. */
+              upd['_temporada/modo'] = 'dias';
+              upd['_temporada/cicloFimEm'] = Date.now() + DIAS_CICLO_DIVISAO * MS_POR_DIA;
               upd['_divisoes/primeira'] = calcularNovaPrimeira(rkFinal, membrosAtuais);
               upd['_divisoes/ciclo'] = ((divAtual && divAtual.ciclo) || 0) + 1;
               upd['_divisoes/congeladoEm'] = Date.now(); // nova composição congelada pra rodada seguinte (v94)
@@ -10739,6 +10756,96 @@ function fecharTemporadaSePreciso(){
           });
         }).catch(() => resolve(false));
       });
+    });
+  }).catch(() => false);
+}
+
+/* CICLO DE 15 DIAS (v195, pedido do Loy 2026-12-21): no modo
+   'dias' (que começa quando a temporada dos 100 pontos zera), cada
+   ciclo fecha por TEMPO, não por pontos: quem abrir o app com o
+   cicloFimEm vencido fecha o ciclo — mesma reivindicação única do
+   fechamento da temporada: salva o pódio (top 3), troca as divisões
+   pela classificação final (calcularNovaPrimeira: 4 últimos da 1ª
+   caem, 4 primeiros da 2ª sobem), zera os pontos e marca o próximo
+   fim pra +15 dias (avançando de 15 em 15 até cair no futuro, pro
+   calendário não escorregar). Ciclo sem nenhum jogo só rola o
+   calendário, sem pódio nem zero. */
+let cicloTentativaEm = 0;
+function proximoFimDeCiclo(fimAtual, agora){
+  let fim = fimAtual || agora;
+  while (fim <= agora) fim += DIAS_CICLO_DIVISAO * MS_POR_DIA;
+  return fim;
+}
+function fecharCicloSePreciso(){
+  if (!db) return Promise.resolve(false);
+  const t = temporadaInfo || {};
+  const agora = Date.now();
+  if (t.modo !== 'dias'){
+    /* Migração v195: a temporada atual nasceu do fechamento antigo de
+       100 pontos (ultima.encerradaEm = o dia que zerou). O ciclo de 15
+       dias conta DESSE dia (regra do Loy, 2026-12-21): o primeiro
+       aparelho na v195 ancora modo='dias' + cicloFimEm via transaction;
+       os demais veem gravado e não mexem. */
+    const ancora = (t.ultima && t.ultima.encerradaEm) || 0;
+    if (!ancora || !t.atual) return Promise.resolve(false);
+    if (agora - cicloTentativaEm < 30000) return Promise.resolve(false);
+    cicloTentativaEm = agora;
+    const fimInicial = ancora + DIAS_CICLO_DIVISAO * MS_POR_DIA;
+    try {
+      db.ref('mesas/_temporada').transaction(atual => {
+        const tt = atual || {};
+        if (tt.modo === 'dias' && tt.cicloFimEm) return; // outro aparelho já ancorou
+        if (!tt.ultima || !tt.ultima.encerradaEm) return;
+        return Object.assign({}, tt, { modo: 'dias', cicloFimEm: fimInicial });
+      });
+    } catch(e){}
+    return Promise.resolve(false);
+  }
+  if (!t.cicloFimEm) return Promise.resolve(false);
+  if (agora < t.cicloFimEm) return Promise.resolve(false);
+  if (agora - cicloTentativaEm < 30000) return Promise.resolve(false);
+  cicloTentativaEm = agora;
+  const fimVisto = t.cicloFimEm;
+  const novoFim = proximoFimDeCiclo(fimVisto, agora);
+  return new Promise(resolve => {
+    const token = meuDeviceId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+    db.ref('mesas/_temporada').transaction(atual => {
+      const tt = atual || {};
+      if (tt.modo !== 'dias' || tt.cicloFimEm !== fimVisto) return; // outro aparelho já rolou o ciclo: aborta
+      if (tt.fechamento && tt.fechamento.token !== token && (Date.now() - (tt.fechamento.ts || 0)) < TEMPORADA_CLAIM_VALIDADE_MS) return; // outro cliente está fechando: aborta
+      return Object.assign({}, tt, { fechamento: { token: token, ts: Date.now(), temporada: tt.atual || 1 } });
+    }, (erro, confirmado) => {
+      if (erro || !confirmado){ resolve(false); return; } // perdi a reivindicação: quem ganhou fecha
+      db.ref('mesas/_temporada').once('value').then(tsnap => {
+        const temp = tsnap.val() || {};
+        const meuFech = temp.fechamento;
+        if (!meuFech || meuFech.token !== token){ resolve(false); return; }
+        if (temp.modo !== 'dias' || temp.cicloFimEm !== fimVisto){ resolve(false); return; } // o ciclo já virou no meio
+        const numFecha = meuFech.temporada || 1;
+        if ((temp.atual || 1) !== numFecha){ resolve(false); return; } // a temporada já virou: nada a fechar
+        return db.ref('mesas/_ranking').once('value').then(rsnap2 => {
+          const rkFinal = rsnap2.val() || {};
+          const lista = listaRankingOrdenada(rkFinal);
+          const upd = {};
+          upd['_temporada/cicloFimEm'] = novoFim;
+          upd['_temporada/fechamento'] = null;
+          if (!lista.length){
+            return db.ref('mesas').update(upd).then(() => resolve(true)).catch(() => resolve(false)); // ciclo sem jogo: só rola o calendário
+          }
+          const top3 = lista.slice(0, 3).map(j => ({ nome: j.nome, pontos: j.pontos }));
+          return db.ref('mesas/_divisoes').once('value').then(dsnap => {
+            const divAtual = dsnap.val() || null;
+            const membrosAtuais = (divAtual && Array.isArray(divAtual.primeira)) ? divAtual.primeira : null;
+            upd['_temporada/atual'] = numFecha + 1;
+            upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
+            upd['_divisoes/primeira'] = calcularNovaPrimeira(rkFinal, membrosAtuais);
+            upd['_divisoes/ciclo'] = ((divAtual && divAtual.ciclo) || 0) + 1;
+            upd['_divisoes/congeladoEm'] = Date.now();
+            upd['_ranking'] = null; // zera TODO MUNDO: o ciclo novo começa do zero
+            return db.ref('mesas').update(upd).then(() => resolve(true)).catch(() => resolve(false));
+          });
+        });
+      }).catch(() => resolve(false));
     });
   }).catch(() => false);
 }
