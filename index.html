@@ -10268,7 +10268,7 @@ let rankingDetalhe = null; // v125: nome do jogador cujas vitórias estão abert
 
 function assinarRanking(){
   if (!db) return;
-  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; garantirDivisoesCongeladas(); renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
+  db.ref('mesas/_ranking').on('value', snap => { rankingGlobal = snap.val() || {}; garantirDivisoesCongeladas(); completarPrimeiraDivisao(); renderRanking(); renderMeusNumeros(); if (st && st.phase === 'gameEnd') renderCelebracaoFim(); });
   db.ref('mesas/_historico').limitToLast(500).on('value', snap => { historicoGlobal = snap.val() || {}; if (rankingDetalhe) renderVitoriasJogador(rankingDetalhe); });
 }
 
@@ -10279,7 +10279,7 @@ function assinarTemporada(){
 
 function assinarDivisoes(){
   if (!db) return;
-  db.ref('mesas/_divisoes').on('value', snap => { divisoesInfo = snap.val() || null; garantirDivisoesCongeladas(); renderRanking(); });
+  db.ref('mesas/_divisoes').on('value', snap => { divisoesInfo = snap.val() || null; garantirDivisoesCongeladas(); completarPrimeiraDivisao(); renderRanking(); });
 }
 
 /* Ordenação ÚNICA do ranking — painel, Meus Números e a FOTO do pódio
@@ -10333,21 +10333,24 @@ function statsRanking(rk, nome){
   return { nome: nome, pontos: r.pontos || 0, vitorias: r.vitorias || 0, partidas: r.partidas || 0 };
 }
 
-/* As duas divisões a partir do ranking atual + filiação salva.
-   COM filiação: a 1ª lista TODOS os membros ordenados pelos pontos
-   de agora — membro sem partida neste ciclo entra com 0 e fica no
-   fim da seção, pra turma enxergar os 12 inteiros e a zona de
-   rebaixamento; a 2ª lista todos os outros jogadores do ranking.
-   SEM filiação: top 12 do momento na 1ª, o resto na 2ª. */
-function divisoesDoRanking(rk, membros){
-  const todos = Object.keys(rk || {}).map(n => statsRanking(rk, n)).filter(j => j.partidas > 0).sort(cmpDivisao);
+/* As duas divisões a partir do ranking atual + filiação salva +
+   ELENCO COMPLETO (v198, Loy 2026-12-22): a 2ª divisão lista TODO
+   MUNDO que não tá na 1ª — quem tem conta no app (roster), quem já
+   pontuou no ciclo e os membros salvos — mesmo com 0 pontos e sem
+   partida no ciclo. COM filiação: a 1ª lista os membros ordenados
+   pelos pontos de agora; SEM filiação: top 16 do momento na 1ª. */
+function divisoesDoRanking(rk, membros, roster){
+  const universo = {};
+  Object.keys(rk || {}).forEach(n => { universo[n] = statsRanking(rk, n); });
+  (roster || []).forEach(n => { if (n && !universo[n]) universo[n] = statsRanking(rk, n); });
   if (!membros || !membros.length){
+    const todos = Object.keys(universo).map(n => universo[n]).sort(cmpDivisao);
     return { primeira: todos.slice(0, TAMANHO_PRIMEIRA_DIVISAO), segunda: todos.slice(TAMANHO_PRIMEIRA_DIVISAO) };
   }
   const setM = {};
-  membros.forEach(n => { setM[n] = true; });
-  const primeira = membros.map(n => statsRanking(rk, n)).sort(cmpDivisao);
-  const segunda = todos.filter(j => !setM[j.nome]);
+  membros.forEach(n => { setM[n] = true; if (!universo[n]) universo[n] = statsRanking(rk, n); });
+  const primeira = membros.map(n => universo[n]).sort(cmpDivisao);
+  const segunda = Object.keys(universo).filter(n => !setM[n]).map(n => universo[n]).sort(cmpDivisao);
   return { primeira: primeira, segunda: segunda };
 }
 
@@ -10418,6 +10421,57 @@ function garantirDivisoesCongeladas(){
   }).catch(() => { divisoesCongelarTentativaEm = 0; });
 }
 
+/* ELENCO COMPLETO (v198, Loy 2026-12-22): nomes de todas as contas
+   do app — é daqui que a 2ª divisão tira "todo mundo". A conta
+   "Muse" fica fora (ordem dele: Muse nunca entra no ranking). */
+let rosterContas = [];
+function assinarContasRoster(){
+  if (!db) return;
+  db.ref('mesas/_contas').on('value', snap => {
+    const val = snap.val() || {};
+    const nomes = {};
+    Object.keys(val).forEach(k => {
+      const c = val[k];
+      if (c && typeof c.nome === 'string' && c.nome && c.nome !== 'Muse') nomes[c.nome] = true;
+    });
+    rosterContas = Object.keys(nomes);
+    completarPrimeiraDivisao();
+    renderRanking();
+  });
+}
+
+/* COMPLETA A 1ª ATÉ 16 (v198, Loy 2026-12-22): a filiação congelada
+   no fechamento antigo tinha 12 (regra velha). No sistema novo a 1ª
+   tem 16: o primeiro aparelho que abrir completa as vagas com os
+   próximos do elenco (ordem da divisão: pontos, vitórias, partidas,
+   nome) via transaction — só ACRESCENTA, nunca tira ninguém. */
+let divisoesCompletarTentativaEm = 0;
+function completarPrimeiraDivisao(){
+  if (!db) return;
+  const membros = (divisoesInfo && Array.isArray(divisoesInfo.primeira)) ? divisoesInfo.primeira : null;
+  if (!membros || !membros.length || membros.length >= TAMANHO_PRIMEIRA_DIVISAO) return;
+  const agora = Date.now();
+  if (agora - divisoesCompletarTentativaEm < 30000) return;
+  const universo = {};
+  Object.keys(rankingGlobal || {}).forEach(n => { universo[n] = statsRanking(rankingGlobal, n); });
+  (rosterContas || []).forEach(n => { if (n && !universo[n]) universo[n] = statsRanking(rankingGlobal, n); });
+  const setM = {};
+  membros.forEach(n => { setM[n] = true; });
+  const cand = Object.keys(universo).filter(n => !setM[n]).map(n => universo[n]).sort(cmpDivisao);
+  if (!cand.length) return;
+  divisoesCompletarTentativaEm = agora;
+  const novos = cand.slice(0, TAMANHO_PRIMEIRA_DIVISAO - membros.length).map(j => j.nome);
+  db.ref('mesas/_divisoes').transaction(atual => {
+    if (!atual || !Array.isArray(atual.primeira)) return;
+    if (atual.primeira.length >= TAMANHO_PRIMEIRA_DIVISAO) return;
+    const dentro = {};
+    atual.primeira.forEach(n => { dentro[n] = true; });
+    const add = novos.filter(n => !dentro[n]).slice(0, TAMANHO_PRIMEIRA_DIVISAO - atual.primeira.length);
+    if (!add.length) return;
+    return Object.assign({}, atual, { primeira: atual.primeira.concat(add) });
+  });
+}
+
 /* Bolinha da posição DENTRO da divisão (1-based): na 1ª, 1º–4º
    verde, 5º–8º amarela, 9º–12º vermelha; na 2ª, verde só pros 4
    primeiros (zona de acesso) e nada daí pra baixo. */
@@ -10457,8 +10511,9 @@ function renderRanking(){
     } else {
       diasTxt = '🏆 Este campeonato termina quando alguém fizer 100 pontos';
     }
-    txt.innerHTML = '<div class="rankInfoDias">' + diasTxt + '</div>' +
-      '<div class="rankInfoDiv">16 pessoas na primeira divisão e o restante na segunda</div>';
+    txt.innerHTML = '<div class="rankInfoDias">' + diasTxt + '</div>';
+    /* v198 (Loy, 2026-12-22): a linha "16 pessoas na primeira..." saiu
+       a pedido dele — no topo fica SÓ a frase do campeonato. */
   }
   const btnF = $('btnFecharRanking'); if (btnF) btnF.textContent = 'Fechar';
   let html = '<p class="rankTemp">Temporada ' + ((temporadaInfo && temporadaInfo.atual) || 1) + '</p>';
@@ -10481,7 +10536,7 @@ function renderRanking(){
      do nome. TODO MUNDO aparece agora (o corte antigo de top 10
      morreu: a 2ª divisão é justamente quem ficava de fora dele). */
   const membros = (divisoesInfo && Array.isArray(divisoesInfo.primeira) && divisoesInfo.primeira.length) ? divisoesInfo.primeira : null;
-  const divs = divisoesDoRanking(rankingGlobal, membros);
+  const divs = divisoesDoRanking(rankingGlobal, membros, rosterContas);
   if (!divs.primeira.length && !divs.segunda.length){
     html += '<p class="pequeno center" style="padding:6px 0">Ninguém venceu ainda — joguem a primeira! 🏆</p>';
   } else {
@@ -10869,6 +10924,7 @@ iniciarPresenca();
 assinarRanking();
 assinarTemporada();
 assinarDivisoes();
+assinarContasRoster();
 renderRanking();
 </script>
 <script>
