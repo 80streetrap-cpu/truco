@@ -3242,13 +3242,8 @@
   .volumePainel input[type="range"] { width: 170px; accent-color: #ffd21a; cursor: pointer; }
   .volumePainel .volumePct { font-size: 13px; font-weight: 800; color: #ffe9a8; min-width: 42px; text-align: right; }
   #volumePainelEspera { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% + 6px); transform: none; }
-  /* Selo curto "🔊 {nome} falou" quando chega áudio de outro jogador */
-  #vozSelo {
-    position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 900;
-    background: rgba(0,0,0,.75); color: #ffe9a8; border: 1px solid rgba(201,162,39,.7);
-    border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: 14px;
-    pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.5);
-  }
+  /* (O selo "🔊 {nome} falou" foi removido da tela — Loy, 2026-12-22,
+     v201. Sem CSS: o elemento não existe mais.) */
 
   /* ===== AVISO "VIRE O CELULAR" — véu GLOBAL do app =====
      Paisagem é OBRIGATÓRIA no app inteiro: em retrato (altura >
@@ -4400,14 +4395,9 @@
 
 </div>
 
-<!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador: aparece
-     na MESA e na SALA DE ESPERA (a conversa automática vale nas duas).
-     v200 (Loy, 2026-12-22): o selo entrou no #giroWrap (ver
-     iniciarGiroManual) — fora dele, no GIRO MANUAL ele ficava fixo na
-     viewport em pé e caía BEM EM CIMA da fileira de sinais da mesa
-     girada ("essa escrita tá atrapalhando"); dentro do wrap ele gira
-     junto e fica no topo da mesa nas DUAS telas, igual à paisagem. -->
-<div id="vozSelo" style="display:none"></div>
+<!-- O selo "🔊 {nome} falou" foi REMOVIDO da tela (Loy, 2026-12-22,
+     v201: "Tira essa escrita da tela"). A função mostrarSeloVoz virou
+     no-op; não recriar este elemento sem ele pedir. -->
 
 <!-- ================= ESPECTADOR (▶ Assistir ao vivo — só leitura) =================
      Mesma mesa do jogo, mas de público: sem assento, sem mão própria e sem
@@ -11264,12 +11254,13 @@ document.addEventListener('pointerdown', function(ev){
 }, { passive: true });
 
 function mostrarSeloVoz(nome){
-  const selo = $('vozSelo');
-  if (!selo) return;
-  selo.textContent = '🔊 ' + nome + ' falou';
-  selo.style.display = 'block';
-  if (vozSeloTimer) clearTimeout(vozSeloTimer);
-  vozSeloTimer = setTimeout(() => { selo.style.display = 'none'; }, 2500);
+  /* REMOVIDO (Loy, 2026-12-22, v201): o selo "🔊 {nome} falou" saiu da
+     tela de vez — primeiro ele caía sobre os sinais no giro (v200
+     moveu pro topo da mesa) e o Loy mandou tirar a escrita da tela
+     ("Tira essa escrita da tela"). A função fica como no-op porque o
+     caminho de voz continua chamando ela; quem fala se percebe pelo
+     áudio e pelo anel verde do avatar. NÃO reintroduzir sem ele pedir. */
+  return;
 }
 
 /* A MESMA PESSOA POR DOIS CAMINHOS = ECO (v62): cada aparelho da
@@ -18596,7 +18587,7 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
   const ancora = $('telaEspera');
   if (!ancora) return;
   ancora.parentNode.insertBefore(wrap, ancora);
-  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco','modalConvidar','vozSelo']){
+  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco','modalConvidar']){
     const el = $(id);
     if (el) wrap.appendChild(el);
   }
