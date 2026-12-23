@@ -5989,6 +5989,16 @@ function tentarOcuparAssento(ref, codigo, tentativas){
     const retomandoDoBot = mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined &&
       mesa.seats && mesa.seats[mesa.campAssentos[meuDeviceId]] && mesa.seats[mesa.campAssentos[meuDeviceId]].bot;
     if (mesa.phase !== 'lobby' && !retomandoDoBot){ entrandoNaMesa = false; alert('Essa mesa já está em jogo.'); return; }
+    /* v202: LIMITE DIÁRIO DO X1 — mesa de X1 cujo outro assento é de
+       alguém com quem meu par já travou (3 vitórias de um dos lados
+       nas últimas 24h): nem senta, e o aviso aparece na hora. */
+    if (mesa.mode === 2 && !mesa.treinoBot && !mesa.campAssentos && mesa.seats){
+      const outroX1 = [mesa.seats[0], mesa.seats[1]].find(oc => oc && !oc.bot && oc.name !== meuNome);
+      if (outroX1){
+        const bloqX1 = bloqueioX1Entre(meuNome, outroX1.name);
+        if (bloqX1){ entrandoNaMesa = false; alert(textoBloqueioX1(bloqX1)); return; }
+      }
+    }
     let livre = -1;
     // v147: mesa de campeonato de dupla tem assento certo por jogador
     if (mesa.campAssentos && mesa.campAssentos[meuDeviceId] !== undefined){
@@ -6303,6 +6313,14 @@ function avancarParaNovaMao(base){
    dentro da mesma janela de 60ms distribuem duas mãos. */
 function iniciarPartida(base){
   if (!base || base.phase !== 'lobby') return false;
+  const bloqX1 = bloqueioX1DaMesa(base); // v202: limite diário do X1
+  if (bloqX1){
+    // X1 travado: a partida NÃO começa (nem pelo botão, nem pelo
+    // início automático) e o aviso fica no lastEvent pros dois verem.
+    const msgX1 = textoBloqueioX1(bloqX1);
+    if (base.lastEvent !== msgX1) escrever({ lastEvent: msgX1 });
+    return false;
+  }
   const patch = { scores: { A: 0, B: 0 }, match: { A: 0, B: 0 }, matchOver: false, handNum: 0, dealer: base.mode - 1, winner: null, encerradaManual: null, encerradaPor: null, encerradaPorSaida: null, quemSaiu: null, saidaTs: null, saidaAusencia: null, ausencias: null, corMesa: sortearCorMesa() };
   escrever(patch);
   // A distribuição da 1ª mão também é REIVINDICADA: dois inícios
@@ -6316,6 +6334,8 @@ function iniciarPartida(base){
 
 $('btnIniciar').onclick = () => {
   if (!st || meuAssento !== st.hostSeat) return;
+  const bloqX1 = bloqueioX1DaMesa(st); // v202: limite diário do X1
+  if (bloqX1){ alert(textoBloqueioX1(bloqX1)); return; }
   iniciarPartida(st);
 };
 
@@ -6349,6 +6369,8 @@ $('btnRevanche').onclick = () => {
     abrirConfirmacao('Falta um jogador', '🏁 Um jogador saiu da mesa — a revanche precisa de todos os jogadores na mesa.', 'Sair da mesa', 'Ficar aqui', () => sairDaMesa());
     return;
   }
+  const bloqX1 = bloqueioX1DaMesa(st); // v202: limite diário do X1 — a revanche (e o próximo jogo do melhor de 3) também trava
+  if (bloqX1){ alert(textoBloqueioX1(bloqX1)); return; }
   transicaoLocalPendente = true; // reforço local: desabilita já no 1º toque (o renderFim respeita a trava)
   $('btnRevanche').disabled = true;
   if ((st.bestOf || 1) === 3 && !st.matchOver && !st.encerradaManual){
@@ -10251,6 +10273,66 @@ function pontosPorVitoria(modo){ return modo === 2 ? PONTOS_POR_VITORIA_1X1 : PO
 const PONTOS_FECHA_TEMPORADA = 100; // TEMPORADA (v40, pedido do Loy 2026-12-15): quem chegar a 100 pontos fecha a temporada
 const DIAS_CICLO_DIVISAO = 15; // v195 (Loy, 2026-12-21): depois que a temporada dos 100 zerar, os ciclos passam a fechar a cada 15 dias
 const MS_POR_DIA = 86400000;
+/* ================= LIMITE DIÁRIO DO X1 (v202, regra do Loy, 2026-12-23) =================
+   O problema (Temporada 1): o André foi campeão com 101 pontos, e o
+   histórico mostrou o caminho — 21 partidas de X1 contra a Olívia
+   num único dia (20/12, das 06:54 às 11:34, uma a cada ~5 min), 14
+   vitórias dele só contra ela. A regra do Loy: no X1, cada jogador
+   só pode GANHAR da mesma pessoa 3 vezes por dia (janela móvel de
+   24h); bateu a 3ª, o X1 entre os dois TRAVA por 24h — não senta,
+   não começa, não tem revanche — e aparece a mensagem do limite.
+   Dupla e mesa cheia seguem a regra normal, sem limite nenhum.
+   A conta sai do _historico (v125): vitória de X1 valendo ponto é o
+   registro modo=2, pontos>0, 1 vencedor × 1 perdedor. A trava é do
+   PAR, nos dois sentidos: quem já ganhou 3 do outro não joga, e o
+   outro também não joga com ele até a janela andar. */
+const LIMITE_X1_VITORIAS = 3; // vitórias de X1 contra a MESMA pessoa dentro da janela
+const LIMITE_X1_JANELA_MS = 24 * 60 * 60 * 1000; // janela móvel de 24h
+
+function vitoriasX1Recentes(vencedor, perdedor){
+  const agora = Date.now();
+  const lista = [];
+  for (const k in historicoGlobal){
+    const h = historicoGlobal[k];
+    if (!h || h.modo !== 2 || !(h.pontos > 0) || !h.ts) continue;
+    if (h.ts > agora) continue; // relógio adiantado de outro aparelho: vitória "do futuro" ainda não conta
+    if (agora - h.ts >= LIMITE_X1_JANELA_MS) continue;
+    const v = h.vencedores || [], p = h.perdedores || [];
+    if (v.length === 1 && p.length === 1 && v[0] === vencedor && p[0] === perdedor) lista.push(h.ts);
+  }
+  return lista.sort((a, b) => b - a); // mais recente primeiro
+}
+
+function bloqueioX1Entre(nomeA, nomeB){
+  // null = par liberado. Bloqueado: { quem, deQuem, restanteMs } —
+  // a trava cai quando a 3ª vitória mais recente sair da janela.
+  const ab = vitoriasX1Recentes(nomeA, nomeB);
+  if (ab.length >= LIMITE_X1_VITORIAS)
+    return { quem: nomeA, deQuem: nomeB, restanteMs: ab[LIMITE_X1_VITORIAS - 1] + LIMITE_X1_JANELA_MS - Date.now() };
+  const ba = vitoriasX1Recentes(nomeB, nomeA);
+  if (ba.length >= LIMITE_X1_VITORIAS)
+    return { quem: nomeB, deQuem: nomeA, restanteMs: ba[LIMITE_X1_VITORIAS - 1] + LIMITE_X1_JANELA_MS - Date.now() };
+  return null;
+}
+
+function textoBloqueioX1(bloq){
+  const totalMin = Math.max(1, Math.ceil(Math.max(0, bloq.restanteMs || 0) / 60000));
+  const hh = Math.floor(totalMin / 60), mm = totalMin % 60;
+  const tempo = hh > 0 ? (hh + 'h' + (mm > 0 ? String(mm).padStart(2, '0') : '')) : (mm + ' min');
+  return '🚫 Seu limite diário acabou: ' + bloq.quem + ' já ganhou de ' + bloq.deQuem +
+    ' 3 vezes no X1 nas últimas 24 horas. Vocês só podem jogar X1 de novo em ' + tempo + '.';
+}
+
+function bloqueioX1DaMesa(base){
+  // Trava do par numa mesa de X1 (mode 2): campeonato e treino com
+  // bot ficam fora; assento de bot ou vazio também.
+  if (!base || base.mode !== 2 || base.treinoBot) return null;
+  if (typeof mesaDeCampeonato === 'function' && mesaDeCampeonato(base)) return null;
+  if (!base.seats || !base.seats[0] || !base.seats[1]) return null;
+  if (base.seats[0].bot || base.seats[1].bot) return null;
+  return bloqueioX1Entre(base.seats[0].name, base.seats[1].name);
+}
+
 const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
 let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
@@ -10764,12 +10846,27 @@ function verificarRanking(){
       }
       return db.ref('mesas/_ranking').once('value').then(rsnap => {
         const rk = rsnap.val() || {};
+        /* v202: LIMITE DIÁRIO DO X1 na contagem (cinto da trava de
+           início): se um cliente antigo deixou a partida passar
+           depois da 3ª vitória do dia contra o mesmo adversário,
+           ela NÃO soma ponto nem vitória — entra no histórico
+           com 0, e registro com 0 não alimenta a trava de novo. */
+        let pontosCredito = pontosPorVitoria(base.mode);
+        let vitoriaCredito = 1;
+        if (vencedor && base.mode === 2){
+          const vencNomes = jogadores.filter(j => j.venceu).map(j => j.nome);
+          const perdNomes = jogadores.filter(j => !j.venceu).map(j => j.nome);
+          if (vencNomes.length === 1 && perdNomes.length === 1 &&
+              vitoriasX1Recentes(vencNomes[0], perdNomes[0]).length >= LIMITE_X1_VITORIAS){
+            pontosCredito = 0; vitoriaCredito = 0;
+          }
+        }
         const patch = {};
         jogadores.forEach(j => {
           const r = rk[j.nome] || {};
           patch[j.nome] = {
-            pontos: (r.pontos || 0) + (j.venceu ? pontosPorVitoria(base.mode) : 0),
-            vitorias: (r.vitorias || 0) + (j.venceu ? 1 : 0),
+            pontos: (r.pontos || 0) + (j.venceu ? pontosCredito : 0),
+            vitorias: (r.vitorias || 0) + (j.venceu ? vitoriaCredito : 0),
             partidas: (r.partidas || 0) + 1
           };
         });
@@ -10779,7 +10876,7 @@ function verificarRanking(){
              contagem — o total no _ranking é a fonte dos pontos. */
           if (vencedor){
             db.ref('mesas/_historico').push({
-              ts: Date.now(), modo: base.mode, pontos: pontosPorVitoria(base.mode),
+              ts: Date.now(), modo: base.mode, pontos: pontosCredito, // v202: 0 quando o limite diário do X1 já tinha batido
               vencedores: jogadores.filter(j => j.venceu).map(j => j.nome),
               perdedores: jogadores.filter(j => !j.venceu).map(j => j.nome),
               temporada: (temporadaInfo && temporadaInfo.atual) || 1
