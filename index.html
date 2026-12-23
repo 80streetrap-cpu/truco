@@ -4400,9 +4400,13 @@
 
 </div>
 
-<!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador: mora
-     FORA da #telaJogo (ele é position:fixed) pra aparecer também na
-     SALA DE ESPERA, onde a conversa automática também vale (23:13). -->
+<!-- Selo "🔊 {nome} falou" quando chega áudio de outro jogador: aparece
+     na MESA e na SALA DE ESPERA (a conversa automática vale nas duas).
+     v200 (Loy, 2026-12-22): o selo entrou no #giroWrap (ver
+     iniciarGiroManual) — fora dele, no GIRO MANUAL ele ficava fixo na
+     viewport em pé e caía BEM EM CIMA da fileira de sinais da mesa
+     girada ("essa escrita tá atrapalhando"); dentro do wrap ele gira
+     junto e fica no topo da mesa nas DUAS telas, igual à paisagem. -->
 <div id="vozSelo" style="display:none"></div>
 
 <!-- ================= ESPECTADOR (▶ Assistir ao vivo — só leitura) =================
@@ -18592,7 +18596,7 @@ window.addEventListener('resize', () => { if (giroAtivo) gerarCssGiro(); });
   const ancora = $('telaEspera');
   if (!ancora) return;
   ancora.parentNode.insertBefore(wrap, ancora);
-  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco','modalConvidar']){
+  for (const id of ['telaEspera','telaCodigo','telaFila','telaJogo','telaEspectador','fimJogo','modalConfirm','balaoTruco','modalConvidar','vozSelo']){
     const el = $(id);
     if (el) wrap.appendChild(el);
   }
