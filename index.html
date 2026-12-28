@@ -2762,10 +2762,6 @@
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.5));
   }
   #sinalTexto {
-    /* v203 (Loy, 2026-12-27): o splash é SÓ o emoji, sem o nome
-       embaixo — o elemento fica no DOM (versões antigas ainda
-       mandam o texto), mas nada aparece. */
-    display: none;
     margin-top: 2px; font-size: 16px; font-weight: 900; letter-spacing: .5px;
     color: #fff; text-transform: uppercase; white-space: nowrap;
     text-shadow: 0 2px 0 rgba(90,60,0,.85), 0 4px 12px rgba(0,0,0,.75);
@@ -3053,39 +3049,42 @@
     grid-area: sinais;
     display:none; min-height:0; width:64px;
     flex-direction:column; gap:4px; pointer-events:none;
-    align-items:center;
   }
-  /* v203 (Loy, 2026-12-27, aprovado em foto sobre o print real):
-     os botões viraram quadradinhos SÓ DE EMOJI, sem nome — mais
-     estreitos que a lateral (46px, centrados nela), repartindo a
-     altura por igual (flex:1) sem encostar no ATUALIZAR nem no
-     Som/Volume. */
   #lateralJogo #sinaisDiretos button {
-    flex:1 1 0; min-height:0; width:46px; padding:1px 2px; border-radius:12px;
+    flex:1 1 0; min-height:0; width:64px; padding:1px 2px; border-radius:12px;
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 3px 8px rgba(0,0,0,.5);
   }
   #lateralJogo #sinaisDiretos button:active { background:#000; }
-  #sinaisDiretos .stEmoji { font-size: clamp(16px, 4.6dvh, 24px); line-height:1; }
-  /* v203: painelzinho das 4 MANILHAS — abre ao tocar na ⭐, ao lado
-     da lateral e logo abaixo do ATUALIZAR (mesmo padrão visual do
-     painel de volume); escolher o naipe envia aquela manilha e o
-     painel fecha; aberto sem escolha, some sozinho em ~4s. */
+  #sinaisDiretos .stDir { font-size:10px; font-weight:800; letter-spacing:.2px; line-height:1.05; text-align:center; }
+  #sinaisDiretos .stDir.grande { font-size:14px; }
+  /* v204 (Loy, 2026-12-27, aprovado em foto): painelzinho das 4
+     MANILHAS — abre NA LATERAL do botão MANILHA (ao lado da
+     fileira, logo abaixo do ATUALIZAR, sobre o feltro — mesmo
+     padrão visual do painel de volume) quando ele é tocado;
+     escolher o naipe envia aquela manilha e o painel fecha;
+     aberto sem escolha, some sozinho em ~4s. É a ÚNICA novidade:
+     a fileira voltou a ser a da v202 (a fileira só de emoji da
+     v203 foi revertida no mesmo dia, a pedido do Loy). */
   #manilhaPainel {
     position:absolute; left:72px; top:62px; z-index:95;
-    display:none; gap:6px; padding:8px; border-radius:14px; pointer-events:auto;
+    display:none; gap:8px; padding:10px; border-radius:16px; pointer-events:auto;
     background: linear-gradient(180deg,#2e2a1c,#12100a);
     box-shadow: inset 0 0 0 1.5px rgba(201,162,39,.8), inset 0 1px 0 rgba(255,233,168,.25), 0 8px 24px rgba(0,0,0,.6);
   }
   #manilhaPainel.aberto { display:flex; }
+  /* Naipes BEM grandes (Loy, 2026-12-27: "tão mto pequena" —
+     aumentou até ficar do tamanho da prévia aprovada): botão de
+     68px e o naipe em 46px, pra enxergar e tocar rápido no meio
+     da mão. */
   #lateralJogo #manilhaPainel button {
-    width:44px; height:44px; min-height:44px; padding:0; border-radius:11px;
+    width:68px; height:68px; min-height:68px; padding:0; border-radius:13px;
     background: rgba(0,0,0,.55); color:#fff; cursor:pointer;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
     display:flex; align-items:center; justify-content:center;
   }
   #lateralJogo #manilhaPainel button:active { background:#000; }
-  #manilhaPainel .stEmoji { font-size:24px; line-height:1; }
+  #manilhaPainel .stNaipe { font-size:46px; line-height:1; }
   /* Ninguém cresce nem encolhe: cada botão fica na altura do
      próprio conteúdo (flex:0 0 auto) e quem distribui o
      espaço que sobra na coluna é o space-between dela —
@@ -4373,34 +4372,27 @@
          sem painel e sem botão DAR SINAL. Só em mesa de dupla
          (renderJogo liga/desliga). O data-sinal carrega
          "emoji|texto" do splash no centro da mesa. -->
-    <!-- v203 (Loy, 2026-12-27, aprovado em foto sobre o print
-         real): botões SÓ DE EMOJI, sem nome, quadradinhos menores
-         centrados na lateral. Saíram UMA BOA e + ou − (pouco
-         usados); entraram 🎴 MÃO CHEIA, 👑 REI e o ⬆️ TRUCA (que
-         tinha virado Espera na v119 — agora os dois existem). A
-         ⭐ MANILHA não envia direto: abre o #manilhaPainel com as
-         4 manilhas pra escolher o naipe. O RESTO DO JOGO NÃO
-         MUDOU — só os sinais. -->
     <div id="sinaisDiretos">
-      <button type="button" id="btnManilha" aria-label="Manilha — abre as 4 manilhas"><span class="stEmoji">⭐</span></button>
-      <button type="button" data-sinal="🎴|Mão cheia" aria-label="Mão cheia"><span class="stEmoji">🎴</span></button>
-      <button type="button" data-sinal="💪|Forte" aria-label="Forte"><span class="stEmoji">💪</span></button>
-      <button type="button" data-sinal="✌️|Duas boa" aria-label="Duas boa"><span class="stEmoji">✌️</span></button>
-      <button type="button" data-sinal="👎|Fraco" aria-label="Fraco"><span class="stEmoji">👎</span></button>
-      <button type="button" data-sinal="👑|Rei" aria-label="Rei"><span class="stEmoji">👑</span></button>
-      <button type="button" data-sinal="🚫|Nada" aria-label="Nada"><span class="stEmoji">🚫</span></button>
-      <button type="button" data-sinal="⬆️|Truca" aria-label="Truca"><span class="stEmoji">⬆️</span></button>
-      <button type="button" data-sinal="✋|Espera" aria-label="Espera"><span class="stEmoji">✋</span></button>
+      <!-- v204: o MANILHA não envia direto — ele abre o
+           #manilhaPainel (logo abaixo) com as 4 manilhas. -->
+      <button type="button" id="btnManilha"><span class="stDir">MANILHA</span></button>
+      <button type="button" data-sinal="💪|Forte"><span class="stDir">FORTE</span></button>
+      <button type="button" data-sinal="✌️|Duas boa"><span class="stDir">DUAS BOA</span></button>
+      <button type="button" data-sinal="👍|Uma boa"><span class="stDir">UMA BOA</span></button>
+      <button type="button" data-sinal="😐|Mais ou menos"><span class="stDir grande">+ ou −</span></button>
+      <button type="button" data-sinal="👎|Fraco"><span class="stDir">FRACO</span></button>
+      <button type="button" data-sinal="🚫|Nada"><span class="stDir">NADA</span></button>
+      <button type="button" data-sinal="✋|Espera"><span class="stDir">ESPERA</span></button>
     </div>
-    <!-- v203: as 4 manilhas da ⭐ — Zap (paus), Sete de copas,
-         Espadilha (espadas) e Sete de ouros, na ordem de força do
-         truco mineiro. O data-manilha carrega "emoji|texto" igual
-         ao data-sinal dos botões diretos. -->
+    <!-- v204 (Loy, 2026-12-27): as 4 manilhas do botão MANILHA —
+         Zap (paus), Sete de copas, Espadilha (espadas) e Sete de
+         ouros, na ordem de força do truco mineiro. O data-manilha
+         carrega "emoji|texto" igual ao data-sinal dos diretos. -->
     <div id="manilhaPainel" role="group" aria-label="Escolher a manilha">
-      <button type="button" data-manilha="♣️|Zap" aria-label="Zap — 4 de paus"><span class="stEmoji">♣️</span></button>
-      <button type="button" data-manilha="♥️|Sete de copas" aria-label="Sete de copas"><span class="stEmoji">♥️</span></button>
-      <button type="button" data-manilha="♠️|Espadilha" aria-label="Espadilha — ás de espadas"><span class="stEmoji">♠️</span></button>
-      <button type="button" data-manilha="♦️|Sete de ouros" aria-label="Sete de ouros"><span class="stEmoji">♦️</span></button>
+      <button type="button" data-manilha="♣️|Zap" aria-label="Zap — 4 de paus"><span class="stNaipe">♣️</span></button>
+      <button type="button" data-manilha="♥️|Sete de copas" aria-label="Sete de copas"><span class="stNaipe">♥️</span></button>
+      <button type="button" data-manilha="♠️|Espadilha" aria-label="Espadilha — ás de espadas"><span class="stNaipe">♠️</span></button>
+      <button type="button" data-manilha="♦️|Sete de ouros" aria-label="Sete de ouros"><span class="stNaipe">♦️</span></button>
     </div>
     <!-- SOM + VOLUME LADO A LADO EMBAIXO (v101, pedido do Loy,
          2026-12-19: "botão do alto-falante embaixo e o volume do
@@ -4670,7 +4662,7 @@
       <p class="ajudaItem"><b>🏃 Correr</b> — desiste da mão e o adversário ganha os pontos dela.</p>
       <p class="ajudaItem"><b>⏱️ Tempo</b> — 15 segundos por jogada; nos últimos 5s toca o tic-tac, o número vermelho conta na foto de quem joga e, se acabar, joga sua carta mais fraca sozinho.</p>
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e tocando no botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abre uma barrinha pra deslizar pra direita ou pra esquerda e ajustar o volume da conversa — soltou o dedo, a barrinha some sozinha. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
-      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo, só com o desenho, sem nome (⭐ manilha — abre as 4 manilhas pra você escolher o naipe: ♣ zap, ♥ sete de copas, ♠ espadilha e ♦ sete de ouros; 🎴 mão cheia, 💪 forte, ✌️ duas boa, 👎 fraco, 👑 rei, 🚫 nada, ⬆️ truca e ✋ espera); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada.</p>
+      <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e ESPERA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada. Tocando em MANILHA, abrem do lado do botão os 4 naipes (♣ zap, ♥ sete de copas, ♠ espadilha e ♦ sete de ouros) pra escolher qual manilha você tem.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
       <p class="ajudaItem"><b>🏆 Temporada</b> — a temporada atual fecha quando alguém fizer 100 pontos; os 3 primeiros ficam em destaque e o ranking zera pra todos. A partir daí, o campeonato passa a fechar em <b>ciclos de 15 dias</b>, com os pontos zerados a cada ciclo — o ranking mostra quantos dias faltam pra terminar.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (16 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante o ciclo: marcar ponto não sobe ninguém no meio do caminho. Só no fim do ciclo é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde pros 4 primeiros da 2ª (zona de acesso) e vermelha pros 4 últimos da 1ª (zona de rebaixamento).</p>
@@ -7914,13 +7906,12 @@ function verificarZoacao(){
    🚫 Nada · ✋ Espera (v119: o antigo ⬆️ Truca virou ESPERA, com a
    mão pedindo pra esperar — pedido do Loy; Cheio/Ruim/Rei/Deixa/Joga
    já tinham saído).
-   v203 (Loy, 2026-12-27): os botões viraram SÓ EMOJI, sem nome, e
-   o splash no centro da mesa também é só o emoji. Ordem nova:
-   ⭐ Manilha (abre o painelzinho das 4: ♣ Zap · ♥ Sete de copas ·
-   ♠ Espadilha · ♦ Sete de ouros) · 🎴 Mão cheia · 💪 Forte ·
-   ✌️ Duas boa · 👎 Fraco · 👑 Rei · 🚫 Nada · ⬆️ Truca ·
-   ✋ Espera. Saíram Uma boa e Mais ou menos (pouco usados); o
-   Truca voltou como sinal próprio, ao lado do Espera.
+   v204 (Loy, 2026-12-27): a fileira é ESTA, com nomes — a fileira
+   só de emoji da v203 viveu poucas horas e foi revertida a pedido
+   dele no mesmo dia. Única novidade que ficou: o botão MANILHA
+   abre o #manilhaPainel na lateral com as 4 manilhas
+   (♣ Zap · ♥ Sete de copas · ♠ Espadilha · ♦ Sete de ouros) pra
+   escolher qual manilha mandar; os demais seguem diretos.
    Tocar num grava `sinal` no estado da mesa, pelo mesmo
    escrever() dos demais eventos, marcado com o assento de quem
    mandou.
@@ -7949,13 +7940,11 @@ function verificarSinal(){
   if (!st || st.mode !== 4) return; // sinal só existe em mesa de dupla
   if (meuAssento === null || meuAssento === undefined) return; // quem não está sentado não vê
   if (timeDoAssento(s.assento) !== timeDoAssento(meuAssento)) return; // ← adversário: NUNCA desenha
-  // v203: o ⬆️ TRUCA voltou a ser sinal próprio (o ✋ Espera é
-  // outro botão), então a troca da v119 saiu — o splash mostra o
-  // emoji exatamente como foi mandado, e sem nome (o #sinalTexto
-  // está escondido no CSS; o texto continua viajando no estado
-  // pras versões antigas mostrarem do jeito delas).
-  $('sinalEmoji').textContent = s.emoji || '';
-  $('sinalTexto').textContent = '';
+  // v119: versão antiga ainda manda o sinal como ⬆️ Truca — aqui ele
+  // aparece já como ✋ Espera, o nome novo que o Loy pediu.
+  const sinalAntigoTruca = (s.texto === 'Truca' || s.emoji === '⬆️');
+  $('sinalEmoji').textContent = sinalAntigoTruca ? '✋' : (s.emoji || '');
+  $('sinalTexto').textContent = sinalAntigoTruca ? 'Espera' : (s.texto || '');
   const box = $('sinalSplash');
   box.classList.remove('mostrando'); void box.offsetWidth; // reinicia a animação
   box.classList.add('mostrando');
@@ -8655,7 +8644,7 @@ function renderJogo(){
   // mesa de 2 não há parceiro, então a fileira some inteira.
   const ehDupla = st && st.mode === 4;
   $('sinaisDiretos').style.display = ehDupla ? 'flex' : 'none';
-  const mpSinal = $('manilhaPainel'); // v203: fora de dupla, o painelzinho das manilhas fecha junto
+  const mpSinal = $('manilhaPainel'); // v204: fora de dupla, o painelzinho das manilhas fecha junto
   if (mpSinal && !ehDupla) mpSinal.classList.remove('aberto');
   aplicarCorMesa($('mesa'), st && st.corMesa); // foto da mesa na cor da partida (estado)
   atualizarEscalaMesa();
@@ -11148,11 +11137,11 @@ function escHtml(s){
    botões da lateral enviam num toque só (enviarSinal, no script
    principal — ele mesmo barra mesa de 2). Sem painel e sem botão
    DAR SINAL.
-   v203 (Loy, 2026-12-27): a ⭐ MANILHA é a exceção — ela ABRE o
-   painelzinho das 4 manilhas (#manilhaPainel); tocar num naipe
-   envia aquela manilha e fecha. Tocar na ⭐ de novo fecha, tocar
-   em qualquer outro sinal fecha, e aberto sem escolha ele some
-   sozinho em ~4s. ===== */
+   v204 (Loy, 2026-12-27): a exceção é o MANILHA — ele ABRE o
+   painelzinho das 4 manilhas (#manilhaPainel) na lateral do
+   botão; tocar num naipe envia aquela manilha e fecha. Tocar no
+   MANILHA de novo fecha, tocar em qualquer outro sinal fecha, e
+   aberto sem escolha ele some sozinho em ~4s. ===== */
 const painelManilhaEl = document.getElementById('manilhaPainel');
 let timerPainelManilha = null;
 function fecharPainelManilha(){
