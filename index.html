@@ -10,6 +10,16 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
+  /* v205 (Loy, 2026-12-27): SEM zoom de toque duplo no iPhone —
+     quem joga no Safari do iPhone e toca duas vezes rápido num
+     botão (ex.: MANILHA e em seguida o naipe, ou o mesmo sinal
+     duas vezes) via a tela dar zoom, porque o Safari ignora o
+     user-scalable=no do viewport (ignora desde o iOS 10). O
+     touch-action: manipulation é a trava que ele respeita:
+     desliga o zoom de toque duplo e mantém toques, pinça e
+     rolagem normais. Quem já tinha touch-action próprio continua
+     com o seu (as cartas da mão usam none, pro arrasto). */
+  html, body, button, input, select, textarea, a, label { touch-action: manipulation; }
   /* Escala da MESA: o JS (atualizarEscalaMesa) grava aqui a largura de
      referência; TODOS os tamanhos de carta derivam destas variáveis —
      carta nunca mais descasa da mesa (foi o bug do print do Loy: cartas
