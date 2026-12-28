@@ -196,6 +196,9 @@
      na 2ª: verde só pros 4 primeiros (zona de acesso), o resto sem
      bolinha. É só marcação visual, sem texto nem legenda na linha. */
   .rankDivTit { font-weight:800; color:#ffd94d; font-size:14px; letter-spacing:.4px; margin:12px 0 2px; }
+  /* Títulos de temporada (v206, Loy 2026-12-27): troféuzinho + contagem
+     do lado do nome no ranking — compacto, nunca vira lista grande. */
+  .rankTitulo { color:#ffd94d; font-weight:800; white-space:nowrap; }
   .rankBolinha { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
   .rankBolVerde { background:#2fd35f; }
   .rankBolLaranja { background:#ff8c1a; }
@@ -4674,7 +4677,7 @@
       <p class="ajudaItem"><b>🔊 Conversa</b> — em mesa com pessoas a conversa liga sozinha, já na sala de espera; o botão do alto-falante corta o som e o seu microfone, e tocando no botão do lado dele, com <b>−</b> na esquerda e <b>+</b> na direita, abre uma barrinha pra deslizar pra direita ou pra esquerda e ajustar o volume da conversa — soltou o dedo, a barrinha some sozinha. Quando tem gente na mão de fora, os nomes passam deslizando na barrinha verde do placar. Na fila de espera e assistindo a um confronto do campeonato, você só ouve a mesa, sem falar.</p>
       <p class="ajudaItem"><b>🤫 Dar sinal</b> — só nas duplas: os botões de sinal ficam enfileirados na lateral esquerda do jogo (MANILHA, FORTE, DUAS BOA, UMA BOA, + ou −, FRACO, NADA e ESPERA); um toque manda o sinal, que aparece bem no centro da mesa só pra você e seu parceiro — os adversários não veem nada. Tocando em MANILHA, abrem do lado do botão os 4 naipes (♣ zap, ♥ sete de copas, ♠ espadilha e ♦ sete de ouros) pra escolher qual manilha você tem.</p>
       <p class="ajudaItem"><b>🏆 Ranking</b> — partida de dupla ganha vale 3 pontos; 1 contra 1 vale 1 ponto; fica salvo pra sempre.</p>
-      <p class="ajudaItem"><b>🏆 Temporada</b> — a temporada atual fecha quando alguém fizer 100 pontos; os 3 primeiros ficam em destaque e o ranking zera pra todos. A partir daí, o campeonato passa a fechar em <b>ciclos de 15 dias</b>, com os pontos zerados a cada ciclo — o ranking mostra quantos dias faltam pra terminar.</p>
+      <p class="ajudaItem"><b>🏆 Temporada</b> — a temporada atual fecha quando alguém fizer 100 pontos; os 3 primeiros ficam em destaque e o ranking zera pra todos. A partir daí, o campeonato passa a fechar em <b>ciclos de 15 dias</b>, com os pontos zerados a cada ciclo — o ranking mostra quantos dias faltam pra terminar. Do lado do nome no ranking aparece quantas temporadas a pessoa já ganhou (🏆×1, 🏆×2…), com medalha de ouro, prata e bronze pra quem tem mais títulos.</p>
       <p class="ajudaItem"><b>🥇 Divisões</b> — o ranking tem 1ª divisão (16 jogadores) e 2ª divisão. A divisão de cada um fica fixa durante o ciclo: marcar ponto não sobe ninguém no meio do caminho. Só no fim do ciclo é que os 4 últimos da 1ª caem pra 2ª e os 4 primeiros da 2ª sobem. Quem entra novo no ranking começa na 2ª divisão. A bolinha na frente do nome marca a zona: verde pros 4 primeiros da 2ª (zona de acesso) e vermelha pros 4 últimos da 1ª (zona de rebaixamento).</p>
       <p class="ajudaItem"><b>🏅 Meus Números</b> — sua posição e seus pontos no ranking.</p>
       <p class="ajudaItem"><b>🟢 Online</b> — o botão na lateral da tela inicial mostra quantas pessoas estão com o jogo aberto agora; tocando nele você vê quem são.</p>
@@ -10674,12 +10677,54 @@ function bolinhaDivisao(pos, primeira, total){
   return '';
 }
 
-function renderDivisaoRanking(titulo, jogadores, primeira){
+/* TÍTULOS DE TEMPORADA (v206, pedido do Loy 2026-12-27): quantas
+   temporadas cada pessoa já ganhou, do lado do nome no ranking —
+   medalha de quem tem mais títulos (ouro, prata, bronze) + 🏆×N.
+   Nada de lista grande de temporadas passadas: só o número compacto.
+   Os campeões ficam guardados pra sempre em
+   /mesas/_temporada/campeoes = { numeroDaTemporada: nomeDoCampeao },
+   gravados no fechamento (fecharTemporadaSePreciso/fecharCicloSePreciso).
+   Temporada encerrada antes da v206 (a Temporada 1, do André) entra
+   pelo pódio salvo em _temporada/ultima enquanto não estiver no
+   campeoes — assim o André já nasce com 🏆×1 e nada se perde se um
+   aparelho antigo fechar um ciclo. Empate de títulos = mesma medalha. */
+function titulosPorJogador(info){
+  const t = info || {};
+  const campeoes = (t.campeoes && typeof t.campeoes === 'object') ? t.campeoes : {};
+  const contagem = {};
+  Object.keys(campeoes).forEach(num => {
+    const nome = campeoes[num];
+    if (nome) contagem[nome] = (contagem[nome] || 0) + 1;
+  });
+  const ult = t.ultima;
+  if (ult && Array.isArray(ult.top3) && ult.top3[0] && ult.top3[0].nome &&
+      !Object.prototype.hasOwnProperty.call(campeoes, String(ult.numero || 1))){
+    const nome = ult.top3[0].nome;
+    contagem[nome] = (contagem[nome] || 0) + 1;
+  }
+  return contagem;
+}
+function selosDeTitulos(info){
+  const contagem = titulosPorJogador(info);
+  const niveis = Array.from(new Set(Object.values(contagem))).sort((a, b) => b - a);
+  const medalhas = ['🥇', '🥈', '🥉']; // mais títulos: ouro; 2º nível: prata; 3º: bronze
+  const selos = {};
+  Object.keys(contagem).forEach(nome => {
+    const nivel = niveis.indexOf(contagem[nome]);
+    selos[nome] = { n: contagem[nome], medalha: nivel < 3 ? medalhas[nivel] : '' };
+  });
+  return selos;
+}
+
+function renderDivisaoRanking(titulo, jogadores, primeira, selos){
   let html = '<div class="rankDivTit">' + titulo + '</div>';
   if (!jogadores.length) html += '<p class="pequeno center" style="padding:4px 0">Ninguém ainda</p>';
   html += jogadores.map((j, i) => {
     const vit = j.vitorias === 1 ? '1 vitória' : j.vitorias + ' vitórias';
-    return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira, jogadores.length) + escHtml(j.nome) + '</span>' +
+    const selo = (selos || {})[j.nome];
+    const medalha = selo && selo.medalha ? selo.medalha + ' ' : '';
+    const trofeu = selo ? ' <span class="rankTitulo">🏆×' + selo.n + '</span>' : '';
+    return '<div class="rankLinha rankClicavel ' + (i % 2 ? 'rankPar' : 'rankImpar') + '" data-nome="' + escHtml(j.nome).replace(/"/g, '&quot;') + '"><span class="rankNome">' + (i + 1) + '. ' + bolinhaDivisao(i + 1, primeira, jogadores.length) + medalha + escHtml(j.nome) + trofeu + '</span>' +
       '<span class="rankNums"><span class="rankPts">' + j.pontos + ' pts</span> · ' + vit + '</span><span class="rankVer">ver</span></div>';
   }).join('');
   return html;
@@ -10735,8 +10780,9 @@ function renderRanking(){
     /* AS DUAS LISTAS SEMPRE (v197, Loy 2026-12-22): a 2ª divisão
        aparece mesmo vazia — ele cobrou que as duas listas têm de
        estar na tela. */
-    html += renderDivisaoRanking('1ª DIVISÃO', divs.primeira, true);
-    html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false);
+    const selosTitulos = selosDeTitulos(temporadaInfo);
+    html += renderDivisaoRanking('1ª DIVISÃO', divs.primeira, true, selosTitulos);
+    html += renderDivisaoRanking('2ª DIVISÃO', divs.segunda, false, selosTitulos);
   }
   box.innerHTML = html;
 }
@@ -11018,6 +11064,12 @@ function fecharTemporadaSePreciso(){
               upd['_temporada/atual'] = numFecha + 1;
               upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
               upd['_temporada/fechamento'] = null;
+              /* v206: campeão guardado pra sempre (contagem de títulos);
+                 a última temporada antiga entra junto se ainda não estiver. */
+              if (top3[0] && top3[0].nome) upd['_temporada/campeoes/' + numFecha] = top3[0].nome;
+              if (temp.ultima && temp.ultima.numero && temp.ultima.numero < numFecha &&
+                  Array.isArray(temp.ultima.top3) && temp.ultima.top3[0] && temp.ultima.top3[0].nome)
+                upd['_temporada/campeoes/' + temp.ultima.numero] = temp.ultima.top3[0].nome;
               /* v195 (Loy, 2026-12-21): zerou a temporada dos 100 →
                  começa o sistema novo: ciclos de 15 dias a partir
                  DESTE fechamento. */
@@ -11114,6 +11166,13 @@ function fecharCicloSePreciso(){
             const membrosAtuais = (divAtual && Array.isArray(divAtual.primeira)) ? divAtual.primeira : null;
             upd['_temporada/atual'] = numFecha + 1;
             upd['_temporada/ultima'] = { numero: numFecha, top3: top3, encerradaEm: Date.now() };
+            /* v206: campeão guardado pra sempre (contagem de títulos);
+               a última temporada antiga (ex.: Temporada 1 do André) entra
+               junto se ainda não estiver no campeoes. */
+            if (top3[0] && top3[0].nome) upd['_temporada/campeoes/' + numFecha] = top3[0].nome;
+            if (temp.ultima && temp.ultima.numero && temp.ultima.numero < numFecha &&
+                Array.isArray(temp.ultima.top3) && temp.ultima.top3[0] && temp.ultima.top3[0].nome)
+              upd['_temporada/campeoes/' + temp.ultima.numero] = temp.ultima.top3[0].nome;
             upd['_divisoes/primeira'] = calcularNovaPrimeira(rkFinal, membrosAtuais);
             upd['_divisoes/ciclo'] = ((divAtual && divAtual.ciclo) || 0) + 1;
             upd['_divisoes/congeladoEm'] = Date.now();
