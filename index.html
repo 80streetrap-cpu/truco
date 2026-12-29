@@ -10393,7 +10393,7 @@ function bloqueioX1DaMesa(base){
   return bloqueioX1Entre(base.seats[0].name, base.seats[1].name);
 }
 
-const MEDALHAS_RANKING = ['🥇', '🥉', '🥈']; // 1º ouro, 2º bronze, 3º prata — ordem do Loy
+const MEDALHAS_RANKING = ['🥇', '🥈', '🥉']; // 1º ouro, 2º prata, 3º bronze (v208: a ordem antiga tinha prata e bronze trocados — Loy flagrou no pódio da Temporada 1, 2026-12-28)
 let rankingGlobal = {};
 let temporadaInfo = {}; // espelho do nó /mesas/_temporada: { atual, ultima: { numero, top3: [{nome, pontos}], encerradaEm } }
 let divisoesInfo = null; // espelho do nó /mesas/_divisoes: { primeira: [nomes da 1ª divisão], ciclo: N } — a composição fica CONGELADA durante a rodada (v94); null só até a primeira abertura congelar o estado atual
