@@ -10646,8 +10646,18 @@ function completarPrimeiraDivisao(){
   const base = membros.slice(0, TAMANHO_FECHAMENTO_ANTIGO);
   const setBase = {};
   base.forEach(n => { setBase[n] = true; });
-  const ideais = Object.keys(universo).filter(n => !setBase[n]).map(n => universo[n])
-    .sort((a, b) => cmpComPassada(a, b, passada.stats))
+  /* v207 (correção — Loy, 2026-12-28): as vagas que completam a 1ª
+     são SÓ de quem jogou a rodada passada, ordenadas pelos pontos
+     DA RODADA PASSADA. A versão anterior ordenava primeiro pelos
+     pontos do ciclo ATUAL (cmpComPassada), então quem entrava novo
+     e pontuava no dia tomava uma vaga da 1ª no meio do ciclo — foi
+     assim que o Kayque, estreando hoje com 6 pts, apareceu na 1ª,
+     contra a regra congelada dele ("quem entra novo começa na 2ª").
+     Quem não jogou a rodada passada NUNCA entra por aqui. */
+  const ideais = Object.keys(passada.stats || {})
+    .filter(n => !setBase[n])
+    .map(n => ({ nome: n, pontos: passada.stats[n].pontos || 0, vitorias: passada.stats[n].vitorias || 0, partidas: passada.stats[n].partidas || 0 }))
+    .sort((a, b) => (b.pontos - a.pontos) || (b.vitorias - a.vitorias) || (b.partidas - a.partidas) || (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0))
     .slice(0, Math.max(0, TAMANHO_PRIMEIRA_DIVISAO - base.length)).map(j => j.nome);
   const alvo = base.concat(ideais);
   const igual = alvo.length === membros.length && alvo.every((n, i) => membros[i] === n);
