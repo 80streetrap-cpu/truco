@@ -1974,6 +1974,30 @@
     width: 64%; height: 56.5%;
     border-radius: 18px;
   }
+  /* A VIRA — v209 (correção do Loy, 2026-12-29, com print da mesa
+     azul: "essa carta vira tá meio estranha"): a vira 3x da v43 não
+     cabia nesta mesa — pendurava metade pra fora da ponta esquerda
+     do tampo, flutuando no feltro, com o letreiro VIRA escondido
+     atrás da perna da mesa. Escolha dele no mesmo dia (opção B):
+     DIMINUIR a vira e pôr ela EM CIMA da mesa, do lado do monte.
+     Ela voltou pra quina do losango, colada ao lado esquerdo do
+     monte (.12/.174: maior que a original .082, bem menor que
+     os 3x .246/.357) — e no lugar que ELE marcou de vermelho
+     no print dele (2026-12-30): o canto superior direito do
+     feltro, à esquerda da caixinha do placar. Medido sobre o
+     print: bem encostada na caixinha do placar (ele pediu
+     "bem próxima à contagem de tentos" em 2026-12-30), no
+     feltro, sem cobrir carta nenhuma nem o placar — calibrado
+     no render do tamanho do celular dele: left 97,5% / top 9%
+     da #mesa. Tentativas anteriores minhas —
+     colada ao lado esquerdo do monte e acima dele — ele
+     trocou por esse lugar. O letreiro VIRA vai embaixo dela,
+     em dourado vivo (#ffd94d) com sombra escura — o marrom
+     antigo (#6b4a00) sumia. A
+     cara (.v/.n/.big) acompanha a MESMA escala da carta, e o
+     #espViraBox espelha tudo com o --tampoWEsp, inclusive o
+     tamanho do letreiro (a lição da v56 segue valendo). O
+     histórico da v43 fica logo abaixo. */
   /* A VIRA (v43, pedido do Loy, 2026-12-15: "essa carta vira tá muito
      pequena, aumenta ela 3x"): a carta TRIPLICOU — largura .082→.246,
      altura .119→.357, fontes internas (.v/.n/.big) e o rótulo VIRA
@@ -1998,16 +2022,16 @@
      casa. pointer-events:none como no monte: é enfeite de leitura,
      não recebe toque (em 3x ela não pode roubar arrasto de ninguém). */
   #viraBox, #espViraBox {
-    position:absolute; left: max(2px, calc(27.472% - var(--tampoW) * .323 - 4px)); top: 57%; transform: translateY(-50%);
-    text-align:center; font-size:30px; font-weight:800; color:#6b4a00;
-    text-shadow: 0 1px 0 rgba(255,255,255,.35); z-index:1; pointer-events:none;
+    position:absolute; left: 97.5%; top: 9%; transform: translate(-50%,-50%);
+    text-align:center; font-size: calc(var(--tampoW) * .042); font-weight:800; color:#ffd94d;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6); z-index:1; pointer-events:none;
   }
-  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .246); height: calc(var(--tampoW) * .357); border-radius: 1px; }
-  #espViraBox { left: max(2px, calc(27.472% - var(--tampoWEsp) * .323 - 4px)); }
-  #espViraBox .carta { width: calc(var(--tampoWEsp) * .246); height: calc(var(--tampoWEsp) * .357); border-radius: 1px; }
-  #viraBox .carta .v { font-size: calc(var(--tampoW) * .102); top: calc(var(--tampoW) * .032); left: calc(var(--tampoW) * .049); }
-  #viraBox .carta .n { font-size: calc(var(--tampoW) * .078); top: calc(var(--tampoW) * .102); left: calc(var(--tampoW) * .049); }
-  #viraBox .carta .big { font-size: calc(var(--tampoW) * .132); right: calc(var(--tampoW) * .049); bottom: calc(var(--tampoW) * .016); }
+  #viraBox .carta, #espViraBox .carta { width: calc(var(--tampoW) * .12); height: calc(var(--tampoW) * .174); border-radius: 1px; }
+  #espViraBox { left: 97.5%; top: 9%; font-size: calc(var(--tampoWEsp) * .042); }
+  #espViraBox .carta { width: calc(var(--tampoWEsp) * .12); height: calc(var(--tampoWEsp) * .174); border-radius: 1px; }
+  #viraBox .carta .v { font-size: calc(var(--tampoW) * .048); top: calc(var(--tampoW) * .012); left: calc(var(--tampoW) * .016); }
+  #viraBox .carta .n { font-size: calc(var(--tampoW) * .037); top: calc(var(--tampoW) * .052); left: calc(var(--tampoW) * .016); }
+  #viraBox .carta .big { font-size: calc(var(--tampoW) * .072); right: calc(var(--tampoW) * .014); bottom: calc(var(--tampoW) * .008); }
   /* v56 — A CARA DA VIRA DO PÚBLICO (correção do Loy, ligação
      2026-12-16: "estava dando para ver a carta. Não dava para ver
      QUAL carta que era"): a carta do #espViraBox é medida pelo
@@ -2024,9 +2048,9 @@
      variável da carta dele, nas MESMAS frações da do jogador —
      o mesmo padrão que o #espCentro e o #espMonte já usavam.
      A carta e a cara do JOGADOR não mudam em nada. */
-  #espViraBox .carta .v { font-size: calc(var(--tampoWEsp) * .102); top: calc(var(--tampoWEsp) * .032); left: calc(var(--tampoWEsp) * .049); }
-  #espViraBox .carta .n { font-size: calc(var(--tampoWEsp) * .078); top: calc(var(--tampoWEsp) * .102); left: calc(var(--tampoWEsp) * .049); }
-  #espViraBox .carta .big { font-size: calc(var(--tampoWEsp) * .132); right: calc(var(--tampoWEsp) * .049); bottom: calc(var(--tampoWEsp) * .016); }
+  #espViraBox .carta .v { font-size: calc(var(--tampoWEsp) * .048); top: calc(var(--tampoWEsp) * .012); left: calc(var(--tampoWEsp) * .016); }
+  #espViraBox .carta .n { font-size: calc(var(--tampoWEsp) * .037); top: calc(var(--tampoWEsp) * .052); left: calc(var(--tampoWEsp) * .016); }
+  #espViraBox .carta .big { font-size: calc(var(--tampoWEsp) * .072); right: calc(var(--tampoWEsp) * .014); bottom: calc(var(--tampoWEsp) * .008); }
   /* Carta JOGADA amarrada à mesa: ~82% da largura da carta da mão
      (.14 da referência) na proporção CLÁSSICA (~0,69): a altura fica
      .203 porque .14/0,69 ≈ .203.
@@ -8360,7 +8384,7 @@ function mostrarTela(id){
 /* ESCALA DA MESA: publica nas variáveis --tampoW/--tampoWEsp a largura
    de REFERÊNCIA (larguraVirtualMesa), da qual TODOS os tamanhos de
    carta derivam (larguras: mão .17, jogadas .14, monte .092, vira
-   .246 (3x desde a v43 — era .082), leques .06; alturas CLÁSSICAS
+   .12 (v209: do tamanho do monte, colada nele — foi .246/3x na v43 e .082 na restauração), leques .06; alturas CLÁSSICAS
    = largura/0,69 — o sistema ANTIGO de tamanhos, restaurado a
    pedido do Loy em 2026-12-12: "esse tamanho tava bom"). É a
    correção da causa do bug das cartas gigantes: tamanho de carta
