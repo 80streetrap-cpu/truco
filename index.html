@@ -5017,9 +5017,22 @@ function nomeApostaAnuncioDe(base, nivel){
 
 function novaCarta(v, s){ return v + '|' + s; }
 function partesCarta(id){ const [v,s] = id.split('|'); return { v, s }; }
-function montarBaralho(){
+/* v210 (pedido do Loy, 2026-12-30): na MINEIRA saem do baralho os
+   4, 5 e 6 VERMELHOS (copas e ouros) — ele achou que as fracas
+   tavam vindo demais (no baralho de 40, 12 cartas são 4/5/6 =
+   30%). O baralho mineiro fica com 34 cartas e as fracas caem
+   pra 6 (os 4/5/6 de paus e espadas). NÃO sai: o 4 de paus (é o
+   ZAP, a maior manilha da mineira) nem nenhuma manilha fixa
+   (7 de copas, ás de espadas, 7 de ouros seguem no baralho).
+   O PAULISTA não muda: baralho de 40 inteiro. */
+const FORA_MINEIRA = { '4|copas':1, '5|copas':1, '6|copas':1, '4|ouros':1, '5|ouros':1, '6|ouros':1 };
+function montarBaralho(variant){
   const b = [];
-  for (const s of Object.keys(NAIPES)) for (const v of VALORES) b.push(novaCarta(v,s));
+  for (const s of Object.keys(NAIPES)) for (const v of VALORES){
+    const c = novaCarta(v, s);
+    if (variant === 'mineira' && FORA_MINEIRA[c]) continue;
+    b.push(c);
+  }
   return b;
 }
 function embaralhar(a){
@@ -6471,7 +6484,7 @@ $('btnRevanche').onclick = () => {
 /* ============================ NOVA MÃO ============================ */
 function novaMao(base){
   const n = base.mode;
-  const baralho = embaralhar(montarBaralho());
+  const baralho = embaralhar(montarBaralho(base.variant));
   /* VIRA DO PAULISTA — UMA POR PERNA (regra do Loy, 2026-12-15:
      "no truco paulista a carta virada tem de permanecer até o fim do
      jogo" / "quando iniciar outra perna a carta virada muda" /
